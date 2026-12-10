@@ -1,9 +1,18 @@
-# Status — 2026-11-26
+# Status — 2026-12-11
 
 Curtain 0.5.1 is on GitHub (saaquiblabs/curtain, public, tags v0.1.0 → v0.5.1, GitHub releases from
 0.5.0) and in Homebrew (`brew install saaquiblabs/tap/curtain`, cask 0.5.1), and running on the
 owner's Mac (M2 MacBook Air, macOS 27.2, Lenovo L27h-4A over a USB-C/HDMI cable). Read
 `CHANGELOG.md` for what each version did and `README.md` for the features.
+
+## Handoff (2026-12-11): start here
+- **#63 done (PR #72, owner signed off):** the try-it desk under ⌃⌥C. With Curtain running the
+  page still follows ⌃⌥C (it sees ⌃⌥ without the C; `site/src/demo.mjs`), every time, landing
+  the card centred under the header at its own height with nothing else in view; `C` plays it on
+  the page; the button glows until the first try. Desktop `/` is 396.1 KB of the 400 KB budget:
+  watch it in the launch-page tickets.
+- **Open:** launch-page tickets under #41 (#64–#70, mostly high), then #46.
+- **Next:** `/implement #64` (tell the story: the problem first, made with care, free for everyone).
 
 ## Handoff (2026-11-26, night): start here
 - **Live today:** Curtain's page has a day/night pull switch under the header's right end (#41,
