@@ -220,6 +220,41 @@ if (!(await access(chromePath).then(() => true, () => false))) {
   console.log("verify: pull switch checked (clicks, drags, keys, kept across pages)");
 }
 
+// --- The header's frosted glass (#65): blurred in the built page, solid with reduced transparency.
+// The build's CSS minifier once kept only -webkit-backdrop-filter, which Chrome ignores, so the
+// source alone can't prove it. ---
+{
+  const browser = await pw.chromium.launch({ executablePath: chromePath });
+  const fail = (what) => problems.push(`header: ${what}`);
+  try {
+    for (const colorScheme of ["light", "dark"]) {
+      const ctx = await browser.newContext({ colorScheme, viewport: { width: 1280, height: 800 } });
+      const page = await ctx.newPage();
+      await page.goto(base + "/");
+      const bar = await page.evaluate(() => {
+        const s = getComputedStyle(document.querySelector(".hbar"));
+        return { filter: s.backdropFilter, bg: s.backgroundColor };
+      });
+      if (!/blur\(22px\) saturate\(1\.6\)/.test(bar.filter) || !/rgba\(.*0\.8\d\)/.test(bar.bg)) fail(`${colorScheme}: not frosted glass; got ${JSON.stringify(bar)}`);
+      await ctx.close();
+    }
+    const plain = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const page = await plain.newPage();
+    const cdp = await plain.newCDPSession(page);
+    await cdp.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-transparency", value: "reduce" }] });
+    await page.goto(base + "/");
+    const bar = await page.evaluate(() => {
+      const s = getComputedStyle(document.querySelector(".hbar"));
+      return { filter: s.backdropFilter, bg: s.backgroundColor, page: getComputedStyle(document.body).backgroundColor };
+    });
+    if (bar.filter !== "none" || bar.bg !== bar.page) fail(`reduced transparency: not solid; got ${JSON.stringify(bar)}`);
+    await plain.close();
+  } finally {
+    await browser.close();
+  }
+  console.log("verify: header glass checked (day, night, reduced transparency)");
+}
+
 // --- Lighthouse, phone and desktop, every page. ---
 // --disable-dev-shm-usage: the Openship build runs in Docker, whose /dev/shm is 64 MB; Chrome
 // crashed every page there (TARGET_CRASHED) until it wrote to /tmp instead (#48).
