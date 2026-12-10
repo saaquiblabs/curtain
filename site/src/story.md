@@ -22,7 +22,7 @@ their words, tidied, signed Saaquib Labs). Change the copy here first, then the 
   moves.
 - **Visual:** the desk at night: a MacBook in use, a monitor beside it glowing.
 - **Action:** Install (to the install beat).
-- **Strip (#65):** under the label "Made with care" (new, for the owner to confirm), at the foot
+- **Strip (#65):** under the label "Made with care" (owner, 2026-12-11), at the foot
   of the first screen, a slow line of promises with solid marks, all words agreed
   in the beats below: Free, all of it · No pro tier, no trial · Open source, MIT · Sends nothing ·
   No account · Everything comes back · macOS 13+. With the glow, the only flair on this screen.
