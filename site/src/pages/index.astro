@@ -8,6 +8,7 @@ import Base from "../layouts/Base.astro";
 import Brew from "../components/Brew.astro";
 import Glow from "../components/Glow.astro";
 import Menu from "../components/Menu.astro";
+import { DESK, iconLabel } from "../playground.mjs";
 import { pages } from "../seo";
 import { needs, repo } from "../site";
 import { readChangelog } from "../changelog.mjs";
@@ -130,14 +131,30 @@ const care = [
       <header class="sec-h light">
         <p class="kick">⌃⌥C</p>
         <h2>Every screen but yours goes dark. <em>One key.</em></h2>
-        <p class="lead">Press <span class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></span> anywhere on your Mac and every screen except the one you’re working on goes dark in half a second. Press it again and they all come back, with every window where you left it. Try it below: press <span class="keys"><kbd>C</kbd></span>, or the button.</p>
+        <p class="lead">Press <span class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></span> anywhere on your Mac and every screen except the one you’re working on goes dark in half a second. Press it again and they all come back, with every window where you left it. Try it below: press <span class="keys"><kbd>C</kbd></span>, or the button. Or click the curtain in any menu bar there and use Curtain’s menu.</p>
       </header>
       <div class="desk" data-off="false">
         <div class="fit">
-          <div class="screens" title="Turn other screens off or on">
-            <div class="mon side"><div class="scr"><span class="dl"></span><span class="dr"></span></div><div class="neck"></div><div class="foot"></div><p>Studio monitor</p></div>
-            <div class="mac"><div class="scr you"><span class="here">You’re here</span><span class="dl"></span><span class="dr"></span></div><div class="deck"></div><p>MacBook</p></div>
-            <div class="mon side"><div class="scr"><span class="dl"></span><span class="dr"></span></div><div class="neck"></div><div class="foot"></div><p>L27h-4A</p></div>
+          <!-- The playground (#69): each screen has a menu bar (after macos-web's TopBar, MIT, © Puru
+               Vijay) with Curtain's icon, which opens the menu; each has a window of its own. Its icon: Material
+               Symbols' curtains and curtains_closed (Apache-2.0, © Google), as the app's SF Symbols can't be used here. -->
+          <svg class="pm-sprite" aria-hidden="true"><defs>
+            <symbol id="pi-open" viewBox="0 -960 960 960"><path d="M160-200v-560q0-33 23.5-56.5T240-840h480q33 0 56.5 23.5T800-760v560h40q17 0 28.5 11.5T880-160q0 17-11.5 28.5T840-120H120q-17 0-28.5-11.5T80-160q0-17 11.5-28.5T120-200h40Zm169-280q68 45 105 123t44 157h4q7-79 44-157t105-123q-68-45-105-123t-44-157h-4q-7 79-44 157T329-480Z"/></symbol>
+            <symbol id="pi-closed" viewBox="0 -960 960 960"><path d="M160-200v-560q0-33 23.5-56.5T240-840h480q33 0 56.5 23.5T800-760v560h40q17 0 28.5 11.5T880-160q0 17-11.5 28.5T840-120H120q-17 0-28.5-11.5T80-160q0-17 11.5-28.5T120-200h40Zm280 0h80v-560h-80v560Z"/></symbol>
+          </defs></svg>
+          <div class="screens">
+            {DESK.map((s) => (
+              <div class={s.builtin ? "mac" : "mon side"}>
+                <div class="scr" data-id={s.id} data-state="on" style={`--b:${s.brightness}`}>
+                  <div class="bar"><button type="button" class="cicon" aria-label={iconLabel(DESK)} aria-expanded="false" aria-controls="pg-menu"><svg aria-hidden="true"><use href="#pi-open" /></svg></button><span class="clock">9:41</span></div>
+                  <div class="wins"><span class="win" data-home={s.id}><i></i><i></i><i></i></span></div>
+                  {s.builtin && <span class="here">You’re here</span>}
+                  <span class="dim"></span><span class="dl"></span><span class="dr"></span>
+                </div>
+                {s.builtin ? <div class="deck"></div> : <><div class="neck"></div><div class="foot"></div></>}
+                <p>{s.name}</p>
+              </div>
+            ))}
           </div>
         </div>
         <div class="desk-ctl">
@@ -314,15 +331,57 @@ make run      # builds it and opens it</code></pre>
   // it when Curtain isn't running. When it is, Curtain takes the C, but the page still sees ⌃⌥ come
   // and go (chordWatcher): it brings the desk into view and closes its drapes with the real ones.
   // C (shown on the button), the button and the screens always play it.
+  // The playground (#69): the same desk is a small Mac. Each screen's menu bar has Curtain's icon,
+  // which opens Curtain's menu (src/playmenu.ts, fetched the first time a visitor points at, focuses
+  // or taps one). The menu, ⌃⌥C, C and the Try button all go through src/playground.mjs, the app's
+  // own rules.
   import { keyFor, chordWatcher } from "../demo.mjs";
+  import * as P from "../playground.mjs";
+  type Desk = P.Desk;
   const desk = document.querySelector<HTMLElement>(".desk")!, sec = document.getElementById("keys")!;
   const btn = desk.querySelector<HTMLButtonElement>(".try")!, lbl = btn.querySelector(".lbl")!, said = desk.querySelector(".said")!;
-  const real = desk.querySelector<HTMLElement>(".real")!;
-  const set = (off: boolean, announce = true) => {
-    desk.dataset.off = String(off); desk.dataset.tried = "true"; btn.setAttribute("aria-pressed", String(off));
+  const real = desk.querySelector<HTMLElement>(".real")!, screens = desk.querySelector<HTMLElement>(".screens")!;
+  const icons = [...desk.querySelectorAll<HTMLButtonElement>(".cicon")];
+  const $ = (root: ParentNode, sel: string) => root.querySelector<HTMLElement>(sel)!;
+  let state: Desk = P.DESK;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+
+  const draw = () => {
+    const off = state.some((s) => s.state !== "on"), where = P.windows(state);
+    desk.dataset.off = String(off); btn.setAttribute("aria-pressed", String(off));
     lbl.textContent = off ? "Turn them back on" : "Turn other screens off";
-    if (announce) said.textContent = off ? "2 screens are off. Their windows are still there." : "Every screen is on.";
+    for (const i of icons) { i.setAttribute("aria-label", P.iconLabel(state)); $(i, "use").setAttribute("href", off ? "#pi-closed" : "#pi-open"); }
+    for (const s of state) {
+      const scr = $(desk, `.scr[data-id=${s.id}]`), wins = $(scr, ".wins");
+      scr.dataset.state = s.state; scr.style.setProperty("--b", String(s.brightness));
+      // A disconnected monitor's window moves to a screen that's on, and comes home on Reconnect.
+      for (const h of where[s.id]) { const w = $(desk, `.win[data-home=${h}]`); if (w.parentElement !== wins) wins.append(w); }
+    }
+    menu?.draw();
   };
+  // What the visitor did, said once, in the app's own words.
+  const tell = (next: Desk, words: string) => {
+    const blink = next.some((s, i) => (s.state === "gone") !== (state[i].state === "gone"));
+    state = next; desk.dataset.tried = "true"; draw(); said.textContent = words;
+    if (blink && !reduce.matches) { screens.classList.remove("blink"); void screens.offsetWidth; screens.classList.add("blink"); }
+  };
+  const flip = (announce = true) => {
+    const next = P.toggleAll(state, P.YOU), off = next.filter((s) => s.state !== "on").length;
+    tell(next, !announce ? "" : off ? `${off} screens are off. Their windows are still there.` : "Every screen is on.");
+  };
+  // Follow the Mac: the monitors take the MacBook's brightness as it changes.
+  const level = (id: string, v: number, follow: boolean) => {
+    for (const s of state) if (s.id === id || (follow && id === P.YOU)) state = P.setBrightness(state, s.id, v);
+    draw();
+  };
+  let menu: { draw(): void; toggle(i: HTMLButtonElement): void } | null = null, loading: Promise<void> | null = null;
+  const load = () => (loading ??= import("../playmenu").then((m) => { menu = m.mount({ desk, icons, get: () => state, tell, level }); }));
+  for (const i of icons) {
+    for (const ev of ["pointerenter", "focus", "touchstart"]) i.addEventListener(ev, load, { once: true, passive: true });
+    i.addEventListener("click", (e) => { e.stopPropagation(); load().then(() => menu!.toggle(i)); });
+  }
+  // The menu bars' clocks tell the visitor's time.
+  const clock = () => { const t = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); desk.querySelectorAll(".clock").forEach((c) => (c.textContent = t)); };
   // The stage centred under the header when it's shorter than the window, else its top under the
   // header. Measured from the section, past its padding: the stage itself may be mid-rise (#66).
   const hbar = document.querySelector(".hbar")!, stage = sec.querySelector<HTMLElement>(".keys-in")!;
@@ -332,11 +391,10 @@ make run      # builds it and opens it</code></pre>
     const air = Math.max(20, (room - h) / 2);
     scrollTo({ top: scrollY + at - top - air }); // smooth unless reduced motion (html's scroll-behavior)
   };
-  const flip = (announce = true) => set(desk.dataset.off !== "true", announce);
   let inView = false;
-  new IntersectionObserver(([e]) => { inView = e.isIntersecting; }).observe(desk);
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; if (inView) clock(); }).observe(desk);
   btn.addEventListener("click", () => flip());
-  desk.querySelector(".screens")!.addEventListener("click", () => flip());
+  screens.addEventListener("click", (e) => { if (!(e.target as Element).closest(".bar")) flip(); });
   addEventListener("keydown", (e) => {
     const k = keyFor(e, inView);
     if (!k) return;
@@ -470,8 +528,39 @@ make run      # builds it and opens it</code></pre>
     background:linear-gradient(90deg,rgb(0 0 0 / .05),rgb(0 0 0 / .25)),repeating-linear-gradient(90deg,#3C4463 0 5px,#2A3049 8px,#3C4463 11px)}
   .scr .dl{left:0;transform:translateX(-101%)}
   .scr .dr{right:0;transform:translateX(101%);background:linear-gradient(270deg,rgb(0 0 0 / .05),rgb(0 0 0 / .25)),repeating-linear-gradient(90deg,#3C4463 0 5px,#2A3049 8px,#3C4463 11px)}
-  .desk[data-off=true] .side .scr{box-shadow:0 0 0 1px rgb(255 255 255 / .06);filter:saturate(.8)}
-  .desk[data-off=true] .side .dl,.desk[data-off=true] .side .dr{transform:none}
+  .scr:not([data-state=on]){box-shadow:0 0 0 1px rgb(255 255 255 / .06);filter:saturate(.8)}
+  .scr[data-state=off] .dl,.scr[data-state=off] .dr{transform:none}
+  /* The playground (#69). A screen is a small Mac desktop: a menu bar with Curtain's icon and a
+     clock (macos-web's TopBar: a thin translucent bar, blurred, the clock at its right), a window,
+     dimmed by its brightness (Theme.screenDim: black, up to 82% at 0%), drapes when off, black
+     glass when disconnected, and every screen blinking once while macOS rearranges them. */
+  .desk{position:relative}
+  .pm-sprite{position:absolute;width:0;height:0}
+  .scr{container-type:inline-size;box-shadow:0 0 0 1px rgb(255 255 255 / .06),0 30px 60px -20px rgb(232 185 143 / calc(.35 * var(--b,1)))}
+  .bar{position:absolute;inset:0 0 auto;z-index:2;display:flex;justify-content:flex-end;align-items:center;gap:2cqw;height:max(11px,7.5cqw);padding-inline:2cqw 3.5cqw;
+    background:rgb(16 18 28 / .3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:600 max(6px,3.8cqw)/1 var(--sans);cursor:default}
+  .cicon{position:relative;display:grid;place-items:center;height:100%;padding:0 1.6cqw;border:0;border-radius:3px;background:none;color:inherit;cursor:pointer}
+  .cicon svg{width:max(9px,5.6cqw);height:max(9px,5.6cqw);fill:currentColor}
+  .cicon::after{content:"";position:absolute;inset:-9px -7px}
+  .cicon[aria-expanded=true],.cicon:hover{background:rgb(255 255 255 / .28)}
+  .cicon:focus-visible{outline:2px solid #F0C9A6;outline-offset:1px}
+  .wins{position:absolute;inset:0}
+  .win{position:absolute;left:16%;top:24%;width:54%;height:50%;display:flex;gap:1.3cqw;padding:2.2cqw;border-radius:max(3px,2cqw);background:rgb(255 255 255 / .5);box-shadow:0 6px 16px rgb(0 0 0 / .25)}
+  .win+.win{left:30%;top:36%}
+  .win i{width:max(3px,2.2cqw);height:max(3px,2.2cqw);border-radius:50%;background:#FF5F57}.win i+i{background:#FEBC2E}.win i+i+i{background:#28C840}
+  .here{z-index:2}
+  .dim{position:absolute;inset:0;z-index:3;background:#000;opacity:calc((1 - var(--b,1)) * .82);pointer-events:none;transition:opacity .2s}
+  .scr .dl,.scr .dr{z-index:4}
+  .scr::before,.scr::after{content:"";position:absolute;inset:0;z-index:5;background:#07080C;opacity:0;pointer-events:none;transition:opacity .3s}
+  .scr::before{z-index:6;transition:none}
+  .scr[data-state=gone]::after{opacity:1}
+  .scr[data-state=gone]~p::after{content:" · disconnected";color:#8A90A8}
+  .screens.blink .scr::before{animation:blink .3s}
+  @keyframes blink{50%{opacity:1}}
+  @media (prefers-reduced-motion:no-preference){.win{animation:win-in .4s var(--ease)}}
+  @keyframes win-in{from{opacity:0;scale:.9}}
+  /* the open menu sits over the sections below */
+  .keys-sec:has(.pmenu:not([hidden])){position:relative;z-index:5}
   .here{position:absolute;left:50%;top:50%;translate:-50% -50%;padding:.45em .85em;border-radius:999px;font:600 clamp(8px,4.6cqh,11.5px)/1 var(--sans);color:#24293A;background:rgb(255 255 255 / .85);box-shadow:0 4px 14px rgb(0 0 0 / .2);white-space:nowrap}
   .desk-ctl{display:grid;justify-items:center;gap:clamp(8px,1.6vh,14px);margin-top:clamp(16px,3vh,40px)}
   .try{display:inline-flex;align-items:center;gap:14px;padding:10px 20px 10px 12px;border-radius:999px;cursor:pointer;font:650 15px/1 var(--sans);color:#24293A;background:#E8B98F;border:0;
@@ -488,10 +577,10 @@ make run      # builds it and opens it</code></pre>
   .screens{cursor:pointer}
   .screens .side .scr{transition:box-shadow .72s var(--drape),filter .72s var(--drape),transform .3s var(--ease)}
   .screens:hover .side .scr{transform:translateY(-3px)}
-  .desk[data-off=false] .screens:hover .side .dl{transform:translateX(-90%)}
-  .desk[data-off=false] .screens:hover .side .dr{transform:translateX(90%)}
-  .desk[data-off=true] .screens:hover .side .dl{transform:translateX(-10%)}
-  .desk[data-off=true] .screens:hover .side .dr{transform:translateX(10%)}
+  .desk[data-off=false]:not([data-menu]) .screens:hover .side .dl{transform:translateX(-90%)}
+  .desk[data-off=false]:not([data-menu]) .screens:hover .side .dr{transform:translateX(90%)}
+  .desk[data-off=true]:not([data-menu]) .screens:hover [data-state=off] .dl{transform:translateX(-10%)}
+  .desk[data-off=true]:not([data-menu]) .screens:hover [data-state=off] .dr{transform:translateX(10%)}
   @media (prefers-reduced-motion:no-preference){
     .desk:not([data-tried]) .try::after{animation:beckon 2.4s var(--ease) 1s infinite}
     .desk:not([data-tried]) .try{animation:glow 2.4s var(--ease) 1s infinite}
