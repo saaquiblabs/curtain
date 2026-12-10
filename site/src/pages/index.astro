@@ -323,13 +323,14 @@ make run      # builds it and opens it</code></pre>
     lbl.textContent = off ? "Turn them back on" : "Turn other screens off";
     if (announce) said.textContent = off ? "2 screens are off. Their windows are still there." : "Every screen is on.";
   };
-  // The section is a screen (#66): it fills the window under the header with the stage centred, so
-  // it lands flush under the header. Taller than the window (very short ones): 20px of air above.
-  const hbar = document.querySelector(".hbar")!;
+  // The stage centred under the header when it's shorter than the window, else its top under the
+  // header. Measured from the section, past its padding: the stage itself may be mid-rise (#66).
+  const hbar = document.querySelector(".hbar")!, stage = sec.querySelector<HTMLElement>(".keys-in")!;
   const land = () => {
-    const top = hbar.getBoundingClientRect().bottom, room = innerHeight - top, r = sec.getBoundingClientRect();
-    const air = r.height > room + 8 ? 20 : Math.max(0, (room - r.height) / 2);
-    scrollTo({ top: scrollY + r.top - top - air }); // smooth unless reduced motion (html's scroll-behavior)
+    const top = hbar.getBoundingClientRect().bottom, room = innerHeight - top;
+    const at = sec.getBoundingClientRect().top + parseFloat(getComputedStyle(sec).paddingTop), h = stage.offsetHeight;
+    const air = Math.max(20, (room - h) / 2);
+    scrollTo({ top: scrollY + at - top - air }); // smooth unless reduced motion (html's scroll-behavior)
   };
   const flip = (announce = true) => set(desk.dataset.off !== "true", announce);
   let inView = false;
@@ -368,11 +369,12 @@ make run      # builds it and opens it</code></pre>
   @keyframes fade{to{opacity:0;transform:scale(.97)}}
   .drawn .stage-drapes{display:none}
 
-  /* One idea per screen (#66, after openship's landing): every beat fills the window under the
-     header (76px), its one idea centred. Phones and short windows stack them at their own height. */
-  .screen{min-height:calc(100svh - 76px);display:flex;flex-direction:column;justify-content:center;padding-block:clamp(40px,7vh,88px)}
+  /* One idea per section (#66, after openship's landing): one headline, one visual, at most one
+     action, on an even rhythm of space. Only the first screen fills the window: forcing every beat
+     to the window's height left short ones adrift in empty space on big screens (owner). */
+  .screen{padding-block:clamp(56px,9vh,112px)}
   .screen .sec-h{margin-bottom:clamp(28px,4vh,48px)}
-  @media (max-width:640px),(max-height:600px){.screen{min-height:0;padding-block:clamp(48px,12vw,72px)}}
+  @media (max-width:640px){.screen{padding-block:clamp(44px,12vw,64px)}}
 
   .hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(16px,3vh,32px) clamp(32px,5vw,80px);align-items:center;min-height:calc(100svh - 76px);padding-block:clamp(24px,5vh,56px) clamp(16px,3vh,32px)}
   .hero-copy{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;justify-items:start}
@@ -438,7 +440,9 @@ make run      # builds it and opens it</code></pre>
   .progress .bar i{display:block;height:100%;background:var(--acc);transform-origin:left;transform:scaleX(.16);transition:transform .5s var(--ease)}
 
   /* ⌃⌥C: a twilight stage in both looks */
-  .keys-sec.screen{padding-block:16px} /* the stage itself is the screen: 100svh - 108px tall */
+  /* Tall windows: more air round the stage, so its neighbours stay out of view when it lands (#63);
+     in an ordinary window it's the page's usual rhythm. */
+  .keys-sec.screen{padding-block:max(clamp(56px,9vh,112px),calc(50svh - 380px))}
   /* One thing on screen when ⌃⌥C lands here (owner, #63): the section keeps its own height, never
      stretched, and is centred in the window under the header; in a shorter window it fits with
      20px of air above and below (html's scroll-padding-top is 88px), the monitors taking whatever
@@ -554,30 +558,29 @@ make run      # builds it and opens it</code></pre>
      GSAP ScrollTriggers rewritten as CSS scroll-driven animations: no script, run off the main
      thread, so scrolling stays smooth on a MacBook Air. Without support, or with Reduce Motion,
      everything simply sits still and visible.
-     - A plane (each screen's one visual) rises 50px and grows from .88 as it comes in (its top from
-       the window's foot to 65% up), and sinks back to .88 as it leaves (its foot from 35% to the
-       top). Desktop only, as there.
-     - Headlines slide up 60px into place; the cards in a plane follow one by one, 20px and .97,
-       timed by the plane (as there), so all have arrived once the screen is centred.
-     - The first screen moves in layers as it scrolls away: the glow behind stays back, the menu
-       and its banner come forward, the banner the most. */
+     - A plane (each section's one visual) rises 40px and brightens as it comes in (its top from
+       the window's foot to 65% up). Desktop only, as there. Openship also scales it (.88 to 1, and
+       back as it leaves); scaling a large surface while scrolling made Chromium redraw its text
+       at every size, which read as flicker (owner), so planes only rise.
+     - Headlines slide up into place; the cards in a plane follow one by one, timed by the plane
+       (as there), so all have arrived once it's in view.
+     - The first screen moves in layers as it scrolls away: the menu and its banner come forward,
+       the banner the most. The glow behind stays put. */
   @media (prefers-reduced-motion:no-preference) and (min-width:769px){
     @supports (animation-timeline:view()){
-      .plane,.screen .sec-h,.pv-h,.plane>*,.hero .glow,.hero-menu img,.hero-banner img{animation-timing-function:linear;animation-fill-mode:both}
-      .plane{transform-origin:top center;view-timeline:--plane;animation-name:plane-in,plane-out;animation-timeline:view(),view();
-        animation-range:cover 0% cover 35vh,cover calc(100% - 35vh) cover 100%}
+      .plane,.screen .sec-h,.pv-h,.plane>*,.hero-menu img,.hero-banner img{animation-timing-function:linear;animation-fill-mode:both}
+      .plane{view-timeline:--plane;animation-name:plane-in;animation-timeline:view();animation-range:cover 0% cover 35vh}
       .screen .sec-h,.pv-h{animation-name:head-in;animation-timeline:view();animation-range:cover 8vh cover 40vh}
       .plane>*{animation-name:card-in;animation-timeline:--plane;animation-range:cover calc(5vh + var(--i,0) * 3vh) cover calc(30vh + var(--i,0) * 3vh)}
       .plane>:nth-child(2){--i:1}.plane>:nth-child(3){--i:2}.plane>:nth-child(4){--i:3}.plane>:nth-child(5){--i:4}
       .keys-in>*{animation-name:none} /* the stage's own parts arrive with it */
-      .hero .glow,.hero-menu img,.hero-banner img{animation-name:layer;animation-timeline:scroll(root);animation-range:0 100vh}
-      .hero .glow{--to:18vh}.hero-menu img{--to:-4vh}.hero-banner img{--to:-10vh}
+      .hero-menu img,.hero-banner img{animation-name:layer;animation-timeline:scroll(root);animation-range:0 100vh}
+      .hero-menu img{--to:-4vh}.hero-banner img{--to:-10vh}
     }
   }
-  @keyframes plane-in{from{translate:0 50px;scale:.88;opacity:.7}50%{opacity:1}to{translate:none;scale:none;opacity:1}}
-  @keyframes plane-out{to{transform:scale(.88)}}
-  @keyframes head-in{from{translate:0 60px;opacity:0}}
-  @keyframes card-in{from{translate:0 20px;scale:.97;opacity:0}}
+  @keyframes plane-in{from{translate:0 40px;opacity:.7}50%{opacity:1}to{translate:none;opacity:1}}
+  @keyframes head-in{from{translate:0 40px;opacity:0}}
+  @keyframes card-in{from{translate:0 20px;opacity:0}}
   @keyframes layer{to{translate:0 var(--to)}}
 
   @media (max-width:1000px){
