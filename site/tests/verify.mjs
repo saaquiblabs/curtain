@@ -221,38 +221,44 @@ if (!(await access(chromePath).then(() => true, () => false))) {
 }
 
 // --- The header's frosted glass (#65): blurred in the built page, solid with reduced transparency.
+// Phones: one glass bar. Desktop: open, the links in a glass pill, a progressive blur under it.
 // The build's CSS minifier once kept only -webkit-backdrop-filter, which Chrome ignores, so the
 // source alone can't prove it. ---
 {
   const browser = await pw.chromium.launch({ executablePath: chromePath });
   const fail = (what) => problems.push(`header: ${what}`);
+  const read = (page) => page.evaluate(() => {
+    const css = (sel) => { const s = getComputedStyle(document.querySelector(sel)); return { filter: s.backdropFilter, bg: s.backgroundColor }; };
+    return { bar: css(".hbar"), pill: css(".hbar nav"), blur: getComputedStyle(document.querySelector(".hb-blur")).display, page: getComputedStyle(document.body).backgroundColor };
+  });
+  const glass = (g, blur) => new RegExp(`blur\\(${blur}px\\) saturate`).test(g.filter) && /rgba\(.*0\.8\d\)/.test(g.bg);
   try {
     for (const colorScheme of ["light", "dark"]) {
-      const ctx = await browser.newContext({ colorScheme, viewport: { width: 1280, height: 800 } });
-      const page = await ctx.newPage();
-      await page.goto(base + "/");
-      const bar = await page.evaluate(() => {
-        const s = getComputedStyle(document.querySelector(".hbar"));
-        return { filter: s.backdropFilter, bg: s.backgroundColor };
-      });
-      if (!/blur\(22px\) saturate\(1\.6\)/.test(bar.filter) || !/rgba\(.*0\.8\d\)/.test(bar.bg)) fail(`${colorScheme}: not frosted glass; got ${JSON.stringify(bar)}`);
-      await ctx.close();
+      for (const [width, height] of [[390, 844], [1280, 800]]) {
+        const ctx = await browser.newContext({ colorScheme, viewport: { width, height } });
+        const page = await ctx.newPage();
+        await page.goto(base + "/");
+        const h = await read(page);
+        const ok = width < 1001 ? glass(h.bar, 22) : glass(h.pill, 16) && h.bar.filter === "none" && h.blur === "block";
+        if (!ok) fail(`${colorScheme} at ${width} px: not frosted glass; got ${JSON.stringify(h)}`);
+        await ctx.close();
+      }
     }
-    const plain = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-    const page = await plain.newPage();
-    const cdp = await plain.newCDPSession(page);
-    await cdp.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-transparency", value: "reduce" }] });
-    await page.goto(base + "/");
-    const bar = await page.evaluate(() => {
-      const s = getComputedStyle(document.querySelector(".hbar"));
-      return { filter: s.backdropFilter, bg: s.backgroundColor, page: getComputedStyle(document.body).backgroundColor };
-    });
-    if (bar.filter !== "none" || bar.bg !== bar.page) fail(`reduced transparency: not solid; got ${JSON.stringify(bar)}`);
-    await plain.close();
+    for (const [width, height] of [[390, 844], [1280, 800]]) {
+      const plain = await browser.newContext({ viewport: { width, height } });
+      const page = await plain.newPage();
+      const cdp = await plain.newCDPSession(page);
+      await cdp.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-transparency", value: "reduce" }] });
+      await page.goto(base + "/");
+      const h = await read(page);
+      const glassy = width < 1001 ? h.bar : h.pill;
+      if (glassy.filter !== "none" || glassy.bg !== h.page || (width >= 1001 && h.blur !== "none")) fail(`reduced transparency at ${width} px: not solid; got ${JSON.stringify(h)}`);
+      await plain.close();
+    }
   } finally {
     await browser.close();
   }
-  console.log("verify: header glass checked (day, night, reduced transparency)");
+  console.log("verify: header glass checked (phone bar, desktop pill, day, night, reduced transparency)");
 }
 
 // --- Lighthouse, phone and desktop, every page. ---
