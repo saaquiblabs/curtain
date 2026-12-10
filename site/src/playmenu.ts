@@ -5,16 +5,17 @@
 // at, focuses or taps a curtain in a menu bar (index.astro), so a page load alone stays inside
 // tests/verify.mjs's budget, as the header's lamp does.
 // Icons: Material Symbols (Apache-2.0, © Google) in place of the app's SF Symbols, which may only be
-// used on Apple platforms: laptop_mac, monitor, power_settings_new (Turn off / on), power_off
-// (Disconnect), power (Reconnect); the menu bar's curtains and curtains_closed are in index.astro.
+// used on Apple platforms: laptop_mac, monitor, power_off (Disconnect), power (Reconnect);
+// curtains, curtains_closed and power_settings_new (Turn off / on) are in index.astro's sprite.
 // Its CSS comes with it, as a string: imported plainly, Astro would inline it into the page.
 import css from "./styles/playmenu.css?inline";
 import * as P from "./playground.mjs";
 
 type Kind = P.Kind;
 export interface Host {
-  desk: HTMLElement;
-  icons: HTMLButtonElement[];
+  /** The desktop the menu opens on, under its menu bar icon. */
+  into: HTMLElement;
+  icon: HTMLButtonElement;
   get(): P.Desk;
   /** A change the visitor made, and what to say about it. */
   tell(next: P.Desk, words: string): void;
@@ -25,7 +26,6 @@ export interface Host {
 const ICON: Record<string, string> = {
   mac: "M80-160q-33 0-56.5-23.5T0-240h160q-33 0-56.5-23.5T80-320v-440q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v440q0 33-23.5 56.5T800-240h160q0 33-23.5 56.5T880-160H80Zm80-160h640v-440H160v440Z",
   mon: "M160-240q-33 0-56.5-23.5T80-320v-440q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v440q0 33-23.5 56.5T800-240H680l28 28q6 6 9 13.5t3 15.5v23q0 17-11.5 28.5T680-120H280q-17 0-28.5-11.5T240-160v-23q0-8 3-15.5t9-13.5l28-28H160Zm0-80h640v-440H160v440Z",
-  power: "M440-480v-320q0-17 11.5-28.5T480-840q17 0 28.5 11.5T520-800v320q0 17-11.5 28.5T480-440q-17 0-28.5-11.5T440-480Zm40 360q-74 0-139.5-28.5T226-226q-49-49-77.5-114.5T120-480q0-69 25.5-132.5T217-726q11-12 28-12t29 12q11 11 10 27.5T272-669q-34 38-53 86.5T200-480q0 116 82 198t198 82q117 0 198.5-82T760-480q0-54-19-103.5T687-671q-11-12-11.5-28t10.5-27q12-12 29-12t28 12q47 50 72 113.5T840-480q0 74-28.5 139.5t-77 114.5q-48.5 49-114 77.5T480-120Z",
   unplug: "M420-120q-17 0-28.5-11.5T380-160v-80L263-357q-11-11-17-25.5t-6-30.5v-187q0-24 11-45t32-32l77 77h-40v186l140 140v74h40v-74l37-37L84-764q-11-11-11-28t11-28q11-11 28-11t28 11l680 680q11 11 11 28t-11 28q-11 11-28 11t-28-11L594-254l-14 14v80q0 17-11.5 28.5T540-120H420Zm266-268-46-46v-166H474L320-754v-46q0-17 11.5-28.5T360-840q17 0 28.5 11.5T400-800v120h160v-120q0-17 11.5-28.5T600-840q17 0 28.5 11.5T640-800v160l-40-40h40q33 0 56.5 23.5T720-600v145q0 16-6 30.5T697-399l-11 11Z",
   plug: "M460-200h40v-74l140-140v-186H320v186l140 140v74Zm-80 40v-80L263-357q-11-11-17-25.5t-6-30.5v-187q0-33 23.5-56.5T320-680h40l-40 40v-160q0-17 11.5-28.5T360-840q17 0 28.5 11.5T400-800v120h160v-120q0-17 11.5-28.5T600-840q17 0 28.5 11.5T640-800v160l-40-40h40q33 0 56.5 23.5T720-600v187q0 16-6 30.5T697-357L580-240v80q0 17-11.5 28.5T540-120H420q-17 0-28.5-11.5T380-160Z",
 };
@@ -47,17 +47,17 @@ function markup(desk: P.Desk) {
 }
 
 export function mount(host: Host) {
-  const { desk, icons } = host;
+  const { into, icon } = host;
   document.head.append(Object.assign(document.createElement("style"), { textContent: css }));
   const menu = document.createElement("div");
   Object.assign(menu, { className: "pmenu", id: "pg-menu", tabIndex: -1, hidden: true });
   menu.setAttribute("role", "dialog"); menu.setAttribute("aria-label", "Curtain’s menu");
   menu.innerHTML = markup(host.get());
-  desk.querySelector(".fit")!.after(menu);
-  for (const i of icons) i.setAttribute("aria-controls", menu.id);
+  into.append(menu);
+  icon.setAttribute("aria-controls", menu.id);
   const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = menu) => root.querySelector<T>(sel)!;
   const line = $(".pm-line");
-  let anchor: HTMLButtonElement | null = null, follow = false;
+  let follow = false;
 
   const draw = () => {
     const desk_ = host.get(), off = desk_.some((s) => s.state !== "on");
@@ -69,7 +69,9 @@ export function mount(host: Host) {
       tile.dataset.state = s.state; tile.style.setProperty("--b", String(s.brightness));
       const range = $<HTMLInputElement>("input", row);
       range.value = String(pct); range.setAttribute("aria-valuetext", `${pct} percent`); range.style.setProperty("--v", String((pct - 5) / 95));
-      $(".pm-pct", row).textContent = `${pct}%`;
+      // Near the end the percent moves onto the fill, left of the knob (Theme.Size.percentRoom).
+      const p = $(".pm-pct", row), v = (pct - 5) / 95; p.textContent = `${pct}%`;
+      p.classList.toggle("on", v > 0.78); p.style.right = v > 0.78 ? `calc(${1 - v} * (100% - 26px) + 32px)` : "";
       $(".pm-off", row).textContent = s.state === "on" ? "" : P.offLine(desk_, s.id);
       const pills = $(".pm-btns", row);
       if (row.dataset.state !== s.state) {
@@ -129,27 +131,27 @@ export function mount(host: Host) {
 
   // Opens under the icon clicked, like a menu bar app; Esc, a click outside or the icon again closes it.
   const place = () => {
-    if (!anchor || getComputedStyle(menu).position !== "absolute") return;
-    const d = desk.getBoundingClientRect(), a = anchor.getBoundingClientRect(), w = menu.offsetWidth;
-    menu.style.left = `${Math.max(0, Math.min(d.width - w, a.right - d.left - w + 14))}px`;
+    if (menu.hidden) return;
+    const d = into.getBoundingClientRect(), a = icon.getBoundingClientRect(), w = menu.offsetWidth;
+    menu.style.left = `${Math.max(8, Math.min(d.width - w - 8, a.right - d.left - w + 14))}px`;
     menu.style.top = `${a.bottom - d.top + 6}px`;
   };
-  const open = (icon: HTMLButtonElement) => {
-    anchor = icon; menu.hidden = false; desk.dataset.menu = "open"; draw(); place();
-    for (const i of icons) i.setAttribute("aria-expanded", String(i === icon));
+  const open = () => {
+    menu.hidden = false; into.dataset.menu = "open"; draw(); place();
+    icon.setAttribute("aria-expanded", "true");
     menu.focus({ preventScroll: true });
   };
   const close = (refocus = false) => {
     if (menu.hidden) return;
-    menu.hidden = true; delete desk.dataset.menu; preview(null);
-    for (const i of icons) i.setAttribute("aria-expanded", "false");
-    if (refocus) anchor?.focus();
+    menu.hidden = true; delete into.dataset.menu; preview(null);
+    icon.setAttribute("aria-expanded", "false");
+    if (refocus) icon.focus();
   };
   addEventListener("resize", place);
-  document.addEventListener("pointerdown", (e) => { const t = e.target as Element; if (!menu.contains(t) && !t.closest(".cicon")) close(); });
+  document.addEventListener("pointerdown", (e) => { const t = e.target as Element; if (!menu.contains(t) && !t.closest(".cicon,.dk-curtain,.nt-open")) close(); });
   addEventListener("keydown", (e) => { if (e.key === "Escape") close(menu.contains(document.activeElement) || !!(e.target as Element).closest?.(".cicon")); });
-  desk.addEventListener("focusout", (e) => { const t = e.relatedTarget as Element | null; if (t && !menu.contains(t) && !t.closest(".cicon")) close(); });
+  into.addEventListener("focusout", (e) => { const t = e.relatedTarget as Element | null; if (t && !menu.contains(t) && t !== icon) close(); });
 
   draw();
-  return { draw, toggle: (icon: HTMLButtonElement) => (menu.hidden || anchor !== icon ? open(icon) : close()) };
+  return { draw, open, toggle: () => (menu.hidden ? open() : close()) };
 }

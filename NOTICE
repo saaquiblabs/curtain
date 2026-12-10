@@ -43,8 +43,8 @@ Copyright (c) 2026 Rohan Bharadwaj) and its drag after Kokonut UI's Pull Cord
 (https://github.com/kokonut-labs/kokonutui, components/kokonutui/pull-cord.tsx, commit 7e4bd77,
 Copyright (c) 2025 kokonutUI). Both licences in full: site/public/lamp/LICENSE.txt.
 
-The Mac playground on Curtain's page (#69) has a menu bar on each screen written after macos-web's
-TopBar (https://github.com/PuruVJ/macos-web, src/components/TopBar/TopBar.svelte, commit 1420480,
+The Mac playground on Curtain's page (#69) has a menu bar and a Dock written after macos-web's
+TopBar and Dock (https://github.com/PuruVJ/macos-web, src/components/TopBar/TopBar.svelte, commit 1420480,
 Copyright (c) 2021 Puru Vijay, under the MIT License, the same text as MonitorControl's at the top of
 this file). Its icons are Material
 Symbols (https://github.com/google/material-design-icons): curtains, curtains_closed, laptop_mac,

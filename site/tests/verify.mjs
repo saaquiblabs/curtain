@@ -117,7 +117,8 @@ if (!(await access(chromePath).then(() => true, () => false))) {
     const look = () => page.evaluate(() => ({
       theme: document.documentElement.dataset.theme ?? null,
       bg: getComputedStyle(document.body).backgroundColor,
-      hero: document.querySelector("main picture img")?.currentSrc ?? "",
+      // The menu's pictures follow the look: their night source is on ("all") once night is chosen.
+      hero: document.querySelector('main source[data-scheme="dark"]')?.getAttribute("media") === "all" ? "-dark" : "-light",
       night: document.querySelector("[data-lamp]")?.getAttribute("aria-checked"),
       live: document.querySelector("[data-lamp]")?.hasAttribute("data-live"),
     }));
@@ -210,7 +211,7 @@ if (!(await access(chromePath).then(() => true, () => false))) {
     await dark.addInitScript(() => localStorage.setItem("curtain-theme", "light"));
     const p2 = await dark.newPage();
     await p2.goto(base + "/");
-    const d = await p2.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, hero: document.querySelector("main picture img")?.currentSrc ?? "" }));
+    const d = await p2.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, hero: document.querySelector('main source[data-scheme="dark"]')?.getAttribute("media") === "all" ? "-dark" : "-light" }));
     if (d.bg !== "rgb(250, 250, 247)" || !d.hero.includes("-light")) fail(`day chosen on a dark Mac: got ${JSON.stringify(d)}`);
     await dark.close();
     if (errors.length) fail(`page errors: ${errors.join("; ")}`);

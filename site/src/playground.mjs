@@ -14,7 +14,7 @@ export const MIN = 0.05;
 /** Left to right as they sit on the desk; you're working on the MacBook. @type {readonly Screen[]} */
 export const DESK = Object.freeze([
   { id: "studio", name: "Studio monitor", builtin: false, brightness: 0.6, state: "on" },
-  { id: "mac", name: "MacBook", builtin: true, brightness: 0.72, state: "on" },
+  { id: "mac", name: "MacBook", builtin: true, brightness: 0.9, state: "on" },
   { id: "lenovo", name: "L27h-4A", builtin: false, brightness: 0.45, state: "on" },
 ]);
 export const YOU = "mac";
@@ -110,4 +110,19 @@ export function offLine(desk, id) {
 /** The desk map, read aloud: "L27h-4A on, MacBook off". */
 export function mapLabel(desk) {
   return desk.map((s) => `${s.name} ${s.state === "gone" ? "disconnected" : s.state}`).join(", ");
+}
+
+/** The Turn back on banner's line (Wording.bannerLine): "L27h-4A is off", or "2 screens are off". */
+export function bannerLine(names) {
+  return names.length === 1 ? `${names[0]} is off` : `${names.length} screens are off`;
+}
+
+/** The names of the screens that are turned off (not disconnected), left to right. */
+export function offNames(desk) {
+  return desk.filter((s) => s.state === "off").map((s) => s.name);
+}
+
+/** The banner's Turn back on: those screens, if they're still turned off. */
+export function turnOn(desk, ids) {
+  return desk.map((s) => (ids.includes(s.id) && s.state === "off" ? { ...s, state: "on" } : s));
 }
