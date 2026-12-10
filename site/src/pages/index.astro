@@ -153,20 +153,21 @@ const details = [
       <header class="sec-h light">
         <p class="kick">⌃⌥C</p>
         <h2>Every screen but yours. <em>One key.</em></h2>
-        <p class="lead">Press <span class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></span> anywhere on your Mac and every screen except the one you’re working on goes dark. Press it again and they all come back. Try it here, on your keyboard or below.</p>
+        <p class="lead">Press <span class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></span> anywhere on your Mac and every screen except the one you’re working on goes dark. Press it again and they all come back. Try it below: press <span class="keys"><kbd>C</kbd></span>, or the button.</p>
       </header>
       <div class="desk" data-off="false">
-        <div class="screens">
+        <div class="screens" title="Turn other screens off or on">
           <div class="mon side"><div class="scr"><span class="dl"></span><span class="dr"></span></div><div class="neck"></div><div class="foot"></div><p>Studio monitor</p></div>
           <div class="mac"><div class="scr you"><span class="here">You’re here</span><span class="dl"></span><span class="dr"></span></div><div class="deck"></div><p>MacBook</p></div>
           <div class="mon side"><div class="scr"><span class="dl"></span><span class="dr"></span></div><div class="neck"></div><div class="foot"></div><p>L27h-4A</p></div>
         </div>
         <div class="desk-ctl">
           <button type="button" class="try" aria-pressed="false" data-umami-event="try-shortcut">
-            <span class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></span>
+            <span class="keys"><kbd>C</kbd></span>
             <span class="lbl">Turn other screens off</span>
           </button>
           <p class="said" aria-live="polite"></p>
+          <p class="real">Curtain’s installed? Then <span class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></span> just turned your other screens off. That was the real one. Here, press <span class="keys"><kbd>C</kbd></span>.</p>
         </div>
       </div>
     </div>
@@ -275,20 +276,31 @@ make run      # builds it and opens it</code></pre>
     const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && show(+e.target.dataset.i)), { rootMargin: '-45% 0px -45% 0px' });
     steps.forEach((s) => io.observe(s)); show(0);
   })();
+</script>
 
-  // ⌃⌥C on the page: the drapes close over every screen but yours, and open again.
-  (() => {
-    const desk = document.querySelector('.desk'), btn = desk.querySelector('.try'), lbl = btn.querySelector('.lbl'), said = desk.querySelector('.said');
-    const set = (off) => {
-      desk.dataset.off = off; btn.setAttribute('aria-pressed', off);
-      lbl.textContent = off ? 'Turn them back on' : 'Turn other screens off';
-      said.textContent = off ? '2 screens are off. Their windows are still there.' : 'Every screen is on.';
-    };
-    btn.addEventListener('click', () => set(desk.dataset.off !== 'true'));
-    addEventListener('keydown', (e) => {
-      if (e.ctrlKey && e.altKey && !e.metaKey && e.code === 'KeyC') { e.preventDefault(); set(desk.dataset.off !== 'true'); desk.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-    });
-  })();
+<script>
+  // The try-it desk (#63): the drapes close over every screen but yours, and open again. ⌃⌥C plays
+  // it when Curtain isn't running; C (shown on the button), the button and the screens always do.
+  import { keyFor } from "../demo.mjs";
+  const desk = document.querySelector<HTMLElement>(".desk")!, sec = document.getElementById("keys")!;
+  const btn = desk.querySelector<HTMLButtonElement>(".try")!, lbl = btn.querySelector(".lbl")!, said = desk.querySelector(".said")!;
+  const set = (off: boolean) => {
+    desk.dataset.off = String(off); desk.dataset.tried = "true"; btn.setAttribute("aria-pressed", String(off));
+    lbl.textContent = off ? "Turn them back on" : "Turn other screens off";
+    said.textContent = off ? "2 screens are off. Their windows are still there." : "Every screen is on.";
+  };
+  const flip = () => set(desk.dataset.off !== "true");
+  let inView = false;
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; }).observe(desk);
+  btn.addEventListener("click", flip);
+  desk.querySelector(".screens")!.addEventListener("click", flip);
+  addEventListener("keydown", (e) => {
+    const k = keyFor(e, inView);
+    if (!k) return;
+    e.preventDefault(); flip();
+    // the whole section, below the sticky header (html's scroll-padding-top)
+    if (k === "shortcut") sec.scrollIntoView({ block: "start" });
+  });
 </script>
 
 <style is:global>
@@ -386,6 +398,25 @@ make run      # builds it and opens it</code></pre>
   .try:hover{background:#F0C9A6;transform:translateY(-1px)}
   .try .keys kbd{color:#24293A;background:rgb(255 255 255 / .55);border-color:rgb(36 41 58 / .2);box-shadow:0 1.5px 0 rgb(36 41 58 / .2)}
   .said{min-height:1.4em;font-size:14px;color:#A9AEC2}
+  .real{max-width:34rem;text-align:center;font-size:13.5px;line-height:1.6;color:#8A90A8}
+  .real .keys kbd{color:#E9EAF0;background:linear-gradient(180deg,#2E3448,#262B3C);border-color:rgb(255 255 255 / .14);box-shadow:0 1.5px 0 rgb(255 255 255 / .1)}
+  /* inviting a first try: a slow glow around the button, and the side screens answer the pointer */
+  .try{position:relative}
+  .try::after{content:"";position:absolute;inset:-4px;border-radius:inherit;border:2px solid #E8B98F;opacity:0;pointer-events:none}
+  .screens{cursor:pointer}
+  .screens .side .scr{transition:box-shadow .72s var(--drape),filter .72s var(--drape),transform .3s var(--ease)}
+  .screens:hover .side .scr{transform:translateY(-3px)}
+  .desk[data-off=false] .screens:hover .side .dl{transform:translateX(-90%)}
+  .desk[data-off=false] .screens:hover .side .dr{transform:translateX(90%)}
+  .desk[data-off=true] .screens:hover .side .dl{transform:translateX(-10%)}
+  .desk[data-off=true] .screens:hover .side .dr{transform:translateX(10%)}
+  @media (prefers-reduced-motion:no-preference){
+    .desk:not([data-tried]) .try::after{animation:beckon 2.4s var(--ease) 1s infinite}
+    .desk:not([data-tried]) .try{animation:glow 2.4s var(--ease) 1s infinite}
+  }
+  @keyframes beckon{0%{opacity:.7;transform:scale(1)}70%,100%{opacity:0;transform:scale(1.12,1.35)}}
+  @keyframes glow{0%,100%{box-shadow:0 10px 34px -8px rgb(232 185 143 / .7)}50%{box-shadow:0 10px 44px -4px rgb(232 185 143 / .95)}}
+  @media (hover:none) and (pointer:coarse){.try .keys,.real{display:none}.try{padding-left:20px}}
 
   /* why, and Turn off or Disconnect */
   .why-sec,.which-sec{margin-bottom:clamp(80px,10vw,140px)}
