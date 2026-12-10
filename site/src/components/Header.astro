@@ -3,7 +3,6 @@
 // pull switch below it for night or day (#41; src/lamp/header.ts, src/theme.mjs).
 // Ported from D-Tox's site/src/components/Header.astro; styles in src/styles/site.css.
 import { name, repo } from "../site";
-import HeaderLooks from "./HeaderLooks.astro";
 
 const here = Astro.url.pathname.replace(/\/$/, "") || "/";
 const sections = [
@@ -14,6 +13,7 @@ const sections = [
 ];
 ---
 
+<div class="hb-blur" aria-hidden="true"><i></i><i></i></div>
 <header class="hbar"><div class="wrap in">
   <a class="brand" href="/"><img src="/icon-64.webp" alt="" width="30" height="30" />{name}</a>
   <nav aria-label="Sections">{sections.map((s) => <a href={s.href} aria-current={s.href === here ? "page" : undefined}>{s.label}</a>)}</nav>
@@ -22,7 +22,6 @@ const sections = [
     <a class="btn sm" href="/#install" data-umami-event="install-header">Install</a>
   </div>
 </div></header>
-{import.meta.env.DEV && <HeaderLooks />}
 <!-- The pull switch (#41): a ceiling pull switch under the header's right end, in the page margin.
      Drawn here at rest; src/lamp/cord.mjs moves it once the visitor first moves, scrolls, taps or
      types (src/lamp/header.ts). It scrolls away with the page, up under the header. -->
@@ -59,5 +58,18 @@ const sections = [
   import "../lamp/header.ts";
 </script>
 <script is:inline>
+  // Light over the dark desk (#65, saaquiblabs's Header.astro): a [data-section=dark] inside the top
+  // 90 px of the screen sets data-dark on the header (desktop only shows it; site.css).
+  (() => {
+    const h = document.querySelector('.hbar'), darks = document.querySelectorAll('[data-section=dark]');
+    if (!h || !darks.length || !('IntersectionObserver' in window)) return;
+    const inside = new Set();
+    const watch = () => new IntersectionObserver((es) => {
+      for (const e of es) e.isIntersecting ? inside.add(e.target) : inside.delete(e.target);
+      h.toggleAttribute('data-dark', inside.size > 0);
+    }, { rootMargin: `0px 0px ${90 - innerHeight}px 0px` });
+    let io = watch(); darks.forEach((d) => io.observe(d));
+    addEventListener('resize', () => { io.disconnect(); inside.clear(); io = watch(); darks.forEach((d) => io.observe(d)); });
+  })();
   (() => { const h = document.querySelector('.hbar'); const f = () => h.classList.toggle('stuck', scrollY > 8); addEventListener('scroll', f, { passive: true }); f(); })();
 </script>

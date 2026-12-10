@@ -152,6 +152,33 @@ main{display:block;overflow-x:clip}
 .hbar nav{display:flex;gap:30px;font:500 14.5px/1 var(--sans);color:var(--t2)}
 .hbar nav a{text-decoration:none;transition:color .2s}.hbar nav a:hover,.hbar nav a[aria-current=page]{color:var(--text)}
 .hbar .right{display:flex;gap:10px;justify-content:end;align-items:center}
+/* Desktop (#65, owner's pick of four): saaquiblabs's open layout (Header.astro, after openship's
+   navbar.tsx, Apache-2.0, © Oblien): the icon, name and buttons loose on the page, only the links
+   in a glass pill, and a progressive blur under it (.hb-blur, 2 layers over 90 px), the page
+   blurring more the nearer it gets to the top. Over the dark ⌃⌥C desk ([data-section=dark]) it
+   turns light (data-dark, Header.astro). Phones keep the glass bar above: a loose logo over
+   scrolling content can't be read there. */
+.hb-blur{display:none;position:fixed;top:0;left:0;right:0;height:90px;z-index:49;pointer-events:none}
+.hb-blur i{position:absolute;inset:0}
+.hb-blur i:first-child{-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);-webkit-mask:linear-gradient(transparent 30%,#000 50%,#000 65%,transparent);mask:linear-gradient(transparent 30%,#000 50%,#000 65%,transparent)}
+.hb-blur i:last-child{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask:linear-gradient(#000 0%,#000 30%,transparent 55%);mask:linear-gradient(#000 0%,#000 30%,transparent 55%)}
+@media (min-width:1001px){
+  .hb-blur{display:block}
+  .hbar{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:transparent}
+  .hbar.stuck{border-color:transparent}
+  .hbar .in{height:76px}
+  .hbar nav{gap:2px;padding:6px;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--glass-edge),0 2px 8px rgb(0 0 0 / .05);transition:background .3s,border-color .3s}
+  .hbar nav a{padding:8px 14px;border-radius:999px;transition:background .2s,color .3s}
+  .hbar nav a:hover,.hbar nav a[aria-current=page]{background:rgb(var(--acc-rgb) / .1)}
+  .hbar .brand{transition:color .3s}
+  .hbar[data-dark] .brand{color:#E9EAF0}
+  .hbar[data-dark] nav{background:rgb(255 255 255 / .08);border-color:transparent;box-shadow:none}
+  .hbar[data-dark] nav a{color:rgb(255 255 255 / .7)}
+  .hbar[data-dark] nav a:hover{color:#fff;background:rgb(255 255 255 / .08)}
+  .hbar[data-dark] .ghost{color:rgb(255 255 255 / .85);border-color:rgb(255 255 255 / .2);background:none}
+  .pull{top:76px}
+}
+@media (min-width:1001px) and (prefers-reduced-transparency:reduce){.hb-blur{display:none}.hbar nav{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
 
 /* the pull switch (#41): a ceiling pull switch hanging under the header's right end, in the page
    margin, its cord and acorn below; pull it for night or day. It scrolls with the page, up under the
