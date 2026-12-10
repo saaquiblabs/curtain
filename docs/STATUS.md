@@ -5,14 +5,22 @@ Curtain 0.5.1 is on GitHub (saaquiblabs/curtain, public, tags v0.1.0 → v0.5.1,
 owner's Mac (M2 MacBook Air, macOS 27.2, Lenovo L27h-4A over a USB-C/HDMI cable). Read
 `CHANGELOG.md` for what each version did and `README.md` for the features.
 
-## Handoff (2026-12-11): start here
+## Handoff (2026-12-11, later): start here
+- **#64 done (PR #74, owner signed off):** the home page tells the story in `site/src/story.md`,
+  eight beats agreed with the owner (problem → ⌃⌥C → menu → Turn off or Disconnect → it always
+  comes back → privacy → free, made with care → install), with the owner's "Why I built this"
+  note (their story, signed Saaquib Labs). Every `<section>` carries `data-beat`;
+  `site/tests/story.test.mjs` keeps page and story in step: change the story first. Desktop `/`
+  395.9 KB of 400. The owner deploys this one.
+- **Next:** `/implement #65` (thick frosted-glass header, ported from saaquiblabs), then #66
+  (one idea per screen, built on the beats), #69, #70; #67, #68 and #46 are medium.
+
+## Handoff (2026-12-11): #63
 - **#63 done (PR #72, owner signed off):** the try-it desk under ⌃⌥C. With Curtain running the
   page still follows ⌃⌥C (it sees ⌃⌥ without the C; `site/src/demo.mjs`), every time, landing
   the card centred under the header at its own height with nothing else in view; `C` plays it on
   the page; the button glows until the first try. Desktop `/` is 396.1 KB of the 400 KB budget:
   watch it in the launch-page tickets.
-- **Open:** launch-page tickets under #41 (#64–#70, mostly high), then #46.
-- **Next:** `/implement #64` (tell the story: the problem first, made with care, free for everyone).
 
 ## Handoff (2026-11-26, night): start here
 - **Live today:** Curtain's page has a day/night pull switch under the header's right end (#41,
