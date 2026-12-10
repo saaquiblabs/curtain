@@ -156,10 +156,12 @@ const details = [
         <p class="lead">Press <span class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></span> anywhere on your Mac and every screen except the one you’re working on goes dark. Press it again and they all come back. Try it below: press <span class="keys"><kbd>C</kbd></span>, or the button.</p>
       </header>
       <div class="desk" data-off="false">
-        <div class="screens" title="Turn other screens off or on">
-          <div class="mon side"><div class="scr"><span class="dl"></span><span class="dr"></span></div><div class="neck"></div><div class="foot"></div><p>Studio monitor</p></div>
-          <div class="mac"><div class="scr you"><span class="here">You’re here</span><span class="dl"></span><span class="dr"></span></div><div class="deck"></div><p>MacBook</p></div>
-          <div class="mon side"><div class="scr"><span class="dl"></span><span class="dr"></span></div><div class="neck"></div><div class="foot"></div><p>L27h-4A</p></div>
+        <div class="fit">
+          <div class="screens" title="Turn other screens off or on">
+            <div class="mon side"><div class="scr"><span class="dl"></span><span class="dr"></span></div><div class="neck"></div><div class="foot"></div><p>Studio monitor</p></div>
+            <div class="mac"><div class="scr you"><span class="here">You’re here</span><span class="dl"></span><span class="dr"></span></div><div class="deck"></div><p>MacBook</p></div>
+            <div class="mon side"><div class="scr"><span class="dl"></span><span class="dr"></span></div><div class="neck"></div><div class="foot"></div><p>L27h-4A</p></div>
+          </div>
         </div>
         <div class="desk-ctl">
           <button type="button" class="try" aria-pressed="false" data-umami-event="try-shortcut">
@@ -293,7 +295,7 @@ make run      # builds it and opens it</code></pre>
     if (announce) said.textContent = off ? "2 screens are off. Their windows are still there." : "Every screen is on.";
   };
   const flip = (announce = true) => set(desk.dataset.off !== "true", announce);
-  let inView = false, jumped = false;
+  let inView = false;
   new IntersectionObserver(([e]) => { inView = e.isIntersecting; }).observe(desk);
   btn.addEventListener("click", () => flip());
   desk.querySelector(".screens")!.addEventListener("click", () => flip());
@@ -304,14 +306,14 @@ make run      # builds it and opens it</code></pre>
     // the whole section, below the sticky header (html's scroll-padding-top)
     if (k === "shortcut") sec.scrollIntoView({ block: "start" });
   });
-  // Curtain took ⌃⌥C. Quietly (no live announcement), since VoiceOver's ⌃⌥ commands look the
-  // same; and it jumps to the desk once a visit at most, only when the desk isn't on screen.
+  // Curtain took ⌃⌥C: follow it every time, the section alone under the header (owner, #63).
+  // Quietly (no live announcement), since VoiceOver's ⌃⌥ commands look the same.
   const watch = chordWatcher();
   const taken = (e: KeyboardEvent) => {
     if (watch(e) !== "taken") return;
     flip(false);
     real.dataset.now = "true";
-    if (!inView && !jumped) { jumped = true; sec.scrollIntoView({ block: "start" }); }
+    sec.scrollIntoView({ block: "start" });
   };
   addEventListener("keydown", taken); addEventListener("keyup", taken);
 </script>
@@ -381,16 +383,21 @@ make run      # builds it and opens it</code></pre>
 
   /* ⌃⌥C: a twilight stage in both looks */
   .keys-sec{margin-block:clamp(80px,10vw,140px)}
-  .keys-in{position:relative}
+  /* One thing on screen when ⌃⌥C lands here: the section fills the window under the header, with the
+     same 20px of air below as above (html's scroll-padding-top is 88px), and the monitors take
+     whatever height the words leave them (.fit is a size container; 3.6 and 2.1 are their rows'
+     width to height). */
+  .keys-in{position:relative;display:flex;flex-direction:column;height:calc(100svh - 108px)}
   .keys-in::before{content:"";position:absolute;inset:0 calc(var(--gut) - 0px);z-index:-1;border-radius:clamp(24px,3vw,40px);
     background:radial-gradient(60% 70% at 85% 0%,rgb(232 185 143 / .16),transparent 70%),radial-gradient(50% 60% at 0% 100%,rgb(93 111 166 / .3),transparent 70%),#1C2030;
     box-shadow:inset 0 0 0 1px rgb(255 255 255 / .06),inset 0 1px 0 rgb(255 255 255 / .1)}
   .keys-in>*{padding-inline:clamp(24px,5vw,72px)}
-  .keys-in .sec-h{padding-top:clamp(48px,6vw,88px);margin-bottom:clamp(28px,4vw,48px)}
+  .keys-in .sec-h{padding-top:clamp(28px,7vh,88px);margin-bottom:clamp(16px,3vh,40px)}
   .sec-h.light{color:#E9EAF0}.sec-h.light .lead{color:#A9AEC2}.sec-h.light .kick,.sec-h.light em{color:#F0C9A6}
   .sec-h.light .keys kbd{color:#E9EAF0;background:linear-gradient(180deg,#2E3448,#262B3C);border-color:rgb(255 255 255 / .14);box-shadow:0 1.5px 0 rgb(255 255 255 / .1)}
-  .desk{padding-bottom:clamp(48px,6vw,80px)}
-  .screens{display:grid;grid-template-columns:1fr .78fr 1fr;align-items:end;gap:clamp(12px,3vw,40px);max-width:920px;margin-inline:auto}
+  .desk{flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:clamp(20px,5vh,72px)}
+  .fit{flex:1;min-height:90px;container-type:size;display:grid;place-items:center}
+  .screens{display:grid;grid-template-columns:1fr .78fr 1fr;align-items:end;gap:clamp(12px,3vw,40px);width:min(920px,100cqw,calc(100cqh * 3.6))}
   .screens p{margin-top:12px;text-align:center;font-size:13px;color:#A9AEC2}
   .scr{position:relative;overflow:hidden;aspect-ratio:16/10;border-radius:10px;border:clamp(4px,.6vw,7px) solid #0E1017;background:linear-gradient(160deg,#C9A48A 0%,#8A6F86 45%,#3A3D5A 100%);
     box-shadow:0 0 0 1px rgb(255 255 255 / .06),0 30px 60px -20px rgb(232 185 143 / .35);transition:box-shadow .72s var(--drape),filter .72s var(--drape)}
@@ -404,14 +411,14 @@ make run      # builds it and opens it</code></pre>
   .scr .dr{right:0;transform:translateX(101%);background:linear-gradient(270deg,rgb(0 0 0 / .05),rgb(0 0 0 / .25)),repeating-linear-gradient(90deg,#3C4463 0 5px,#2A3049 8px,#3C4463 11px)}
   .desk[data-off=true] .side .scr{box-shadow:0 0 0 1px rgb(255 255 255 / .06);filter:saturate(.8)}
   .desk[data-off=true] .side .dl,.desk[data-off=true] .side .dr{transform:none}
-  .here{position:absolute;left:50%;top:50%;translate:-50% -50%;padding:5px 10px;border-radius:999px;font:600 11.5px/1 var(--sans);color:#24293A;background:rgb(255 255 255 / .85);box-shadow:0 4px 14px rgb(0 0 0 / .2);white-space:nowrap}
-  .desk-ctl{display:grid;justify-items:center;gap:14px;margin-top:clamp(28px,4vw,44px)}
+  .here{position:absolute;left:50%;top:50%;translate:-50% -50%;padding:.45em .85em;border-radius:999px;font:600 clamp(8px,4.6cqh,11.5px)/1 var(--sans);color:#24293A;background:rgb(255 255 255 / .85);box-shadow:0 4px 14px rgb(0 0 0 / .2);white-space:nowrap}
+  .desk-ctl{display:grid;justify-items:center;gap:clamp(8px,1.6vh,14px);margin-top:clamp(16px,3vh,40px)}
   .try{display:inline-flex;align-items:center;gap:14px;padding:10px 20px 10px 12px;border-radius:999px;cursor:pointer;font:650 15px/1 var(--sans);color:#24293A;background:#E8B98F;border:0;
     box-shadow:0 10px 34px -8px rgb(232 185 143 / .7);transition:transform .2s var(--ease),background .2s}
   .try:hover{background:#F0C9A6;transform:translateY(-1px)}
   .try .keys kbd{color:#24293A;background:rgb(255 255 255 / .55);border-color:rgb(36 41 58 / .2);box-shadow:0 1.5px 0 rgb(36 41 58 / .2)}
   .said{min-height:1.4em;font-size:14px;color:#A9AEC2}
-  .real{max-width:34rem;text-align:center;font-size:13.5px;line-height:1.6;color:#8A90A8}
+  .real{max-width:44rem;text-align:center;font-size:13.5px;line-height:1.6;color:#8A90A8}
   .real{transition:color .4s}.real[data-now=true]{color:#E9EAF0}
   .real .keys kbd{color:#E9EAF0;background:linear-gradient(180deg,#2E3448,#262B3C);border-color:rgb(255 255 255 / .14);box-shadow:0 1.5px 0 rgb(255 255 255 / .1)}
   /* inviting a first try: a slow glow around the button, and the side screens answer the pointer */
@@ -430,6 +437,15 @@ make run      # builds it and opens it</code></pre>
   }
   @keyframes beckon{0%{opacity:.7;transform:scale(1)}70%,100%{opacity:0;transform:scale(1.12,1.35)}}
   @keyframes glow{0%,100%{box-shadow:0 10px 34px -8px rgb(232 185 143 / .7)}50%{box-shadow:0 10px 44px -4px rgb(232 185 143 / .95)}}
+  /* short windows: smaller words, so the monitors keep their size */
+  @media (max-height:820px){
+    .keys-in .sec-h{gap:10px}
+    .keys-in .sec-h h2{font-size:min(clamp(34px,4.2vw,56px),clamp(30px,6.2vh,52px))}
+    .keys-in .sec-h .lead{font-size:16px;line-height:1.55}
+    .said{font-size:13px}.real{font-size:12.5px}
+  }
+  /* too short to hold it all (an iPhone SE): the section keeps its own height */
+  @media (max-height:600px){.keys-in{height:auto;min-height:0}.fit{container-type:normal}.screens,.screens[class]{width:100%}}
   @media (hover:none) and (pointer:coarse){.try .keys,.real{display:none}.try{padding-left:20px}}
 
   /* why, and Turn off or Disconnect */
@@ -491,7 +507,7 @@ make run      # builds it and opens it</code></pre>
     .details{grid-template-columns:1fr}
     .way dl>div{grid-template-columns:minmax(0,1fr);gap:4px}
     .hero-banner{left:-6%;width:92%}
-    .screens{grid-template-columns:1fr 1fr}.screens .side:first-child{display:none}
+    .screens{grid-template-columns:1fr 1fr;width:min(100cqw,calc(100cqh * 2.1))}.screens .side:first-child{display:none}
     .try{padding:10px 16px 10px 10px;font-size:14px;gap:10px}
     .keys-in::before{inset:0}
   }
