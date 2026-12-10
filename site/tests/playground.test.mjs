@@ -109,9 +109,20 @@ test("every line the playground shows is one the app's Wording.swift writes", ()
     .map((s) => new RegExp("^" + s.split(/\\\([^)]*\)/).map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".+") + "$"));
   const lone = P.act(P.act(P.DESK, "studio", "turnOff"), "mac", "turnOff");
   const shown = [
+    P.bannerLine(["L27h-4A"]), P.bannerLine(["a", "b"]),
     ...["turnOff", "disconnect", "turnOn", "reconnect"].flatMap((k) => [P.line(P.DESK, "lenovo", k), P.line(lone, "lenovo", k)]),
     P.brightnessLine("L27h-4A", 0.5), P.QUIT_LINE,
     P.offLine(P.act(P.DESK, "lenovo", "turnOff"), "lenovo"), P.offLine(P.act(P.DESK, "lenovo", "disconnect"), "lenovo"),
   ];
   for (const s of shown) assert.ok(literals.some((re) => re.test(s)), `not in Wording.swift: ${s}`);
+});
+
+test("the Turn back on banner names what's off, and its button brings those screens back", () => {
+  assert.equal(P.bannerLine(["L27h-4A"]), "L27h-4A is off");
+  assert.equal(P.bannerLine(["Studio monitor", "L27h-4A"]), "2 screens are off");
+  const d = P.toggleAll(P.DESK, "mac");
+  assert.deepEqual(P.offNames(d), ["Studio monitor", "L27h-4A"]);
+  const back = P.turnOn(d, ["studio"]);
+  assert.deepEqual(states(back), { studio: "on", mac: "on", lenovo: "off" }, "only the screens it names");
+  assert.deepEqual(states(P.turnOn(P.act(P.DESK, "lenovo", "disconnect"), ["lenovo"])), states(P.act(P.DESK, "lenovo", "disconnect")), "only turned-off screens");
 });

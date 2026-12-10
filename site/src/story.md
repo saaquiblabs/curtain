@@ -20,7 +20,13 @@ their words, tidied, signed Saaquib Labs). Change the copy here first, then the 
   call it's the bright thing at the edge of your eye. Turned all the way down, it still glows.
   Close the lid and you lose the trackpad, the mic and Touch ID; pull the cable and every window
   moves.
-- **Visual:** the desk at night: a MacBook in use, a monitor beside it glowing.
+- **Visual:** the page is your MacBook (#69, owner's pick, 2026-12-11): a Mac desktop with a menu bar
+  (Curtain · File · Edit · View · Window · Help; Curtain's icon and the clock), the two monitors
+  peeking in at its edges, still glowing, a Terminal window with the brew line, desktop icons and a
+  Dock. Curtain's icon opens the real menu, rebuilt in HTML; turning the MacBook off closes the
+  curtain over the whole desktop, with the Turn back on banner.
+- **Notification:** **Curtain is running.** This Mac is a live demo. Click the curtain in the menu
+  bar, or press ⌃⌥C. (Button: Open menu.)
 - **Action:** Install (to the install beat).
 - **Strip (#65):** under the label "Made with care" (owner, 2026-12-11), at the foot
   of the first screen, a slow line of promises with solid marks, all words agreed
@@ -34,9 +40,7 @@ their words, tidied, signed Saaquib Labs). Change the copy here first, then the 
 - **Line:** Press ⌃⌥C anywhere on your Mac and every screen except the one you're working on
   goes dark in half a second. Press it again and they all come back, with every window where
   you left it.
-- **Visual:** the try-it desk (#63), grown into a Mac playground (#69): each screen has a menu bar
-  with Curtain's icon, which opens the real menu (rebuilt in HTML) to turn each screen off or on,
-  disconnect a monitor or set its brightness. The Try button, C and ⌃⌥C work there too.
+- **Visual:** the try-it desk (#63): the same three screens as the first screen's Mac (#69).
 - **Action:** Try it (C, or the button).
 
 ## 3. menu: see your desk

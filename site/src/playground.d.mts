@@ -19,3 +19,6 @@ export function line(desk: Desk, id: string, kind: Kind): string;
 export function brightnessLine(name: string, value: number): string;
 export function offLine(desk: Desk, id: string): string;
 export function mapLabel(desk: Desk): string;
+export function bannerLine(names: string[]): string;
+export function offNames(desk: Desk): string[];
+export function turnOn(desk: Desk, ids: string[]): Desk;

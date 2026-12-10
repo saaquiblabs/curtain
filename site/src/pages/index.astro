@@ -71,11 +71,6 @@ const care = [
 ---
 
 <Base {...pages["/"]}>
-  <!-- The hero's menu is the largest thing on a phone's first screen: fetch it with the font, not after the page's HTML. -->
-  <!-- Desktop asks for the full 744 px copy (#65), not the 640: See it's first step shows the same
-       picture at full size, so the page downloads it once (21 KB less); a 2× screen picks it anyway. -->
-  <link slot="head" rel="preload" as="image" imagesrcset="/menu/off-light-640.webp 640w, /menu/off-light.webp 744w" imagesizes="(max-width: 1000px) min(86vw, 380px), 744px" media="(prefers-color-scheme: light)" data-scheme="light" fetchpriority="high" />
-  <link slot="head" rel="preload" as="image" imagesrcset="/menu/off-dark-640.webp 640w, /menu/off-dark.webp 744w" imagesizes="(max-width: 1000px) min(86vw, 380px), 744px" media="(prefers-color-scheme: dark)" data-scheme="dark" fetchpriority="high" />
   <!-- The opening: the page's own curtain, drawn back on every load and reload (hard or not).
        Skipped going Back, coming from another page of this site, and with Reduce Motion. -->
   <script is:inline>
@@ -88,21 +83,53 @@ const care = [
   </script>
   <div class="stage-drapes" aria-hidden="true"><span class="sd l"></span><span class="sd r"></span><span class="sd-name">Curtain</span></div>
 
-  <section class="hero wrap screen" data-beat="problem">
-    <div class="hero-copy">
-      <p class="kick">For every screen on your Mac</p>
-      <h1>You’re working on one screen.<br /><em>The other one is still glowing.</em></h1>
-      <p class="lead">At night it lights up the room. In a meeting it shows your inbox to everyone. On a call it’s the bright thing at the edge of your eye. Turned all the way down, it still glows. Close the lid and you lose the trackpad, the mic and Touch ID; pull the cable and every window moves.</p>
-      <div class="cta">
-        <Brew data-action />
+  <!-- The first screen is your MacBook (#69, owner's pick: a live-demo desktop;
+       built on macos-web's TopBar and Dock, MIT, © Puru Vijay; no Apple logo or wallpaper). Its menu
+       bar has Curtain's icon, which opens Curtain's menu (src/playmenu.ts); the two monitors peek in
+       at its edges. Turn off the MacBook and the curtain closes over this whole desktop, with the
+       app's Turn back on banner. Icons: Material Symbols (Apache-2.0, © Google), for the app's SF
+       Symbols, which can't be used here. -->
+  <section class="hero screen" data-beat="problem">
+    <svg class="pm-sprite" aria-hidden="true"><defs>
+      <symbol id="pi-open" viewBox="0 -960 960 960"><path d="M160-200v-560q0-33 23.5-56.5T240-840h480q33 0 56.5 23.5T800-760v560h40q17 0 28.5 11.5T880-160q0 17-11.5 28.5T840-120H120q-17 0-28.5-11.5T80-160q0-17 11.5-28.5T120-200h40Zm169-280q68 45 105 123t44 157h4q7-79 44-157t105-123q-68-45-105-123t-44-157h-4q-7 79-44 157T329-480Z"/></symbol>
+      <symbol id="pi-closed" viewBox="0 -960 960 960"><path d="M160-200v-560q0-33 23.5-56.5T240-840h480q33 0 56.5 23.5T800-760v560h40q17 0 28.5 11.5T880-160q0 17-11.5 28.5T840-120H120q-17 0-28.5-11.5T80-160q0-17 11.5-28.5T120-200h40Zm280 0h80v-560h-80v560Z"/></symbol>
+      <symbol id="pi-power" viewBox="0 -960 960 960"><path d="M440-480v-320q0-17 11.5-28.5T480-840q17 0 28.5 11.5T520-800v320q0 17-11.5 28.5T480-440q-17 0-28.5-11.5T440-480Zm40 360q-74 0-139.5-28.5T226-226q-49-49-77.5-114.5T120-480q0-69 25.5-132.5T217-726q11-12 28-12t29 12q11 11 10 27.5T272-669q-34 38-53 86.5T200-480q0 116 82 198t198 82q117 0 198.5-82T760-480q0-54-19-103.5T687-671q-11-12-11.5-28t10.5-27q12-12 29-12t28 12q47 50 72 113.5T840-480q0 74-28.5 139.5t-77 114.5q-48.5 49-114 77.5T480-120Z"/></symbol>
+    </defs></svg>
+    <div class="mac-desk" data-screen="mac" data-state="on" style="--b:.9">
+      <svg class="waves" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true"><g>
+        <path d="M-20 560C260 420 520 700 820 560S1240 360 1460 430" /><path d="M-20 640C300 500 560 760 860 620S1260 440 1460 500" />
+        <path d="M-20 720C320 600 600 830 900 700S1280 520 1460 590" /><path d="M-20 800C340 700 640 900 940 780S1300 620 1460 690" />
+      </g></svg>
+      <Glow />
+      <div class="mbar">
+        <span class="mb-app"><svg aria-hidden="true"><use href="#pi-open" /></svg><b>Curtain</b></span>
+        <span class="mb-menus" aria-hidden="true"><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span></span>
+        <span class="mb-right"><button type="button" class="cicon" aria-label={iconLabel(DESK)} aria-expanded="false"><svg aria-hidden="true"><use href="#pi-open" /></svg></button><span class="clock"><span class="clock-d"></span> <span class="clock-t"></span></span></span>
       </div>
+      {DESK.filter((s) => !s.builtin).map((s, i) => (
+        <button type="button" class={`peek ${i ? "r" : "l"}`} data-screen={s.id} data-state="on" style={`--b:${s.brightness}`} aria-label={`Turn off ${s.name}`}><i class="gl"><i class="dl"></i><i class="dr"></i></i><span>{s.name}</span></button>
+      ))}
+      <div class="hero-copy">
+        <p class="kick">For every screen on your Mac</p>
+        <h1>You’re working on one screen.<br /><em>The other one is still glowing.</em></h1>
+        <p class="lead">At night it lights up the room. In a meeting it shows your inbox to everyone. On a call it’s the bright thing at the edge of your eye. Turned all the way down, it still glows. Close the lid and you lose the trackpad, the mic and Touch ID; pull the cable and every window moves.</p>
+        <div class="term"><p class="t-bar" aria-hidden="true"><i></i><i></i><i></i><span>Terminal</span></p><Brew data-action /></div>
+      </div>
+      <aside class="notif" aria-label="Notification"><img src="/icon-64.webp" alt="" width="32" height="32" /><p><b>Curtain is running</b>This Mac is a live demo. Click the curtain in the menu bar, or press <span class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></span>.</p><button type="button" class="nt-open">Open menu</button></aside>
+      <ul class="dicons">
+        <li><a href="/#install"><i class="ic-dl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-5-5m5 5 5-5M5 20h14" /></svg></i>Install Curtain</a></li>
+        <li><a href={repo}><i class="ic-gh"><svg aria-hidden="true"><use href="#p-github-logo" /></svg></i>GitHub</a></li>
+      </ul>
+      <nav class="dock" aria-label="Dock">
+        <button type="button" class="dk-curtain"><img src="/icon-64.webp" alt="" width="64" height="64" /><span>Curtain</span></button>
+        <a href="/#install"><i class="ic-dl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-5-5m5 5 5-5M5 20h14" /></svg></i><span>Install</span></a>
+        <a href={repo}><i class="ic-gh"><svg aria-hidden="true"><use href="#p-github-logo" /></svg></i><span>GitHub</span></a>
+        <a href="/privacy"><i class="ic-pv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.4 3.4 8 8 9 4.6-1 8-4.6 8-9V6l-8-3Z" /></svg></i><span>Privacy</span></a>
+        <a href="/changelog"><i class="ic-new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9" /></svg></i><span>What’s new</span></a>
+      </nav>
+      <i class="dl" aria-hidden="true"></i><i class="dr" aria-hidden="true"></i>
+      <div class="tbo" hidden><svg aria-hidden="true"><use href="#pi-closed" /></svg><b></b><button type="button" class="tbo-on"><svg aria-hidden="true"><use href="#pi-power" /></svg>Turn back on</button><span class="keys" aria-hidden="true"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></span><button type="button" class="tbo-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg></button></div>
     </div>
-    <div class="hero-art" aria-hidden="false">
-      <div class="halo" aria-hidden="true"></div>
-      <Menu name="off" class="hero-menu" eager small sizes="(max-width: 1000px) min(86vw, 380px), 744px" alt="Curtain's menu with the L27h-4A turned off: drapes closed over its screen on the desk map and across its row, with a Turn on button and the line “Off. Its windows are still there, hidden.”" />
-      <Menu name="banner" class="hero-banner" width={343} height={44} eager alt="The Turn back on banner: “L27h-4A is off”, a Turn back on button and ⌃⌥C." />
-    </div>
-    <Glow />
     <!-- The promises (#65): saaquiblabs's logo ticker (from openship's hero), carrying words from
          src/story.md instead of logos. Two identical sets; the track slides one set's width and loops. -->
     <div class="promises">
@@ -131,23 +158,14 @@ const care = [
       <header class="sec-h light">
         <p class="kick">⌃⌥C</p>
         <h2>Every screen but yours goes dark. <em>One key.</em></h2>
-        <p class="lead">Press <span class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></span> anywhere on your Mac and every screen except the one you’re working on goes dark in half a second. Press it again and they all come back, with every window where you left it. Try it below: press <span class="keys"><kbd>C</kbd></span>, or the button. Or click the curtain in any menu bar there and use Curtain’s menu.</p>
+        <p class="lead">Press <span class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></span> anywhere on your Mac and every screen except the one you’re working on goes dark in half a second. Press it again and they all come back, with every window where you left it. Try it below: press <span class="keys"><kbd>C</kbd></span>, or the button.</p>
       </header>
       <div class="desk" data-off="false">
         <div class="fit">
-          <!-- The playground (#69): each screen has a menu bar (after macos-web's TopBar, MIT, © Puru
-               Vijay) with Curtain's icon, which opens the menu; each has a window of its own. Its icon: Material
-               Symbols' curtains and curtains_closed (Apache-2.0, © Google), as the app's SF Symbols can't be used here. -->
-          <svg class="pm-sprite" aria-hidden="true"><defs>
-            <symbol id="pi-open" viewBox="0 -960 960 960"><path d="M160-200v-560q0-33 23.5-56.5T240-840h480q33 0 56.5 23.5T800-760v560h40q17 0 28.5 11.5T880-160q0 17-11.5 28.5T840-120H120q-17 0-28.5-11.5T80-160q0-17 11.5-28.5T120-200h40Zm169-280q68 45 105 123t44 157h4q7-79 44-157t105-123q-68-45-105-123t-44-157h-4q-7 79-44 157T329-480Z"/></symbol>
-            <symbol id="pi-closed" viewBox="0 -960 960 960"><path d="M160-200v-560q0-33 23.5-56.5T240-840h480q33 0 56.5 23.5T800-760v560h40q17 0 28.5 11.5T880-160q0 17-11.5 28.5T840-120H120q-17 0-28.5-11.5T80-160q0-17 11.5-28.5T120-200h40Zm280 0h80v-560h-80v560Z"/></symbol>
-          </defs></svg>
           <div class="screens">
             {DESK.map((s) => (
               <div class={s.builtin ? "mac" : "mon side"}>
-                <div class="scr" data-id={s.id} data-state="on" style={`--b:${s.brightness}`}>
-                  <div class="bar"><button type="button" class="cicon" aria-label={iconLabel(DESK)} aria-expanded="false" aria-controls="pg-menu"><svg aria-hidden="true"><use href="#pi-open" /></svg></button><span class="clock">9:41</span></div>
-                  <div class="wins"><span class="win" data-home={s.id}><i></i><i></i><i></i></span></div>
+                <div class="scr" data-screen={s.id} data-state="on" style={`--b:${s.brightness}`}>
                   {s.builtin && <span class="here">You’re here</span>}
                   <span class="dim"></span><span class="dl"></span><span class="dr"></span>
                 </div>
@@ -327,43 +345,62 @@ make run      # builds it and opens it</code></pre>
 </script>
 
 <script>
-  // The try-it desk (#63): the drapes close over every screen but yours, and open again. ⌃⌥C plays
-  // it when Curtain isn't running. When it is, Curtain takes the C, but the page still sees ⌃⌥ come
-  // and go (chordWatcher): it brings the desk into view and closes its drapes with the real ones.
-  // C (shown on the button), the button and the screens always play it.
-  // The playground (#69): the same desk is a small Mac. Each screen's menu bar has Curtain's icon,
-  // which opens Curtain's menu (src/playmenu.ts, fetched the first time a visitor points at, focuses
-  // or taps one). The menu, ⌃⌥C, C and the Try button all go through src/playground.mjs, the app's
-  // own rules.
+  // One Mac, two views (#69): the first screen is the MacBook you're on, its two monitors peeking in
+  // at the edges; the try-it desk under ⌃⌥C (#63) shows the same three screens. Curtain's icon in
+  // the menu bar (and the Dock's, and the notification's button) opens Curtain's menu
+  // (src/playmenu.ts, fetched the first time a visitor points at, focuses or taps one). The menu,
+  // the peeks, the Try button, C and ⌃⌥C all go through src/playground.mjs, the app's own rules.
+  // ⌃⌥C plays it when Curtain isn't running. When it is, Curtain takes the C, but the page still sees
+  // ⌃⌥ come and go (chordWatcher): it plays along and, unless the desktop is on screen, brings the
+  // try-it desk into view.
   import { keyFor, chordWatcher } from "../demo.mjs";
   import * as P from "../playground.mjs";
   type Desk = P.Desk;
-  const desk = document.querySelector<HTMLElement>(".desk")!, sec = document.getElementById("keys")!;
-  const btn = desk.querySelector<HTMLButtonElement>(".try")!, lbl = btn.querySelector(".lbl")!, said = desk.querySelector(".said")!;
-  const real = desk.querySelector<HTMLElement>(".real")!, screens = desk.querySelector<HTMLElement>(".screens")!;
-  const icons = [...desk.querySelectorAll<HTMLButtonElement>(".cicon")];
   const $ = (root: ParentNode, sel: string) => root.querySelector<HTMLElement>(sel)!;
+  const mac = $(document, ".mac-desk"), desk = $(document, ".desk"), sec = document.getElementById("keys")!;
+  const btn = $(desk, ".try"), lbl = $(btn, ".lbl"), said = $(desk, ".said"), real = $(desk, ".real"), screens = $(desk, ".screens");
+  const icon = mac.querySelector<HTMLButtonElement>(".cicon")!, banner = $(mac, ".tbo");
   let state: Desk = P.DESK;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 
   const draw = () => {
-    const off = state.some((s) => s.state !== "on"), where = P.windows(state);
+    const off = state.some((s) => s.state !== "on");
     desk.dataset.off = String(off); btn.setAttribute("aria-pressed", String(off));
     lbl.textContent = off ? "Turn them back on" : "Turn other screens off";
-    for (const i of icons) { i.setAttribute("aria-label", P.iconLabel(state)); $(i, "use").setAttribute("href", off ? "#pi-closed" : "#pi-open"); }
-    for (const s of state) {
-      const scr = $(desk, `.scr[data-id=${s.id}]`), wins = $(scr, ".wins");
-      scr.dataset.state = s.state; scr.style.setProperty("--b", String(s.brightness));
-      // A disconnected monitor's window moves to a screen that's on, and comes home on Reconnect.
-      for (const h of where[s.id]) { const w = $(desk, `.win[data-home=${h}]`); if (w.parentElement !== wins) wins.append(w); }
+    icon.setAttribute("aria-label", P.iconLabel(state));
+    for (const u of mac.querySelectorAll(".mb-app use,.cicon use")) u.setAttribute("href", off ? "#pi-closed" : "#pi-open");
+    for (const s of state) for (const el of document.querySelectorAll<HTMLElement>(`[data-screen=${s.id}]`)) {
+      el.dataset.state = s.state; el.style.setProperty("--b", String(s.brightness));
+      if (el.matches(".peek")) el.setAttribute("aria-label", `${s.state === "on" ? "Turn off" : s.state === "off" ? "Turn on" : "Reconnect"} ${s.name}`);
     }
+    // The banner goes as soon as its screens are back on.
+    if (!banner.hidden && !state.some((s) => shown.includes(s.id) && s.state === "off")) hide();
     menu?.draw();
   };
+
+  // The Turn back on banner (Sources/TurnBackOn.swift): after Turn off, 6 s at the foot of the
+  // screen you're on, held while the pointer or focus is on it and 2 s after; Esc or × closes it.
+  let shown: string[] = [], timer = 0, held = false;
+  const arm = (ms: number) => { clearTimeout(timer); timer = window.setTimeout(() => held || hide(), ms); };
+  const hide = () => { banner.hidden = true; shown = []; clearTimeout(timer); };
+  const show = (ids: string[]) => {
+    shown = ids; $(banner, "b").textContent = P.bannerLine(state.filter((s) => ids.includes(s.id)).map((s) => s.name));
+    banner.hidden = false; arm(6000);
+  };
+  banner.addEventListener("pointerenter", () => (held = true));
+  banner.addEventListener("pointerleave", () => { held = false; arm(2000); });
+  banner.addEventListener("focusin", () => (held = true));
+  banner.addEventListener("focusout", () => { held = false; arm(2000); });
+  $(banner, ".tbo-on").addEventListener("click", () => tell(P.turnOn(state, shown), "Every screen you turned off is back on."));
+  $(banner, ".tbo-x").addEventListener("click", hide);
+
   // What the visitor did, said once, in the app's own words.
   const tell = (next: Desk, words: string) => {
+    const turnedOff = next.filter((s, i) => s.state === "off" && state[i].state === "on").map((s) => s.id);
     const blink = next.some((s, i) => (s.state === "gone") !== (state[i].state === "gone"));
     state = next; desk.dataset.tried = "true"; draw(); said.textContent = words;
-    if (blink && !reduce.matches) { screens.classList.remove("blink"); void screens.offsetWidth; screens.classList.add("blink"); }
+    if (turnedOff.length) show(turnedOff);
+    if (blink && !reduce.matches) for (const el of [screens, mac]) { el.classList.remove("blink"); void el.offsetWidth; el.classList.add("blink"); }
   };
   const flip = (announce = true) => {
     const next = P.toggleAll(state, P.YOU), off = next.filter((s) => s.state !== "on").length;
@@ -374,29 +411,49 @@ make run      # builds it and opens it</code></pre>
     for (const s of state) if (s.id === id || (follow && id === P.YOU)) state = P.setBrightness(state, s.id, v);
     draw();
   };
-  let menu: { draw(): void; toggle(i: HTMLButtonElement): void } | null = null, loading: Promise<void> | null = null;
-  const load = () => (loading ??= import("../playmenu").then((m) => { menu = m.mount({ desk, icons, get: () => state, tell, level }); }));
-  for (const i of icons) {
-    for (const ev of ["pointerenter", "focus", "touchstart"]) i.addEventListener(ev, load, { once: true, passive: true });
-    i.addEventListener("click", (e) => { e.stopPropagation(); load().then(() => menu!.toggle(i)); });
+
+  // A peek is a monitor you can click: off, back on, or reconnected, as its row would.
+  for (const p of mac.querySelectorAll<HTMLElement>(".peek")) p.addEventListener("click", () => {
+    const s = state.find((x) => x.id === p.dataset.screen)!, k = P.buttons(s).includes("turnOff") ? "turnOff" : P.buttons(s)[0];
+    const next = P.act(state, s.id, k);
+    if (next === state) { said.textContent = P.line(state, s.id, k); return; }
+    const t = next.find((x) => x.id === s.id)!;
+    tell(next, t.state === "on" ? `${t.name} is on.` : P.offLine(next, s.id));
+  });
+
+  let menu: { draw(): void; toggle(i: HTMLButtonElement): void; open(i: HTMLButtonElement): void } | null = null, loading: Promise<void> | null = null;
+  const load = () => (loading ??= import("../playmenu").then((m) => { menu = m.mount({ into: mac, icon, get: () => state, tell, level }); }));
+  const openers = [icon, $(mac, ".dk-curtain"), $(mac, ".nt-open")];
+  for (const o of openers) {
+    for (const ev of ["pointerenter", "focus", "touchstart"]) o.addEventListener(ev, load, { once: true, passive: true });
+    o.addEventListener("click", (e) => { e.stopPropagation(); mac.dataset.opened = ""; load().then(() => (o === icon ? menu!.toggle(icon) : menu!.open(icon))); });
   }
-  // The menu bars' clocks tell the visitor's time.
-  const clock = () => { const t = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); desk.querySelectorAll(".clock").forEach((c) => (c.textContent = t)); };
+  // The menu bar's clock tells the visitor's day and time, as macOS does.
+  const clock = () => {
+    const d = new Date();
+    $(mac, ".clock-d").textContent = d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }).replace(",", "");
+    $(mac, ".clock-t").textContent = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  };
+  draw(); clock();
+
   // The stage centred under the header when it's shorter than the window, else its top under the
   // header. Measured from the section, past its padding: the stage itself may be mid-rise (#66).
   const hbar = document.querySelector(".hbar")!, stage = sec.querySelector<HTMLElement>(".keys-in")!;
   const land = () => {
+    if (onDesktop) return; // the desktop shows it already
     const top = hbar.getBoundingClientRect().bottom, room = innerHeight - top;
     const at = sec.getBoundingClientRect().top + parseFloat(getComputedStyle(sec).paddingTop), h = stage.offsetHeight;
     const air = Math.max(20, (room - h) / 2);
     scrollTo({ top: scrollY + at - top - air }); // smooth unless reduced motion (html's scroll-behavior)
   };
-  let inView = false;
-  new IntersectionObserver(([e]) => { inView = e.isIntersecting; if (inView) clock(); }).observe(desk);
+  let inView = false, onDesktop = true;
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; }).observe(desk);
+  new IntersectionObserver(([e]) => { onDesktop = e.isIntersecting; if (onDesktop) clock(); }, { threshold: 0.4 }).observe(mac);
   btn.addEventListener("click", () => flip());
-  screens.addEventListener("click", (e) => { if (!(e.target as Element).closest(".bar")) flip(); });
+  screens.addEventListener("click", () => flip());
   addEventListener("keydown", (e) => {
-    const k = keyFor(e, inView);
+    if (e.key === "Escape" && !banner.hidden) hide();
+    const k = keyFor(e, inView || onDesktop);
     if (!k) return;
     e.preventDefault(); flip();
     if (k === "shortcut") land();
@@ -434,12 +491,6 @@ make run      # builds it and opens it</code></pre>
   .screen .sec-h{margin-bottom:clamp(28px,4vh,48px)}
   @media (max-width:640px){.screen{padding-block:clamp(44px,12vw,64px)}}
 
-  .hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(16px,3vh,32px) clamp(32px,5vw,80px);align-items:center;min-height:calc(100svh - 76px);padding-block:clamp(24px,5vh,56px) clamp(16px,3vh,32px)}
-  .hero-copy{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;justify-items:start}
-  .hero h1{font-size:clamp(46px,5.4vw,80px)}
-  .hero-copy .lead{max-width:34rem}
-  .cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:6px}
-  .hero{position:relative;isolation:isolate}
   /* The promise strip: saaquiblabs's ticker (Hero.astro .h-stack, after openship's hero): a centred
      band under a small label, solid marks in quiet ink, faded at both ends, 40 s a loop, paused on
      hover and off screen; still and wrapped under reduced motion. */
@@ -462,19 +513,116 @@ make run      # builds it and opens it</code></pre>
     .pr-set{flex:1 1 100%;flex-wrap:wrap;justify-content:center;gap:14px 36px;white-space:normal}
     .pr-set[aria-hidden]{display:none}
   }
-  .hero-art{position:relative;justify-self:center;width:min(100%,400px)}
   .halo{position:absolute;inset:-12% -22%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,var(--glow),transparent 100%)}
-  .hero-menu img{width:100%;border-radius:22px;box-shadow:var(--shadow-lg)}
-  .hero-banner{position:absolute;left:-20%;bottom:-5%;width:86%}
-  .hero-banner img{width:100%;border-radius:999px;box-shadow:var(--shadow-lg)}
-  @media (prefers-reduced-motion:no-preference){
-    .hero-menu{animation:float 8s ease-in-out infinite}
-    .hero-banner{animation:rise .6s var(--ease) 1.5s both}
-    .drawn .hero-banner{animation-delay:.6s}
-    @keyframes float{50%{transform:translateY(-8px)}}
-    @keyframes rise{from{opacity:0;transform:translateY(12px)}}
-  }
 
+
+  /* The first screen is your MacBook (#69, the owner's live-demo desktop). Our own
+     wallpaper (Linen & Dusk's waves, light-dark() so the lamp sets it too), a menu bar after
+     macos-web's TopBar (translucent, blurred, the clock at its right) and a Dock after its Dock
+     (icons that lift under the pointer), both MIT, © Puru Vijay. The monitors peek in at its edges.
+     Dimmed by the MacBook's brightness (gentler than Theme.screenDim, so the words stay readable);
+     Turn off draws the page's drapes across the whole desktop. */
+  .hero.screen{position:relative;isolation:isolate;padding:0 0 clamp(28px,5vh,56px)}
+  .mac-desk{--mb:28px;position:relative;isolation:isolate;overflow:hidden;min-height:calc(100svh - 76px);display:grid;align-content:center;
+    padding:calc(var(--mb) + clamp(24px,4vh,56px)) clamp(80px,10vw,160px) clamp(100px,13vh,130px);
+    background:radial-gradient(70% 60% at 18% 22%,light-dark(rgb(255 255 255 / .75),rgb(93 111 166 / .42)),transparent 70%),radial-gradient(60% 55% at 85% 92%,light-dark(rgb(232 185 143 / .32),rgb(178 92 160 / .3)),transparent 70%),
+      linear-gradient(160deg,light-dark(#F1F3F9,#1B1E2E),light-dark(#CCD5EB,#11131E) 60%,light-dark(#AEBADB,#1E1C36))}
+  .waves{position:absolute;inset:0;width:100%;height:100%;z-index:-1;fill:none;stroke:light-dark(rgb(93 111 166 / .4),rgb(240 201 166 / .34));stroke-width:1.5;
+    filter:drop-shadow(0 0 6px light-dark(rgb(93 111 166 / .35),rgb(232 185 143 / .5)))}
+  .waves path{vector-effect:non-scaling-stroke}
+  .waves path:nth-child(2n){stroke-width:2.5;opacity:.6}
+  .mac-desk::after{content:"";position:absolute;inset:0;z-index:8;background:#000;opacity:calc((1 - var(--b,1)) * .55);pointer-events:none;transition:opacity .2s}
+  .mac-desk::before{content:"";position:absolute;inset:0;z-index:40;background:#000;opacity:0;pointer-events:none}
+  .mac-desk.blink::before{animation:blink .3s}
+  .mbar{position:absolute;inset:0 0 auto;z-index:10;height:var(--mb);display:flex;align-items:center;gap:20px;padding:0 10px 0 16px;font:600 13px/1 var(--sans);color:light-dark(#1D2130,#F2F3F7);cursor:default;
+    background:light-dark(rgb(255 255 255 / .42),rgb(12 14 22 / .38));-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6)}
+  .mb-app{display:inline-flex;align-items:center;gap:14px}.mb-app svg{width:15px;height:15px;fill:currentColor}
+  .mb-menus{display:flex;gap:20px;font-weight:450}
+  .clock-d{display:none}@media (min-width:1600px){.clock-d{display:inline}}
+  .mb-right{margin-left:auto;display:flex;align-items:center;gap:10px;font-weight:500;font-variant-numeric:tabular-nums;white-space:pre}
+  .cicon{position:relative;display:grid;place-items:center;height:24px;padding:0 8px;border:0;border-radius:5px;background:none;color:inherit;cursor:pointer}
+  .cicon svg{width:16px;height:16px;fill:currentColor}
+  .cicon::after{content:"";position:absolute;inset:-6px -3px;border-radius:8px}
+  .cicon:hover,.cicon[aria-expanded=true]{background:light-dark(rgb(0 0 0 / .1),rgb(255 255 255 / .2))}
+  @media (prefers-reduced-motion:no-preference){.mac-desk:not([data-opened]) .cicon::after{animation:beckon 2.4s var(--ease) 2s infinite;border:2px solid var(--acc)}}
+  .hero-copy{position:relative;z-index:2;display:grid;gap:clamp(14px,2.4vh,22px);justify-items:start;max-width:54rem}
+  .hero h1{font-size:min(clamp(42px,4.8vw,76px),7.4vh)}
+  .hero-copy .lead{max-width:40rem}
+  /* the header's pull cord steps aside while Curtain's menu is open under it */
+  .pull{transition:opacity .2s}
+  body:has(.mac-desk[data-menu]) .pull{opacity:0;pointer-events:none}
+  .term{width:min(100%,34rem);margin-top:6px;overflow:hidden;border-radius:14px;background:var(--term);box-shadow:0 0 0 .5px rgb(0 0 0 / .4),inset 0 0 0 1px rgb(255 255 255 / .08),0 30px 70px -24px rgb(0 0 0 / .55)}
+  .t-bar{display:flex;align-items:center;gap:7px;padding:9px 12px;font:600 12px/1 var(--sans);color:var(--term-dim);background:rgb(255 255 255 / .05)}
+  .t-bar i{width:11px;height:11px;border-radius:50%;background:#FF5F57}.t-bar i+i{background:#FEBC2E}.t-bar i+i+i{background:#28C840}
+  .t-bar span{flex:1;text-align:center;margin-right:50px}
+  .term .brew{display:flex;width:100%;border-radius:0;box-shadow:none;background:none;padding:12px 10px 12px 16px}
+  .notif{position:absolute;z-index:5;top:calc(var(--mb) + 72px);right:calc(clamp(18px,3.4vw,48px) + 14px);width:min(370px,calc(100% - 28px));display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;
+    font-size:13px;line-height:1.4;color:var(--text);background:light-dark(rgb(250 250 247 / .78),rgb(36 41 58 / .76));-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);
+    box-shadow:inset 0 0 0 1px light-dark(rgb(255 255 255 / .8),rgb(255 255 255 / .08)),0 12px 32px -10px rgb(0 0 0 / .35);transition:opacity .3s,translate .3s}
+  .notif img{width:32px;height:32px;align-self:start}
+  .notif b{display:block;font-weight:650}
+  .notif p{color:var(--t2)}.notif p b{color:var(--text)}
+  .notif .keys kbd{font-size:10px}
+  .nt-open{padding:7px 12px;border:0;border-radius:999px;font:600 12.5px/1 var(--sans);color:var(--text);background:light-dark(rgb(42 47 59 / .07),rgb(255 255 255 / .12));cursor:pointer;white-space:nowrap}
+  .nt-open:hover{background:light-dark(rgb(42 47 59 / .13),rgb(255 255 255 / .2))}
+  .mac-desk[data-opened] .notif{opacity:0;translate:16px 0;pointer-events:none;visibility:hidden;transition:opacity .3s,translate .3s,visibility 0s .3s}
+  .dicons{position:absolute;z-index:4;right:calc(clamp(18px,3.4vw,48px) + 14px);top:calc(var(--mb) + 210px);list-style:none;margin:0;padding:0;display:grid;gap:18px}
+  .dicons a{display:grid;justify-items:center;gap:6px;width:88px;font:600 12px/1.25 var(--sans);text-align:center;text-decoration:none;color:var(--text)}
+  .dicons i,.dock i{display:grid;place-items:center;width:56px;height:56px;border-radius:14px;color:#fff;box-shadow:inset 0 1px 0 rgb(255 255 255 / .25),0 6px 16px -6px rgb(0 0 0 / .4)}
+  .dicons svg,.dock svg{width:28px;height:28px}
+  .ic-dl{background:linear-gradient(180deg,#8191C8,#4E5F93)}.ic-gh{background:linear-gradient(180deg,#3A4050,#1F232D)}
+  .ic-pv{background:linear-gradient(180deg,#F0C9A6,#C48A57)}.ic-new{background:linear-gradient(180deg,#5F6A86,#2A2F3B)}
+  .ic-dl svg,.ic-pv svg,.ic-new svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ic-gh svg{fill:currentColor}
+  .dock{position:absolute;z-index:5;left:50%;bottom:10px;translate:-50% 0;display:flex;align-items:end;gap:10px;padding:8px;border-radius:22px;
+    background:light-dark(rgb(255 255 255 / .42),rgb(20 22 32 / .42));-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:inset 0 0 0 1px light-dark(rgb(255 255 255 / .6),rgb(255 255 255 / .1)),0 10px 30px -10px rgb(0 0 0 / .4)}
+  .dock>*{position:relative;display:block;padding:0;border:0;background:none;cursor:pointer;color:inherit;transition:translate .2s var(--ease),scale .2s var(--ease);transform-origin:bottom}
+  .dock img{width:56px;height:56px;border-radius:14px}
+  .dock>:hover,.dock>:focus-visible{translate:0 -6px;scale:1.14}
+  .dock span{position:absolute;left:50%;bottom:calc(100% + 12px);translate:-50% 0;padding:5px 10px;border-radius:8px;font:600 12px/1 var(--sans);white-space:nowrap;color:var(--text);background:light-dark(rgb(250 250 247 / .92),rgb(36 41 58 / .92));box-shadow:0 4px 12px rgb(0 0 0 / .2);opacity:0;pointer-events:none;transition:opacity .15s}
+  .dock>:hover span,.dock>:focus-visible span{opacity:1}
+  /* the monitors, peeking in at the edges: click one to turn it off or on */
+  .peek{position:absolute;z-index:10;top:24%;bottom:32%;width:clamp(18px,3.4vw,48px);padding:0;border:0;background:none;cursor:pointer}
+  .peek.l{left:0}.peek.r{right:0}
+  .peek .gl{position:absolute;inset:0;overflow:hidden;border:5px solid #0E1017;background:linear-gradient(160deg,#C9A48A,#8A6F86 45%,#3A3D5A);
+    box-shadow:0 0 0 1px rgb(255 255 255 / .06),0 0 60px 4px rgb(232 185 143 / calc(.5 * var(--b,1)));transition:box-shadow .72s var(--drape)}
+  .peek.l .gl{border-left:0;border-radius:0 10px 10px 0}.peek.r .gl{border-right:0;border-radius:10px 0 0 10px}
+  .peek .gl::after{content:"";position:absolute;inset:0;z-index:2;background:#07080C;opacity:calc((1 - var(--b,1)) * .82);transition:opacity .3s}
+  .peek span{position:absolute;top:50%;translate:0 -50%;writing-mode:vertical-rl;font:600 11px/1 var(--sans);letter-spacing:.04em;white-space:nowrap;color:var(--t2)}
+  .peek.l span{left:calc(100% + 8px)}.peek.r span{right:calc(100% + 8px);rotate:180deg}
+  .peek:not([data-state=on]) .gl{box-shadow:0 0 0 1px rgb(255 255 255 / .06)}
+  .peek[data-state=gone] .gl::after{opacity:1}
+  .peek[data-state=gone] span::after{content:" · disconnected"}
+  .peek:hover .gl{filter:brightness(1.12)}
+  .peek .dl,.peek .dr,.mac-desk>.dl,.mac-desk>.dr{position:absolute;top:0;bottom:0;z-index:3;width:51%;transition:transform .72s var(--drape);
+    background:linear-gradient(90deg,rgb(0 0 0 / .05),rgb(0 0 0 / .25)),repeating-linear-gradient(90deg,#3C4463 0 5px,#2A3049 8px,#3C4463 11px)}
+  .mac-desk>.dl,.mac-desk>.dr{z-index:9;background:linear-gradient(90deg,rgb(0 0 0 / .0),rgb(0 0 0 / .12)),repeating-linear-gradient(90deg,var(--drape-a) 0 14px,var(--drape-b) 22px,var(--drape-a) 30px)}
+  .peek .dl,.mac-desk>.dl{left:0;transform:translateX(-101%)}.peek .dr,.mac-desk>.dr{right:0;transform:translateX(101%)}
+  .mac-desk>.dl{box-shadow:12px 0 30px rgb(0 0 0 / .18)}.mac-desk>.dr{box-shadow:-12px 0 30px rgb(0 0 0 / .18)}
+  .peek[data-state=off] .dl,.peek[data-state=off] .dr,.mac-desk[data-state=off]>.dl,.mac-desk[data-state=off]>.dr{transform:none}
+  /* the Turn back on banner (Sources/Banner.swift): over the curtain, at the foot of the screen */
+  .tbo{position:absolute;z-index:30;left:50%;bottom:96px;translate:-50% 0;display:flex;align-items:center;gap:12px;padding:7px 8px 7px 16px;border-radius:999px;white-space:nowrap;
+    font:650 15px/1 var(--sans);color:var(--text);background:light-dark(rgb(250 250 247 / .9),rgb(36 41 58 / .9));-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
+    box-shadow:inset 0 0 0 1px light-dark(rgb(255 255 255 / .9),rgb(255 255 255 / .1)),0 16px 40px -12px rgb(0 0 0 / .5)}
+  .tbo[hidden]{display:none}
+  .tbo>svg{width:20px;height:20px;fill:var(--acc)}
+  .tbo-on{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border:0;border-radius:999px;font:inherit;font-size:14px;color:var(--acc-ink);background:var(--acc);cursor:pointer;box-shadow:0 2px 8px rgb(var(--acc-rgb) / .45)}
+  .tbo-on:hover{background:var(--acc-deep)}
+  .tbo-on svg{width:16px;height:16px;fill:currentColor}
+  .tbo .keys kbd{font-size:11px}
+  .tbo-x{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;color:var(--t2);background:light-dark(rgb(42 47 59 / .06),rgb(255 255 255 / .08));cursor:pointer}
+  .tbo-x svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  @media (prefers-reduced-motion:no-preference){.tbo:not([hidden]){animation:tbo-in .2s ease-out}}
+  @keyframes tbo-in{from{opacity:0;translate:-50% 8px}}
+  @media (max-width:1000px){
+    .mac-desk{min-height:calc(100svh - 68px);align-content:start;padding:calc(var(--mb) + 16px) clamp(28px,6vw,56px) 104px}
+    .mb-menus,.dicons{display:none}
+    .notif{position:relative;inset:auto;order:-1;width:auto;margin:0 34px 28px 0}
+    .mbar{padding-right:56px} /* the pull cord hangs at the right edge */
+    .peek{width:10px}.peek span{display:none}
+    .dock{gap:8px;padding:6px;border-radius:18px}.dock img,.dock i{width:44px;height:44px;border-radius:11px}.dock svg{width:22px;height:22px}
+    .tbo{bottom:84px;gap:8px;font-size:13.5px}.tbo .keys{display:none}
+  }
+  @media (max-width:420px){.notif{grid-template-columns:32px minmax(0,1fr)}.nt-open{grid-column:2;justify-self:start}.mb-right .clock{display:none}}
 
   .sec-h{display:grid;gap:16px;max-width:44rem;margin-bottom:clamp(40px,5vw,64px)}
 
@@ -530,24 +678,12 @@ make run      # builds it and opens it</code></pre>
   .scr .dr{right:0;transform:translateX(101%);background:linear-gradient(270deg,rgb(0 0 0 / .05),rgb(0 0 0 / .25)),repeating-linear-gradient(90deg,#3C4463 0 5px,#2A3049 8px,#3C4463 11px)}
   .scr:not([data-state=on]){box-shadow:0 0 0 1px rgb(255 255 255 / .06);filter:saturate(.8)}
   .scr[data-state=off] .dl,.scr[data-state=off] .dr{transform:none}
-  /* The playground (#69). A screen is a small Mac desktop: a menu bar with Curtain's icon and a
-     clock (macos-web's TopBar: a thin translucent bar, blurred, the clock at its right), a window,
-     dimmed by its brightness (Theme.screenDim: black, up to 82% at 0%), drapes when off, black
-     glass when disconnected, and every screen blinking once while macOS rearranges them. */
+  /* The desk shares the desktop's three screens (#69): each dimmed by its brightness
+     (Theme.screenDim: black, up to 82% at 0%), drapes when off, black glass when disconnected, and
+     every screen blinking once while macOS rearranges them. */
   .desk{position:relative}
   .pm-sprite{position:absolute;width:0;height:0}
   .scr{container-type:inline-size;box-shadow:0 0 0 1px rgb(255 255 255 / .06),0 30px 60px -20px rgb(232 185 143 / calc(.35 * var(--b,1)))}
-  .bar{position:absolute;inset:0 0 auto;z-index:2;display:flex;justify-content:flex-end;align-items:center;gap:2cqw;height:max(11px,7.5cqw);padding-inline:2cqw 3.5cqw;
-    background:rgb(16 18 28 / .3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:600 max(6px,3.8cqw)/1 var(--sans);cursor:default}
-  .cicon{position:relative;display:grid;place-items:center;height:100%;padding:0 1.6cqw;border:0;border-radius:3px;background:none;color:inherit;cursor:pointer}
-  .cicon svg{width:max(9px,5.6cqw);height:max(9px,5.6cqw);fill:currentColor}
-  .cicon::after{content:"";position:absolute;inset:-9px -7px}
-  .cicon[aria-expanded=true],.cicon:hover{background:rgb(255 255 255 / .28)}
-  .cicon:focus-visible{outline:2px solid #F0C9A6;outline-offset:1px}
-  .wins{position:absolute;inset:0}
-  .win{position:absolute;left:16%;top:24%;width:54%;height:50%;display:flex;gap:1.3cqw;padding:2.2cqw;border-radius:max(3px,2cqw);background:rgb(255 255 255 / .5);box-shadow:0 6px 16px rgb(0 0 0 / .25)}
-  .win+.win{left:30%;top:36%}
-  .win i{width:max(3px,2.2cqw);height:max(3px,2.2cqw);border-radius:50%;background:#FF5F57}.win i+i{background:#FEBC2E}.win i+i+i{background:#28C840}
   .here{z-index:2}
   .dim{position:absolute;inset:0;z-index:3;background:#000;opacity:calc((1 - var(--b,1)) * .82);pointer-events:none;transition:opacity .2s}
   .scr .dl,.scr .dr{z-index:4}
@@ -557,8 +693,6 @@ make run      # builds it and opens it</code></pre>
   .scr[data-state=gone]~p::after{content:" · disconnected";color:#8A90A8}
   .screens.blink .scr::before{animation:blink .3s}
   @keyframes blink{50%{opacity:1}}
-  @media (prefers-reduced-motion:no-preference){.win{animation:win-in .4s var(--ease)}}
-  @keyframes win-in{from{opacity:0;scale:.9}}
   /* the open menu sits over the sections below */
   .keys-sec:has(.pmenu:not([hidden])){position:relative;z-index:5}
   .here{position:absolute;left:50%;top:50%;translate:-50% -50%;padding:.45em .85em;border-radius:999px;font:600 clamp(8px,4.6cqh,11.5px)/1 var(--sans);color:#24293A;background:rgb(255 255 255 / .85);box-shadow:0 4px 14px rgb(0 0 0 / .2);white-space:nowrap}
@@ -653,29 +787,22 @@ make run      # builds it and opens it</code></pre>
        at every size, which read as flicker (owner), so planes only rise.
      - Headlines slide up into place; the cards in a plane follow one by one, timed by the plane
        (as there), so all have arrived once it's in view.
-     - The first screen moves in layers as it scrolls away: the menu and its banner come forward,
-       the banner the most. The glow behind stays put. */
+     The first screen, the Mac desktop (#69), stays still: it's a screen. */
   @media (prefers-reduced-motion:no-preference) and (min-width:769px){
     @supports (animation-timeline:view()){
-      .plane,.screen .sec-h,.pv-h,.plane>*,.hero-menu img,.hero-banner img{animation-timing-function:linear;animation-fill-mode:both}
+      .plane,.screen .sec-h,.pv-h,.plane>*{animation-timing-function:linear;animation-fill-mode:both}
       .plane{view-timeline:--plane;animation-name:plane-in;animation-timeline:view();animation-range:cover 0% cover 35vh}
       .screen .sec-h,.pv-h{animation-name:head-in;animation-timeline:view();animation-range:cover 8vh cover 40vh}
       .plane>*{animation-name:card-in;animation-timeline:--plane;animation-range:cover calc(5vh + var(--i,0) * 3vh) cover calc(30vh + var(--i,0) * 3vh)}
       .plane>:nth-child(2){--i:1}.plane>:nth-child(3){--i:2}.plane>:nth-child(4){--i:3}.plane>:nth-child(5){--i:4}
       .keys-in>*{animation-name:none} /* the stage's own parts arrive with it */
-      .hero-menu img,.hero-banner img{animation-name:layer;animation-timeline:scroll(root);animation-range:0 100vh}
-      .hero-menu img{--to:-4vh}.hero-banner img{--to:-10vh}
     }
   }
   @keyframes plane-in{from{translate:0 40px;opacity:.7}50%{opacity:1}to{translate:none;opacity:1}}
   @keyframes head-in{from{translate:0 40px;opacity:0}}
   @keyframes card-in{from{translate:0 20px;opacity:0}}
-  @keyframes layer{to{translate:0 var(--to)}}
 
   @media (max-width:1000px){
-    .hero{grid-template-columns:minmax(0,1fr);min-height:0}
-    .hero-copy>*,.cta{max-width:100%}.cta{width:100%}
-    .hero-art{width:min(86%,380px);margin-top:12px}
       .story{grid-template-columns:minmax(0,1fr)}.frame-wrap{display:none}
     .step{min-height:0;opacity:1;padding:0 0 56px;border:0}
     .inline-pic{display:block;margin-top:16px;max-width:380px}.inline-pic img{border-radius:20px;box-shadow:var(--shadow-lg)}
@@ -687,7 +814,6 @@ make run      # builds it and opens it</code></pre>
   @media (max-width:640px){
     .details,.details.two{grid-template-columns:1fr}.note{grid-column:1/-1}
     .way dl>div{grid-template-columns:minmax(0,1fr);gap:4px}
-    .hero-banner{left:-6%;width:92%}
     .fit{flex-basis:calc((100vw - 2 * clamp(24px,5vw,72px)) / 2.64 + 28px)}.screens{grid-template-columns:1fr 1fr;width:min(100cqw,calc((100cqh - 28px) * 2.64))}.screens .side:first-child{display:none}
     .try{padding:10px 16px 10px 10px;font-size:14px;gap:10px}
     .keys-in::before{inset:0}
