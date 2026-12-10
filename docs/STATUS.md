@@ -5,7 +5,19 @@ Curtain 0.5.1 is on GitHub (saaquiblabs/curtain, public, tags v0.1.0 → v0.5.1,
 owner's Mac (M2 MacBook Air, macOS 27.2, Lenovo L27h-4A over a USB-C/HDMI cable). Read
 `CHANGELOG.md` for what each version did and `README.md` for the features.
 
-## Handoff (2026-12-11, night): start here
+## Handoff (2026-12-11, late night): start here
+- **#66 done (owner signed off on the dev server):** every beat is one section (`.screen`) with one
+  headline and the one action its beat names (`data-action`; `site/tests/story.test.mjs` checks
+  both against `story.md`). Owner's balance: sections keep their own height on one rhythm; only the
+  first screen fills the window (window-high sections left short ones adrift on big screens).
+  Depth is ported from openship (Apache-2.0) as CSS scroll-driven animations, no script: planes
+  rise and brighten, headlines and cards follow, the hero's menu and banner drift in layers; all
+  off with Reduce Motion. No scale on scroll: it flickered in Chromium (owner). Found: Lightning
+  CSS folds `animation-timeline` into an `animation` shorthand, which Chrome drops; write
+  longhands (tested). Desktop `/` 386.1 KB of 400. The owner deploys this one.
+- **Next:** `/implement #69` (Mac playground), then #70; #67, #68 and #46 are medium.
+
+## Handoff (2026-12-11, night)
 - **#65 done (PR #75, owner signed off on the dev server):** desktop header is saaquiblabs's open
   layout (owner's pick of four: glass bar, open + pill, floating capsule, clear → glass): loose icon
   and buttons, links in a glass pill, a progressive blur under it, light over the dark desk
