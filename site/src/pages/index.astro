@@ -280,20 +280,23 @@ make run      # builds it and opens it</code></pre>
 
 <script>
   // The try-it desk (#63): the drapes close over every screen but yours, and open again. ⌃⌥C plays
-  // it when Curtain isn't running; C (shown on the button), the button and the screens always do.
-  import { keyFor } from "../demo.mjs";
+  // it when Curtain isn't running. When it is, Curtain takes the C, but the page still sees ⌃⌥ come
+  // and go (chordWatcher): it brings the desk into view and closes its drapes with the real ones.
+  // C (shown on the button), the button and the screens always play it.
+  import { keyFor, chordWatcher } from "../demo.mjs";
   const desk = document.querySelector<HTMLElement>(".desk")!, sec = document.getElementById("keys")!;
   const btn = desk.querySelector<HTMLButtonElement>(".try")!, lbl = btn.querySelector(".lbl")!, said = desk.querySelector(".said")!;
-  const set = (off: boolean) => {
+  const real = desk.querySelector<HTMLElement>(".real")!;
+  const set = (off: boolean, announce = true) => {
     desk.dataset.off = String(off); desk.dataset.tried = "true"; btn.setAttribute("aria-pressed", String(off));
     lbl.textContent = off ? "Turn them back on" : "Turn other screens off";
-    said.textContent = off ? "2 screens are off. Their windows are still there." : "Every screen is on.";
+    if (announce) said.textContent = off ? "2 screens are off. Their windows are still there." : "Every screen is on.";
   };
-  const flip = () => set(desk.dataset.off !== "true");
-  let inView = false;
+  const flip = (announce = true) => set(desk.dataset.off !== "true", announce);
+  let inView = false, jumped = false;
   new IntersectionObserver(([e]) => { inView = e.isIntersecting; }).observe(desk);
-  btn.addEventListener("click", flip);
-  desk.querySelector(".screens")!.addEventListener("click", flip);
+  btn.addEventListener("click", () => flip());
+  desk.querySelector(".screens")!.addEventListener("click", () => flip());
   addEventListener("keydown", (e) => {
     const k = keyFor(e, inView);
     if (!k) return;
@@ -301,6 +304,16 @@ make run      # builds it and opens it</code></pre>
     // the whole section, below the sticky header (html's scroll-padding-top)
     if (k === "shortcut") sec.scrollIntoView({ block: "start" });
   });
+  // Curtain took ⌃⌥C. Quietly (no live announcement), since VoiceOver's ⌃⌥ commands look the
+  // same; and it jumps to the desk once a visit at most, only when the desk isn't on screen.
+  const watch = chordWatcher();
+  const taken = (e: KeyboardEvent) => {
+    if (watch(e) !== "taken") return;
+    flip(false);
+    real.dataset.now = "true";
+    if (!inView && !jumped) { jumped = true; sec.scrollIntoView({ block: "start" }); }
+  };
+  addEventListener("keydown", taken); addEventListener("keyup", taken);
 </script>
 
 <style is:global>
@@ -399,6 +412,7 @@ make run      # builds it and opens it</code></pre>
   .try .keys kbd{color:#24293A;background:rgb(255 255 255 / .55);border-color:rgb(36 41 58 / .2);box-shadow:0 1.5px 0 rgb(36 41 58 / .2)}
   .said{min-height:1.4em;font-size:14px;color:#A9AEC2}
   .real{max-width:34rem;text-align:center;font-size:13.5px;line-height:1.6;color:#8A90A8}
+  .real{transition:color .4s}.real[data-now=true]{color:#E9EAF0}
   .real .keys kbd{color:#E9EAF0;background:linear-gradient(180deg,#2E3448,#262B3C);border-color:rgb(255 255 255 / .14);box-shadow:0 1.5px 0 rgb(255 255 255 / .1)}
   /* inviting a first try: a slow glow around the button, and the side screens answer the pointer */
   .try{position:relative}

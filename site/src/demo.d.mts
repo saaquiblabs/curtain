@@ -1,1 +1,2 @@
 export function keyFor(e: KeyboardEvent | { code: string; ctrlKey: boolean; altKey: boolean; metaKey: boolean; shiftKey: boolean; repeat: boolean; target: any }, deskInView: boolean): "shortcut" | "play" | null;
+export function chordWatcher(): (e: KeyboardEvent | { type: string; key: string; timeStamp: number; ctrlKey: boolean; altKey: boolean; metaKey: boolean; shiftKey: boolean }) => "taken" | null;

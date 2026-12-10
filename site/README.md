@@ -41,7 +41,9 @@ npm run sync-brand           # refresh the Saaquib Labs mark (needs your access 
   `make renders` at the root, then `npm run pictures`, look at them, commit.
 - **Try-it desk** (under ⌃⌥C, #63): with Curtain running, ⌃⌥C never reaches the page (Curtain
   takes it system-wide, undetectably), so `C` alone plays it while the desk is on screen, as do the
-  button and the screens; the copy owns up to the real one. Which keys count: `src/demo.mjs`,
+  button and the screens; the copy owns up to the real one. Curtain takes the C but
+  not ⌃ and ⌥, so the page spots a ⌃⌥ press with no C (`chordWatcher`): it closes the desk's drapes
+  too and jumps there once a visit. VoiceOver's ⌃⌥ commands look the same, hence no live announcement. Which keys count: `src/demo.mjs`,
   `tests/demo.test.mjs`. The button glows until the first try (not with reduced motion).
 - **Brand:** `public/brand/symbol-flat.svg` is a copy from the `saaquiblabs` repo, pinned in
   `src/brand/PINNED`. Don't edit it; run `npm run sync-brand [-- <sha>]` (with
