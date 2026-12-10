@@ -87,14 +87,13 @@ const care = [
   </script>
   <div class="stage-drapes" aria-hidden="true"><span class="sd l"></span><span class="sd r"></span><span class="sd-name">Curtain</span></div>
 
-  <section class="hero wrap" data-beat="problem">
+  <section class="hero wrap screen" data-beat="problem">
     <div class="hero-copy">
       <p class="kick">For every screen on your Mac</p>
       <h1>You’re working on one screen.<br /><em>The other one is still glowing.</em></h1>
       <p class="lead">At night it lights up the room. In a meeting it shows your inbox to everyone. On a call it’s the bright thing at the edge of your eye. Turned all the way down, it still glows. Close the lid and you lose the trackpad, the mic and Touch ID; pull the cable and every window moves.</p>
       <div class="cta">
-        <Brew />
-        <a class="src" href="#install">Or build from source <span aria-hidden="true">→</span></a>
+        <Brew data-action />
       </div>
     </div>
     <div class="hero-art" aria-hidden="false">
@@ -126,8 +125,8 @@ const care = [
     </div>
   </section>
 
-  <section class="keys-sec" id="keys" data-beat="key">
-    <div class="wrap keys-in" data-section="dark">
+  <section class="keys-sec screen" id="keys" data-beat="key">
+    <div class="wrap keys-in plane" data-section="dark">
       <header class="sec-h light">
         <p class="kick">⌃⌥C</p>
         <h2>Every screen but yours goes dark. <em>One key.</em></h2>
@@ -142,7 +141,7 @@ const care = [
           </div>
         </div>
         <div class="desk-ctl">
-          <button type="button" class="try" aria-pressed="false" data-umami-event="try-shortcut">
+          <button type="button" class="try" data-action aria-pressed="false" data-umami-event="try-shortcut">
             <span class="keys"><kbd>C</kbd></span>
             <span class="lbl">Turn other screens off</span>
           </button>
@@ -153,7 +152,7 @@ const care = [
     </div>
   </section>
 
-  <section class="see wrap" id="see" data-beat="menu">
+  <section class="see wrap screen" id="see" data-beat="menu">
     <header class="sec-h">
       <p class="kick">In your menu bar</p>
       <h2>Your screens, <em>as they sit on your desk.</em></h2>
@@ -180,13 +179,13 @@ const care = [
     </div>
   </section>
 
-  <section class="wrap which-sec" id="which" data-beat="ways">
+  <section class="wrap which-sec screen" id="which" data-beat="ways">
     <header class="sec-h">
       <p class="kick">Two ways to switch off</p>
       <h2>Turn off or Disconnect? <em>It depends how long.</em></h2>
       <p class="lead">Turn off is for a break, a call, a dark room: the screen goes black and its windows stay. Disconnect is for the rest of the day: macOS treats the monitor as unplugged and lets it sleep. Every monitor row offers both; the MacBook offers Turn off.</p>
     </header>
-    <div class="ways">
+    <div class="ways plane">
       {ways.map((w) => (
         <article class="way">
           <h3>{w.name}</h3>
@@ -200,13 +199,13 @@ const care = [
     <p class="watts">What sleep saves, on the monitor on our desk: Lenovo lists the L27h-4A at 21.7 W in typical use and under 0.5 W asleep (<a href="https://psref.lenovo.com/Product/LenovoMonitors/Lenovo_L27h_4A">Lenovo’s product sheet</a>). Turned off, it sits between the two: awake, with its backlight down. Our own measurements will follow.</p>
   </section>
 
-  <section class="wrap detail-sec" data-beat="safe">
+  <section class="wrap detail-sec screen" data-beat="safe">
     <header class="sec-h">
       <p class="kick">Safe by design</p>
       <h2>You can’t lose a screen. <em>Everything comes back.</em></h2>
       <p class="lead">Curtain never switches off your last screen, and every screen it switches off comes back: with a click, with <span class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></span>, or by quitting.</p>
     </header>
-    <div class="details two">
+    <div class="details two plane">
       {safety.map((d) => (
         <article class="dcard">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={d.icon} /></svg>
@@ -217,13 +216,13 @@ const care = [
     </div>
   </section>
 
-  <section class="wrap" data-beat="private">
-    <div class="private">
+  <section class="wrap screen" data-beat="private">
+    <div class="private plane">
       <div class="pv-h">
         <p class="kick">Privacy</p>
         <h2>Sends <em>nothing.</em></h2>
         <p class="lead">Curtain has no network code at all. No account, no analytics, nothing to sign up for, and nothing it could send. Every line is on GitHub under the MIT licence, for anyone to read.</p>
-        <a class="ghost" href="/privacy">Read the privacy page <span aria-hidden="true">→</span></a>
+        <a class="ghost" href="/privacy" data-action>Read the privacy page <span aria-hidden="true">→</span></a>
       </div>
       <ul class="pv-list">
         <li><b>No accounts, no analytics</b><span>Not in the app, not in the background, not once.</span></li>
@@ -234,13 +233,13 @@ const care = [
     </div>
   </section>
 
-  <section class="wrap detail-sec" data-beat="care">
+  <section class="wrap detail-sec screen" data-beat="care">
     <header class="sec-h">
       <p class="kick">Free, all of it</p>
       <h2>Free for everyone. <em>Made with care.</em></h2>
       <p class="lead">No pro tier, no trial, no limit. Use it at home or at work, on as many Macs as you like.</p>
     </header>
-    <div class="details care">
+    <div class="details care plane">
       <figure class="note">
         <figcaption class="kick">Why I built this</figcaption>
         <blockquote>
@@ -259,17 +258,17 @@ const care = [
     </div>
   </section>
 
-  <section class="wrap install" id="install" data-beat="install">
+  <section class="wrap install screen" id="install" data-beat="install">
     <header class="sec-h">
       <p class="kick">Install</p>
       <h2>In your menu bar <em>in a minute.</em></h2>
       <p class="lead">Needs {needs}. Hardware brightness needs Apple silicon; on Intel Macs Curtain dims monitors in software, and turning screens off works on both.</p>
     </header>
-    <ol class="how">
+    <ol class="how plane">
       <li>
         <p class="num">01</p>
         <h3>Paste this in Terminal</h3>
-        <Brew />
+        <Brew data-action />
         <p>No Homebrew yet? Get it from <a href="https://brew.sh">brew.sh</a>. Homebrew builds Curtain on your Mac, so it needs Apple’s command line tools (<code>xcode-select --install</code>, no Xcode).</p>
       </li>
       <li>
@@ -324,11 +323,12 @@ make run      # builds it and opens it</code></pre>
     lbl.textContent = off ? "Turn them back on" : "Turn other screens off";
     if (announce) said.textContent = off ? "2 screens are off. Their windows are still there." : "Every screen is on.";
   };
-  // Centred under the header when it's shorter than the window, else its top under the header.
+  // The section is a screen (#66): it fills the window under the header with the stage centred, so
+  // it lands flush under the header. Taller than the window (very short ones): 20px of air above.
   const hbar = document.querySelector(".hbar")!;
   const land = () => {
     const top = hbar.getBoundingClientRect().bottom, room = innerHeight - top, r = sec.getBoundingClientRect();
-    const air = Math.max(20, (room - r.height) / 2);
+    const air = r.height > room + 8 ? 20 : Math.max(0, (room - r.height) / 2);
     scrollTo({ top: scrollY + r.top - top - air }); // smooth unless reduced motion (html's scroll-behavior)
   };
   const flip = (announce = true) => set(desk.dataset.off !== "true", announce);
@@ -368,12 +368,17 @@ make run      # builds it and opens it</code></pre>
   @keyframes fade{to{opacity:0;transform:scale(.97)}}
   .drawn .stage-drapes{display:none}
 
+  /* One idea per screen (#66, after openship's landing): every beat fills the window under the
+     header (76px), its one idea centred. Phones and short windows stack them at their own height. */
+  .screen{min-height:calc(100svh - 76px);display:flex;flex-direction:column;justify-content:center;padding-block:clamp(40px,7vh,88px)}
+  .screen .sec-h{margin-bottom:clamp(28px,4vh,48px)}
+  @media (max-width:640px),(max-height:600px){.screen{min-height:0;padding-block:clamp(48px,12vw,72px)}}
+
   .hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(16px,3vh,32px) clamp(32px,5vw,80px);align-items:center;min-height:calc(100svh - 76px);padding-block:clamp(24px,5vh,56px) clamp(16px,3vh,32px)}
   .hero-copy{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;justify-items:start}
   .hero h1{font-size:clamp(46px,5.4vw,80px)}
   .hero-copy .lead{max-width:34rem}
   .cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:6px}
-  .src{font:600 14.5px/1 var(--sans);color:var(--t2);text-decoration:none}.src:hover{color:var(--text)}
   .hero{position:relative;isolation:isolate}
   /* The promise strip: saaquiblabs's ticker (Hero.astro .h-stack, after openship's hero): a centred
      band under a small label, solid marks in quiet ink, faded at both ends, 40 s a loop, paused on
@@ -433,7 +438,7 @@ make run      # builds it and opens it</code></pre>
   .progress .bar i{display:block;height:100%;background:var(--acc);transform-origin:left;transform:scaleX(.16);transition:transform .5s var(--ease)}
 
   /* ⌃⌥C: a twilight stage in both looks */
-  .keys-sec{margin-block:max(clamp(80px,10vw,140px),calc(50svh - 380px))} /* tall windows: neighbours stay out of view when it lands */
+  .keys-sec.screen{padding-block:16px} /* the stage itself is the screen: 100svh - 108px tall */
   /* One thing on screen when ⌃⌥C lands here (owner, #63): the section keeps its own height, never
      stretched, and is centred in the window under the header; in a shorter window it fits with
      20px of air above and below (html's scroll-padding-top is 88px), the monitors taking whatever
@@ -501,19 +506,17 @@ make run      # builds it and opens it</code></pre>
   @media (hover:none) and (pointer:coarse){.try .keys,.real{display:none}.try{padding-left:20px}}
 
   /* Turn off or Disconnect */
-  .which-sec{margin-bottom:clamp(80px,10vw,140px)}
   .ways{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   .way{display:grid;align-content:start;gap:6px;padding:clamp(24px,3vw,36px);border-radius:22px;background:var(--surf);border:1px solid var(--line);box-shadow:var(--shadow)}
   .way h3{font:400 clamp(30px,3vw,40px)/1.08 var(--disp);letter-spacing:-.015em}
   .way .for{color:var(--acc);font:italic 400 18px/1.4 var(--disp);margin-bottom:12px}
   .way dl{margin:0;display:grid}
-  .way dl>div{display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+  .way dl>div{display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:16px;padding:11px 0;border-top:1px solid var(--line)}
   .way dt{font-weight:650}.way dd{margin:0;color:var(--t2);font-size:15.5px}
   .watts{margin-top:24px;max-width:44rem;font-size:14.5px;color:var(--t3)}
   .watts a{color:var(--text);text-decoration-color:rgb(var(--acc-rgb) / .6);text-underline-offset:.2em}
 
   /* it always comes back; free, made with care (and the maker's note) */
-  .detail-sec{margin-bottom:clamp(80px,10vw,140px)}
   .details{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
   .dcard{display:grid;align-content:start;gap:10px;padding:28px;border-radius:22px;background:linear-gradient(180deg,var(--surf),color-mix(in srgb,var(--surf) 70%,var(--bg)));border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .3s var(--ease),border-color .3s}
   .dcard:hover{transform:translateY(-3px);border-color:rgb(var(--acc-rgb) / .35)}
@@ -526,7 +529,7 @@ make run      # builds it and opens it</code></pre>
   .details.care .dcard{grid-column:3}
 
   /* privacy */
-  .private{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,96px);padding:clamp(40px,6vw,80px);border-radius:clamp(24px,3vw,40px);background:var(--surf);border:1px solid var(--line);box-shadow:var(--shadow);margin-bottom:clamp(80px,10vw,140px)}
+  .private{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,96px);padding:clamp(40px,6vw,80px);border-radius:clamp(24px,3vw,40px);background:var(--surf);border:1px solid var(--line);box-shadow:var(--shadow)}
   .pv-h{display:grid;gap:18px;align-content:start;justify-items:start}
   .pv-h h2{font-size:clamp(48px,6vw,80px)}
   .pv-list{list-style:none;margin:0;padding:0;display:grid}
@@ -546,6 +549,36 @@ make run      # builds it and opens it</code></pre>
   .source pre{margin:16px 0;padding:18px 20px;border-radius:14px;background:var(--term);color:var(--term-fg);overflow:auto;font-size:14px;line-height:1.7}
   .source p{color:var(--t2);font-size:15.5px}
   .ver{margin-top:28px;font-size:14.5px;color:var(--t3)}
+
+  /* Depth (#66). Ported from openship (Apache-2.0, apps/web: DarkSection and useGsapScroll), its
+     GSAP ScrollTriggers rewritten as CSS scroll-driven animations: no script, run off the main
+     thread, so scrolling stays smooth on a MacBook Air. Without support, or with Reduce Motion,
+     everything simply sits still and visible.
+     - A plane (each screen's one visual) rises 50px and grows from .88 as it comes in (its top from
+       the window's foot to 65% up), and sinks back to .88 as it leaves (its foot from 35% to the
+       top). Desktop only, as there.
+     - Headlines slide up 60px into place; the cards in a plane follow one by one, 20px and .97,
+       timed by the plane (as there), so all have arrived once the screen is centred.
+     - The first screen moves in layers as it scrolls away: the glow behind stays back, the menu
+       and its banner come forward, the banner the most. */
+  @media (prefers-reduced-motion:no-preference) and (min-width:769px){
+    @supports (animation-timeline:view()){
+      .plane,.screen .sec-h,.pv-h,.plane>*,.hero .glow,.hero-menu img,.hero-banner img{animation-timing-function:linear;animation-fill-mode:both}
+      .plane{transform-origin:top center;view-timeline:--plane;animation-name:plane-in,plane-out;animation-timeline:view(),view();
+        animation-range:cover 0% cover 35vh,cover calc(100% - 35vh) cover 100%}
+      .screen .sec-h,.pv-h{animation-name:head-in;animation-timeline:view();animation-range:cover 8vh cover 40vh}
+      .plane>*{animation-name:card-in;animation-timeline:--plane;animation-range:cover calc(5vh + var(--i,0) * 3vh) cover calc(30vh + var(--i,0) * 3vh)}
+      .plane>:nth-child(2){--i:1}.plane>:nth-child(3){--i:2}.plane>:nth-child(4){--i:3}.plane>:nth-child(5){--i:4}
+      .keys-in>*{animation-name:none} /* the stage's own parts arrive with it */
+      .hero .glow,.hero-menu img,.hero-banner img{animation-name:layer;animation-timeline:scroll(root);animation-range:0 100vh}
+      .hero .glow{--to:18vh}.hero-menu img{--to:-4vh}.hero-banner img{--to:-10vh}
+    }
+  }
+  @keyframes plane-in{from{translate:0 50px;scale:.88;opacity:.7}50%{opacity:1}to{translate:none;scale:none;opacity:1}}
+  @keyframes plane-out{to{transform:scale(.88)}}
+  @keyframes head-in{from{translate:0 60px;opacity:0}}
+  @keyframes card-in{from{translate:0 20px;scale:.97;opacity:0}}
+  @keyframes layer{to{translate:0 var(--to)}}
 
   @media (max-width:1000px){
     .hero{grid-template-columns:minmax(0,1fr);min-height:0}
