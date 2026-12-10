@@ -44,8 +44,9 @@ npm run sync-brand           # refresh the Saaquib Labs mark (needs your access 
   button and the screens; the copy owns up to the real one. Curtain takes the C but
   not ⌃ and ⌥, so the page spots a ⌃⌥ press with no C (`chordWatcher`): it closes the desk's drapes
   too and jumps there, every time (VoiceOver's ⌃⌥ commands look the same, hence no live
-  announcement). Landing there, the section fills the window under the header and nothing else
-  shows (owner, #63); the monitors shrink to fit. Screens under 600px tall keep its own height. Which keys count: `src/demo.mjs`,
+  announcement). Landing there, the section is centred under the header at its own height, never
+  stretched, with nothing else in view (owner, #63); in a shorter window it fits, the monitors
+  shrinking. Screens under 600px tall keep its own height. Which keys count: `src/demo.mjs`,
   `tests/demo.test.mjs`. The button glows until the first try (not with reduced motion).
 - **Brand:** `public/brand/symbol-flat.svg` is a copy from the `saaquiblabs` repo, pinned in
   `src/brand/PINNED`. Don't edit it; run `npm run sync-brand [-- <sha>]` (with
