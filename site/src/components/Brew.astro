@@ -1,10 +1,12 @@
 ---
-// The install line: brew in a small terminal, with a button that copies it.
+// The install line: brew in a small terminal, with a button that copies it. Other attributes
+// (data-action, #66) go on the box.
 import { brew } from "../site";
 const [cmd, ...rest] = brew.split(" ");
+const attrs = Astro.props;
 ---
 
-<div class="brew">
+<div class="brew" {...attrs}>
   <code><span class="p">$ </span><span class="c">{cmd}</span> {rest.join(" ")}</code>
   <button type="button" data-copy={brew} data-umami-event="copy-brew" aria-label="Copy the install command">
     <svg class="cp" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg>
