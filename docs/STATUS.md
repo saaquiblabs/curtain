@@ -5,7 +5,22 @@ Curtain 0.5.1 is on GitHub (saaquiblabs/curtain, public, tags v0.1.0 → v0.5.1,
 owner's Mac (M2 MacBook Air, macOS 27.2, Lenovo L27h-4A over a USB-C/HDMI cable). Read
 `CHANGELOG.md` for what each version did and `README.md` for the features.
 
-## Handoff (2026-12-11, later): start here
+## Handoff (2026-12-11, night): start here
+- **#65 done (PR #75, owner signed off on the dev server):** desktop header is saaquiblabs's open
+  layout (owner's pick of four: glass bar, open + pill, floating capsule, clear → glass): loose icon
+  and buttons, links in a glass pill, a progressive blur under it, light over the dark desk
+  (`[data-section=dark]`). Phones keep the thick glass bar (`--glass` tokens, contrast in
+  `tests/header.test.mjs`). The first screen has the dusk glow (`Glow.astro`,
+  `scripts/bake-glow.mjs`) and the promise strip with solid Phosphor marks under "Made with care":
+  the only flair there, kept subtle (owner). Found: the minifier dropped the unprefixed
+  `backdrop-filter`, so Chrome never blurred the header; always write `-webkit-` first (tested).
+  Desktop `/` 384.9 KB of 400. The owner deploys this one.
+- **Working rule (owner):** I start the dev server myself (stopping stale ones first), open it for
+  the owner, and stop it only after they say it looks good. Astro detaches it: `npx astro dev stop`.
+- **Next:** `/implement #66` (one idea per screen, built on the beats), then #69, #70; #67, #68 and
+  #46 are medium.
+
+## Handoff (2026-12-11, later)
 - **#64 done (PR #74, owner signed off):** the home page tells the story in `site/src/story.md`,
   eight beats agreed with the owner (problem → ⌃⌥C → menu → Turn off or Disconnect → it always
   comes back → privacy → free, made with care → install), with the owner's "Why I built this"
