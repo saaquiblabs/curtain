@@ -31,3 +31,35 @@ test("typing in a field never plays it", () => {
 test("C still works while the button has focus", () => {
   assert.equal(keyFor(key("KeyC", {}, { tagName: "BUTTON" }), true), "play");
 });
+
+// With Curtain running, the page still sees ⌃ and ⌥ go down and up, but never the C (#63).
+import { chordWatcher } from "../src/demo.mjs";
+const ev = (type, key, t, mods = {}) => ({ type, key, timeStamp: t, ctrlKey: false, altKey: false, metaKey: false, shiftKey: false, ...mods });
+const run = (events) => { const w = chordWatcher(); return events.map((e) => w(e)).filter(Boolean); };
+
+test("⌃ and ⌥ pressed and let go with nothing between: Curtain took the C", () => {
+  assert.deepEqual(run([ev("keydown", "Control", 0, { ctrlKey: true }), ev("keydown", "Alt", 40, { ctrlKey: true, altKey: true }),
+    ev("keyup", "Alt", 300, { ctrlKey: true }), ev("keyup", "Control", 320)]), ["taken"]);
+  assert.deepEqual(run([ev("keydown", "Alt", 0, { altKey: true }), ev("keydown", "Control", 40, { ctrlKey: true, altKey: true }),
+    ev("keyup", "Control", 300, { altKey: true }), ev("keyup", "Alt", 320)]), ["taken"]);
+});
+
+test("a key the page did see, or a third modifier, means it wasn't Curtain", () => {
+  const down = [ev("keydown", "Control", 0, { ctrlKey: true }), ev("keydown", "Alt", 40, { ctrlKey: true, altKey: true })];
+  const up = [ev("keyup", "Alt", 300, { ctrlKey: true }), ev("keyup", "Control", 320)];
+  assert.deepEqual(run([...down, ev("keydown", "c", 100, { ctrlKey: true, altKey: true }), ...up]), []);
+  assert.deepEqual(run([...down, ev("keydown", "Shift", 100, { ctrlKey: true, altKey: true, shiftKey: true }), ...up]), []);
+  assert.deepEqual(run([...down, ev("keydown", "Meta", 100, { ctrlKey: true, altKey: true, metaKey: true }), ...up]), []);
+});
+
+test("only one of them, or held a long time, is not the shortcut", () => {
+  assert.deepEqual(run([ev("keydown", "Control", 0, { ctrlKey: true }), ev("keyup", "Control", 200)]), []);
+  assert.deepEqual(run([ev("keydown", "Control", 0, { ctrlKey: true }), ev("keydown", "Alt", 40, { ctrlKey: true, altKey: true }),
+    ev("keyup", "Alt", 3000, { ctrlKey: true }), ev("keyup", "Control", 3020)]), []);
+});
+
+test("it counts again on the next press", () => {
+  const press = (t) => [ev("keydown", "Control", t, { ctrlKey: true }), ev("keydown", "Alt", t + 40, { ctrlKey: true, altKey: true }),
+    ev("keyup", "Alt", t + 300, { ctrlKey: true }), ev("keyup", "Control", t + 320)];
+  assert.deepEqual(run([...press(0), ...press(1000)]), ["taken", "taken"]);
+});
