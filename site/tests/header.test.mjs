@@ -74,6 +74,15 @@ test("the bar is thick frosted glass: strong blur and saturation, tinted, a lit 
   assert.match(bar, /box-shadow:inset 0 1px 0 var\(--glass-edge\),var\(--glass-shadow\)/);
 });
 
+test("on desktop the header opens up: only the links sit in a glass pill, a progressive blur under it", () => {
+  const desk = css.match(/@media \(min-width:1001px\)\{\n([\s\S]*?)\n\}/)[1];
+  assert.match(desk, /\.hb-blur\{display:block\}/);
+  assert.match(desk, /\.hbar\{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none/);
+  assert.match(desk, /\.hbar nav\{[^}]*background:var\(--glass\);-webkit-backdrop-filter:blur\(16px\) saturate\(1\.8\);backdrop-filter:blur\(16px\) saturate\(1\.8\)/);
+  assert.match(desk, /\.hbar\[data-dark\] \.brand\{color:#E9EAF0\}/);
+  assert.match(css, /@media \(min-width:1001px\) and \(prefers-reduced-transparency:reduce\)\{\.hb-blur\{display:none\}\.hbar nav\{background:var\(--bg\)/);
+});
+
 test("without backdrop-filter, or with reduced transparency, the bar is solid", () => {
   assert.match(css, /@supports not \(\(-webkit-backdrop-filter:blur\(1px\)\) or \(backdrop-filter:blur\(1px\)\)\)\{\.hbar\{background:var\(--bg\)\}\}/);
   assert.match(css, /@media \(prefers-reduced-transparency:reduce\)\{\.hbar\{background:var\(--bg\);-webkit-backdrop-filter:none;backdrop-filter:none\}\}/);
