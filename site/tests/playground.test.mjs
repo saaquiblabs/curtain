@@ -1,0 +1,117 @@
+// The Mac playground under ⌃⌥C (#69): the desk's screens follow Curtain's own rules, and the menu
+// says what the app's menu says. Ported from Sources/RowButtons.swift, Screens.swift (toggleAll,
+// canTurnOff) and Wording.swift; the last test reads Wording.swift so the two can't drift apart.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import * as P from "../src/playground.mjs";
+
+const at = (desk, id) => desk.find((s) => s.id === id);
+const states = (desk) => Object.fromEntries(desk.map((s) => [s.id, s.state]));
+
+test("the desk starts with every screen on, the MacBook in the middle, you on it", () => {
+  assert.deepEqual(P.DESK.map((s) => s.id), ["studio", "mac", "lenovo"]);
+  assert.ok(P.DESK.every((s) => s.state === "on"));
+  assert.equal(P.YOU, "mac");
+  assert.equal(at(P.DESK, "mac").builtin, true);
+});
+
+test("each row offers the app's buttons: never Disconnect on the MacBook", () => {
+  assert.deepEqual(P.buttons({ builtin: true, state: "on" }), ["turnOff"]);
+  assert.deepEqual(P.buttons({ builtin: false, state: "on" }), ["disconnect", "turnOff"]);
+  assert.deepEqual(P.buttons({ builtin: false, state: "off" }), ["turnOn"]);
+  assert.deepEqual(P.buttons({ builtin: true, state: "off" }), ["turnOn"]);
+  assert.deepEqual(P.buttons({ builtin: false, state: "gone" }), ["reconnect"]);
+});
+
+test("Turn off, Disconnect, Turn on and Reconnect change only their screen", () => {
+  let d = P.act(P.DESK, "lenovo", "turnOff");
+  assert.deepEqual(states(d), { studio: "on", mac: "on", lenovo: "off" });
+  d = P.act(d, "studio", "disconnect");
+  assert.deepEqual(states(d), { studio: "gone", mac: "on", lenovo: "off" });
+  d = P.act(d, "lenovo", "turnOn");
+  d = P.act(d, "studio", "reconnect");
+  assert.deepEqual(states(d), { studio: "on", mac: "on", lenovo: "on" });
+  assert.equal(states(P.DESK).lenovo, "on", "the desk it was given is left as it was");
+});
+
+test("a turned-off monitor can't be disconnected from its row: it offers Turn on first", () => {
+  const d = P.act(P.DESK, "lenovo", "turnOff");
+  assert.equal(P.act(d, "lenovo", "disconnect"), d);
+});
+
+test("never every screen dark: the last screen on can't be turned off or disconnected", () => {
+  let d = P.act(P.act(P.DESK, "studio", "disconnect"), "lenovo", "turnOff");
+  assert.equal(P.canTurnOff(d, "mac"), false);
+  assert.equal(P.act(d, "mac", "turnOff"), d);
+  d = P.act(P.act(P.DESK, "studio", "turnOff"), "mac", "turnOff");
+  assert.equal(P.canTurnOff(d, "lenovo"), false);
+  assert.equal(P.act(d, "lenovo", "disconnect"), d);
+  assert.equal(P.canTurnOff(P.DESK, "mac"), true);
+});
+
+test("the MacBook is never disconnected, even if asked", () => {
+  assert.equal(P.act(P.DESK, "mac", "disconnect"), P.DESK);
+});
+
+test("⌃⌥C: every screen but yours goes off; again, every screen comes back, disconnected ones too", () => {
+  let d = P.toggleAll(P.DESK, "mac");
+  assert.deepEqual(states(d), { studio: "off", mac: "on", lenovo: "off" });
+  d = P.toggleAll(d, "mac");
+  assert.deepEqual(states(d), { studio: "on", mac: "on", lenovo: "on" });
+  d = P.toggleAll(P.act(P.DESK, "studio", "disconnect"), "mac");
+  assert.deepEqual(states(d), { studio: "on", mac: "on", lenovo: "on" });
+});
+
+test("Quit puts every screen back on", () => {
+  const d = P.quit(P.toggleAll(P.act(P.DESK, "studio", "disconnect"), "mac"));
+  assert.ok(d.every((s) => s.state === "on"));
+});
+
+test("brightness is kept between the screen's floor and 100%", () => {
+  assert.equal(at(P.setBrightness(P.DESK, "lenovo", 0.3), "lenovo").brightness, 0.3);
+  assert.equal(at(P.setBrightness(P.DESK, "lenovo", 2), "lenovo").brightness, 1);
+  assert.equal(at(P.setBrightness(P.DESK, "lenovo", -1), "lenovo").brightness, P.MIN);
+});
+
+test("a disconnected monitor's windows move to a screen that's on, and come home on Reconnect", () => {
+  assert.deepEqual(P.windows(P.DESK), { studio: ["studio"], mac: ["mac"], lenovo: ["lenovo"] });
+  const d = P.act(P.DESK, "lenovo", "disconnect");
+  assert.deepEqual(P.windows(d), { studio: ["studio", "lenovo"], mac: ["mac"], lenovo: [] }, "to the first screen that's on, as the line says");
+  assert.deepEqual(P.windows(P.act(P.act(P.DESK, "studio", "turnOff"), "lenovo", "disconnect")), { studio: ["studio"], mac: ["mac", "lenovo"], lenovo: [] });
+  assert.deepEqual(P.windows(P.act(P.DESK, "lenovo", "turnOff")), P.windows(P.DESK), "Turn off leaves them where they are");
+});
+
+test("the menu's words, as the app says them", () => {
+  assert.equal(P.summary(P.DESK), "3 screens on");
+  assert.equal(P.summary(P.toggleAll(P.DESK, "mac")), "2 of 3 off");
+  assert.equal(P.iconLabel(P.DESK), "Curtain, 3 screens on");
+  assert.equal(P.iconLabel(P.toggleAll(P.DESK, "mac")), "Curtain, 2 of 3 screens off");
+  assert.equal(P.line(P.DESK, "lenovo", "turnOff"), "Turns L27h-4A black at once. Its windows stay on it.");
+  assert.equal(P.line(P.DESK, "lenovo", "disconnect"), "Disconnects L27h-4A; windows move to Studio monitor, screens blink.");
+  const lone = P.act(P.act(P.DESK, "studio", "turnOff"), "mac", "turnOff");
+  assert.equal(P.line(lone, "lenovo", "turnOff"), "L27h-4A is the only screen on, so it stays on.");
+  assert.equal(P.line(lone, "lenovo", "disconnect"), "L27h-4A is the only screen on, so it stays connected.");
+  assert.equal(P.line(P.DESK, "mac", "turnOn"), "Turns MacBook back on, its windows as they were.");
+  assert.equal(P.line(P.DESK, "studio", "reconnect"), "Reconnects Studio monitor. Every screen blinks for a moment.");
+  assert.equal(P.brightnessLine("MacBook", 0.724), "Sets MacBook to 72%.");
+  assert.equal(P.offLine(P.act(P.DESK, "lenovo", "turnOff"), "lenovo"), "Off. Its windows are still there, hidden.");
+  assert.equal(P.offLine(P.act(P.DESK, "lenovo", "disconnect"), "lenovo"), "Disconnected. Its windows moved to Studio monitor.");
+  assert.equal(P.QUIT_LINE, "Quits Curtain; every screen comes back on.");
+  assert.equal(P.mapLabel(P.act(P.DESK, "lenovo", "disconnect")), "Studio monitor on, MacBook on, L27h-4A disconnected");
+});
+
+test("every line the playground shows is one the app's Wording.swift writes", () => {
+  const swift = readFileSync(new URL("../../Sources/Wording.swift", import.meta.url), "utf8");
+  // Each string literal there, its \(…) parts as wildcards.
+  const literals = [...swift.matchAll(/"((?:[^"\\]|\\\([^)]*\)|\\.)*)"/g)].map((m) => m[1])
+    .filter((s) => s.length > 8)
+    .map((s) => new RegExp("^" + s.split(/\\\([^)]*\)/).map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".+") + "$"));
+  const lone = P.act(P.act(P.DESK, "studio", "turnOff"), "mac", "turnOff");
+  const shown = [
+    ...["turnOff", "disconnect", "turnOn", "reconnect"].flatMap((k) => [P.line(P.DESK, "lenovo", k), P.line(lone, "lenovo", k)]),
+    P.brightnessLine("L27h-4A", 0.5), P.QUIT_LINE,
+    P.offLine(P.act(P.DESK, "lenovo", "turnOff"), "lenovo"), P.offLine(P.act(P.DESK, "lenovo", "disconnect"), "lenovo"),
+  ];
+  for (const s of shown) assert.ok(literals.some((re) => re.test(s)), `not in Wording.swift: ${s}`);
+});

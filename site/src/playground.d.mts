@@ -1,0 +1,21 @@
+export type State = "on" | "off" | "gone";
+export type Kind = "turnOff" | "turnOn" | "disconnect" | "reconnect";
+export interface Screen { id: string; name: string; builtin: boolean; brightness: number; state: State }
+export type Desk = readonly Screen[];
+export const MIN: number;
+export const DESK: Desk;
+export const YOU: string;
+export const QUIT_LINE: string;
+export function buttons(s: Pick<Screen, "builtin" | "state">): Kind[];
+export function canTurnOff(desk: Desk, id: string): boolean;
+export function act(desk: Desk, id: string, kind: Kind): Desk;
+export function toggleAll(desk: Desk, keep: string): Desk;
+export function quit(desk: Desk): Desk;
+export function setBrightness(desk: Desk, id: string, value: number): Desk;
+export function windows(desk: Desk): Record<string, string[]>;
+export function summary(desk: Desk): string;
+export function iconLabel(desk: Desk): string;
+export function line(desk: Desk, id: string, kind: Kind): string;
+export function brightnessLine(name: string, value: number): string;
+export function offLine(desk: Desk, id: string): string;
+export function mapLabel(desk: Desk): string;
