@@ -294,6 +294,13 @@ make run      # builds it and opens it</code></pre>
     lbl.textContent = off ? "Turn them back on" : "Turn other screens off";
     if (announce) said.textContent = off ? "2 screens are off. Their windows are still there." : "Every screen is on.";
   };
+  // Centred under the header when it's shorter than the window, else its top under the header.
+  const hbar = document.querySelector(".hbar")!;
+  const land = () => {
+    const top = hbar.getBoundingClientRect().bottom, room = innerHeight - top, r = sec.getBoundingClientRect();
+    const air = Math.max(20, (room - r.height) / 2);
+    scrollTo({ top: scrollY + r.top - top - air }); // smooth unless reduced motion (html's scroll-behavior)
+  };
   const flip = (announce = true) => set(desk.dataset.off !== "true", announce);
   let inView = false;
   new IntersectionObserver(([e]) => { inView = e.isIntersecting; }).observe(desk);
@@ -303,8 +310,7 @@ make run      # builds it and opens it</code></pre>
     const k = keyFor(e, inView);
     if (!k) return;
     e.preventDefault(); flip();
-    // the whole section, below the sticky header (html's scroll-padding-top)
-    if (k === "shortcut") sec.scrollIntoView({ block: "start" });
+    if (k === "shortcut") land();
   });
   // Curtain took ⌃⌥C: follow it every time, the section alone under the header (owner, #63).
   // Quietly (no live announcement), since VoiceOver's ⌃⌥ commands look the same.
@@ -313,7 +319,7 @@ make run      # builds it and opens it</code></pre>
     if (watch(e) !== "taken") return;
     flip(false);
     real.dataset.now = "true";
-    sec.scrollIntoView({ block: "start" });
+    land();
   };
   addEventListener("keydown", taken); addEventListener("keyup", taken);
 </script>
@@ -382,12 +388,13 @@ make run      # builds it and opens it</code></pre>
   .progress .bar i{display:block;height:100%;background:var(--acc);transform-origin:left;transform:scaleX(.16);transition:transform .5s var(--ease)}
 
   /* ⌃⌥C: a twilight stage in both looks */
-  .keys-sec{margin-block:clamp(80px,10vw,140px)}
-  /* One thing on screen when ⌃⌥C lands here: the section fills the window under the header, with the
-     same 20px of air below as above (html's scroll-padding-top is 88px), and the monitors take
-     whatever height the words leave them (.fit is a size container; 3.6 and 2.1 are their rows'
-     width to height). */
-  .keys-in{position:relative;display:flex;flex-direction:column;height:calc(100svh - 108px)}
+  .keys-sec{margin-block:max(clamp(80px,10vw,140px),calc(50svh - 380px))} /* tall windows: neighbours stay out of view when it lands */
+  /* One thing on screen when ⌃⌥C lands here (owner, #63): the section keeps its own height, never
+     stretched, and is centred in the window under the header; in a shorter window it fits with
+     20px of air above and below (html's scroll-padding-top is 88px), the monitors taking whatever
+     height the words leave them. .fit is a size container; its height is the monitors' row at full
+     width (28px of labels, plus 1/4.1 of the width, 1/2.64 on phones), and it gives way first. */
+  .keys-in{position:relative;display:flex;flex-direction:column;max-height:calc(100svh - 108px)}
   .keys-in::before{content:"";position:absolute;inset:0 calc(var(--gut) - 0px);z-index:-1;border-radius:clamp(24px,3vw,40px);
     background:radial-gradient(60% 70% at 85% 0%,rgb(232 185 143 / .16),transparent 70%),radial-gradient(50% 60% at 0% 100%,rgb(93 111 166 / .3),transparent 70%),#1C2030;
     box-shadow:inset 0 0 0 1px rgb(255 255 255 / .06),inset 0 1px 0 rgb(255 255 255 / .1)}
@@ -396,8 +403,8 @@ make run      # builds it and opens it</code></pre>
   .sec-h.light{color:#E9EAF0}.sec-h.light .lead{color:#A9AEC2}.sec-h.light .kick,.sec-h.light em{color:#F0C9A6}
   .sec-h.light .keys kbd{color:#E9EAF0;background:linear-gradient(180deg,#2E3448,#262B3C);border-color:rgb(255 255 255 / .14);box-shadow:0 1.5px 0 rgb(255 255 255 / .1)}
   .desk{flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:clamp(20px,5vh,72px)}
-  .fit{flex:1;min-height:90px;container-type:size;display:grid;place-items:center}
-  .screens{display:grid;grid-template-columns:1fr .78fr 1fr;align-items:end;gap:clamp(12px,3vw,40px);width:min(920px,100cqw,calc(100cqh * 3.6))}
+  .fit{flex:0 1 calc(min(920px,100vw - 2 * var(--gut) - 2 * clamp(24px,5vw,72px)) / 4.1 + 28px);min-height:90px;container-type:size;display:grid;place-items:center}
+  .screens{display:grid;grid-template-columns:1fr .78fr 1fr;align-items:end;gap:clamp(12px,3vw,40px);width:min(920px,100cqw,calc((100cqh - 28px) * 4.1))}
   .screens p{margin-top:12px;text-align:center;font-size:13px;color:#A9AEC2}
   .scr{position:relative;overflow:hidden;aspect-ratio:16/10;border-radius:10px;border:clamp(4px,.6vw,7px) solid #0E1017;background:linear-gradient(160deg,#C9A48A 0%,#8A6F86 45%,#3A3D5A 100%);
     box-shadow:0 0 0 1px rgb(255 255 255 / .06),0 30px 60px -20px rgb(232 185 143 / .35);transition:box-shadow .72s var(--drape),filter .72s var(--drape)}
@@ -445,7 +452,7 @@ make run      # builds it and opens it</code></pre>
     .said{font-size:13px}.real{font-size:12.5px}
   }
   /* too short to hold it all (an iPhone SE): the section keeps its own height */
-  @media (max-height:600px){.keys-in{height:auto;min-height:0}.fit{container-type:normal}.screens,.screens[class]{width:100%}}
+  @media (max-height:600px){.keys-in{max-height:none}.fit{container-type:normal}.screens,.screens[class]{width:100%}}
   @media (hover:none) and (pointer:coarse){.try .keys,.real{display:none}.try{padding-left:20px}}
 
   /* why, and Turn off or Disconnect */
@@ -507,7 +514,7 @@ make run      # builds it and opens it</code></pre>
     .details{grid-template-columns:1fr}
     .way dl>div{grid-template-columns:minmax(0,1fr);gap:4px}
     .hero-banner{left:-6%;width:92%}
-    .screens{grid-template-columns:1fr 1fr;width:min(100cqw,calc(100cqh * 2.1))}.screens .side:first-child{display:none}
+    .fit{flex-basis:calc((100vw - 2 * clamp(24px,5vw,72px)) / 2.64 + 28px)}.screens{grid-template-columns:1fr 1fr;width:min(100cqw,calc((100cqh - 28px) * 2.64))}.screens .side:first-child{display:none}
     .try{padding:10px 16px 10px 10px;font-size:14px;gap:10px}
     .keys-in::before{inset:0}
   }
