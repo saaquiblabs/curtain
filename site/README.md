@@ -39,6 +39,10 @@ npm run sync-brand           # refresh the Saaquib Labs mark (needs your access 
 - **Pictures:** `public/menu/*.webp` (light and dark, the renders' own names), `og.png` and the icons come from the app's
   renders and `docs/img`. Openship has no Swift, so they're committed; after a UI change run
   `make renders` at the root, then `npm run pictures`, look at them, commit.
+- **Try-it desk** (under ⌃⌥C, #63): with Curtain running, ⌃⌥C never reaches the page (Curtain
+  takes it system-wide, undetectably), so `C` alone plays it while the desk is on screen, as do the
+  button and the screens; the copy owns up to the real one. Which keys count: `src/demo.mjs`,
+  `tests/demo.test.mjs`. The button glows until the first try (not with reduced motion).
 - **Brand:** `public/brand/symbol-flat.svg` is a copy from the `saaquiblabs` repo, pinned in
   `src/brand/PINNED`. Don't edit it; run `npm run sync-brand [-- <sha>]` (with
   `BRAND_REPO=git@git-personal:najmushsaaquib/saaquiblabs.git` on the owner's Mac).
