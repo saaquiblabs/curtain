@@ -1,0 +1,52 @@
+---
+// GLOW (#65) — PORTED from saaquiblabs's site/src/components/Glow.astro (our own code), itself
+// openship's hero aurora (apps/web/src/styles/landing.css, .hero-aurora-core / -wing--left /
+// -wing--right and their keyframes; Apache-2.0, © Oblien): a core that breathes and two wings that
+// sway, light at the foot of the first screen. Ours: Linen & Dusk's colours (scripts/bake-glow.mjs),
+// fainter at night, and full-bleed from inside the hero's centred column. The blur is baked into
+// three small images; they move ten times a second (steps), only while the hero is on screen, and
+// stand still under reduced motion. The parent must be `position: relative`.
+---
+
+<div class="glow" aria-hidden="true" data-pause><i class="core"></i><i class="wl"></i><i class="wr"></i></div>
+
+<script>
+  // Pause the glow (and anything else marked data-pause, like the promise strip) while it is off
+  // screen: a never-ending animation keeps the GPU drawing.
+  if ("IntersectionObserver" in window)
+    for (const el of document.querySelectorAll<HTMLElement>("[data-pause]"))
+      new IntersectionObserver(([e]) => el.toggleAttribute("data-off", !e.isIntersecting)).observe(el);
+</script>
+
+<style>
+  .glow { position: absolute; left: calc(50% - 50vw); right: calc(50% - 50vw); bottom: -6%; height: 60%; pointer-events: none; z-index: -1; overflow: hidden; }
+  .glow i { position: absolute; bottom: 0; background-position: center; background-size: 100% 100%; background-repeat: no-repeat; }
+  /* The images carry a margin for the blur (15 % of the layer's width, 25 % of its height, each
+     side), so each box is openship's grown by that margin around the same centre. */
+  .core { left: 50%; width: 110.5%; height: 150%; bottom: -25%; transform: translateX(-50%); background-image: url(/glow/core.webp); }
+  .wl { left: -11.25%; width: 71.5%; height: 142.5%; bottom: -23.75%; background-image: url(/glow/wl.webp); }
+  .wr { right: -11.25%; width: 71.5%; height: 142.5%; bottom: -23.75%; background-image: url(/glow/wr.webp); }
+  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme=light])) .glow { opacity: .55; } }
+  :global(:root[data-theme=dark]) .glow { opacity: .55; }
+  @media (prefers-reduced-motion: no-preference) {
+    .core { animation: g-breathe 16s steps(80) infinite; }
+    .wl { animation: g-sway-l 20s steps(67) infinite; }
+    .wr { animation: g-sway-r 22s steps(73) infinite; }
+    .glow i { will-change: transform; }
+    .glow[data-off] i { animation-play-state: paused; }
+  }
+  @keyframes g-breathe {
+    0%, 100% { transform: translateX(-50%) scale(1); opacity: 1; }
+    50% { transform: translateX(-50%) scale(1.05); opacity: .88; }
+  }
+  @keyframes g-sway-l {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(18px, -8px) scale(1.05); }
+    66% { transform: translate(-12px, 6px) scale(.97); }
+  }
+  @keyframes g-sway-r {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(-16px, -6px) scale(1.04); }
+    66% { transform: translate(14px, 5px) scale(.97); }
+  }
+</style>

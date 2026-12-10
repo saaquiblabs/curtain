@@ -1,0 +1,93 @@
+---
+// DEV ONLY (#65): four header looks to choose between on the dev server, switched from a small
+// panel at the bottom left and kept in localStorage. Header.astro renders this only under
+// `astro dev` (inline style and script, so nothing of it reaches the build); once the owner picks, the winner moves into site.css and this file is deleted.
+// A: the thick glass bar (this branch; saaquiblabs's .nb-in glass stack, full width).
+// B: open, links in a glass pill, a progressive blur under it: saaquiblabs's desktop header
+//    (site/src/components/Header.astro, after openship's navbar.tsx, Apache-2.0, © Oblien),
+//    turning light over the dark ⌃⌥C desk as theirs does over a dark panel.
+// C: a floating glass capsule inset from the edges: saaquiblabs's phone bar and Alwafa's
+//    SiteHeader/SiteNav (rounded bar, border, shadow, 85 % page colour, blur).
+// D: clear at the top, the glass fading in once the page moves: najmushsaaquib.com's Header.tsx
+//    (useHeaderScroll, data-scrolled at 8 px) and Corniche's header.
+const looks = [
+  ["a", "Glass bar"],
+  ["b", "Open + pill"],
+  ["c", "Floating"],
+  ["d", "Clear → glass"],
+];
+---
+
+<div class="hb-blur" aria-hidden="true"><i></i><i></i></div>
+<div class="hlooks" role="group" aria-label="Header look (dev only)">
+  <span>Header</span>
+  {looks.map(([k, label]) => <button type="button" data-look={k}>{k.toUpperCase()} · {label}</button>)}
+</div>
+
+<script is:inline>
+  const KEY = "dev-header-look";
+  const root = document.documentElement;
+  const buttons = document.querySelectorAll(".hlooks button");
+  const set = (k) => {
+    root.dataset.hlook = k;
+    localStorage.setItem(KEY, k);
+    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.look === k)));
+  };
+  set(localStorage.getItem(KEY) ?? "a");
+  buttons.forEach((b) => b.addEventListener("click", () => set(b.dataset.look)));
+
+  // B: light over the dark desk, as saaquiblabs's header over [data-section="dark"] (top 90 px).
+  const bar = document.querySelector(".hbar");
+  const darks = document.querySelectorAll(".keys-in");
+  if (bar && darks.length) {
+    const inside = new Set();
+    const io = new IntersectionObserver((es) => {
+      for (const e of es) e.isIntersecting ? inside.add(e.target) : inside.delete(e.target);
+      bar.toggleAttribute("data-dark", inside.size > 0);
+    }, { rootMargin: `0px 0px ${90 - innerHeight}px 0px` });
+    darks.forEach((d) => io.observe(d));
+  }
+</script>
+
+<style is:inline>
+  .hlooks{position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:200;display:flex;flex-direction:column;gap:4px;align-items:stretch;padding:6px;border-radius:18px;
+    background:#111;color:#fff;font:500 12px/1 var(--sans);box-shadow:0 8px 24px rgb(0 0 0 / .3)}
+  .hlooks span{padding:4px 8px;opacity:.6}
+  .hlooks button{all:unset;cursor:pointer;padding:7px 11px;border-radius:999px}
+  .hlooks button:hover{background:rgb(255 255 255 / .12)}
+  .hlooks button[aria-pressed=true]{background:#fff;color:#111}
+
+  .hb-blur{display:none;position:fixed;top:0;left:0;right:0;height:90px;z-index:49;pointer-events:none}
+  .hb-blur i{position:absolute;inset:0}
+  .hb-blur i:first-child{-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+    -webkit-mask:linear-gradient(transparent 30%,#000 50%,#000 65%,transparent);mask:linear-gradient(transparent 30%,#000 50%,#000 65%,transparent)}
+  .hb-blur i:last-child{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    -webkit-mask:linear-gradient(#000 0%,#000 30%,transparent 55%);mask:linear-gradient(#000 0%,#000 30%,transparent 55%)}
+
+  /* B: open; only the links sit in glass. */
+  :root[data-hlook=b] .hb-blur{display:block}
+  :root[data-hlook=b] .hbar{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:transparent}
+  :root[data-hlook=b] .hbar .in{height:76px}
+  :root[data-hlook=b] .hbar nav{gap:2px;padding:6px;border-radius:999px;background:var(--glass);
+    -webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);
+    border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--glass-edge),0 2px 8px rgb(0 0 0 / .05)}
+  :root[data-hlook=b] .hbar nav a{padding:8px 14px;border-radius:999px;transition:background .2s,color .2s}
+  :root[data-hlook=b] .hbar nav a:hover,:root[data-hlook=b] .hbar nav a[aria-current=page]{background:rgb(var(--acc-rgb) / .1)}
+  :root[data-hlook=b] .hbar .brand{transition:color .3s}
+  :root[data-hlook=b] .hbar[data-dark] .brand{color:#E9EAF0}
+  :root[data-hlook=b] .hbar[data-dark] nav{background:rgb(255 255 255 / .08);border-color:transparent;box-shadow:none}
+  :root[data-hlook=b] .hbar[data-dark] nav a{color:rgb(255 255 255 / .7)}
+  :root[data-hlook=b] .hbar[data-dark] nav a:hover{color:#fff;background:rgb(255 255 255 / .08)}
+  :root[data-hlook=b] .hbar[data-dark] .ghost{color:rgb(255 255 255 / .85);border-color:rgb(255 255 255 / .2);background:none}
+
+  /* C: a floating capsule. */
+  :root[data-hlook=c] .hbar{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:transparent;padding-top:12px;pointer-events:none}
+  :root[data-hlook=c] .hbar .in{pointer-events:auto;height:60px;padding:0 8px 0 18px;border-radius:999px;background:var(--glass);
+    -webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);
+    border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--glass-edge),var(--glass-shadow)}
+  :root[data-hlook=c] .pull{top:72px}
+
+  /* D: clear at the top; the glass fades in once the page moves. */
+  :root[data-hlook=d] .hbar{transition:background .35s,box-shadow .35s,border-color .3s,-webkit-backdrop-filter .35s,backdrop-filter .35s}
+  :root[data-hlook=d] .hbar:not(.stuck){background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+</style>
