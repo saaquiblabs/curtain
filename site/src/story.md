@@ -34,7 +34,9 @@ their words, tidied, signed Saaquib Labs). Change the copy here first, then the 
 - **Line:** Press ⌃⌥C anywhere on your Mac and every screen except the one you're working on
   goes dark in half a second. Press it again and they all come back, with every window where
   you left it.
-- **Visual:** the try-it desk (#63).
+- **Visual:** the try-it desk (#63), grown into a Mac playground (#69): each screen has a menu bar
+  with Curtain's icon, which opens the real menu (rebuilt in HTML) to turn each screen off or on,
+  disconnect a monitor or set its brightness. The Try button, C and ⌃⌥C work there too.
 - **Action:** Try it (C, or the button).
 
 ## 3. menu: see your desk

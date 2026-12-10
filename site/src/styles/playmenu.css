@@ -1,0 +1,88 @@
+/* The menu: Theme.swift's colours, light by day and twilight at night (light-dark() follows the
+   page's color-scheme, which the lamp sets). Sizes are the app's points, a touch larger to read. */
+.pmenu{--ink:light-dark(#2A2F3B,#E9EAF0);--ink2:light-dark(#687084,#A9AEC2);--faint:light-dark(#9AA0AE,#767C93);--acc:light-dark(#5D6FA6,#E8B98F);--acc2:light-dark(#4E5F93,#F0C9A6);
+  --row:light-dark(rgb(255 255 255 / .7),rgb(255 255 255 / .05));--edge:light-dark(rgb(42 47 59 / .08),rgb(255 255 255 / .08));--pill:light-dark(rgb(255 255 255 / .75),rgb(255 255 255 / .04));
+  --pedge:light-dark(rgb(42 47 59 / .16),rgb(255 255 255 / .2));--pa:light-dark(#EEF1F8,#40476A);--pb:light-dark(#C9D3EA,#232840);--onacc:light-dark(#fff,#24293A);
+  position:absolute;z-index:20;width:min(372px,100%);display:grid;gap:12px;padding:16px;border-radius:18px;text-align:left;
+  font:400 13px/1.35 var(--sans);color:var(--ink);cursor:default;
+  background:light-dark(rgb(250 250 247 / .9),rgb(36 41 58 / .92)) repeating-linear-gradient(0deg,light-dark(rgb(60 70 90 / .03),rgb(255 255 255 / .02)) 0 1px,transparent 1px 3px);
+  -webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);
+  box-shadow:inset 0 0 0 1px light-dark(rgb(255 255 255 / .9),rgb(255 255 255 / .1)),0 0 0 .5px rgb(0 0 0 / .25),0 24px 60px -12px rgb(0 0 0 / .55)}
+.pmenu[hidden]{display:none}
+.pmenu:focus{outline:none}
+.pmenu svg{width:1em;height:1em;fill:currentColor;flex:none}
+.pmenu button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+@media (prefers-reduced-motion:no-preference){.pmenu:not([hidden]){animation:pm-in .2s ease-out}}
+@keyframes pm-in{from{opacity:0;translate:0 -6px;filter:blur(4px)}}
+.pm-head{display:flex;align-items:center;gap:8px}
+.pm-head svg{font-size:18px;color:var(--acc)}
+.pm-word{font:italic 400 20px/1 var(--disp)}
+.pm-sum{margin-left:auto;font-size:11px;color:var(--ink2);font-variant-numeric:tabular-nums}
+/* the desk map (DeskMap.swift): bezelled screens, drapes from both sides, a dashed outline once disconnected */
+.pm-map{display:grid;grid-template-columns:1fr .78fr 1fr;gap:8px;align-items:end;padding:4px 6px 0}
+.pm-tile{display:grid;justify-items:center;gap:3px;transition:opacity .2s}
+.pm-tile .g{position:relative;display:block;width:100%;aspect-ratio:16/10;overflow:hidden;border:3px solid light-dark(#2A2F3B,#10131C);border-radius:5px;
+  background:linear-gradient(160deg,light-dark(#E6EBF6,#F6D8B8),light-dark(#A9B6DA,#C79A92),light-dark(#5D6FA6,#4B4F78));box-shadow:0 0 calc(2px + 8px * var(--b)) color-mix(in srgb,var(--acc) calc((.05 + .35 * var(--b)) * 100%),transparent)}
+.pm-tile .g::after{content:"";position:absolute;inset:0;background:#000;opacity:calc((1 - var(--b)) * .82)}
+.pm-tile.mac .g{border-radius:6px 6px 2px 2px}
+.pm-tile .ft{display:block;width:30%;height:4px;border-radius:0 0 2px 2px;background:light-dark(#C3C8D4,#4A5068)}
+.pm-tile.mac .ft{width:114%;height:4px;border-radius:0 0 4px 4px}
+.pm-tile b{font-size:10.5px;font-weight:500;color:var(--ink2)}
+.pm-tile[data-state=gone] .g{background:none;border:1.5px dashed var(--ink2);box-shadow:none;opacity:.6}
+.pm-tile[data-state=gone] .g::after,.pm-tile[data-state=gone] .ft{opacity:0}
+.pm-tile[data-state=gone] b{color:var(--faint)}
+.pm-tile.lit .g{outline:1.5px solid var(--acc);outline-offset:3px}
+.pm-line{min-height:1.35em;font-size:11px;color:var(--ink2);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* drapes, on a tile and a row: pleated linen in two panels that meet in the middle, 720 ms */
+.pmenu .dl,.pmenu .dr{position:absolute;top:0;bottom:0;width:50.5%;z-index:2;pointer-events:none;transition:transform .72s cubic-bezier(.45,.05,.25,1);
+  background:repeating-linear-gradient(90deg,var(--pa) 0 6px,var(--pb) 11px,var(--pa) 16px)}
+.pmenu .dl{left:0;transform:translateX(-101%);box-shadow:3px 0 6px rgb(0 0 0 / .2)}
+.pmenu .dr{right:0;transform:translateX(101%);box-shadow:-3px 0 6px rgb(0 0 0 / .2)}
+.pm-tile .dl,.pm-tile .dr{background:repeating-linear-gradient(90deg,var(--pa) 0 2px,var(--pb) 4px,var(--pa) 6px)}
+.pmenu [data-state=off] .dl,.pmenu [data-state=off] .dr{transform:none}
+.pm-tile[data-preview=turnOff] .dl,.pm-tile[data-preview=turnOn] .dl{transform:translateX(-50%)}
+.pm-tile[data-preview=turnOff] .dr,.pm-tile[data-preview=turnOn] .dr{transform:translateX(50%)}
+.pm-tile[data-preview=disconnect],.pm-tile[data-preview=reconnect]{opacity:.55}
+/* a screen's row */
+.pm-rows{display:grid;gap:10px}
+.pm-row{position:relative;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px 6px;padding:12px;border-radius:14px;background:var(--row);
+  box-shadow:inset 0 0 0 1px var(--edge),0 2px 6px light-dark(rgb(40 52 80 / .1),rgb(0 0 0 / .35));transition:box-shadow .15s}
+.pm-row.lit{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 45%,transparent),0 5px 12px light-dark(rgb(40 52 80 / .16),rgb(0 0 0 / .45))}
+.pm-row>:not(i){position:relative;z-index:3}
+.pm-badge{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:14px;color:var(--acc);background:color-mix(in srgb,var(--acc) 13%,transparent)}
+.pm-row[data-state=off] .pm-badge,.pm-row[data-state=gone] .pm-badge{color:var(--ink2);background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.pm-name{font-weight:650;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm-btns{display:flex;gap:5px}
+.pm-btns button{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;font-size:11.5px;font-weight:650;white-space:nowrap;
+  background:var(--pill);box-shadow:inset 0 0 0 1px var(--pedge),0 1px 2px rgb(0 0 0 / .12);transition:background .12s,box-shadow .12s,color .12s,scale .12s}
+.pm-btns button:hover{color:var(--acc2);background:light-dark(#E2E7F4,rgb(232 185 143 / .2));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 60%,transparent)}
+.pm-btns button.solid{color:var(--onacc);background:var(--acc);box-shadow:0 2px 8px color-mix(in srgb,var(--acc) 45%,transparent)}
+.pm-btns button.solid:hover{background:var(--acc2);color:var(--onacc)}
+.pm-btns button[aria-disabled=true]{opacity:.4;cursor:default;color:inherit;background:var(--pill);box-shadow:inset 0 0 0 1px var(--pedge)}
+.pm-btns button:active:not([aria-disabled=true]){scale:.94}
+/* the brightness bar: a sheer fill to the knob, the percent at its end */
+.pm-bar{grid-column:1/-1;position:relative;display:block;height:26px}
+.pm-bar input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:26px;margin:0;border-radius:999px;cursor:pointer;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 32%,transparent),color-mix(in srgb,var(--acc) 60%,transparent)) 0 0/calc(13px + (100% - 26px) * var(--v,.5) + 13px) 100% no-repeat,color-mix(in srgb,var(--ink) 8%,transparent)}
+.pm-bar input::-webkit-slider-thumb{-webkit-appearance:none;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1.5px 2.5px rgb(0 0 0 / .28);border:0;margin-right:2.5px}
+.pm-bar input::-moz-range-thumb{width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1.5px 2.5px rgb(0 0 0 / .28);border:0}
+.pm-bar input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pm-pct{position:absolute;right:12px;top:50%;translate:0 -50%;font-size:12px;font-weight:650;color:var(--ink2);pointer-events:none;font-variant-numeric:tabular-nums}
+.pm-off{grid-column:1/-1;display:none;min-height:26px;align-content:center;font-size:11.5px;color:var(--ink2)}
+.pm-row:not([data-state=on]) .pm-bar{display:none}
+.pm-row:not([data-state=on]) .pm-off{display:grid}
+/* the switches, a stitched thread above and below */
+.pm-sws{display:grid;gap:10px;padding-block:12px;border-block:1px dashed color-mix(in srgb,var(--faint) 55%,transparent)}
+.pm-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;width:100%}
+.pm-sw span{display:grid}
+.pm-sw small{font-size:11px;color:var(--ink2)}
+.pm-sw i{position:relative;flex:none;width:38px;height:22px;border-radius:999px;background:color-mix(in srgb,var(--ink) 15%,transparent);box-shadow:inset 0 0 0 1px var(--edge);transition:background .2s}
+.pm-sw i::after{content:"";position:absolute;left:2.5px;top:2.5px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1.5px 2.5px rgb(0 0 0 / .28);transition:translate .2s cubic-bezier(.3,.7,.4,1)}
+.pm-sw[aria-checked=true] i{background:var(--acc);box-shadow:0 1px 5px color-mix(in srgb,var(--acc) 40%,transparent)}
+.pm-sw[aria-checked=true] i::after{translate:16px 0}
+.pm-foot{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink2)}
+.pm-foot .keys kbd{font-size:10px;color:var(--ink)}
+.pm-quit{margin-left:auto;padding:2px 8px !important;border-radius:999px}
+.pm-quit:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 9%,transparent)}
+/* phones: the menu opens in the page, under the screens, at full width */
+@media (max-width:640px){.pmenu{position:static;margin:16px auto 0}.pm-btns{grid-column:1/-1}.keys-in:has(.pmenu:not([hidden])){max-height:none}}
