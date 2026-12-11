@@ -23,7 +23,36 @@ owner's Mac (M2 MacBook Air, macOS 27.2, Lenovo L27h-4A over a USB-C/HDMI cable)
   - `npm run verify`: Lighthouse 100 everywhere; desktop `/` 297.2 KB of 400, phone 313.0, JS 33 KB.
   - Not done: third-party app icons from the owner's Dock (Zed, WhatsApp, …) are others'
     trademarks, so the Dock keeps our own items + a Trash; Dock size/frost as settings not built.
-- **Next:** owner looks at the dev server; their changes, or their OK, then push + PR.
+- **Owner looked (2026-12-11, ~08:20): "so far this looks good"; next round, all on #69, in a fresh chat:**
+  New references in `.references/69/` (local only, never commit or upload; open each with Read):
+  `apple-menu-owner-frosted.png` (the real Apple menu: rich frosted glass, SF icons beside items,
+  "4 updates" pill, real shortcuts), `dock-boringnotch-site.png`, `boringnotch-site-desktop.png`
+  (theboring.name: its Dock and icons read as a real Mac; no licence, so learn from it, copy no
+  code), `boringnotch-site-dock-hover-trash-bug.png` (their bug: magnifying pushes the Trash out
+  of the Dock; ours must never do that).
+  1. **Dock and icons:** our icons are what make it ugly. Icons and Dock must look like a real
+     Mac's (as theboring.name's do); magnification must be as smooth as a real Mac's (ours isn't),
+     and the Dock must grow without anything leaving it. **Decide with the owner first:** real
+     Apple/third-party app icons are those companies' artwork; options are our own icons drawn to
+     Apple's icon grid, or the owner accepting that risk.
+  2. **Trash you can use:** a few desktop/Dock items the visitor can drag into the Trash, as on a
+     Mac (Trash fills; Empty Trash; put back).
+  3. **Menus richer:** the real Apple menu's frosted glass, font, SF icons beside items and hover
+     look (`apple-menu-owner-frosted.png`); ours is thinner than that.
+  4. **Status items from the visitor's own laptop:** battery % (Battery Status API: Chrome/Edge
+     only, Safari/Firefox don't offer it, so fall back to a plain icon), network (Network
+     Information API: Chrome only, and it says connection type, not Wi-Fi bars). Bluetooth can't be
+     read by a page without a permission prompt: show it static or drop it. Tell the owner these
+     limits.
+  5. **Wallpaper every 30 s** (was 10), crossfade smooth. **Owner wants 10–15 wallpapers and to
+     choose them:** offer a contact sheet (Unsplash, and public-domain art as theboring.name does,
+     e.g. Art Institute of Chicago / Rijksmuseum CC0 paintings) and let them pick. Budget: only the
+     first loads with the page.
+  6. **Volume** for the notch player (a volume control; remembered).
+  7. **Mac → rest of the page transition:** currently bad; find a creative way (e.g. zoom out of
+     the screen into the MacBook, or the curtain drawing across as you scroll). Propose 2–3 to the
+     owner before building.
+  Then dev server for the owner, their OK, push + PR (branch still unpushed).
 
 ## Handoff (2026-12-11, mid-morning)
 - **#69 still in progress, branch `69-mac-playground`, committed locally, not pushed.** This round
