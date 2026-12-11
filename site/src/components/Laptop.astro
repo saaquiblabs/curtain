@@ -198,10 +198,10 @@ const steps = [
     38%{box-shadow:0 0 0 calc(var(--pt) * 16) rgb(var(--acc-rgb) / 0)}
     74%{opacity:1;transform:none}100%{opacity:0;transform:translateX(-22%) scale(.9)}}
   /* a caption is gone before the next comes in, so two never overlap */
-  @keyframes step{0%,6%{opacity:0;transform:translateX(48px)}24%,72%{opacity:1;transform:none}90%,100%{opacity:0;transform:translateX(-40px)}}
+  @keyframes step{0%,6%{opacity:0;transform:translateX(var(--push,48px))}24%,72%{opacity:1;transform:none}90%,100%{opacity:0;transform:translateX(calc(var(--push,48px) * -.84))}}
   @keyframes step-last{0%{opacity:0;transform:translateY(12px)}35%,100%{opacity:1;transform:none}}
   @keyframes gone{to{opacity:0}}
   @keyframes band{0%{opacity:0}12%,88%{opacity:1}100%{opacity:0}}
 
-  @media (max-width:760px){.lap-run .lap-zoom{--w:100%}}
+  @media (max-width:760px){.lap-run .lap-zoom{--w:100%}.lap-run .ls{--push:14px;max-width:100%}}
 </style>
