@@ -1,16 +1,15 @@
 // The Apple menu's system items on the launch page's Mac (#69), made real (owner, 2026-12-11: "be
-// authentic: every option we give works, or it's greyed out"):
+// authentic: every option we give works"; then "keep only Restart and Lock Screen", no password):
 // - About This Mac: a small window with what the visitor's own browser can tell about their
 //   computer (its system and version, Apple silicon or Intel, how many cores, the display). A row
-//   the browser can't fill isn't shown; nothing is guessed, and nothing leaves the page.
-// - Lock Screen: the wallpaper softened, the date and a large clock, a Guest account and a
-//   password field; Return (any password) or the arrow unlocks it.
-// - Sleep: the screen goes black; a key or a click wakes it to the lock screen.
-// - Shut Down: black; a key or a click starts it up again: the Apple logo and a progress bar, then
-//   the lock screen. Restart: the same start-up, then straight back to the desktop.
+//   the browser can't fill isn't shown; nothing is guessed, and nothing leaves the page. It can be
+//   dragged by its top, as a window is.
+// - Lock Screen: the wallpaper softened, the date and a large clock, the Guest account; a click
+//   or any key opens it again.
+// - Restart: the Apple logo and a progress bar, then back to the desktop as it first was.
 // Written for this page, after how macOS looks; no other site's or app's code.
 
-type Mode = "lock" | "sleep" | "off" | "boot";
+type Mode = "lock" | "boot";
 const sf = (n: string) => `<i class="sf" style="--i:url(/sf/${n}.webp)" aria-hidden="true"></i>`;
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
@@ -36,7 +35,7 @@ export async function aboutRows(): Promise<{ title: string; os: string; rows: [s
   return { title: mac ? "Your Mac" : "Your computer", os: mac ? (NAMES[major] ? `macOS ${NAMES[major]}` : "macOS") : platform, rows };
 }
 
-export function system(mac: HTMLElement, opts: { onWake?: () => void; restarted?: () => void }) {
+export function system(mac: HTMLElement, opts: { restarted?: () => void }) {
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   // --- About This Mac ---
   const about = document.createElement("section");
@@ -50,10 +49,30 @@ export function system(mac: HTMLElement, opts: { onWake?: () => void; restarted?
 <dl>${a.rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
 <p class="ab-note">Read from your browser on this page. Nothing is sent anywhere.</p></div>`;
     about.querySelector(".l-close")!.addEventListener("click", closeAbout);
+    if (about.hidden) { about.style.removeProperty("--ax"); about.style.removeProperty("--ay"); }
     about.hidden = false;
     about.querySelector<HTMLElement>(".l-close")!.focus({ preventScroll: true });
   };
   about.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); closeAbout(); } });
+  // Dragged by its top (anywhere but the close button), kept under the menu bar and on the desktop.
+  about.addEventListener("pointerdown", (e) => {
+    const t = e.target as Element;
+    if (!t.closest(".ab-bar") || t.closest("button")) return;
+    const d = mac.getBoundingClientRect(), r = about.getBoundingClientRect();
+    const x0 = parseFloat(about.style.getPropertyValue("--ax")) || 0, y0 = parseFloat(about.style.getPropertyValue("--ay")) || 0;
+    const sx = e.clientX, sy = e.clientY;
+    const lim = { l: d.left - r.left + x0 - r.width + 80, r: d.right - r.right + x0 + r.width - 80, t: d.top - r.top + y0 + 30, b: d.bottom - r.top + y0 - 60 };
+    e.preventDefault(); // no text selection or native drag taking the gesture over
+    const bar = t.closest<HTMLElement>(".ab-bar")!;
+    bar.setPointerCapture(e.pointerId);
+    const move = (ev: PointerEvent) => {
+      const x = Math.max(lim.l, Math.min(lim.r, x0 + ev.clientX - sx)), y = Math.max(lim.t, Math.min(lim.b, y0 + ev.clientY - sy));
+      about.style.setProperty("--ax", `${x}px`); about.style.setProperty("--ay", `${y}px`);
+    };
+    const up = () => bar.removeEventListener("pointermove", move);
+    bar.addEventListener("pointermove", move);
+    bar.addEventListener("pointerup", up, { once: true }); bar.addEventListener("pointercancel", up, { once: true });
+  });
 
   // --- the screen: lock, sleep, off, starting up ---
   const sys = document.createElement("div");
@@ -76,37 +95,32 @@ export function system(mac: HTMLElement, opts: { onWake?: () => void; restarted?
       sys.setAttribute("role", "dialog"); sys.setAttribute("aria-label", "Lock Screen");
       sys.innerHTML = `${wp ? `<img class="lk-wp" src="${esc(wp.currentSrc || wp.src)}" alt="" style="object-position:${esc(wp.style.objectPosition || "50% 50%")}">` : ""}
 <div class="lk-top"><p class="lk-day"></p><p class="lk-time"></p></div>
-<form class="lk-user"><img src="/icon-64.webp" alt="" width="64" height="64"><b>Guest</b>
-<label class="lk-pw"><span class="sr">Password</span><input type="password" placeholder="Enter Password" autocomplete="off"><button type="submit" aria-label="Unlock">${sf("chevron.right")}</button></label>
-<small>Any password opens this Mac.</small></form>`;
+<button type="button" class="lk-user"><img src="/icon-64.webp" alt="" width="64" height="64"><b>Guest</b>
+<small>Click or press any key to open</small></button>`;
       time(); clock = window.setInterval(time, 10_000);
-      const form = sys.querySelector("form")!, pw = sys.querySelector<HTMLInputElement>("input")!;
-      form.addEventListener("submit", (e) => { e.preventDefault(); set(null); opts.onWake?.(); });
-      setTimeout(() => pw.focus({ preventScroll: true }), still.matches ? 0 : 350);
+      const btn = sys.querySelector<HTMLButtonElement>(".lk-user")!;
+      setTimeout(() => btn.focus({ preventScroll: true }), still.matches ? 0 : 350);
     } else if (m === "boot") {
       sys.removeAttribute("role");
       sys.innerHTML = `<span class="bt-logo">${sf("apple.logo")}</span><span class="bt-bar"><i></i></span>`;
     } else {
-      sys.removeAttribute("role"); sys.innerHTML = `<span class="sr">${m === "sleep" ? "Asleep" : "Shut down"}. Press any key to ${m === "sleep" ? "wake" : "start"} it.</span>`;
+      sys.removeAttribute("role"); sys.innerHTML = "";
     }
   };
-  const boot = (then: "lock" | "desktop") => {
+  const boot = () => {
     set("boot");
-    setTimeout(() => { if (mode !== "boot") return; if (then === "lock") set("lock"); else { opts.restarted?.(); set(null); } }, still.matches ? 300 : 2600);
+    setTimeout(() => { if (mode !== "boot") return; opts.restarted?.(); set(null); }, still.matches ? 300 : 2600);
   };
-  // a key or a click wakes it (from sleep, to the lock screen) or starts it (from off)
-  const nudge = (e: Event) => {
-    if (mode === "sleep") { e.preventDefault(); set("lock"); }
-    else if (mode === "off") { e.preventDefault(); boot("lock"); }
-  };
-  sys.addEventListener("pointerdown", nudge);
-  addEventListener("keydown", (e) => { if (mode === "sleep" || mode === "off") nudge(e); });
+  // the lock screen opens on a click anywhere or any key (no password: owner, 2026-12-11); a short
+  // grace stops the click that chose Lock Screen from opening it straight away
+  let since = 0;
+  const unlock = (e: Event) => { if (mode !== "lock" || performance.now() - since < 400) return; e.preventDefault(); set(null); };
+  sys.addEventListener("pointerdown", unlock);
+  addEventListener("keydown", (e) => { if (mode === "lock" && !e.metaKey && !e.ctrlKey) unlock(e); });
 
   return {
     about: openAbout,
-    lock: () => set("lock"),
-    sleep: () => set("sleep"),
-    shutDown: () => set("off"),
-    restart: () => boot("desktop"),
+    lock: () => { since = performance.now(); set("lock"); },
+    restart: boot,
   };
 }
