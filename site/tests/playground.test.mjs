@@ -167,3 +167,10 @@ test("look: a preview goes halfway, only on its own tile; Quit reaches every til
   assert.deepEqual(P.look({ state: "gone", brightness: 0.6 }, { kind: "quit", aimed: false }), { closed: 0, shown: 0.5, brightness: 0.6 });
   assert.deepEqual(P.look({ state: "off", brightness: 0.6 }, null), { closed: 1, shown: 1, brightness: 0.6 });
 });
+
+// Owner, #70 round 6: the desk draws the L27h-4A standing on end, so the map does too.
+test("the L27h-4A stands in portrait, to the MacBook's right", () => {
+  const l = at(P.DESK, "lenovo").bounds, m = at(P.DESK, "mac").bounds;
+  assert.ok(l.h > l.w, "taller than wide");
+  assert.equal(l.x, m.x + m.w, "its left edge meets the MacBook's right");
+});

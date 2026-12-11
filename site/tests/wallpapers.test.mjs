@@ -32,3 +32,9 @@ test("the shuffle always moves to another wallpaper", () => {
 test("srcset lists every width", () => {
   assert.equal(srcset("tatra"), WIDTHS.map((w) => `/wallpapers/tatra-${w}.avif ${w}w`).join(", "));
 });
+
+// Owner, #70 round 6: the red-lit peak greets every visitor; Blue Ranges and the paintings are for
+// the smaller screens and the desk.
+test("the desktop opens on the red-lit peak (Alpenglow)", () => {
+  assert.equal(WALLPAPERS[0].id, "alpenglow");
+});

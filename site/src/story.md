@@ -40,15 +40,17 @@ their words, tidied, signed Saaquib Labs). Change the copy here first, then the 
 
 - **Kicker:** In your menu bar
 - **Headline:** Your screens, *as they sit on your desk.*
-- **Visual:** one giant MacBook Air, seen straight on, filling the window on a grey card that
-  stands out from the page. On its screen only the wallpaper (Blue Ranges), the menu bar, the Dock
+- **Visual:** one giant MacBook Air, seen straight on, with no card or box: floating over the page
+  with a soft shadow below it, as Apple's product shots (round 7). On its screen only the wallpaper (Blue Ranges), the menu bar, the Dock
   and Curtain's menu, open (the real menu's pictures). As you scroll, the menu shows each move in
-  turn, with a word or two and one line:
+  turn, with a word or two and one line, and every step of the scroll moves something: the MacBook
+  rises in, the view leans in on the menu for its three moves, then leans back out:
   - **Turn off:** Black in half a second. Every window stays where it was.
   - **Point first:** The map shows what a button will do before you click.
   - **Disconnect:** As if unplugged: the monitor sleeps, from 21.7 W to under 0.5 W. (Lenovo's
     sheet for the L27h-4A.)
-  - Then the lid closes, fluid as a video: **No need to close the lid.** That would take the
+  - Then the lid closes, fluid as a video, and the shut MacBook settles mid-window, so no empty
+    stretch is left above it: **No need to close the lid.** That would take the
     trackpad, the mic and Touch ID with it.
 - **Action:** none.
 
@@ -58,9 +60,10 @@ their words, tidied, signed Saaquib Labs). Change the copy here first, then the 
 - **Headline:** Every screen but yours goes dark. *One key.*
 - **Line:** Press it anywhere on your Mac. Press it again and they're back, every window where it
   was.
-- **Visual:** the desk as Curtain's menu maps it (Studio monitor, MacBook, L27h-4A), and under it
-  a close-up of the keyboard with ⌃, ⌥ and C on caps of the accent's colour. Click a screen to
-  work there (You're here moves).
+- **Visual:** the desk (back from ccfcf24 in round 7): a Studio monitor, a portrait L27h-4A behind
+  its right edge and a MacBook Air in front, grouped as Apple groups its devices on a soft grey
+  stage, one wallpaper across them; beside it a close-up of the MacBook's keyboard whose ⌃, ⌥ and C
+  are lit as a backlit keyboard lights them. Click a screen to work there (You're here moves).
 - **Action:** Try it (C, or tap ⌃⌥C on the keyboard close-up).
 
 ## 4. care: free, made with care

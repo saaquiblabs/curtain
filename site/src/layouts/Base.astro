@@ -58,6 +58,12 @@ const canonical = noindex ? null : urlOf(Astro.url.pathname.replace(/\/$/, "") |
     </main>
     <Footer />
     <script is:inline>
+      // Focus rings only for keyboard users (owner, #70 round 6: a blue ring after every click
+      // looked bad). Tab, the arrows, Home/End and Page keys turn them on; a pointer turns them off.
+      addEventListener('keydown', (e) => { if (/^(Tab|Arrow|Home$|End$|Page)/.test(e.key)) document.documentElement.setAttribute('data-kbd', ''); }, true);
+      addEventListener('pointerdown', () => document.documentElement.removeAttribute('data-kbd'), true);
+    </script>
+    <script is:inline>
       // No #… in the address bar (owner, 2026-11-25). A link to a place on this page scrolls there
       // and moves focus, without one; a #… or ?v=… that arrives is used by the page, then dropped.
       (() => {
