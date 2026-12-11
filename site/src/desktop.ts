@@ -163,7 +163,7 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
     frR.style.transform = `translateX(${(-51 * (1 - d)).toFixed(3)}%)`;
     const n = clamp01((p - 0.24) / 0.16);
     shName.style.opacity = n.toFixed(3); shName.style.transform = `translateY(${(16 * (1 - n)).toFixed(1)}px)`;
-    const f0 = span > 0 ? clamp01(1 - mac.offsetHeight / span) : 0; // the run's last Mac-height, at scroll speed
+    const f0 = span > 0 ? clamp01(1 - 1.4 * mac.offsetHeight / span) : 0; // the run's last 1.4 Mac-heights (the floor's height), at scroll speed
     shFloor.style.transform = `translateY(${(100 * (1 - clamp01((p - f0) / (1 - f0 || 1)))).toFixed(2)}%)`;
   };
   if (run) {
