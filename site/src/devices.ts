@@ -1,4 +1,4 @@
-// Devices drawn as product shots (#70 round 8), traced from measurements of the references in
+// Devices drawn as product shots (#70 round 8; the MacBook in Sky Blue, the owner's own, round 9), traced from measurements of the references in
 // .references/70-desk/ (study only: no Apple or Lenovo picture is used, every shape is ours).
 //
 // MacBook Air, straight on (target-macbook-air-front-3.png, measured pixel by pixel): one SVG frame
@@ -35,14 +35,14 @@ export function macbookSVG(id: string): string {
   const lid = "M72 569V24Q72 0 96 0H884Q908 0 908 24V569Z";
   return `<svg viewBox="0 0 ${MAC.w} ${MAC.h}" aria-hidden="true" focusable="false">
   <defs>
-    <linearGradient id="${g("rim")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D2D3D6"/><stop offset=".5" stop-color="#A9AAAE"/><stop offset="1" stop-color="#8E8F93"/></linearGradient>
+    <linearGradient id="${g("rim")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CBD6DF"/><stop offset=".5" stop-color="#9FADB7"/><stop offset="1" stop-color="#84919B"/></linearGradient>
     <linearGradient id="${g("hinge")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262628"/><stop offset=".55" stop-color="#1A1A1B"/><stop offset="1" stop-color="#0E0E0F"/></linearGradient>
     <linearGradient id="${g("base")}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#68686A"/><stop offset=".05" stop-color="#F2F2F4"/><stop offset=".1" stop-color="#DCDDDF"/><stop offset=".28" stop-color="#D6D7D9"/>
-      <stop offset=".45" stop-color="#C4C5C7"/><stop offset=".62" stop-color="#8E8F91"/><stop offset=".7" stop-color="#858688"/><stop offset=".82" stop-color="#A4A5A7"/><stop offset="1" stop-color="#BBBCBE"/></linearGradient>
+      <stop offset="0" stop-color="#5E6A73"/><stop offset=".05" stop-color="#E4ECF2"/><stop offset=".1" stop-color="#CCD7DF"/><stop offset=".28" stop-color="#C7D2DC"/>
+      <stop offset=".45" stop-color="#B5C2CB"/><stop offset=".62" stop-color="#7D8992"/><stop offset=".7" stop-color="#758189"/><stop offset=".82" stop-color="#97A5AE"/><stop offset="1" stop-color="#A8B6BF"/></linearGradient>
     <linearGradient id="${g("ends")}" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#000" stop-opacity=".16"/><stop offset=".025" stop-color="#000" stop-opacity="0"/><stop offset=".975" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
-    <linearGradient id="${g("thumb")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9C9DA1"/><stop offset=".22" stop-color="#F4F4F6"/><stop offset=".8" stop-color="#ECEDEF"/><stop offset="1" stop-color="#C9CACD"/></linearGradient>
+    <linearGradient id="${g("thumb")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8E9BA4"/><stop offset=".22" stop-color="#E6EEF3"/><stop offset=".8" stop-color="#DCE5EB"/><stop offset="1" stop-color="#B9C6CF"/></linearGradient>
     <linearGradient id="${g("foot")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D1E21"/><stop offset=".55" stop-color="#2C2D31"/><stop offset="1" stop-color="#151618"/></linearGradient>
     <radialGradient id="${g("shadow")}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#14181F" stop-opacity=".28"/><stop offset="1" stop-color="#14181F" stop-opacity="0"/></radialGradient>
   </defs>
@@ -56,7 +56,7 @@ export function macbookSVG(id: string): string {
   <path d="M0 569H979V583Q979 591 971 591H8Q0 591 0 583Z" fill="url(#${g("base")})"/>
   <path d="M0 569H979V583Q979 591 971 591H8Q0 591 0 583Z" fill="url(#${g("ends")})"/>
   <path d="M411.5 569.6C419 569.6 421 579.4 431 579.4H548C558 579.4 560 569.6 567.5 569.6Z" fill="url(#${g("thumb")})"/>
-  <path d="M411.5 569.6C419 569.6 421 579.4 431 579.4H548C558 579.4 560 569.6 567.5 569.6" fill="none" stroke="#7E7F83" stroke-opacity=".7" stroke-width=".9"/>
+  <path d="M411.5 569.6C419 569.6 421 579.4 431 579.4H548C558 579.4 560 569.6 567.5 569.6" fill="none" stroke="#6F7C86" stroke-opacity=".7" stroke-width=".9"/>
 </svg>`;
 }
 
@@ -132,12 +132,12 @@ export function macShutSVG(id: string): string {
   const inner = base.slice(base.indexOf(">") + 1, base.lastIndexOf("</svg>"));
   return `<svg viewBox="0 556 ${MAC.w} 44" aria-hidden="true" focusable="false">${inner}
   <defs>
-    <linearGradient id="${g("lid")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7F8FA"/><stop offset=".3" stop-color="#E4E6E9"/><stop offset="1" stop-color="#C9CCD0"/></linearGradient>
+    <linearGradient id="${g("lid")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E3EBF1"/><stop offset=".3" stop-color="#CBD6DF"/><stop offset="1" stop-color="#B3C0CA"/></linearGradient>
     <linearGradient id="${g("slot")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E3136"/><stop offset=".7" stop-color="#4D5157"/><stop offset="1" stop-color="#8D9096"/></linearGradient>
   </defs>
   <path d="M27.5 ${top}H951.5C966 ${top} 975.5 ${top + 2.6} 975.5 ${top + LID_EDGE / 2}C975.5 ${569 - 2.6} 966 569 951.5 569H27.5C13 569 3.5 ${569 - 2.6} 3.5 ${top + LID_EDGE / 2}C3.5 ${top + 2.6} 13 ${top} 27.5 ${top}Z" fill="url(#${g("lid")})"/>
   <path d="M27.5 ${top + 0.6}H951.5" stroke="#fff" stroke-opacity=".9" stroke-width=".9"/>
-  <path d="M0 569H979V570.4H0Z" fill="#4A4D53"/>
+  <path d="M0 569H979V570.4H0Z" fill="#46515A"/>
   <path d="M411.5 569.6C419 569.6 421 577.4 431 577.4H548C558 577.4 560 569.6 567.5 569.6Z" fill="url(#${g("slot")})"/>
 </svg>`;
 }
