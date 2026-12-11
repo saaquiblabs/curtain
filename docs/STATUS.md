@@ -5,6 +5,32 @@ Curtain 0.5.1 is on GitHub (saaquiblabs/curtain, public, tags v0.1.0 → v0.5.1,
 owner's Mac (M2 MacBook Air, macOS 27.2, Lenovo L27h-4A over a USB-C/HDMI cable). Read
 `CHANGELOG.md` for what each version did and `README.md` for the features.
 
+## Handoff (2026-12-11, midday): start here
+- **#69 still in progress, branch `69-mac-playground`, committed locally (a0ffc33), not pushed.**
+  Owner's decisions (on #69): **real app icons** (owner accepts the risk; NOTICE says so),
+  **transition = the curtain draws across**, **Bluetooth dropped**. Built (owner hasn't judged):
+  - Dock: real icons exported by `site/scripts/app-icons.swift` (`npm run icons` → `public/dock/*.avif`,
+    ~47 KB). Magnification `src/dock.mjs` (tests/dock.test.mjs): cosine falloff from resting
+    centres, eased in/out per frame, the spot under the pointer stays put, the swell is cut so
+    nothing leaves the Dock or the screen. Narrow screens drop `data-opt` apps. Photos = next
+    wallpaper, Music = notch player, System Settings = Curtain's menu, Notes/App Store/Safari link.
+  - Trash: desktop files (`DESKTOP` in Mac.astro) drag into it or ⌘⌫/Delete; it fills; click opens
+    a Trash window (Put Back, Empty); right-click: Open / Empty Trash; Finder › Empty Trash,
+    File › Move to Trash. Click selects, double-click/Return opens.
+  - Menus: Tahoe's Apple menu (icons, "1 update" pill, real shortcuts; Sleep/Shut Down/Lock turn
+    the MacBook off via index.astro's `sleep`), frosted glass restyle, icons beside items.
+  - Status: battery % (Battery Status API, Chrome/Edge), connection (Network Information, Chrome),
+    else static icons.
+  - Wallpaper every 30 s; new one fades in **over** the old (no dip). Notch: volume + mute, kept.
+  - Scroll: `.mac-run` holds the Mac sticky for 70svh while `.shut` drapes close (`--shut`), the
+    name shows, then the page carries on. Off under Reduce Motion.
+- **Waiting on the owner: wallpaper picks** (10–15) from the contact sheet (45 candidates: the 4
+  current, 20 Unsplash, 21 public-domain paintings via Wikimedia Commons). Not in git; the sheet is
+  rebuilt from `scratchpad` data, so if lost, rebuild it. Then extend `src/wallpapers.mjs` (source,
+  credit) and `scripts/wallpapers.mjs` (Commons/Unsplash download), update NOTICE + About This
+  Wallpaper, check `npm run verify` budget, dev server for the owner, their OK, push + PR.
+  Art Institute of Chicago's image server refuses scripted downloads (Cloudflare): use Commons.
+
 ## Handoff (2026-12-11, late morning): start here
 - **#69 still in progress, branch `69-mac-playground`, committed locally (6cf2e45), not pushed.**
   Owner's round of the mid-morning handoff below is built; **owner hasn't judged it yet**:
