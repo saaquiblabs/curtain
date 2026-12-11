@@ -127,13 +127,18 @@ if (!(await access(chromePath).then(() => true, () => false))) {
     await page.goto(base + "/");
     let s = await look();
     if (s.theme !== null || s.night !== "false" || s.live) fail(`on load (Mac light): want day, nothing chosen, no motion fetched; got ${JSON.stringify(s)}`);
-    // Before the motion arrives, a click switches too (a bare click: nothing fetched it first).
-    await page.evaluate(() => document.querySelector("[data-lamp]").click());
+    // On the home page the Mac's menu bar has the lamp (#69): its moon pulls the switch. Before the
+    // motion arrives, a click switches too (a bare click: nothing fetched it first).
+    await page.evaluate(() => document.querySelector(".mb-look").click());
     await page.waitForFunction(() => document.querySelector("[data-lamp]").hasAttribute("data-live"));
     await settled();
     s = await look();
     if (s.theme !== "dark" || s.bg !== "rgb(25, 28, 39)" || !s.hero.includes("-dark") || s.night !== "true")
       fail(`first click: want night; got ${JSON.stringify(s)}`);
+    // The cord itself hangs under the header on every other page: its pulls are checked there.
+    await page.goto(base + "/privacy");
+    await page.mouse.move(200, 300); await page.mouse.move(220, 320);
+    await page.waitForFunction(() => document.querySelector("[data-lamp]").hasAttribute("data-live"));
     // Count every switch from here on, and follow the acorn.
     await page.evaluate(() => {
       window.switches = 0;
@@ -218,7 +223,7 @@ if (!(await access(chromePath).then(() => true, () => false))) {
   } finally {
     await browser.close();
   }
-  console.log("verify: pull switch checked (clicks, drags, keys, kept across pages)");
+  console.log("verify: pull switch checked (the menu bar's moon; the cord's clicks, drags, keys; kept across pages)");
 }
 
 // --- The header's frosted glass (#65): blurred in the built page, solid with reduced transparency.
