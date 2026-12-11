@@ -8,14 +8,13 @@ import Base from "../layouts/Base.astro";
 import Brew from "../components/Brew.astro";
 import Glow from "../components/Glow.astro";
 import Menu from "../components/Menu.astro";
-import { DESK, iconLabel } from "../playground.mjs";
+import Mac from "../components/Mac.astro";
+import { DESK } from "../playground.mjs";
 import { pages } from "../seo";
 import { needs, repo } from "../site";
 import { readChangelog } from "../changelog.mjs";
 
 const latest = readChangelog(repo)[0];
-// GitHub's mark, as the header draws it.
-const GH = "M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z";
 // The strip at the foot of the first screen (#65): every promise is copy agreed in src/story.md,
 // each with a solid mark, as saaquiblabs's ticker shows each tool's logo. Marks: Phosphor Icons
 // 2.1.1, fill weight (MIT, phosphoricons.com; GitHub's logo is Phosphor's drawing of it), drawn
@@ -85,85 +84,8 @@ const care = [
   </script>
   <div class="stage-drapes" aria-hidden="true"><span class="sd l"></span><span class="sd r"></span><span class="sd-name">Curtain</span></div>
 
-  <!-- The first screen is a Mac (#69; owner, 2026-12-11: "exactly like" a live-demo desktop, with
-       our own wallpapers, colours and themes, and Apple's own icons). The whole window is the Mac:
-       the site's header waits until you scroll past it. A wallpaper of drifting light, ribbons and
-       grain in four looks of Curtain's palette (View › Change Wallpaper, or the Dock); a menu bar
-       whose menus work; Curtain's icon, which opens Curtain's real menu (src/playmenu.ts); a
-       Curtain window you can drag, close and bring back; a notification; desktop icons and a Dock
-       that magnifies. Turn the MacBook off in the menu and the curtain closes over all of it, with
-       the app's Turn back on banner. Menus, Dock and window: src/desktop.ts. Icons: SF Symbols,
-       exported from macOS by scripts/sf-symbols.swift. Written for this page; no other site's code. -->
   <section class="hero screen" data-beat="problem">
-    <div class="mac-desk" data-screen="mac" data-state="on" data-wp="dusk" style="--b:.9">
-      <div class="wallpaper" aria-hidden="true">
-        <i class="wp-a"></i><i class="wp-b"></i><i class="wp-c"></i>
-        <svg class="wp-ribbons" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
-          <defs><filter id="wp-soft" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="10" /></filter></defs>
-          <g class="rb-glow" filter="url(#wp-soft)"><path d="M-100 640C260 400 520 840 880 610S1420 300 1700 430" /><path d="M-100 760C320 560 620 960 960 760S1480 470 1700 560" /></g>
-          <g class="rb-edge"><path d="M-100 640C260 400 520 840 880 610S1420 300 1700 430" /><path d="M-100 760C320 560 620 960 960 760S1480 470 1700 560" /><path d="M-100 900C360 740 720 1060 1040 880S1520 650 1700 720" /><path d="M-100 300C300 170 700 430 1020 300S1500 110 1700 190" /></g>
-          <g class="rb-core"><path d="M-100 640C260 400 520 840 880 610S1420 300 1700 430" /><path d="M-100 760C320 560 620 960 960 760S1480 470 1700 560" /></g>
-        </svg>
-        <i class="wp-grain"></i>
-      </div>
-
-      <div class="mbar">
-        <nav class="mb-menus" aria-label="Menu bar">
-          <button type="button" class="mb-m mb-apple" data-m="apple" aria-haspopup="menu" aria-expanded="false" aria-label="Apple"><i class="sf" style="--i:url(/sf/apple.logo.webp)" aria-hidden="true"></i></button>
-          <button type="button" class="mb-m mb-app" data-m="finder" aria-haspopup="menu" aria-expanded="false">Finder</button>
-          {["File", "Edit", "View", "Go", "Window", "Help"].map((m) => <button type="button" class="mb-m mb-more" data-m={m.toLowerCase()} aria-haspopup="menu" aria-expanded="false">{m}</button>)}
-        </nav>
-        <button type="button" class="notch" aria-label="Quran recitation" aria-expanded="false" aria-haspopup="dialog"><i class="sf n-book" style="--i:url(/sf/book.closed.fill.webp)" aria-hidden="true"></i><span class="n-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
-        <span class="mb-right">
-          <button type="button" class="cicon" aria-label={iconLabel(DESK)} aria-expanded="false" data-opens-menu><i class="sf" style="--i:url(/sf/curtains.open.webp)" aria-hidden="true"></i></button>
-          <button type="button" class="mb-look" aria-label="Night"><i class="sf moon" style="--i:url(/sf/moon.fill.webp)" aria-hidden="true"></i><i class="sf sun" style="--i:url(/sf/sun.max.fill.webp)" aria-hidden="true"></i></button>
-          <span class="mb-deco" aria-hidden="true"><i class="sf" style="--i:url(/sf/wifi.webp)"></i><i class="sf wide" style="--i:url(/sf/battery.100percent.webp)"></i><i class="sf" style="--i:url(/sf/magnifyingglass.webp)"></i><i class="sf" style="--i:url(/sf/switch.2.webp)"></i></span>
-          <span class="clock"><span class="clock-d"></span><span class="clock-t"></span></span>
-        </span>
-      </div>
-
-      <aside class="notif" aria-label="Notification">
-        <img src="/icon-64.webp" alt="" width="38" height="38" />
-        <p><span class="nt-top"><b>Curtain is running</b><small>now</small></span>This Mac is a live demo. Click the curtain in the menu bar, or press <span class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></span>.</p>
-        <button type="button" class="nt-open" data-opens-menu>Open menu</button>
-        <button type="button" class="nt-x" aria-label="Close notification"><i class="sf" style="--i:url(/sf/xmark.webp)" aria-hidden="true"></i></button>
-      </aside>
-
-      <ul class="dicons" aria-label="Desktop">
-        <li><a href="/#install"><i class="tile t-dl"><i class="sf" style="--i:url(/sf/arrow.down.webp)" aria-hidden="true"></i></i><span>Install Curtain</span></a></li>
-        <li><a href={repo}><i class="tile t-gh"><svg viewBox="0 0 16 16" aria-hidden="true"><path d={GH} /></svg></i><span>GitHub</span></a></li>
-        <li><a href="/changelog"><i class="tile t-new"><i class="sf" style="--i:url(/sf/sparkles.webp)" aria-hidden="true"></i></i><span>What’s new</span></a></li>
-      </ul>
-
-      <article class="win" aria-labelledby="hero-h">
-        <header class="win-bar">
-          <span class="lights"><button type="button" class="l-close" aria-label="Close window"></button><button type="button" class="l-min" aria-label="Minimise window"></button><i class="l-zoom" aria-hidden="true"></i></span>
-          <span class="win-title" aria-hidden="true">Curtain</span>
-        </header>
-        <div class="win-body">
-          <img class="win-icon" src="/icon-168.webp" alt="" width="64" height="64" />
-          <p class="win-kick">For every screen on your Mac</p>
-          <h1 id="hero-h">You’re working on one screen.<br /><em>The other one is still glowing.</em></h1>
-          <p class="win-lead">At night it lights up the room. In a meeting it shows your inbox to everyone. On a call it’s the bright thing at the edge of your eye. Turned all the way down, it still glows. Close the lid and you lose the trackpad, the mic and Touch ID; pull the cable and every window moves.</p>
-          <Brew data-action />
-          <p class="win-try"><button type="button" class="win-btn" data-opens-menu><i class="sf" style="--i:url(/sf/curtains.open.webp)" aria-hidden="true"></i>Try Curtain here</button><span>It’s in the menu bar, top right.</span></p>
-        </div>
-      </article>
-
-      <nav class="dock" aria-label="Dock">
-        <button type="button" class="dk dk-curtain" data-dock="curtain" aria-label="Curtain window"><img src="/icon-168.webp" alt="" width="64" height="64" /><span class="tip">Curtain</span><i class="run" aria-hidden="true"></i></button>
-        <i class="dk-sep" aria-hidden="true"></i>
-        <a class="dk" href="/#install"><i class="tile t-dl"><i class="sf" style="--i:url(/sf/arrow.down.webp)" aria-hidden="true"></i></i><span class="tip">Install</span></a>
-        <a class="dk" href={repo}><i class="tile t-gh"><svg viewBox="0 0 16 16" aria-hidden="true"><path d={GH} /></svg></i><span class="tip">GitHub</span></a>
-        <a class="dk" href="/privacy"><i class="tile t-pv"><i class="sf" style="--i:url(/sf/hand.raised.fill.webp)" aria-hidden="true"></i></i><span class="tip">Privacy</span></a>
-        <a class="dk" href="/changelog"><i class="tile t-new"><i class="sf" style="--i:url(/sf/sparkles.webp)" aria-hidden="true"></i></i><span class="tip">What’s new</span></a>
-        <i class="dk-sep" aria-hidden="true"></i>
-        <button type="button" class="dk" data-dock="wallpaper"><i class="tile t-wp"><i class="sf" style="--i:url(/sf/photo.on.rectangle.angled.webp)" aria-hidden="true"></i></i><span class="tip">Next wallpaper</span></button>
-      </nav>
-
-      <i class="dl" aria-hidden="true"></i><i class="dr" aria-hidden="true"></i>
-      <div class="tbo" hidden><i class="sf tbo-mark" style="--i:url(/sf/curtains.closed.webp)" aria-hidden="true"></i><b></b><button type="button" class="tbo-on"><i class="sf" style="--i:url(/sf/power.webp)" aria-hidden="true"></i>Turn back on</button><span class="keys" aria-hidden="true"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></span><button type="button" class="tbo-x" aria-label="Close"><i class="sf" style="--i:url(/sf/xmark.webp)" aria-hidden="true"></i></button></div>
-    </div>
+    <Mac />
     <!-- The promises (#65): saaquiblabs's logo ticker (from openship's hero), carrying words from
          src/story.md instead of logos. Two identical sets; the track slides one set's width and loops. -->
     <div class="promises">
@@ -467,12 +389,14 @@ make run      # builds it and opens it</code></pre>
   }
   draw();
   // The notch plays Quran recitation (src/notch.ts): fetched the first time it's pointed at,
-  // focused or tapped, so a page load stays inside the budget; its audio only on play.
-  const notch = mac.querySelector<HTMLButtonElement>(".notch")!;
-  let island: Promise<{ toggle(): void }> | null = null;
-  const loadIsland = () => (island ??= import("../notch").then((m) => m.mount(mac, notch)));
-  for (const ev of ["pointerenter", "focus", "touchstart"]) notch.addEventListener(ev, loadIsland, { once: true, passive: true });
-  notch.addEventListener("click", () => loadIsland().then((i) => i.toggle()));
+  // focused or tapped, so a page load stays inside the budget; its audio only on play. Once it's
+  // here it opens and closes itself; a press that came before it arrived opens it when it does.
+  const notch = mac.querySelector<HTMLElement>(".notch")!, notchHit = notch.querySelector<HTMLButtonElement>(".n-hit")!;
+  let player: { open(focus?: boolean): void } | null = null, playerLoading: Promise<{ open(focus?: boolean): void }> | null = null;
+  const loadPlayer = () => (playerLoading ??= import("../notch").then((m) => (player = m.mount(mac, notch))));
+  notch.addEventListener("pointerenter", loadPlayer, { once: true, passive: true });
+  for (const ev of ["focus", "touchstart"]) notchHit.addEventListener(ev, loadPlayer, { once: true, passive: true });
+  notchHit.addEventListener("click", () => { if (!player) loadPlayer().then((p) => p.open(true)); });
   // The rest of the Mac: menus, window, Dock, wallpapers, look, clock (src/desktop.ts).
   desktop(mac, { repo, brew, openMenu: () => icon.click() });
   // The site's header slides in once the Mac has scrolled up out of the window (styles below).
@@ -558,266 +482,8 @@ make run      # builds it and opens it</code></pre>
   .halo{position:absolute;inset:-12% -22%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,var(--glow),transparent 100%)}
 
 
-  /* The first screen is a Mac (#69, owner 2026-12-11). Sizes are macOS's: the system font at 13 px,
-     a 30 px menu bar with the notch, 6 px menu corners, a 56 px Dock. Glass is a strong blur with
-     boosted saturation, so the wallpaper's colour comes through it. light-dark() follows the page's
-     look (the lamp, or View › Appearance). */
+  /* The first screen is a Mac (#69): src/components/Mac.astro. */
   .hero.screen{position:relative;isolation:isolate;padding:0 0 clamp(28px,5vh,56px)}
-  .sf{display:inline-block;width:1em;height:1em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
-  .mac-desk{--mb:30px;--mac:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro","Helvetica Neue",system-ui,sans-serif;--disp-mac:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro","Helvetica Neue",system-ui,sans-serif;
-    --ink:light-dark(rgb(0 0 0 / .85),#fff);--glass:light-dark(rgb(246 246 248 / .72),rgb(40 40 46 / .62));--glass-edge:light-dark(rgb(255 255 255 / .7),rgb(255 255 255 / .14));
-    --hl:#2F6FE4;--bar:#fff;
-    position:relative;isolation:isolate;overflow:hidden;height:100svh;min-height:600px;font:400 13px/1.38 var(--mac);color:var(--ink);-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;cursor:default}
-  .mac-desk :focus-visible{outline:2px solid var(--hl);outline-offset:2px}
-
-  /* the wallpaper: a deep base, two layers of soft light drifting (38 s, 46 s), a third breathing,
-     glowing ribbons swaying (52 s), and a little grain. Four looks in Curtain's palette, each with a
-     day version. */
-  .wallpaper{position:absolute;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(120% 90% at 50% 110%,var(--w0) 0%,var(--w1) 45%,var(--w2) 100%)}
-  /* Changing wallpaper crossfades: its colours are registered, so they glide from one look to the
-     next (1.6 s), and every gradient, ribbon and the menu bar's ink follow. A fade, so it stays
-     with Reduce Motion (only the wallpaper's own cycle stops, src/desktop.ts). */
-  @property --w0{syntax:"<color>";inherits:true;initial-value:#000}
-  @property --w1{syntax:"<color>";inherits:true;initial-value:#000}
-  @property --w2{syntax:"<color>";inherits:true;initial-value:#000}
-  @property --a1{syntax:"<color>";inherits:true;initial-value:#0000}
-  @property --a2{syntax:"<color>";inherits:true;initial-value:#0000}
-  @property --b1{syntax:"<color>";inherits:true;initial-value:#0000}
-  @property --b2{syntax:"<color>";inherits:true;initial-value:#0000}
-  @property --c1{syntax:"<color>";inherits:true;initial-value:#0000}
-  @property --r1{syntax:"<color>";inherits:true;initial-value:#fff}
-  @property --r3{syntax:"<color>";inherits:true;initial-value:#fff}
-  @property --bar{syntax:"<color>";inherits:true;initial-value:#fff}
-  @property --tint{syntax:"<color>";inherits:true;initial-value:#0000}
-  .mac-desk{transition:--w0 1.6s,--w1 1.6s,--w2 1.6s,--a1 1.6s,--a2 1.6s,--b1 1.6s,--b2 1.6s,--c1 1.6s,--r1 1.6s,--r3 1.6s,--bar 1.6s,--tint 1.6s;transition-timing-function:ease-in-out}
-  .wallpaper>i{position:absolute;inset:-20%;display:block}
-  .wp-a{background:radial-gradient(38% 34% at 24% 30%,var(--a1),transparent 70%),radial-gradient(30% 30% at 76% 22%,var(--a2),transparent 70%)}
-  .wp-b{background:radial-gradient(34% 30% at 64% 70%,var(--b1),transparent 70%),radial-gradient(26% 24% at 30% 78%,var(--b2),transparent 70%)}
-  .wp-c{background:radial-gradient(30% 26% at 50% 45%,var(--c1),transparent 70%);opacity:.7}
-  .wp-grain{inset:0;opacity:.06;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
-  .wp-ribbons{position:absolute;inset:-4%;width:108%;height:108%;fill:none;stroke-linecap:round}
-  .wp-ribbons path{vector-effect:non-scaling-stroke}
-  .rb-glow{stroke:var(--r1);stroke-width:26;opacity:.42}
-  .rb-edge{stroke:var(--r1);stroke-width:3;opacity:.7}
-  .rb-edge path:nth-child(n+3){stroke-width:1.5;opacity:.5}
-  .rb-core{stroke:var(--r3);stroke-width:1.4;opacity:.95}
-  @media (prefers-reduced-motion:no-preference){
-    .wp-a{animation:wp-a 38s ease-in-out infinite alternate}
-    .wp-b{animation:wp-b 46s ease-in-out infinite alternate}
-    .wp-c{animation:wp-c 30s ease-in-out infinite alternate}
-    .wp-ribbons{animation:wp-r 52s ease-in-out infinite alternate}
-  }
-  @keyframes wp-a{to{transform:translate3d(6%,4%,0) rotate(8deg) scale(1.08)}}
-  @keyframes wp-b{to{transform:translate3d(-7%,-5%,0) rotate(-10deg) scale(1.1)}}
-  @keyframes wp-c{to{transform:translate3d(4%,-6%,0) scale(1.25);opacity:.4}}
-  @keyframes wp-r{from{transform:translate3d(-1.4%,.9%,0) rotate(-.7deg)}to{transform:translate3d(1.4%,-1.1%,0) rotate(.7deg)}}
-  /* Dusk: twilight indigo with the afterglow (the app's night). Afterglow: the warm end of it.
-     Midnight: deep blue, for a dark room. Linen: the app's day, frosted linen. As on a Mac, the
-     wallpaper keeps its colours by day and by night; only menus and windows change. The menu bar
-     and the desktop's labels take the wallpaper's ink (--bar). */
-  .mac-desk[data-wp=dusk]{--w0:#2D2150;--w1:#131329;--w2:#07070F;--a1:rgb(93 111 220 / .85);--a2:rgb(232 160 120 / .55);
-    --b1:rgb(150 70 160 / .6);--b2:rgb(40 130 165 / .5);--c1:rgb(120 90 200 / .35);--r1:#8E9BE0;--r3:#F6E3D2}
-  .mac-desk[data-wp=afterglow]{--w0:#4A1A2A;--w1:#1E0B15;--w2:#0B0508;--a1:rgb(240 130 100 / .8);--a2:rgb(220 90 150 / .6);
-    --b1:rgb(245 175 110 / .55);--b2:rgb(120 70 200 / .5);--c1:rgb(255 140 110 / .3);--r1:#FFA98F;--r3:#FFF0E4}
-  .mac-desk[data-wp=midnight]{--w0:#0C1A3C;--w1:#060C1E;--w2:#02040A;--a1:rgb(40 95 220 / .8);--a2:rgb(60 170 235 / .6);
-    --b1:rgb(95 60 210 / .55);--b2:rgb(30 190 200 / .4);--c1:rgb(80 120 255 / .3);--r1:#5FA8FF;--r3:#E1F1FF}
-  .mac-desk[data-wp=linen]{--bar:rgb(0 0 0 / .85);--tint:rgb(255 255 255 / .38);--w0:#DCD3C4;--w1:#EEE8DE;--w2:#F9F6F1;--a1:rgb(150 165 215 / .6);--a2:rgb(240 195 155 / .6);
-    --b1:rgb(205 170 200 / .5);--b2:rgb(160 200 215 / .45);--c1:rgb(255 255 255 / .7);--r1:#fff;--r3:#fff}
-  /* the MacBook's brightness dims the whole desktop (gentler than Theme.screenDim, to stay readable) */
-  .mac-desk::after{content:"";position:absolute;inset:0;z-index:40;background:#000;opacity:calc((1 - var(--b,1)) * .55);pointer-events:none;transition:opacity .2s}
-  .mac-desk::before{content:"";position:absolute;inset:0;z-index:60;background:#000;opacity:0;pointer-events:none}
-  .mac-desk.blink::before{animation:blink .3s}
-
-  /* the menu bar */
-  /* macOS's menu bar glass (owner's Mac, Tahoe): no tint of its own, a strong blur with the
-     wallpaper's colour pushed through it, a breath of white to frost it (more over Linen). */
-  .mac-desk{--tint:rgb(255 255 255 / .13)}
-  .mbar{position:absolute;inset:0 0 auto;z-index:30;height:var(--mb);display:flex;align-items:center;padding:0 8px 0 10px;color:var(--bar);
-    background:var(--tint);-webkit-backdrop-filter:blur(40px) saturate(1.5);backdrop-filter:blur(40px) saturate(1.5);
-    box-shadow:inset 0 -.5px 0 rgb(255 255 255 / .08)}
-  .mbar>*{text-shadow:0 .5px 1px rgb(0 0 0 / .12)}
-  .mb-menus{display:flex;align-items:center;height:100%}
-  .mbar button{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border:0;border-radius:6px;font:inherit;color:inherit;background:none;cursor:default;white-space:nowrap}
-  .mbar button[aria-expanded=true],.mbar button:active{background:color-mix(in srgb,var(--bar) 22%,transparent)}
-  .mb-apple{padding:0 12px}.mb-apple .sf{width:14px;height:17px}
-  .mb-app{font-weight:700}
-  /* The notch plays Quran recitation (src/notch.ts, fetched when first pointed at, focused or
-     tapped): a click opens it like a Dynamic Island. While a surah plays and it's closed, it
-     widens to show a book and a small equaliser, as a MacBook's notch apps do. */
-  .mbar .notch{position:absolute;left:50%;top:0;translate:-50% 0;display:flex;align-items:center;justify-content:space-between;width:184px;height:var(--mb);padding:0 14px;border-radius:0 0 12px 12px;background:#000;color:#E8B98F;
-    transition:width .45s cubic-bezier(.3,1.3,.5,1)}
-  .mbar .notch:hover,.mbar .notch[aria-expanded=true],.mbar .notch:active{background:#000}
-  .mbar .notch::before,.mbar .notch::after{content:"";position:absolute;top:0;width:12px;height:12px;background:radial-gradient(circle at var(--at) 100%,transparent 11.5px,#000 12px)}
-  .mbar .notch::before{left:-12px;--at:0}.mbar .notch::after{right:-12px;--at:100%}
-  .notch>*{opacity:0;transition:opacity .2s}
-  .mac-desk[data-reciting] .notch{width:248px}
-  .mac-desk[data-reciting] .notch>*{opacity:1;transition:opacity .3s .2s}
-  .n-book{width:14px;height:14px}
-  .n-eq{display:flex;align-items:center;gap:2px;height:14px}
-  .n-eq i{width:2.5px;height:60%;border-radius:2px;background:currentColor}
-  @media (prefers-reduced-motion:no-preference){
-    .mac-desk[data-reciting] .n-eq i{animation:n-eq .9s ease-in-out infinite alternate}
-    .n-eq i:nth-child(2){animation-duration:.7s !important;animation-delay:-.3s !important}
-    .n-eq i:nth-child(3){animation-duration:1.1s !important;animation-delay:-.5s !important}
-    .n-eq i:nth-child(4){animation-duration:.8s !important;animation-delay:-.2s !important}
-  }
-  @keyframes n-eq{from{height:20%}to{height:100%}}
-  @media (prefers-reduced-motion:reduce){.mbar .notch{transition:none}}
-  .mb-right{margin-left:auto;display:flex;align-items:center;gap:2px;font-variant-numeric:tabular-nums}
-  .mb-right .sf{width:16px;height:16px}
-  .mb-deco{display:flex;align-items:center;gap:18px;padding:0 10px}.mb-deco .wide{width:24px}
-  .mbar .cicon .sf{width:19px;height:16px}
-  .mbar .cicon{position:relative}
-  .mbar .cicon::after{content:"";position:absolute;inset:-3px;border-radius:9px;pointer-events:none}
-  @media (prefers-reduced-motion:no-preference){.mac-desk:not([data-opened]) .cicon::after{animation:beckon 2.4s var(--ease) 2s infinite;border:2px solid #F0C9A6}}
-  .mb-look .sun{display:none}
-  .mac-desk[data-dark] .mb-look .sun{display:block}.mac-desk[data-dark] .mb-look .moon{display:none}
-  .clock{display:flex;gap:7px;padding:0 6px 0 10px}
-
-  /* the menus (src/desktop.ts builds them) */
-  .mmenu{position:absolute;z-index:35;min-width:230px;padding:5px;border-radius:10px;color:var(--ink);background:var(--glass);
-    -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
-    box-shadow:inset 0 0 0 1px var(--glass-edge),0 0 0 .5px rgb(0 0 0 / .28),0 12px 34px rgb(0 0 0 / .28)}
-  @media (prefers-reduced-motion:no-preference){.mmenu{animation:mm-in .12s ease-out}}
-  @keyframes mm-in{from{opacity:0}}
-  .mmenu [role^=menuitem]{display:flex;align-items:center;gap:8px;width:100%;height:24px;padding:0 10px 0 24px;border:0;border-radius:5px;font:inherit;color:inherit;background:none;text-align:left;text-decoration:none;cursor:default;position:relative;white-space:nowrap}
-  .mmenu [role^=menuitem]:is(:hover,:focus):not([aria-disabled=true]){background:var(--hl);color:#fff;outline:none}
-  .mmenu [aria-disabled=true]{opacity:.38}
-  .mmenu [aria-checked=true]::before{content:"✓";position:absolute;left:8px;font-size:12px}
-  .mmenu kbd{margin-left:auto;padding-left:24px;font:inherit;opacity:.5}
-  .mmenu [aria-haspopup]::after{content:"";margin-left:auto;width:6px;height:6px;border:solid currentColor;border-width:1.5px 1.5px 0 0;rotate:45deg;opacity:.6}
-  .mmenu hr{margin:5px 10px;border:0;border-top:1px solid light-dark(rgb(0 0 0 / .12),rgb(255 255 255 / .14))}
-
-  /* the notification: slides in from the right a moment after the page opens */
-  .notif{position:absolute;z-index:20;top:calc(var(--mb) + 12px);right:12px;width:min(356px,calc(100% - 24px));display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:11px;padding:12px 14px 12px 12px;border-radius:20px;
-    color:var(--ink);background:var(--glass);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
-    box-shadow:inset 0 0 0 1px var(--glass-edge),0 0 0 .5px rgb(0 0 0 / .2),0 10px 30px rgb(0 0 0 / .22);transition:opacity .3s,translate .3s}
-  .notif img{width:38px;height:38px;align-self:start}
-  .notif p{font-size:13px;line-height:1.35;color:light-dark(rgb(0 0 0 / .7),rgb(255 255 255 / .72))}
-  .nt-top{display:flex;justify-content:space-between;gap:8px;color:var(--ink)}.nt-top b{font-weight:600}.nt-top small{font-size:12px;opacity:.55}
-  .notif .keys kbd{font-size:10px}
-  .nt-open{padding:6px 12px;border:0;border-radius:999px;font:500 12.5px/1 var(--mac);color:var(--ink);background:light-dark(rgb(0 0 0 / .07),rgb(255 255 255 / .14));cursor:default;white-space:nowrap}
-  .nt-open:hover{background:light-dark(rgb(0 0 0 / .12),rgb(255 255 255 / .22))}
-  .nt-x{position:absolute;left:-6px;top:-6px;display:grid;place-items:center;width:20px;height:20px;padding:0;border:0;border-radius:50%;color:var(--ink);background:var(--glass);box-shadow:0 0 0 .5px rgb(0 0 0 / .25),0 2px 6px rgb(0 0 0 / .2);opacity:0;transition:opacity .15s}
-  .nt-x .sf{width:8px;height:8px}
-  .notif:is(:hover,:focus-within) .nt-x{opacity:1}
-  @media (prefers-reduced-motion:no-preference){.notif{animation:nt-in .5s cubic-bezier(.2,.9,.3,1.1) .9s backwards}}
-  @keyframes nt-in{from{opacity:0;translate:110% 0}}
-  .mac-desk[data-opened] .notif,.notif[data-gone]{opacity:0;translate:110% 0;pointer-events:none;visibility:hidden;transition:opacity .3s,translate .3s,visibility 0s .3s}
-
-  /* app tiles: Apple-style squircles with an SF Symbol in white */
-  .tile{display:grid;place-items:center;width:56px;height:56px;border-radius:13px;color:#fff;box-shadow:inset 0 1px 0 rgb(255 255 255 / .3),inset 0 0 0 .5px rgb(255 255 255 / .15),0 4px 12px -4px rgb(0 0 0 / .45)}
-  .tile .sf{width:27px;height:27px}.tile svg{width:30px;height:30px;fill:currentColor}
-  .t-dl{background:linear-gradient(180deg,#5AB0FF,#0A6CFF)}
-  .t-gh{background:linear-gradient(180deg,#3A3F47,#16181C)}
-  .t-pv{background:linear-gradient(180deg,#4F9BFF,#1D5FD6)}
-  .t-new{background:linear-gradient(180deg,#C77DFF,#7B4BEB)}
-  .t-wp{background:linear-gradient(180deg,#4FD4F0,#1592D6)}
-
-  /* desktop icons, top right, under the notification */
-  .dicons{position:absolute;z-index:5;right:18px;top:calc(var(--mb) + 140px);list-style:none;margin:0;padding:0;display:grid;gap:14px}
-  .dicons a{display:grid;justify-items:center;gap:5px;width:90px;padding:6px 2px;border-radius:8px;text-decoration:none;color:var(--bar)}
-  .dicons span{padding:1px 5px;border-radius:4px;font:500 12px/1.25 var(--mac);text-align:center;text-shadow:0 1px 2px rgb(0 0 0 / .5)}
-  .mac-desk[data-wp=linen] .dicons span{text-shadow:none}
-  .dicons a:focus-visible{outline:none}
-  .dicons a:is(:hover,:focus-visible) .tile{box-shadow:inset 0 1px 0 rgb(255 255 255 / .3),0 0 0 3px color-mix(in srgb,var(--bar) 28%,transparent)}
-  .dicons a:is(:active,:focus-visible) span{background:var(--hl);color:#fff;text-shadow:none}
-
-  /* the Curtain window: drag it by its title bar; close or minimise it and the Dock brings it back */
-  .win{position:absolute;z-index:10;left:50%;top:calc(var(--mb) + (100% - var(--mb) - 96px) / 2);translate:calc(-50% + var(--x,0px)) calc(-50% + var(--y,0px));
-    width:min(600px,calc(100% - 48px));border-radius:16px;overflow:hidden;color:var(--ink);
-    background:light-dark(rgb(250 250 252 / .86),rgb(34 34 40 / .82));-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);
-    box-shadow:inset 0 0 0 1px var(--glass-edge),0 0 0 .5px rgb(0 0 0 / .3),0 30px 80px -20px rgb(0 0 0 / .55),0 10px 24px -10px rgb(0 0 0 / .3)}
-  .win[hidden]{display:block;visibility:hidden;opacity:0;scale:.6;translate:calc(-50% + var(--x,0px)) calc(-50% + 40vh)}
-  @media (prefers-reduced-motion:no-preference){.win{transition:opacity .35s,scale .35s var(--ease),translate .35s var(--ease),visibility 0s}.win[hidden]{transition:opacity .3s,scale .35s var(--ease),translate .35s var(--ease),visibility 0s .35s}.win[data-drag]{transition:none}}
-  .win-bar{position:relative;display:flex;align-items:center;height:40px;padding:0 14px;cursor:default;touch-action:none}
-  .win-title{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;font-size:13px;opacity:.85;pointer-events:none}
-  /* the traffic lights: 12 px dots, each in its own 24 px target */
-  .lights{position:relative;z-index:1;display:flex;margin-left:-6px}
-  .lights>*{position:relative;display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;background:none;cursor:default}
-  .lights>*::before{content:"";width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 .5px rgb(0 0 0 / .18)}
-  .l-close::before{background:#FF5F57}.l-min::before{background:#FEBC2E}.l-zoom::before{background:#28C840}
-  .lights button::after{position:absolute;inset:0;display:grid;place-items:center;font:700 9px/1 var(--mac);color:rgb(0 0 0 / .55)}
-  .lights:hover .l-close::after{content:"×";font-size:11px}.lights:hover .l-min::after{content:"−"}
-  .win-body{display:grid;gap:12px;justify-items:start;padding:6px clamp(24px,4vw,40px) clamp(24px,4vw,34px)}
-  .win-icon{width:64px;height:64px}
-  .win-kick{font:600 12px/1 var(--mac);letter-spacing:.06em;text-transform:uppercase;opacity:.55}
-  .win h1{font:700 clamp(26px,3vw,38px)/1.12 var(--disp-mac);letter-spacing:-.025em;color:var(--ink)}
-  .win h1 em{font:inherit;color:light-dark(#4E5F93,#F0C9A6)}
-  .win-lead{font-size:14px;line-height:1.5;color:light-dark(rgb(0 0 0 / .62),rgb(255 255 255 / .66))}
-  .win .brew{width:100%;margin-top:4px}
-  .win-try{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:12.5px;color:light-dark(rgb(0 0 0 / .5),rgb(255 255 255 / .55))}
-  .win-btn{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border:0;border-radius:8px;font:500 13px/1 var(--mac);color:#fff;background:var(--hl);box-shadow:inset 0 1px 0 rgb(255 255 255 / .25),0 1px 2px rgb(0 0 0 / .25);cursor:default}
-  .win-btn:hover{filter:brightness(1.08)}
-  .win-btn .sf{width:16px;height:14px}
-
-  /* The Dock, as macOS draws it at the owner's settings: 57 pt slots that magnify to 76 pt. An app
-     icon fills 824 of its 1024 canvas (Apple's icon grid), so the slots touch and the icons' own
-     margins space them; our plain tiles are drawn at that size inside their slots. Liquid glass: a
-     blur with the wallpaper's colour through it, a light rim, lit along the top. A running app has a
-     dot under it; separators are hairlines. Icons swell toward the pointer (src/desktop.ts sets --s). */
-  .mac-desk{--tile:57px}
-  .dock{position:absolute;z-index:25;left:50%;bottom:6px;translate:-50% 0;display:flex;align-items:flex-end;height:calc(var(--tile) + 10px);padding:5px 6px;border-radius:22px;
-    background:light-dark(rgb(255 255 255 / .3),rgb(255 255 255 / .1));-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);
-    box-shadow:inset 0 0 0 .5px light-dark(rgb(255 255 255 / .6),rgb(255 255 255 / .28)),inset 0 1px 0 rgb(255 255 255 / .22),0 0 0 .5px rgb(0 0 0 / .12),0 10px 30px -8px rgb(0 0 0 / .35)}
-  .dk{--s:1;position:relative;display:grid;place-items:center;flex:none;width:calc(var(--tile) * var(--s));height:calc(var(--tile) * var(--s));padding:0;border:0;background:none;color:inherit;cursor:default;transition:width .12s,height .12s}
-  .dk>img{width:100%;height:100%}
-  .dk>.tile{width:80.5%;height:80.5%;border-radius:22.5%}
-  .dk>.tile .sf{width:48%;height:48%}.dk>.tile svg{width:54%;height:54%}
-  .dk-sep{flex:none;align-self:stretch;width:1px;margin:6px 7px;background:light-dark(rgb(0 0 0 / .16),rgb(255 255 255 / .24))}
-  .run{position:absolute;left:50%;bottom:-3px;translate:-50% 0;width:4px;height:4px;border-radius:50%;background:light-dark(rgb(0 0 0 / .75),rgb(255 255 255 / .8))}
-  .tip{position:absolute;left:50%;bottom:calc(100% + 10px);translate:-50% 0;padding:4px 10px;border-radius:7px;font:500 13px/1.2 var(--mac);white-space:nowrap;color:var(--ink);background:var(--glass);
-    -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:inset 0 0 0 1px var(--glass-edge),0 0 0 .5px rgb(0 0 0 / .2),0 4px 12px rgb(0 0 0 / .2);opacity:0;pointer-events:none;transition:opacity .12s}
-  .dk:is(:hover,:focus-visible) .tip{opacity:1}
-  .dk:focus-visible{outline:none}.dk:focus-visible>*:first-child{outline:2px solid var(--hl);outline-offset:2px}
-  @media (prefers-reduced-motion:no-preference){.dk.bounce{animation:dk-bounce .7s ease-out}}
-  @keyframes dk-bounce{30%{translate:0 -18px}55%{translate:0 0}75%{translate:0 -7px}}
-
-  /* Turn off the MacBook: the page's drapes close over the whole desktop */
-  .mac-desk>.dl,.mac-desk>.dr{position:absolute;top:0;bottom:0;z-index:45;width:51%;transition:transform .72s var(--drape);
-    background:linear-gradient(90deg,rgb(0 0 0 / .0),rgb(0 0 0 / .12)),repeating-linear-gradient(90deg,var(--drape-a) 0 14px,var(--drape-b) 22px,var(--drape-a) 30px)}
-  .mac-desk>.dl{left:0;transform:translateX(-101%);box-shadow:12px 0 30px rgb(0 0 0 / .18)}.mac-desk>.dr{right:0;transform:translateX(101%);box-shadow:-12px 0 30px rgb(0 0 0 / .18)}
-  .mac-desk[data-state=off]>.dl,.mac-desk[data-state=off]>.dr{transform:none}
-  .mac-desk>.dl,.mac-desk>.dr{pointer-events:none}.mac-desk[data-state=off]>.dl,.mac-desk[data-state=off]>.dr{pointer-events:auto}
-  /* the Turn back on banner (Sources/Banner.swift): over the curtain, at the foot of the screen */
-  .tbo{position:absolute;z-index:50;left:50%;bottom:100px;translate:-50% 0;display:flex;align-items:center;gap:12px;padding:7px 8px 7px 16px;border-radius:999px;white-space:nowrap;
-    font:600 14px/1 var(--mac);color:var(--ink);background:var(--glass);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
-    box-shadow:inset 0 0 0 1px var(--glass-edge),0 16px 40px -12px rgb(0 0 0 / .5)}
-  .tbo[hidden]{display:none}
-  .tbo-mark{width:22px;height:18px;color:light-dark(#5D6FA6,#E8B98F)}
-  .tbo-on{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border:0;border-radius:999px;font:inherit;font-size:13px;color:#fff;background:var(--hl);cursor:default}
-  .tbo-on:hover{filter:brightness(1.08)}
-  .tbo-on .sf{width:13px;height:13px}
-  .tbo .keys kbd{font-size:11px}
-  .tbo-x{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;color:var(--ink);background:light-dark(rgb(0 0 0 / .06),rgb(255 255 255 / .1));cursor:default}
-  .tbo-x .sf{width:10px;height:10px}
-  @media (prefers-reduced-motion:no-preference){.tbo:not([hidden]){animation:tbo-in .2s ease-out}}
-  @keyframes tbo-in{from{opacity:0;translate:-50% 8px}}
-  /* Curtain's menu over the desktop's glass */
-  .mac-desk .pmenu{z-index:35}
-
-  /* The site's header waits above the Mac (the Mac's menu bar is the top of the window) and slides
-     in once you scroll past it, or tab into it. The lamp's place is taken by the menu bar's moon. */
-  body:has(.mac-desk) .hbar{position:fixed;inset:0 0 auto;translate:0 -110%;transition:translate .35s var(--ease)}
-  body:has(.mac-desk) .hb-blur{opacity:0;transition:opacity .35s}
-  html[data-past] body:has(.mac-desk) .hbar,body:has(.mac-desk) .hbar:focus-within{translate:none}
-  html[data-past] body:has(.mac-desk) .hb-blur{opacity:1}
-  body:has(.mac-desk) .pull{visibility:hidden}
-
-  @media (max-width:1100px){.mb-deco{display:none}.mbar .notch{width:150px}.mac-desk[data-reciting] .notch{width:214px}}
-  @media (max-width:1000px){
-    .mbar .mb-more,.mbar .notch,.dicons{display:none}
-    .win-body{justify-items:stretch;padding:4px 20px 22px}.win-icon{width:48px;height:48px}
-    .win h1{font-size:clamp(22px,6.4vw,30px)}
-    .win .brew{min-width:0}.win .brew code{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .win{top:calc(var(--mb) + 16px);translate:-50% 0;width:calc(100% - 28px);max-height:calc(100% - var(--mb) - 120px);overflow:auto}
-    .win[hidden]{translate:-50% 40vh}
-    .notif{display:none}
-    .mac-desk{--tile:48px}.dock{border-radius:19px}
-    .tbo{bottom:84px;gap:8px;font-size:13px}.tbo .keys{display:none}
-  }
-  @media (max-width:520px){.clock-d{display:none}.win-lead{font-size:13.5px}.dock .dk-sep:last-of-type,.dock [data-dock=wallpaper]{display:none}}
-  @media (max-height:760px) and (min-width:1001px){.win-icon{display:none}.win-lead{font-size:13px}}
 
   .sec-h{display:grid;gap:16px;max-width:44rem;margin-bottom:clamp(40px,5vw,64px)}
 
