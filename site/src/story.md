@@ -50,9 +50,11 @@ their words, tidied, signed Saaquib Labs). Change the copy here first, then the 
   - **Point first:** The map shows what a button will do before you click.
   - **Disconnect:** As if unplugged: the monitor sleeps, from 21.7 W to under 0.5 W. (Lenovo's
     sheet for the L27h-4A.)
-  - Then the lid closes, fluid as a video, and the shut MacBook settles mid-window, so no empty
-    stretch is left above it: **No need to close the lid.** That would take the
-    trackpad, the mic and Touch ID with it.
+  - Then the MacBook steps back, still open and lit, a little smaller (round 9, owner: we say
+    there's no need to close the lid, so it never closes): **No need to close the lid.** That would
+    take the trackpad, the mic and Touch ID with it.
+  - Each move is pushed in (round 9): the next menu slides in from the right with a ring as it
+    lands, the last slides out to the left, one caption at a time.
 - **Action:** none.
 
 ## 3. key: one key

@@ -4,11 +4,12 @@
 // (round 7: no grey card; every step of the scroll visibly moves something). On its screen only the
 // wallpaper (Blue Ranges), the menu bar, the Dock and Curtain's menu, open: the real menu, from
 // `make renders`. As you scroll it rises in, the view leans in on the menu, which shows Turn off,
-// then Point first, then Disconnect, one line each, leans back out; then the lid closes and the shut
-// MacBook settles mid-window, fluid as a video (a CSS 3D rotateX scrubbed by the scroll, on the
-// compositor; src/pages/index.astro moves it where the browser can't).
+// then Point first, then Disconnect, one line each, each pushed in so the change is seen, leans
+// back out; then the MacBook steps back, open and a little smaller, under "No need to close the
+// lid" (round 9: it never closes), scrubbed by the scroll on the compositor (src/pages/index.astro
+// moves it where the browser can't).
 // Every shape is our own drawing; no Apple picture is used (.references/70-desk/ is study only).
-import { macLidSVG, macBaseSVG, macShutSVG } from "../devices";
+import { macLidSVG, macBaseSVG } from "../devices";
 const sf = (name: string) => `--i:url(/sf/${name}.svg)`;
 const dock = ["finder", "safari", "photos", "music", "appstore"];
 // Each step: the menu's picture, a word or two, one line (src/story.md, beat 2). The third is
@@ -59,13 +60,11 @@ const steps = [
                     sizes="(max-width:760px) 45vw, 480px" alt={s.alt} width="372" height="578" decoding="async" />
                 ))}
               </div>
-              <i class="sleep" aria-hidden="true"></i>
-            </div>
+                          </div>
             <span class="lid-svg" aria-hidden="true" set:html={macLidSVG("lap")}></span>
           </div>
         </div>
         <span class="base" aria-hidden="true" set:html={macBaseSVG("lap")}></span>
-        <span class="shut-edge" aria-hidden="true" set:html={macShutSVG("lap-shut")}></span>
       </div>
             </div>
           </div>
@@ -104,16 +103,15 @@ const steps = [
      lid (thin black bezel, an aluminium rim, the camera notch), a dark hinge, then the silver
      bottom case, wider than the lid, with its front lip, the thumb notch and two feet. The screen
      is 1470 by 956 points; 1em on it is 13 points, as macOS's own text. */
-  /* Straight on, as Apple shows a MacBook from the front (round 9, owner: no tilt, no view from
-     above, the closed lid drawn as the base is). Closing, the lid simply gets shorter, its top edge
-     coming straight down, and a little wider as its edge comes forward to the base's front (836 to
-     979 of the base's width); at the end the shut lid's band (src/devices.ts macShutSVG) takes over. */
+  /* Straight on, as Apple shows a MacBook from the front. It never closes (round 9, owner: "we say
+     there's no need to close the lid, so keep it open"): after the menu's three moves it steps back,
+     a little smaller, still lit, under "No need to close the lid". */
   .lap-run .mba{position:relative;width:100%;container-type:inline-size}
   /* The lid and base are SVG traced from Apple's front shot (src/devices.ts), in its units: the base
      979 wide (100cqw), the lid 836 (85.39cqw) × 569, the screen in it 802 × 519 at (17, 17). */
   .lap-run .lid{position:relative;width:85.394cqw;margin-inline:auto;aspect-ratio:836/569;transform-origin:50% 100%;will-change:transform}
   .lap-run .lid-front{position:absolute;inset:0}
-  .lap-run .lid-svg,.lap-run .lid-svg svg,.lap-run .base svg,.lap-run .shut-edge svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+  .lap-run .lid-svg,.lap-run .lid-svg svg,.lap-run .base svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
   .lap-run .scr{--pt:calc(81.92cqw / 1470);position:absolute;left:2.033%;top:2.988%;width:95.933%;height:91.213%;overflow:hidden;border-radius:1.2% 1.2% 0 0 / 1.9% 1.9% 0 0;background:linear-gradient(170deg,#C9D3E4,#8C9DBB 55%,#5C6C8C)}
   .lap-run[data-near] .scr{background:image-set(url(/wallpapers/ranges-1440.avif) 1x,url(/wallpapers/ranges-2560.avif) 2x) 50% 50%/cover no-repeat,#8C9DBB}
   .lap-run .os{position:absolute;inset:0;font:400 calc(var(--pt) * 13)/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",var(--sans);color:#fff;letter-spacing:0;-webkit-font-smoothing:antialiased}
@@ -137,12 +135,8 @@ const steps = [
   .lap-run .pop{position:absolute;right:calc(var(--pt) * 196);top:calc(var(--pt) * 33);width:calc(var(--pt) * 372);aspect-ratio:372/578;filter:drop-shadow(0 calc(var(--pt) * 16) calc(var(--pt) * 28) rgb(0 0 0 / .32))}
   .lap-run .pm{position:absolute;inset:0;width:100%;height:100%;border-radius:calc(var(--pt) * 18)}
   .lap-run .pm:not([src]){visibility:hidden}
-  /* the screen sleeps just before the lid shuts, as a Mac's does */
-  .lap-run .sleep{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
-  /* the base, under the lid's hinge line; the MacBook shut (one slab, straight on), over it, takes
-     over as the lid lands: the two have their feet in the same place */
+  /* the base, under the lid's hinge line, its feet standing clear under it */
   .lap-run .base{position:relative;display:block;width:100cqw;aspect-ratio:979/31}
-  .lap-run .shut-edge{position:absolute;z-index:2;left:0;width:100cqw;bottom:0;aspect-ratio:979/44;opacity:0}
 
   /* Still: one picture, every line */
   .lap-run .pm1,.lap-run .pm2{opacity:0}
@@ -171,44 +165,41 @@ const steps = [
     /* Each moving part runs over its own stretch of the run, from --a to --b (fractions of it).
        Scroll-driven where the browser has it; elsewhere src/pages/index.astro sets --lp (the run's
        progress) and the same keyframes are held at that point (a negative delay, paused). */
-    .lap-run :is(.pm,.lap-run .ls,.lap-run .lid,.lap-run .sleep,.lap-run .shut-edge,.lap-run .base,.lap-run .lap-head,.lap-run .lap-rise,.lap-run .lap-zoom,.lap-run .lap-settle){animation-duration:1s;animation-fill-mode:both;animation-timing-function:linear;animation-play-state:paused;
+    .lap-run :is(.pm,.lap-run .ls,.lap-run .lap-head,.lap-run .lap-rise,.lap-run .lap-zoom,.lap-run .lap-settle){animation-duration:1s;animation-fill-mode:both;animation-timing-function:linear;animation-play-state:paused;
       animation-delay:calc(clamp(0, (var(--lp,0) - var(--a)) / (var(--b) - var(--a)), .999) * -1s)}
     @supports (animation-timeline:view()){
-      .lap-run :is(.pm,.lap-run .ls,.lap-run .lid,.lap-run .sleep,.lap-run .shut-edge,.lap-run .base,.lap-run .lap-head,.lap-run .lap-rise,.lap-run .lap-zoom,.lap-run .lap-settle){animation-play-state:running;animation-delay:0s;animation-duration:auto;animation-timeline:--lap;animation-range:contain calc(var(--a) * 100%) contain calc(var(--b) * 100%)}
+      .lap-run :is(.pm,.lap-run .ls,.lap-run .lap-head,.lap-run .lap-rise,.lap-run .lap-zoom,.lap-run .lap-settle){animation-play-state:running;animation-delay:0s;animation-duration:auto;animation-timeline:--lap;animation-range:contain calc(var(--a) * 100%) contain calc(var(--b) * 100%)}
     }
     /* 0–.12: it rises into place out of the page, growing to full size */
     .lap-run .lap-rise{--a:0;--b:.12;animation-name:lap-rise;animation-timing-function:cubic-bezier(.2,.7,.3,1) !important}
     /* .08–.78: the view leans in on the menu (centring it), creeps closer at each move, leans back out */
     .lap-run .lap-zoom{--a:.08;--b:.78;animation-name:lap-zoom;transform-origin:72% 34%}
-    /* the headline makes way while the view is in close, and comes back over the shut MacBook */
+    /* the headline makes way while the view is in close, and comes back as the MacBook steps back */
     .lap-run .lap-head{--a:.06;--b:.97;animation-name:lap-head}
     /* the menu's pictures and the captions: in, held, out, each in turn; a new picture comes in from
        a touch smaller, so the change is seen */
     .lap-run .pm0{--a:0;--b:.36}.lap-run .pm1{--a:.3;--b:.53}.lap-run .pm2{--a:.47;--b:.74}
-    .lap-run .ls0{--a:.16;--b:.38}.lap-run .ls1{--a:.33;--b:.54}.lap-run .ls2{--a:.5;--b:.72}.lap-run .ls3{--a:.84;--b:1}
+    .lap-run .ls0{--a:.16;--b:.35}.lap-run .ls1{--a:.35;--b:.53}.lap-run .ls2{--a:.53;--b:.72}.lap-run .ls3{--a:.84;--b:1}
     .lap-run .pm0{animation-name:pm-first}.lap-run .pm1,.lap-run .pm2{animation-name:pm-step}
     .lap-run .ls0,.lap-run .ls1,.lap-run .ls2{animation-name:step}.lap-run .ls3{animation-name:step-last}
-    /* .78–.95: the lid, from upright to shut, eased as a hand closes it. The screen stays lit until
-       the last stretch (a Mac's sleeps as it meets the base); the shut lid's band comes in over the
-       last of it, so what lands is aluminium, never a black slab. */
-    .lap-run .lid{--a:.78;--b:.95;animation-name:lid-shut;animation-timing-function:cubic-bezier(.45,.05,.3,1)}
-    .lap-run .sleep{--a:.945;--b:.955;animation-name:sleep}
-    .lap-run .shut-edge{--a:.925;--b:.95;animation-name:sleep}
-    /* .82–.98: the shut MacBook rises to the middle of the window, so nothing is left empty above it */
-    .lap-run .lap-settle{--a:.82;--b:.98;animation-name:lap-settle;animation-timing-function:cubic-bezier(.4,0,.2,1) !important}
+    /* .8–.97: the MacBook steps back, a little smaller, open and lit, and rises to the middle */
+    .lap-run .lap-settle{--a:.8;--b:.97;animation-name:lap-settle;animation-timing-function:cubic-bezier(.4,0,.2,1) !important}
   }
   @keyframes lap-rise{from{transform:translateY(14%) scale(.86);opacity:.3}}
   @keyframes lap-zoom{0%{transform:none}16%{transform:translate(-22%,8%) scale(1.5)}45%{transform:translate(-22%,9%) scale(1.58)}72%,86%{transform:translate(-22%,10%) scale(1.66)}100%{transform:none}}
   @keyframes lap-head{0%{opacity:1;transform:none}9%,86%{opacity:0;transform:translateY(-16px)}100%{opacity:1;transform:none}}
-  @keyframes lap-settle{to{transform:translateY(-36%)}}
-  @keyframes pm-first{0%,78%{opacity:1}100%{opacity:0}}
-  @keyframes pm-step{0%{opacity:0;transform:scale(.96)}26%{opacity:1;transform:none}76%{opacity:1}100%{opacity:0}}
-  @keyframes step{0%{opacity:0;transform:translateY(12px)}25%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
+  @keyframes lap-settle{to{transform:translateY(-6%) scale(.72)}}
+  /* each move of the menu is pushed in (round 9, owner: "it just comes and goes, you don't even
+     know"): the next picture slides in from the right over the last, a ring of the accent lights
+     round it as it lands and fades, then it is pushed out to the left */
+  @keyframes pm-first{0%,74%{opacity:1;transform:none}100%{opacity:0;transform:translateX(-22%) scale(.9)}}
+  @keyframes pm-step{0%{opacity:0;transform:translateX(26%) scale(.9);box-shadow:0 0 0 0 rgb(var(--acc-rgb) / 0)}
+    20%{opacity:1;transform:none;box-shadow:0 0 0 calc(var(--pt) * 9) rgb(var(--acc-rgb) / .8)}
+    38%{box-shadow:0 0 0 calc(var(--pt) * 16) rgb(var(--acc-rgb) / 0)}
+    74%{opacity:1;transform:none}100%{opacity:0;transform:translateX(-22%) scale(.9)}}
+  /* a caption is gone before the next comes in, so two never overlap */
+  @keyframes step{0%,6%{opacity:0;transform:translateX(48px)}24%,72%{opacity:1;transform:none}90%,100%{opacity:0;transform:translateX(-40px)}}
   @keyframes step-last{0%{opacity:0;transform:translateY(12px)}35%,100%{opacity:1;transform:none}}
-  /* all the way down: as tall as the shut lid's band (11 of 569) and as wide as the base, where the
-     shut MacBook (.shut-edge) has it; wider only near the end, as a lid comes forward */
-  @keyframes lid-shut{0%{transform:none}60%{transform:scale(1.03,.55)}85%{transform:scale(1.09,.22)}100%{transform:scale(1.1711,.0193)}}
-  @keyframes sleep{to{opacity:1}}
   @keyframes gone{to{opacity:0}}
   @keyframes band{0%{opacity:0}12%,88%{opacity:1}100%{opacity:0}}
 
