@@ -17,8 +17,17 @@ let symbols: [(String, NSFont.Weight)] = [
   // Curtain's menu, as the app draws it (Sources/UI.swift, Banner.swift)
   ("laptopcomputer", .regular), ("display", .regular), ("cable.connector", .medium), ("cable.connector.slash", .medium),
   ("sun.min.fill", .medium),
+  // the menu bar's status items, from the visitor's own laptop where the browser says (#69)
+  ("battery.0percent", .regular), ("battery.25percent", .regular), ("battery.50percent", .regular), ("battery.75percent", .regular),
+  ("battery.100percent.bolt", .regular), ("wifi.slash", .medium), ("network", .medium), ("antenna.radiowaves.left.and.right", .medium),
+  // icons beside menu items, as Tahoe puts them there
+  ("gearshape", .regular), ("arrow.down.circle", .regular), ("info.circle", .regular), ("macwindow", .regular), ("macwindow.badge.plus", .regular),
+  ("xmark.square", .regular), ("minus.square", .regular), ("arrow.uturn.backward", .regular), ("document.on.document", .regular),
+  ("document.on.clipboard", .regular), ("trash", .regular), ("photo", .regular), ("questionmark.circle", .regular),
+  ("exclamationmark.bubble", .regular), ("lock", .regular), ("arrow.uturn.left", .regular), ("folder", .regular), ("chevron.right", .semibold), ("checkmark", .semibold),
   // the notch's recitation player
   ("play.fill", .medium), ("pause.fill", .medium), ("backward.fill", .medium), ("forward.fill", .medium), ("book.closed.fill", .medium),
+  ("speaker.fill", .medium), ("speaker.wave.3.fill", .medium), ("speaker.slash.fill", .medium),
 ]
 
 let out = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../public/sf")
