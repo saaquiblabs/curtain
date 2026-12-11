@@ -20,14 +20,14 @@ their words, tidied, signed Saaquib Labs). Change the copy here first, then the 
   desktop, with Apple's own icons). The whole window is the Mac, and the site's header waits until
   you scroll past it. Wallpapers the owner picked (photographs and public-domain paintings), each
   coming in its own way every 10–30 s; a menu bar whose menus and Control Center work, with
-  Curtain's icon, which opens the real menu, rebuilt in HTML; a small Curtain window to the right,
-  quiet (owner: love the product first, then look for how to get it), which you can drag, zoom,
-  minimise, close and bring back from the Dock; desktop icons and a Dock that magnifies. Turning
+  Curtain's icon, which opens the real menu, rebuilt in HTML; desktop icons and a Dock that
+  magnifies. At night it is macOS graphite (owner, #70). Turning
   the MacBook off closes the glass curtain over the whole desktop, with the Turn back on banner.
   Scrolling on, the glass drapes (hung by eyelets, no rod) close and fade into the light of the page.
-- **Notification:** **Curtain is running.** This Mac is a live demo. Click the curtain in the menu
-  bar, or press ⌃⌥C. (Button: Open menu.)
-- **Action:** Try it here (opens Curtain's menu).
+- **No window, no notification (#70, owner 2026-12-11):** the screen is the wallpaper, the menu
+  bar, the Dock and Curtain's menu. The headline is there for search engines and screen readers;
+  the curtain in the menu bar beckons with a soft ring until it's opened.
+- **Action:** Curtain's icon in the menu bar (opens Curtain's menu).
 - **Hand-off (owner, 2026-12-11):** after the drapes meet, the page's colour covers them and a
   quiet screen follows, centred over the aurora: *The other screens rest. Your work stays where it
   is.* Then: Curtain is a small Mac app that turns off every screen you aren't using, and brings
@@ -36,28 +36,32 @@ their words, tidied, signed Saaquib Labs). Change the copy here first, then the 
   of the first screen, a slow line of promises with solid marks: Free, all of it · No pro tier, no trial · Open source, MIT · Sends nothing ·
   No account · Everything comes back · macOS 13+. With the glow, the only flair on this screen.
 
-## 2. key: one key
-
-- **Kicker:** ⌃⌥C
-- **Headline:** Every screen but yours goes dark. *One key.*
-- **Line:** Press ⌃⌥C anywhere on your Mac: every screen but the one you're on goes dark in
-  half a second. Press it again and they're back, every window where it was.
-- **Visual:** the try-it desk (#63), rebuilt at Apple's product-shot bar (#70): a MacBook Air, a
-  Studio Display–style monitor and a portrait monitor, grouped and overlapping, one wallpaper
-  across all three, and a close-up of the keyboard.
-- **Action:** Try it (C, or tap ⌃⌥C on the keyboard close-up).
-
-## 3. menu: see your desk
+## 2. menu: one giant MacBook (#70, owner 2026-12-11)
 
 - **Kicker:** In your menu bar
 - **Headline:** Your screens, *as they sit on your desk.*
-- **Visual (#70):** three real pictures of the menu, side by side (a row you swipe on a phone),
-  each with a word or two and one line:
+- **Visual:** one giant MacBook Air, seen straight on, filling the window on a grey card that
+  stands out from the page. On its screen only the wallpaper (Blue Ranges), the menu bar, the Dock
+  and Curtain's menu, open (the real menu's pictures). As you scroll, the menu shows each move in
+  turn, with a word or two and one line:
   - **Turn off:** Black in half a second. Every window stays where it was.
   - **Point first:** The map shows what a button will do before you click.
   - **Disconnect:** As if unplugged: the monitor sleeps, from 21.7 W to under 0.5 W. (Lenovo's
-    sheet for the L27h-4A, linked under the row.)
+    sheet for the L27h-4A.)
+  - Then the lid closes, fluid as a video: **No need to close the lid.** That would take the
+    trackpad, the mic and Touch ID with it.
 - **Action:** none.
+
+## 3. key: one key
+
+- **Kicker:** ⌃⌥C
+- **Headline:** Every screen but yours goes dark. *One key.*
+- **Line:** Press it anywhere on your Mac. Press it again and they're back, every window where it
+  was.
+- **Visual:** the desk as Curtain's menu maps it (Studio monitor, MacBook, L27h-4A), and under it
+  a close-up of the keyboard with ⌃, ⌥ and C on caps of the accent's colour. Click a screen to
+  work there (You're here moves).
+- **Action:** Try it (C, or tap ⌃⌥C on the keyboard close-up).
 
 ## 4. care: free, made with care
 
@@ -107,7 +111,10 @@ named on the page): too much, too heavy, and none switched a screen off properly
 The Mac on the first screen is now the demo, so the page below it is short: much less text,
 pictures used quietly, and it ends soon.
 
-- The six-step menu story became three pictures with one line each.
+- The six-step menu story became three pictures with one line each; then (round 6) those three
+  moves on one giant MacBook, one at a time, replacing the three tilted cards and the
+  three-device desk.
+- The welcome window and the "Curtain is running" notification on the first screen.
 - "Turn off or Disconnect" (the table): its gist is the first and third pictures' lines; Lenovo's
   figures moved to the third.
 - "Safe by design" (four cards) and "Privacy" (four promises): already in the strip (Everything

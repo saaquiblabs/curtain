@@ -1,0 +1,132 @@
+---
+// ⌃⌥C, tried here (#63, #70). A close-up of the MacBook's keyboard, cropped as a product shot crops
+// it: ⌃, ⌥ and C stand out on caps of the accent's colour with large legends, so it's plain what to
+// press (owner, #70), and they are the try-it control. Above them, the desk as Curtain's menu maps
+// it: the Studio monitor, the MacBook and the L27h-4A, each with its wallpaper; the keys close the
+// drapes over every screen but the one you're on. Click a screen to work there (You're here moves).
+// The page's script (src/pages/index.astro) drives it: data-state and --b on each [data-screen],
+// data-off on .tk, aria-pressed on the screen you're on.
+import { DESK, YOU } from "../playground.mjs";
+
+const r = (n: number) => Math.round(n * 1000) / 1000;
+const xs = DESK.flatMap((s) => [s.bounds.x, s.bounds.x + s.bounds.w]), ys = DESK.flatMap((s) => [s.bounds.y, s.bounds.y + s.bounds.h]);
+const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+// Each screen where it sits, in percent of the map; a little gap between them, as the menu draws it.
+const place = (s: (typeof DESK)[number]) =>
+  `left:${r(((s.bounds.x - x0) / (x1 - x0)) * 100)}%;top:${r(((s.bounds.y - y0) / (y1 - y0)) * 100)}%;width:${r((s.bounds.w / (x1 - x0)) * 100)}%;height:${r((s.bounds.h / (y1 - y0)) * 100)}%;--b:${s.brightness}`;
+const ratio = r((x1 - x0) / (y1 - y0));
+---
+
+<div class="tk" data-off="false">
+  <header class="sec-h centre">
+    <p class="kick">⌃⌥C</p>
+    <h2>Every screen but yours goes dark. <em>One key.</em></h2>
+    <p class="lead">Press it anywhere on your Mac. Press it again and they’re back, every window where it was.</p>
+  </header>
+
+  <div class="kmap" style={`aspect-ratio:${ratio}`}>
+    {DESK.map((s) => (
+      <button type="button" class={`ks ${s.builtin ? "ks-mac" : "ks-mon"}`} data-unit={s.id} aria-pressed={s.id === YOU ? "true" : "false"} aria-label={`Work on the ${s.name}`} style={place(s)}>
+        <span class="ks-scr" data-screen={s.id} data-state="on"><i class="dim"></i><i class="dl"></i><i class="dr"></i></span>
+        {s.builtin ? <i class="ks-base" aria-hidden="true"></i> : <i class="ks-stand" aria-hidden="true"></i>}
+        <span class="ks-name">{s.name}</span>
+        <span class="ks-here">You’re here</span>
+      </button>
+    ))}
+  </div>
+
+  <!-- The try-it control: the keyboard, close up. Its picture is hidden from screen readers; the
+       button is named by its caption. -->
+  <button type="button" class="try" data-action aria-pressed="false" data-umami-event="try-shortcut">
+    <span class="kbd-shot" aria-hidden="true">
+      <span class="krow r0">{["~", "1", "2", "3", "4", "5", "6", "7", "8"].map((k) => <span class="k">{k}</span>)}</span>
+      <span class="krow r1">{["tab", "Q", "W", "E", "R", "T", "Y", "U"].map((k) => k === "tab" ? <span class="k w15 lb"><b>⇥</b><i>tab</i></span> : <span class="k">{k}</span>)}</span>
+      <span class="krow r2"><span class="k w18 lb"><b class="led"></b><i>caps lock</i></span>{["A", "S", "D", "F", "G", "H", "J"].map((k) => <span class="k">{k}</span>)}</span>
+      <span class="krow r3"><span class="k w235 lb"><b>⇧</b><i>shift</i></span><span class="k">Z</span><span class="k">X</span><span class="k hot" data-k="c"><b class="big">C</b></span>{["V", "B", "N"].map((k) => <span class="k">{k}</span>)}</span>
+      <span class="krow r4">
+        <span class="k rb"><b>fn</b><i class="globe">🌐︎</i></span>
+        <span class="k rb hot" data-k="ctrl"><b class="big">⌃</b><i>control</i></span>
+        <span class="k rb hot" data-k="opt"><b class="big">⌥</b><i>option</i></span>
+        <span class="k w125 rb"><b>⌘</b><i>command</i></span>
+        <span class="k w5"></span>
+      </span>
+    </span>
+    <span class="cap"><span class="lbl">Turn other screens off</span><span class="hint"> · tap the keys, or press <kbd>C</kbd></span></span>
+  </button>
+  <p class="said" aria-live="polite">You’re on the MacBook. Click another screen to work there instead.</p>
+  <p class="real">Curtain’s installed? Then <span class="keys-k"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></span> just turned your other screens off. That was the real one. Here, press <kbd>C</kbd>.</p>
+</div>
+
+<style is:global>
+  /* The card: the same soft grey as the MacBook's, standing up off the page */
+  .tk{display:grid;justify-items:center;gap:clamp(12px,2.2vh,24px);width:min(100%,1120px);margin-inline:auto;padding:clamp(24px,4.5vh,52px) clamp(16px,4vw,56px);border-radius:clamp(24px,3vw,40px);
+    background:linear-gradient(#F5F5F7,#EDEDF0);box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgb(40 52 80 / .07),0 2px 6px rgb(40 52 80 / .06),0 40px 90px -36px rgb(40 52 80 / .45)}
+  .tk .sec-h{margin:0;max-width:none;gap:10px}
+  .tk .sec-h h2{font-size:clamp(28px,3vw,42px);line-height:1.08;text-wrap:balance}
+  .tk .lead{max-width:32rem;margin-inline:auto}
+  .said{min-height:1.5em;margin:0;text-align:center;font-size:14.5px;line-height:1.4;color:var(--t2)}
+  .real{max-width:40rem;margin:0;text-align:center;font-size:13.5px;line-height:1.6;color:var(--t3);transition:color .4s}
+  .real[data-now=true]{color:var(--text)}
+  .real kbd,.cap kbd{padding:1px 6px;border:1px solid var(--line2);border-radius:5px;background:var(--surf);font:inherit;font-size:.92em}
+  .keys-k{display:inline-flex;gap:3px}
+
+  /* The desk, as the menu's map draws it: each screen a thin black bezel round its wallpaper,
+     dimmed by its brightness, the drapes when it's off, dark glass when disconnected. */
+  .kmap{position:relative;width:min(100%,640px);margin-block:8px 30px}
+  .ks{all:unset;position:absolute;box-sizing:border-box;padding:0 1.6%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .ks-scr{position:relative;display:block;height:100%;overflow:hidden;border-radius:6px;background:linear-gradient(170deg,#C9D3E4,#8C9DBB 55%,#5C6C8C);
+    box-shadow:0 0 0 3px #0C0C0E,0 0 0 4px #B9BDC4,0 14px 28px -14px rgb(20 24 32 / .5);transition:translate .3s var(--ease),box-shadow .3s}
+  .tk[data-near] .ks-scr{background:url(/wallpapers/ranges-800.avif) 50% 50%/cover,#8C9DBB}
+  .ks-mac .ks-scr{border-radius:6px 6px 1px 1px}
+  .ks-base{position:absolute;left:-2%;right:-2%;top:calc(100% + 3px);height:7px;border-radius:1px 1px 7px 7px / 1px 1px 5px 5px;background:linear-gradient(#F4F5F7,#D3D6DB 45%,#A9ADB4);box-shadow:0 6px 10px -5px rgb(0 0 0 / .4)}
+  .ks-stand{position:absolute;left:50%;top:calc(100% + 4px);width:16%;height:16px;translate:-50% 0;background:linear-gradient(90deg,#B9BDC4,#E4E6E9 40%,#CFD2D7);border-radius:0 0 3px 3px}
+  .ks-name{position:absolute;left:0;right:0;top:calc(100% + 26px);text-align:center;font-size:13px;line-height:1.2;color:var(--t2);white-space:nowrap}
+  .ks-here{position:absolute;left:50%;top:50%;translate:-50% -50%;padding:5px 11px;border-radius:999px;font:650 12px/1 var(--sans);color:#24293A;background:rgb(255 255 255 / .92);box-shadow:0 4px 14px rgb(0 0 0 / .2);white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}
+  .ks[aria-pressed=true] .ks-here{opacity:1}
+  .ks[aria-pressed=true] .ks-name{color:var(--text);font-weight:650}
+  .ks[aria-pressed=false]:hover .ks-scr{translate:0 -3px}
+  .ks:focus-visible .ks-scr{box-shadow:0 0 0 3px #0C0C0E,0 0 0 6px var(--acc)}
+  .ks-scr .dim{position:absolute;inset:0;z-index:1;background:#000;opacity:calc((1 - var(--b,1)) * .7);transition:opacity .2s}
+  .ks-scr .dl,.ks-scr .dr{position:absolute;top:0;bottom:0;z-index:2;width:51%;--rib:10px;background:var(--gd),var(--drape-b);transition:transform 1.1s var(--drape)}
+  .ks-scr .dl{left:0;transform:translateX(-102%)}.ks-scr .dr{right:0;transform:translateX(102%)}
+  .ks-scr[data-state=off] .dl,.ks-scr[data-state=off] .dr{transform:none}
+  .ks-scr::after{content:"";position:absolute;inset:0;z-index:3;background:#07080C;opacity:0;transition:opacity .3s}
+  .ks-scr[data-state=gone]::after{opacity:1}
+  .kmap.blink .ks-scr::after{animation:blink .3s}
+  @keyframes blink{50%{opacity:1}}
+
+  /* The keyboard, close up: the MacBook's black keys on its silver deck, cropped and faded at the
+     right as a product shot crops it. ⌃, ⌥ and C on caps of the accent's colour; they glow softly
+     until the first try, and pressed they go down and light up. */
+  .try{all:unset;box-sizing:border-box;width:min(100%,520px);container-type:inline-size;display:grid;gap:16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .try:focus-visible .kbd-shot{outline:2px solid var(--acc);outline-offset:4px}
+  .kbd-shot{--u:calc(100cqw / 9.4);position:relative;display:grid;gap:calc(var(--u) * .16);overflow:hidden;padding:0 0 calc(var(--u) * .45) calc(var(--u) * .5);height:calc(var(--u) * 5);border-radius:22px;align-content:end;
+    background:linear-gradient(180deg,#E3E5E9,#D4D7DC);box-shadow:inset 0 0 0 1px rgb(0 0 0 / .06),inset 0 1px 0 rgb(255 255 255 / .9),0 22px 44px -24px rgb(20 24 32 / .5);
+    -webkit-mask:linear-gradient(90deg,#000 80%,transparent);mask:linear-gradient(90deg,#000 80%,transparent)}
+  .krow{display:flex;gap:calc(var(--u) * .16)}
+  .r0{margin-top:calc(var(--u) * -.55)}
+  .k{position:relative;flex:none;box-sizing:border-box;width:var(--u);height:var(--u);display:grid;place-items:center;border-radius:calc(var(--u) * .14);
+    font:400 calc(var(--u) * .3)/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",var(--sans);color:rgb(245 245 247 / .9);
+    background:linear-gradient(#2B2C30,#1C1D20);box-shadow:0 0 0 1px rgb(0 0 0 / .45),inset 0 1px 0 rgb(255 255 255 / .09),0 calc(var(--u) * .04) calc(var(--u) * .05) rgb(0 0 0 / .25);
+    transition:translate .09s,box-shadow .2s,background .2s,color .2s}
+  .w125{width:calc(var(--u) * 1.27)}.w15{width:calc(var(--u) * 1.5)}.w18{width:calc(var(--u) * 1.82)}.w235{width:calc(var(--u) * 2.37)}.w5{width:calc(var(--u) * 5.5)}
+  .k b,.k i{position:absolute;font-style:normal;font-weight:400;font-size:calc(var(--u) * .2);line-height:1}
+  .lb b{left:16%;top:16%;font-size:calc(var(--u) * .24)}.lb i{left:16%;bottom:16%}
+  .rb b{right:16%;top:16%;font-size:calc(var(--u) * .24)}.rb i{right:16%;bottom:16%}
+  .rb .globe{right:auto;left:16%;filter:grayscale(1) brightness(3)}
+  .led{width:calc(var(--u) * .08);height:calc(var(--u) * .08);border-radius:50%;background:#3A3B3F}
+  /* the three to press: the accent's colour, white legends twice the size, a ring of light */
+  .hot{color:#fff;background:linear-gradient(#6F82BE,#5266A0);box-shadow:0 0 0 1px #2D3A66,inset 0 1px 0 rgb(255 255 255 / .3),0 0 0 calc(var(--u) * .05) rgb(var(--acc-rgb) / .35),0 calc(var(--u) * .06) calc(var(--u) * .25) rgb(var(--acc-rgb) / .45)}
+  .hot b.big{position:static;font-size:calc(var(--u) * .46);font-weight:500}
+  .rb.hot b.big{position:absolute;right:auto;left:50%;top:22%;translate:-50% 0;font-size:calc(var(--u) * .42)}
+  .rb.hot i{right:auto;left:50%;translate:-50% 0;bottom:14%;font-size:calc(var(--u) * .19);font-weight:600}
+  .hot[data-down]{translate:0 calc(var(--u) * .045);background:linear-gradient(#5266A0,#44588F);
+    box-shadow:0 0 0 1px #2D3A66,inset 0 1px 2px rgb(0 0 0 / .3),0 0 0 calc(var(--u) * .06) rgb(var(--acc-rgb) / .8),0 0 calc(var(--u) * .5) rgb(var(--acc-rgb) / .75)}
+  .k:not(.hot)[data-down]{translate:0 calc(var(--u) * .045)}
+  .cap{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 6px;font-size:15px;color:var(--t2)}
+  .cap .lbl{font-weight:650;color:var(--acc)}
+  @media (prefers-reduced-motion:no-preference){.tk:not([data-tried]) .hot{animation:key-glow 2.4s var(--ease) 1s infinite}}
+  @keyframes key-glow{50%{box-shadow:0 0 0 1px #2D3A66,inset 0 1px 0 rgb(255 255 255 / .3),0 0 0 calc(var(--u) * .07) rgb(var(--acc-rgb) / .7),0 0 calc(var(--u) * .5) rgb(var(--acc-rgb) / .65)}}
+  @media (hover:none) and (pointer:coarse){.cap .hint,.real{display:none}}
+  @media (max-width:640px){.ks-name{font-size:11px;top:calc(100% + 18px)}.ks-here{font-size:10.5px;padding:4px 8px}.kmap{margin-bottom:18px}}
+</style>

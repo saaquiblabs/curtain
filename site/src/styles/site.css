@@ -44,41 +44,43 @@
    the lamp for night (src/theme.mjs sets data-theme). The two blocks are the same tokens; change
    both together. */
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mac-desk{color-scheme:dark;
-  /* Twilight at night, afterglow for the accent */
-  --bg:#191C27;--bg2:#1E2230;--surf:#24293A;--surf2:#2A3043;
-  --line:rgb(255 255 255 / .07);--line2:rgb(255 255 255 / .13);
-  --text:#F4F5F9;--t2:#C4C8D6;--t3:#A3A9BD;
-  --acc:#E8B98F;--acc-rgb:232 185 143;--acc-deep:#F0C9A6;--acc-ink:#24293A;--sheer:#3A3550;
-  --em:#F0C9A6;
+  /* macOS graphite at night (owner, #70: the warm twilight didn't work): neutral dark glass, white
+     text, the system's blue for the accent */
+  --bg:#1C1C1E;--bg2:#232325;--surf:#2C2C2E;--surf2:#323234;
+  --line:rgb(255 255 255 / .08);--line2:rgb(255 255 255 / .14);
+  --text:#F5F5F7;--t2:#C7C7CC;--t3:#98989D;
+  --acc:#0A84FF;--acc-rgb:10 132 255;--acc-deep:#409CFF;--acc-ink:#FFFFFF;--sheer:#2C3A52;
+  --em:#64A8FF;
   --thread:rgb(255 255 255 / .011);
-  --glow:rgb(232 185 143 / .16);
+  --glow:rgb(10 132 255 / .16);
   --shadow:0 1px 2px rgb(0 0 0 / .3),0 20px 50px -20px rgb(0 0 0 / .6);
   --shadow-lg:0 2px 4px rgb(0 0 0 / .3),0 40px 90px -30px rgb(0 0 0 / .8);
-  --term:#11131B;--term-fg:#E9EAF0;--term-dim:#8A90A6;--term-acc:#E8B98F;
-  --wall:linear-gradient(160deg,#C9A48A 0%,#8A6F86 45%,#3A3D5A 100%);
-  --drape-a:#3C4463;--drape-b:#2A3049;
-  --sw-box-a:#343B52;--sw-box-b:#1E2230;--sw-line:rgb(255 255 255 / .16);--sw-lamp:#4A5068;--sw-glow:transparent;
-  --cord:#CFC8BC;--cord-edge:rgb(0 0 0 / .6);--acorn-a:#FBE3CC;--acorn-b:#E8B98F;--acorn-c:#8C6248;
-  --glass:rgb(25 28 39 / .84);--glass-edge:rgb(255 255 255 / .06);
+  --term:#111113;--term-fg:#F5F5F7;--term-dim:#8E8E93;--term-acc:#64A8FF;
+  --wall:linear-gradient(160deg,#7F8EA8 0%,#4A5468 45%,#24272E 100%);
+  --drape-a:#4A4A50;--drape-b:#2C2C30;
+  --sw-box-a:#3A3A3C;--sw-box-b:#1C1C1E;--sw-line:rgb(255 255 255 / .16);--sw-lamp:#48484A;--sw-glow:transparent;
+  --cord:#D1D1D6;--cord-edge:rgb(0 0 0 / .6);--acorn-a:#BFD9FF;--acorn-b:#0A84FF;--acorn-c:#0A4FA0;
+  --glass:rgb(30 30 32 / .84);--glass-edge:rgb(255 255 255 / .08);
   --glass-shadow:0 1px 2px rgb(0 0 0 / .3),0 10px 30px -12px rgb(0 0 0 / .6);
 }}
 :root[data-theme=dark] .mac-desk{color-scheme:dark;
-  /* Twilight at night, afterglow for the accent */
-  --bg:#191C27;--bg2:#1E2230;--surf:#24293A;--surf2:#2A3043;
-  --line:rgb(255 255 255 / .07);--line2:rgb(255 255 255 / .13);
-  --text:#F4F5F9;--t2:#C4C8D6;--t3:#A3A9BD;
-  --acc:#E8B98F;--acc-rgb:232 185 143;--acc-deep:#F0C9A6;--acc-ink:#24293A;--sheer:#3A3550;
-  --em:#F0C9A6;
+  /* macOS graphite at night (owner, #70: the warm twilight didn't work): neutral dark glass, white
+     text, the system's blue for the accent */
+  --bg:#1C1C1E;--bg2:#232325;--surf:#2C2C2E;--surf2:#323234;
+  --line:rgb(255 255 255 / .08);--line2:rgb(255 255 255 / .14);
+  --text:#F5F5F7;--t2:#C7C7CC;--t3:#98989D;
+  --acc:#0A84FF;--acc-rgb:10 132 255;--acc-deep:#409CFF;--acc-ink:#FFFFFF;--sheer:#2C3A52;
+  --em:#64A8FF;
   --thread:rgb(255 255 255 / .011);
-  --glow:rgb(232 185 143 / .16);
+  --glow:rgb(10 132 255 / .16);
   --shadow:0 1px 2px rgb(0 0 0 / .3),0 20px 50px -20px rgb(0 0 0 / .6);
   --shadow-lg:0 2px 4px rgb(0 0 0 / .3),0 40px 90px -30px rgb(0 0 0 / .8);
-  --term:#11131B;--term-fg:#E9EAF0;--term-dim:#8A90A6;--term-acc:#E8B98F;
-  --wall:linear-gradient(160deg,#C9A48A 0%,#8A6F86 45%,#3A3D5A 100%);
-  --drape-a:#3C4463;--drape-b:#2A3049;
-  --sw-box-a:#343B52;--sw-box-b:#1E2230;--sw-line:rgb(255 255 255 / .16);--sw-lamp:#4A5068;--sw-glow:transparent;
-  --cord:#CFC8BC;--cord-edge:rgb(0 0 0 / .6);--acorn-a:#FBE3CC;--acorn-b:#E8B98F;--acorn-c:#8C6248;
-  --glass:rgb(25 28 39 / .84);--glass-edge:rgb(255 255 255 / .06);
+  --term:#111113;--term-fg:#F5F5F7;--term-dim:#8E8E93;--term-acc:#64A8FF;
+  --wall:linear-gradient(160deg,#7F8EA8 0%,#4A5468 45%,#24272E 100%);
+  --drape-a:#4A4A50;--drape-b:#2C2C30;
+  --sw-box-a:#3A3A3C;--sw-box-b:#1C1C1E;--sw-line:rgb(255 255 255 / .16);--sw-lamp:#48484A;--sw-glow:transparent;
+  --cord:#D1D1D6;--cord-edge:rgb(0 0 0 / .6);--acorn-a:#BFD9FF;--acorn-b:#0A84FF;--acorn-c:#0A4FA0;
+  --glass:rgb(30 30 32 / .84);--glass-edge:rgb(255 255 255 / .08);
   --glass-shadow:0 1px 2px rgb(0 0 0 / .3),0 10px 30px -12px rgb(0 0 0 / .6);
 }
 

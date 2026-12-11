@@ -1,0 +1,170 @@
+---
+// The menu, one thing at a time (#70, owner 2026-12-11): one giant MacBook Air filling the window,
+// seen straight on, on a grey card that stands out from the page. On its screen only the
+// wallpaper (Blue Ranges), the menu bar, the Dock and Curtain's menu, open: the real menu, from
+// `make renders`. As you scroll, the menu shows Turn off, then Point first, then Disconnect, one
+// line each; then the lid closes, fluid as a video (a CSS 3D rotateX scrubbed by the scroll, on the
+// compositor; src/pages/index.astro moves it where the browser can't).
+// Every shape is our own drawing; no Apple picture is used (.references/70-desk/ is study only).
+const sf = (name: string) => `--i:url(/sf/${name}.webp)`;
+const dock = ["finder", "safari", "photos", "music", "appstore"];
+// Each step: the menu's picture, a word or two, one line (src/story.md, beat 2). The third is
+// Disconnect, with Lenovo's published figures for the L27h-4A.
+const steps = [
+  { pic: "off", h: "Turn off", p: "Black in half a second. Every window stays where it was.",
+    alt: "Curtain’s menu with the L27h-4A turned off: drapes closed over its tile on the desk map and across its row, which says “Off. Its windows are still there, hidden.” beside a Turn on button." },
+  { pic: "preview-turn-off", h: "Point first", p: "The map shows what a button will do before you click.",
+    alt: "The pointer on the L27h-4A’s Turn off button: its tile on the map is half-covered by drapes, and a line under the map says what will happen." },
+  { pic: "disconnected", h: "Disconnect", p: "As if unplugged: the monitor sleeps, from 21.7 W to under 0.5 W.", src: "https://psref.lenovo.com/Product/LenovoMonitors/Lenovo_L27h_4A",
+    alt: "The L27h-4A disconnected: a dashed outline where its tile was on the map, and its row offers Reconnect." },
+];
+---
+
+<div class="lap-run">
+  <div class="lap-stick">
+    <div class="lap-card">
+      <header class="lap-words">
+        <p class="kick">In your menu bar</p>
+        <h2>Your screens, <em>as they sit on your desk.</em></h2>
+        <ol class="lap-steps">
+          {steps.map((s, i) => <li class={`ls ls${i}`}><b>{s.h}</b> {s.p}{s.src && <> <a href={s.src}>Lenovo’s figures</a>.</>}</li>)}
+          <li class="ls ls3"><b>No need to close the lid</b> That would take the trackpad, the mic and Touch ID with it.</li>
+        </ol>
+      </header>
+
+      <div class="mba" role="img" aria-label="A MacBook Air with Curtain’s menu open under its icon in the menu bar.">
+        <div class="lid">
+          <div class="lid-front">
+            <div class="scr" data-later-bg>
+              <div class="os" aria-hidden="true">
+                <span class="mb">
+                  <span class="mb-l"><i class="sf" style={sf("apple.logo")}></i><b>Finder</b>{["File", "Edit", "View", "Go", "Window", "Help"].map((m) => <span>{m}</span>)}</span>
+                  <span class="mb-r"><span class="ci"><i class="sf" style={sf("curtains.open")}></i></span><i class="sf" style={sf("wifi")}></i><i class="sf" style={sf("switch.2")}></i><span>Fri 11 Dec&nbsp; 9:41</span></span>
+                </span>
+                <i class="notch"></i>
+                <span class="ddock">{dock.map((d) => <img data-src={`/dock/${d}.avif`} alt="" width="64" height="64" decoding="async" />)}<i class="sep"></i><img class="cur" data-src="/icon-64.webp" alt="" width="64" height="64" decoding="async" /><i class="sep"></i><img data-src="/dock/trash.avif" alt="" width="64" height="64" decoding="async" /></span>
+              </div>
+              <div class="pop">
+                {steps.map((s, i) => (
+                  <img class={`pm pm${i}`} data-src={`/menu/${s.pic}-light.webp`} data-srcset={`/menu/${s.pic}-light-640.webp 640w, /menu/${s.pic}-light.webp 744w`}
+                    sizes="(max-width:760px) 30vw, 300px" alt={s.alt} width="372" height="578" decoding="async" />
+                ))}
+              </div>
+              <i class="sleep" aria-hidden="true"></i>
+            </div>
+          </div>
+          <div class="lid-back" aria-hidden="true"></div>
+        </div>
+        <i class="hinge" aria-hidden="true"></i>
+        <i class="shut-edge" aria-hidden="true"></i>
+        <span class="base" aria-hidden="true"><i class="lip"></i></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  /* The run: the card holds still while the page scrolls past it (sticky), and the scroll moves the
+     menu's pictures and the lid. With Reduce Motion it's a plain screen: the menu open, the three
+     lines under the words, the lid never closing. */
+  .lap-run{position:relative}
+  .lap-stick{display:grid;place-items:center;padding:clamp(76px,10vh,96px) var(--gut) clamp(20px,4vh,40px)}
+  /* the card: a soft grey that stands up off the white page (owner: the last one looked flush) */
+  .lap-card{position:relative;width:min(100%,1280px);display:grid;justify-items:center;gap:clamp(14px,2.4vh,28px);padding:clamp(28px,5vh,56px) clamp(16px,4vw,56px) clamp(36px,6vh,72px);border-radius:clamp(24px,3vw,40px);
+    background:linear-gradient(#F5F5F7,#EDEDF0);box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgb(40 52 80 / .07),0 2px 6px rgb(40 52 80 / .06),0 40px 90px -36px rgb(40 52 80 / .45)}
+  .lap-words{display:grid;justify-items:center;gap:10px;text-align:center}
+  .lap-words .kick{margin:0}
+  .lap-words h2{margin:0;font:400 clamp(30px,3.4vw,48px)/1.06 var(--disp);letter-spacing:-.015em;color:var(--text);text-wrap:balance}
+  .lap-words h2 em{color:var(--acc);font-style:italic}
+  .lap-steps{display:grid;list-style:none;margin:4px 0 0;padding:0;max-width:42rem;font-size:clamp(15px,1.3vw,17px);line-height:1.5;color:var(--t2)}
+  .lap-steps b{color:var(--text);font-weight:650}
+  .lap-steps a{color:var(--t2);text-decoration-color:rgb(var(--acc-rgb) / .6);text-underline-offset:.2em}
+  .ls{grid-area:1/1}
+
+  /* The MacBook Air, seen straight on, everything measured in hundredths of its width (cqw): the
+     lid (thin black bezel, an aluminium rim, the camera notch), a dark hinge, then the silver
+     bottom case, wider than the lid, with its front lip, the thumb notch and two feet. The screen
+     is 1470 by 956 points; 1em on it is 13 points, as macOS's own text. */
+  /* the camera level with the hinge and far off, as a product shot's: the lid closing toward you
+     flattens to its edge, and the shut MacBook is a thin slab (owner's reference) */
+  .mba{--w:min(100%,calc((100svh - 360px) * 1.55),1120px);position:relative;width:var(--w);container-type:inline-size;perspective:600cqw;perspective-origin:50% calc(100% - 1.6cqw)}
+  .lid{position:relative;width:93cqw;margin-inline:auto;aspect-ratio:93/61.9;transform-origin:50% 100%;transform-style:preserve-3d;will-change:transform}
+  .lid-front,.lid-back{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+  .lid-front{padding:1.3cqw 1.35cqw 1.75cqw;border-radius:2.3cqw 2.3cqw .45cqw .45cqw;background:#0A0A0C;
+    box-shadow:inset 0 0 0 .1cqw #2A2B2F,0 0 0 .12cqw #9EA2AA,0 0 0 .22cqw #DADCE0,0 1cqw 2cqw -1cqw rgb(20 24 32 / .25)}
+  /* the lid's back, seen only as it closes toward you: brushed aluminium */
+  .lid-back{transform:rotateX(180deg);border-radius:2.3cqw 2.3cqw .45cqw .45cqw;background:linear-gradient(180deg,#E9EBEE,#CDD0D5 60%,#B8BCC3);box-shadow:inset 0 0 0 .12cqw #A7ABB2}
+  .scr{--pt:calc(90.3cqw / 1470);position:relative;height:100%;overflow:hidden;border-radius:1.25cqw 1.25cqw 0 0;background:linear-gradient(170deg,#C9D3E4,#8C9DBB 55%,#5C6C8C)}
+  .lap-run[data-near] .scr{background:image-set(url(/wallpapers/ranges-1440.avif) 1x,url(/wallpapers/ranges-2560.avif) 2x) 50% 50%/cover no-repeat,#8C9DBB}
+  .os{position:absolute;inset:0;font:400 calc(var(--pt) * 13)/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",var(--sans);color:#fff;letter-spacing:0;-webkit-font-smoothing:antialiased}
+  .os .sf{display:inline-block;width:1.15em;height:1.15em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+  .os .mb{position:absolute;inset:0 0 auto;height:2.85em;display:flex;justify-content:space-between;align-items:center;padding:0 1.1em 0 1.4em;
+    background:linear-gradient(rgb(0 0 0 / .16),rgb(0 0 0 / .06) 60%,transparent);text-shadow:0 0 2px rgb(0 0 0 / .3)}
+  .mb-l,.mb-r{display:flex;align-items:center;gap:1.75em;white-space:nowrap}
+  .mb-l .sf{width:1.1em;height:1.3em}
+  .mb-l b{font-weight:700}
+  .mb-r{gap:1.45em}
+  /* Curtain's icon, open: the pill macOS draws behind a menu bar item whose menu is showing */
+  .ci{display:grid;place-items:center;width:2.6em;height:1.9em;margin-right:-.4em;border-radius:.55em;background:rgb(255 255 255 / .26)}
+  .ci .sf{width:1.45em;height:1.15em}
+  .os .notch{position:absolute;top:0;left:50%;translate:-50% 0;width:15.4em;height:2.5em;border-radius:0 0 .8em .8em;background:#000}
+  .ddock{position:absolute;left:50%;bottom:.5em;translate:-50% 0;display:flex;align-items:center;gap:.3em;padding:.45em;border-radius:1.6em;
+    background:rgb(255 255 255 / .3);-webkit-backdrop-filter:blur(.8em) saturate(1.5);backdrop-filter:blur(.8em) saturate(1.5);box-shadow:inset 0 0 0 .08em rgb(255 255 255 / .55),0 .6em 2em rgb(0 0 0 / .14)}
+  .ddock img{display:block;width:4.2em;height:4.2em}
+  .ddock .cur{width:3.5em;height:3.5em;margin:.35em;border-radius:.8em}
+  .ddock .sep{align-self:stretch;width:.08em;margin:.5em .3em;background:rgb(255 255 255 / .5)}
+  /* Curtain's menu, hanging from its icon: the real menu, at its real size (372 points wide) */
+  .pop{position:absolute;right:calc(var(--pt) * 196);top:calc(var(--pt) * 41);width:calc(var(--pt) * 372);aspect-ratio:372/578;filter:drop-shadow(0 calc(var(--pt) * 16) calc(var(--pt) * 28) rgb(0 0 0 / .32))}
+  .pm{position:absolute;inset:0;width:100%;height:100%;border-radius:calc(var(--pt) * 18)}
+  .pm:not([src]){visibility:hidden}
+  /* the screen sleeps just before the lid shuts, as a Mac's does */
+  .sleep{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+  .hinge{position:relative;display:block;width:78cqw;height:.7cqw;margin:-.05cqw auto 0;border-radius:0 0 .4cqw .4cqw;background:linear-gradient(#0B0B0D,#2E2F33 70%,#55575C)}
+  /* the shut lid's own edge, on the base: it takes over from the flattened lid as it lands */
+  .shut-edge{position:absolute;z-index:2;left:2.5cqw;right:2.5cqw;bottom:1.3cqw;height:1cqw;border-radius:.6cqw .6cqw .1cqw .1cqw;opacity:0;
+    background:linear-gradient(#F2F3F5,#D9DCE0 55%,#BFC3C9);box-shadow:inset 0 -.08cqw 0 rgb(0 0 0 / .18)}
+  .base{position:relative;display:block;width:100cqw;height:1.55cqw;margin-top:-.25cqw;border-radius:.15cqw .15cqw 1.4cqw 1.4cqw / .15cqw .15cqw 1cqw 1cqw;
+    background:linear-gradient(#FBFBFC 0 .1cqw,#E6E8EB .2cqw,#D6D9DD 50%,#B5B9C0 88%,#9A9EA6);
+    box-shadow:0 1.2cqw 1.8cqw -.6cqw rgb(20 24 32 / .42),0 3cqw 4cqw -2.4cqw rgb(20 24 32 / .3)}
+  .base::before,.base::after{content:"";position:absolute;bottom:-.16cqw;width:3.6cqw;height:.22cqw;border-radius:0 0 .25cqw .25cqw;background:#2B2D32}
+  .base::before{left:8%}.base::after{right:8%}
+  .lip{position:absolute;left:50%;top:0;width:14cqw;height:.62cqw;translate:-50% 0;border-radius:0 0 .8cqw .8cqw / 0 0 .55cqw .55cqw;
+    background:linear-gradient(#BEC1C7,#D3D6DB 60%,#E3E5E9);box-shadow:inset 0 .1cqw .18cqw rgb(0 0 0 / .2),0 .06cqw 0 rgb(255 255 255 / .75)}
+
+  /* Still: one picture, every line */
+  .pm1,.pm2{opacity:0}
+  .ls3{display:none}
+  @media (prefers-reduced-motion:reduce){.ls{grid-area:auto}}
+  @media (prefers-reduced-motion:no-preference){
+    /* the run: 3.2 windows tall; the card sticks under the header while it scrolls by */
+    .lap-run{height:320svh;view-timeline:--lap block}
+    .lap-stick{position:sticky;top:0;height:100svh;min-height:600px}
+    .ls{opacity:0}
+    .ls3{display:block}
+    /* Each moving part runs over its own stretch of the run, from --a to --b (fractions of it).
+       Scroll-driven where the browser has it; elsewhere src/pages/index.astro sets --lp (the run's
+       progress) and the same keyframes are held at that point (a negative delay, paused). */
+    .lap-run :is(.pm,.ls,.lid,.sleep,.shut-edge){animation-duration:1s;animation-fill-mode:both;animation-timing-function:linear;animation-play-state:paused;
+      animation-delay:calc(clamp(0, (var(--lp,0) - var(--a)) / (var(--b) - var(--a)), .999) * -1s)}
+    @supports (animation-timeline:view()){
+      .lap-run :is(.pm,.ls,.lid,.sleep,.shut-edge){animation-play-state:running;animation-delay:0s;animation-duration:auto;animation-timeline:--lap;animation-range:contain calc(var(--a) * 100%) contain calc(var(--b) * 100%)}
+    }
+    /* the pictures and lines: in, held, out, each in turn */
+    .pm0,.ls0{--a:0;--b:.3}.pm1,.ls1{--a:.22;--b:.52}.pm2,.ls2{--a:.44;--b:.74}.ls3{--a:.68;--b:1}
+    .pm0,.ls0{animation-name:step-first}.pm1,.ls1,.pm2,.ls2{animation-name:step}.ls3{animation-name:step-last}
+    /* the lid: from upright to shut, eased as a hand closes it (slow off the top, settling at the end) */
+    .lid{--a:.7;--b:.97;animation-name:lid-shut;animation-timing-function:cubic-bezier(.45,.05,.3,1)}
+    .sleep{--a:.82;--b:.9;animation-name:sleep}
+    .shut-edge{--a:.92;--b:.97;animation-name:sleep}
+  }
+  @keyframes step-first{0%,72%{opacity:1}100%{opacity:0}}
+  @keyframes step{0%{opacity:0}28%,72%{opacity:1}100%{opacity:0}}
+  @keyframes step-last{0%{opacity:0}30%,100%{opacity:1}}
+  @keyframes lid-shut{from{transform:rotateX(0deg)}to{transform:rotateX(-89deg)}}
+  @keyframes sleep{to{opacity:1}}
+
+  @media (max-width:760px){
+    .mba{--w:100%}
+    .lap-card{padding-inline:12px}
+  }
+</style>

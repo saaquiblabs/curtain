@@ -6,9 +6,9 @@ import { readFileSync } from "node:fs";
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
 const story = read("../src/story.md");
 // The first screen's Mac is its own component (#69); read it where the page places it.
-// The ⌃⌥C desk likewise (#70).
+// The giant MacBook and the ⌃⌥C keys likewise (#70).
 const part = (name) => read(`../src/components/${name}.astro`).replace(/^---[\s\S]*?---/, "").replace(/<style[\s\S]*?<\/style>/g, "");
-const page = read("../src/pages/index.astro").replace("<Mac />", part("Mac")).replace("<Desk />", part("Desk"));
+const page = read("../src/pages/index.astro").replace("<Mac />", part("Mac")).replace("<Laptop />", part("Laptop")).replace("<Keys />", part("Keys"));
 
 const beats = [...story.matchAll(/^## \d+\. ([a-z]+):/gm)].map((m) => m[1]);
 const sections = [...page.matchAll(/<section\b[^>]*>/g)].map((m) => m[0]);

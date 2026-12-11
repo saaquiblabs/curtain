@@ -30,6 +30,8 @@ export async function aboutRows(): Promise<{ title: string; os: string; rows: [s
   const chip = arch === "arm" ? (mac ? "Apple silicon" : "ARM") : arch === "x86" ? (mac ? "Intel" : "x86") : "";
   if (chip || cores) rows.push(["Chip", [chip, cores ? `${cores} cores` : ""].filter(Boolean).join(", ")]);
   const dpr = devicePixelRatio || 1;
+  const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+  if (mem) rows.push(["Memory", mem >= 8 ? "8 GB or more" : `${mem} GB`]);
   rows.push(["Display", `${Math.round(screen.width * dpr)} × ${Math.round(screen.height * dpr)}${dpr >= 2 && mac ? " (Retina)" : ""}`]);
   if (platform) rows.push([mac ? "macOS" : "System", mac ? platform.replace(/^macOS ?/, "") || "macOS" : platform]);
   return { title: mac ? "Your Mac" : "Your computer", os: mac ? (NAMES[major] ? `macOS ${NAMES[major]}` : "macOS") : platform, rows };
@@ -44,8 +46,10 @@ export function system(mac: HTMLElement, opts: { restarted?: () => void }) {
   const closeAbout = () => { about.hidden = true; };
   const openAbout = async () => {
     const a = await aboutRows();
+    // the Mac in the picture shows the desktop's own wallpaper, as About This Mac shows yours
+    const wp = mac.querySelector<HTMLImageElement>(".wp.on")?.currentSrc.replace(/[()"']/g, "") ?? "";
     about.innerHTML = `<header class="ab-bar"><span class="lights"><button type="button" class="l-close" aria-label="Close"></button><i class="l-off"></i><i class="l-off"></i></span></header>
-<div class="ab-body"><span class="ab-pic">${sf("laptopcomputer")}</span><h2>${esc(a.title)}</h2><p class="ab-os">${esc(a.os)}</p>
+<div class="ab-body"><span class="ab-pic" aria-hidden="true"><i class="ab-lid"><i class="ab-scr" style="${wp ? `background-image:url(${wp})` : ""}"></i><i class="ab-notch"></i></i><i class="ab-base"><i></i></i></span><h2>${esc(a.title)}</h2><p class="ab-os">${esc(a.os)}</p>
 <dl>${a.rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
 <p class="ab-note">Read from your browser on this page. Nothing is sent anywhere.</p></div>`;
     about.querySelector(".l-close")!.addEventListener("click", closeAbout);
