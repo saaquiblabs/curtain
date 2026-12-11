@@ -104,6 +104,13 @@ main:focus{outline:none}
 main{display:block;overflow-x:clip}
 .wrap{max-width:var(--wrap);margin-inline:auto;padding-inline:var(--gut)}
 :focus-visible{outline:2px solid rgb(var(--acc-rgb) / .5);outline-offset:3px;border-radius:6px}
+/* no blue anywhere a tap or a drag lands (owner, #70 round 9: "I don't want these blue lines
+   anywhere"): no tap flash, no blue selection; the page's chrome (header, buttons, the Mac, the
+   desk, the devices) isn't selectable at all, so a tap or a long press never paints it; prose can
+   still be selected, in a quiet grey */
+html{-webkit-tap-highlight-color:transparent}
+::selection{background:rgb(120 124 134 / .22);color:inherit}
+:is(header,.hbar,button,.btn,.ghost,nav,.mac-desk,.lap-run,.desk,.scene,.steps,.close,.glance,.chips,.pull,.term .tm-bar,.tm-tabs,img,svg){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* a ring only after the keyboard moved focus (Base.astro sets data-kbd): none after a click, and
    none where the page moved focus for the pointer's sake (owner, #70 round 6) */
 html:not([data-kbd]) :is(:focus-visible,:focus-visible *){outline:none !important}
