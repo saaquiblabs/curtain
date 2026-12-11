@@ -277,6 +277,8 @@ html:not([data-kbd]) .sw:focus-visible .body{stroke:none !important}
   .hbar .btn.sm{height:42px;padding-block:0}
   .sft .row{grid-template-columns:1fr}.wm{order:2}
 }
+/* Reduce Transparency: the phone capsule is solid, no blur under it */
+@media (max-width:1000px) and (prefers-reduced-transparency:reduce){.hb-blur{display:none}.hbar .in{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media (max-width:560px){.sft .links{grid-template-columns:1fr 1fr}.brew code{font-size:13px}.brew{padding-left:14px;gap:10px}}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
