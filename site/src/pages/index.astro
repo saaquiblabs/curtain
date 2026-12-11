@@ -129,7 +129,7 @@ const promises = [
     </div>
     <!-- The three steps, each a corner of a real Mac: the Terminal done, Spotlight finding Curtain,
          its menu open under the curtain in the menu bar with ⌃⌥C beneath. -->
-    <ol class="steps">
+    <ol class="steps" data-lazy>
       <li class="step">
         <div class="scene sc-term" aria-hidden="true">
           <div class="mini-term"><div class="mt-bar"><i></i><i></i><i></i></div>
@@ -171,7 +171,7 @@ const promises = [
        arrive: frosted fluted glass hung by eyelets, with its wand, the same drapes that close over
        the Mac (Mac.astro, ported), over a night desktop; the icon, the line and the two ways in
        over them. -->
-  <section class="close screen" data-beat="close">
+  <section class="close screen" data-beat="close" data-lazy>
     <div class="close-in">
       <i class="cd cd-l" aria-hidden="true"><b class="cd-frost"></b><b class="cd-wand"></b></i><i class="cd cd-r" aria-hidden="true"><b class="cd-frost"></b><b class="cd-wand"></b></i>
       <div class="close-c">
@@ -188,10 +188,10 @@ const promises = [
 </Base>
 
 <script is:inline>
-  // The MacBook's wallpaper, Dock and menu pictures, and the desk's wallpaper, are fetched as their
-  // section nears, not with the page (tests/verify.mjs's budget): data-near applies the CSS
-  // backgrounds, data-src and data-srcset become the real ones.
-  for (const el of document.querySelectorAll('.lap-run,.desk')) new IntersectionObserver(([e], o) => {
+  // Pictures below the first screen are fetched as their section nears, not with the page
+  // (tests/verify.mjs's budget). A section marked data-lazy gets data-near 800 px ahead: its CSS
+  // backgrounds hang off [data-near], and its data-src and data-srcset become the real ones.
+  for (const el of document.querySelectorAll('[data-lazy]')) new IntersectionObserver(([e], o) => {
     if (!e.isIntersecting) return; o.disconnect(); el.setAttribute('data-near', '');
     for (const i of el.querySelectorAll('[data-srcset]')) { i.srcset = i.dataset.srcset; i.removeAttribute('data-srcset'); }
     for (const i of el.querySelectorAll('[data-src]')) { i.src = i.dataset.src; i.removeAttribute('data-src'); }
@@ -626,9 +626,10 @@ const promises = [
   /* each scene: a corner of a Mac's screen, on one of the page's wallpapers */
   .scene{position:relative;aspect-ratio:16/10;overflow:hidden;display:grid;place-items:center;background:#2A2E3A center/cover no-repeat;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
   .scene .sf{display:inline-block;width:1em;height:1em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
-  .sc-term{background-image:url(/wallpapers/ranges-800.avif)}
-  .sc-spot{background-image:url(/wallpapers/tatra-800.avif)}
-  .sc-menu{background-image:url(/wallpapers/snowpeaks-800.avif);place-items:start stretch}
+  .steps[data-near] .sc-term{background-image:url(/wallpapers/ranges-800.avif)}
+  .steps[data-near] .sc-spot{background-image:url(/wallpapers/tatra-800.avif)}
+  .steps[data-near] .sc-menu{background-image:url(/wallpapers/snowpeaks-800.avif)}
+  .sc-menu{place-items:start stretch}
   .mini-term{width:88%;border-radius:10px;overflow:hidden;background:rgb(30 30 33 / .96);box-shadow:0 0 0 .5px rgb(0 0 0 / .6),inset 0 0 0 .5px rgb(255 255 255 / .14),0 22px 40px -14px rgb(0 0 0 / .65)}
   .mt-bar{display:flex;gap:6px;height:20px;align-items:center;padding:0 9px;background:linear-gradient(#3A3A3E,#323236)}
   .mt-bar i{width:8px;height:8px;border-radius:50%;background:#FF5F57}.mt-bar i:nth-child(2){background:#FEBC2E}.mt-bar i:nth-child(3){background:#28C840}
@@ -664,9 +665,11 @@ const promises = [
      or with Reduce Motion, they simply hang shut. */
   .close.screen{padding-block:clamp(24px,4vh,48px) clamp(56px,9vh,110px)}
   .close-in{position:relative;isolation:isolate;max-width:1400px;min-height:min(78svh,660px);margin:0 auto;border-radius:40px;overflow:hidden;display:grid;place-items:center;padding:clamp(64px,10vh,104px) clamp(20px,4vw,48px) clamp(48px,8vh,88px);text-align:center;color:#F5F5F7;
-    background:linear-gradient(rgb(10 12 22 / .55),rgb(10 12 22 / .7)),url(/wallpapers/snowpeaks-1440.avif) center/cover;box-shadow:0 40px 90px -40px rgb(12 14 24 / .6)}
+    background:linear-gradient(rgb(10 12 22 / .55),rgb(10 12 22 / .7));box-shadow:0 40px 90px -40px rgb(12 14 24 / .6)}
+  .close[data-near] .close-in{background:linear-gradient(rgb(10 12 22 / .55),rgb(10 12 22 / .7)),url(/wallpapers/snowpeaks-1440.avif) center/cover}
   .close .cd{position:absolute;top:0;bottom:0;width:50%;z-index:0;overflow:hidden;--drape-a:#5A6078;--drape-b:#1C1E2C;background:#151724}
-  .close .cd-frost{position:absolute;inset:-40px auto -40px 0;width:calc(200% + 0px);background:linear-gradient(rgb(14 16 28 / .5),rgb(14 16 28 / .62)),url(/wallpapers/snowpeaks-800.avif) center/cover;filter:blur(22px) saturate(1.3);will-change:transform}
+  .close .cd-frost{position:absolute;inset:-40px auto -40px 0;width:calc(200% + 0px);background:linear-gradient(rgb(14 16 28 / .5),rgb(14 16 28 / .62));filter:blur(22px) saturate(1.3);will-change:transform}
+  .close[data-near] .cd-frost{background:linear-gradient(rgb(14 16 28 / .5),rgb(14 16 28 / .62)),url(/wallpapers/snowpeaks-800.avif) center/cover}
   .close .cd-l .cd-frost{left:0}.close .cd-r .cd-frost{left:auto;right:0}
   .close .cd::before{content:"";position:absolute;inset:0;z-index:1;
     background:
