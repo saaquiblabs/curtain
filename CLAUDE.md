@@ -5,7 +5,8 @@
 Each chat implements exactly one GitHub issue (usually via `/implement #N`), so context stays small and controllable.
 
 - Don't start the next ticket in the same chat, even if it's unblocked.
-- When the ticket is done (acceptance criteria met, reviewed, committed, owner's decision recorded on the issue), close it and end with a ready-to-paste prompt for the next ticket, e.g. `/implement #4`, plus one line on what it covers. The owner runs it in a fresh chat.
+- Stay on the ticket in this chat until the owner says they're satisfied. After each round, show what changed and how to check it, then say plainly whether more work is needed and what. The owner's feedback goes into this same chat, not a new one. Never close a ticket on the agent's own judgment.
+- When the owner is satisfied (acceptance criteria met, committed, owner's decision recorded on the issue), close it and end with a ready-to-paste prompt for the next ticket, e.g. `/implement #4`, plus one line on what it covers. Pick it from the open, unblocked tickets, highest severity first, and also list any other unblocked tickets the owner could run in parallel. When nothing is left, say so. The owner runs the next prompt in a fresh chat.
 - Anything the next chat needs to know goes on the issues or in the repo (comments, docs, commits), never only in this chat.
 
 ## Backlog rules (owner, 2026-11-21)
@@ -18,6 +19,8 @@ Each chat implements exactly one GitHub issue (usually via `/implement #N`), so 
   2026-11-23: lifted once more for step 6 (umbrella #41 + #42, Curtain's page at curtain.saaquiblabs.com).
   2026-11-25: lifted once more for #46 (Disconnect for the MacBook's own screen), parked under #41
   until app work gets its own step.
+  2026-12-10: lifted once more for the launch-ready page (#63–#70, all under #41, no new umbrella;
+  owner wants the whole launch done in under 10 tickets).
 - **Every issue sits under an umbrella** as a GitHub sub-issue, never as a loose issue. Umbrella
   today: #20 (Step 3, a menu you understand by looking) and #41 (Step 6, Curtain on the web). Closed: #1 (identity, owner signed off
   2026-11-22) and #6 (Ship 0.3.0).
