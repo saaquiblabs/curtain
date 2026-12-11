@@ -43,10 +43,7 @@ Copyright (c) 2026 Rohan Bharadwaj) and its drag after Kokonut UI's Pull Cord
 (https://github.com/kokonut-labs/kokonutui, components/kokonutui/pull-cord.tsx, commit 7e4bd77,
 Copyright (c) 2025 kokonutUI). Both licences in full: site/public/lamp/LICENSE.txt.
 
-The Mac playground on Curtain's page (#69) has a menu bar and a Dock written after macos-web's
-TopBar and Dock (https://github.com/PuruVJ/macos-web, src/components/TopBar/TopBar.svelte, commit 1420480,
-Copyright (c) 2021 Puru Vijay, under the MIT License, the same text as MonitorControl's at the top of
-this file). Its icons are Material
-Symbols (https://github.com/google/material-design-icons): curtains, curtains_closed, laptop_mac,
-monitor, power_settings_new, power_off and power, Copyright Google LLC, Apache License 2.0
-(https://www.apache.org/licenses/LICENSE-2.0), used in place of the app's SF Symbols.
+The Mac desktop on Curtain's page (#69: site/src/desktop.ts, site/src/pages/index.astro) is
+written for this project. Its icons are Apple's SF Symbols, the same ones the app uses, exported
+from macOS by site/scripts/sf-symbols.swift (owner's decision, 2026-12-11). SF Symbols are Apple's,
+under Apple's own terms; they are not covered by this project's MIT licence.

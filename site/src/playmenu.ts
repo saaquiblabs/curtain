@@ -4,9 +4,8 @@
 // come from src/playground.mjs (the app's Wording.swift). Fetched the first time a visitor points
 // at, focuses or taps a curtain in a menu bar (index.astro), so a page load alone stays inside
 // tests/verify.mjs's budget, as the header's lamp does.
-// Icons: Material Symbols (Apache-2.0, © Google) in place of the app's SF Symbols, which may only be
-// used on Apple platforms: laptop_mac, monitor, power_off (Disconnect), power (Reconnect);
-// curtains, curtains_closed and power_settings_new (Turn off / on) are in index.astro's sprite.
+// Icons: the app's own SF Symbols (Sources/UI.swift), exported by scripts/sf-symbols.swift to
+// public/sf and drawn as masks (.sf, in index.astro's styles), so they take the menu's colours.
 // Its CSS comes with it, as a string: imported plainly, Astro would inline it into the page.
 import css from "./styles/playmenu.css?inline";
 import * as P from "./playground.mjs";
@@ -23,24 +22,17 @@ export interface Host {
   level(id: string, value: number, follow: boolean): void;
 }
 
-const ICON: Record<string, string> = {
-  mac: "M80-160q-33 0-56.5-23.5T0-240h160q-33 0-56.5-23.5T80-320v-440q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v440q0 33-23.5 56.5T800-240h160q0 33-23.5 56.5T880-160H80Zm80-160h640v-440H160v440Z",
-  mon: "M160-240q-33 0-56.5-23.5T80-320v-440q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v440q0 33-23.5 56.5T800-240H680l28 28q6 6 9 13.5t3 15.5v23q0 17-11.5 28.5T680-120H280q-17 0-28.5-11.5T240-160v-23q0-8 3-15.5t9-13.5l28-28H160Zm0-80h640v-440H160v440Z",
-  unplug: "M420-120q-17 0-28.5-11.5T380-160v-80L263-357q-11-11-17-25.5t-6-30.5v-187q0-24 11-45t32-32l77 77h-40v186l140 140v74h40v-74l37-37L84-764q-11-11-11-28t11-28q11-11 28-11t28 11l680 680q11 11 11 28t-11 28q-11 11-28 11t-28-11L594-254l-14 14v80q0 17-11.5 28.5T540-120H420Zm266-268-46-46v-166H474L320-754v-46q0-17 11.5-28.5T360-840q17 0 28.5 11.5T400-800v120h160v-120q0-17 11.5-28.5T600-840q17 0 28.5 11.5T640-800v160l-40-40h40q33 0 56.5 23.5T720-600v145q0 16-6 30.5T697-399l-11 11Z",
-  plug: "M460-200h40v-74l140-140v-186H320v186l140 140v74Zm-80 40v-80L263-357q-11-11-17-25.5t-6-30.5v-187q0-33 23.5-56.5T320-680h40l-40 40v-160q0-17 11.5-28.5T360-840q17 0 28.5 11.5T400-800v120h160v-120q0-17 11.5-28.5T600-840q17 0 28.5 11.5T640-800v160l-40-40h40q33 0 56.5 23.5T720-600v187q0 16-6 30.5T697-357L580-240v80q0 17-11.5 28.5T540-120H420q-17 0-28.5-11.5T380-160Z",
-};
-const VERB: Record<Kind, [string, string]> = { turnOff: ["Turn off", "power"], turnOn: ["Turn on", "power"], disconnect: ["Disconnect", "unplug"], reconnect: ["Reconnect", "plug"] };
-const svg = (name: string) => `<svg aria-hidden="true"><use href="#pi-${name}"/></svg>`;
+const VERB: Record<Kind, [string, string]> = { turnOff: ["Turn off", "power"], turnOn: ["Turn on", "power"], disconnect: ["Disconnect", "cable.connector.slash"], reconnect: ["Reconnect", "cable.connector"] };
+const svg = (name: string) => `<i class="sf" style="--i:url(/sf/${name}.webp)" aria-hidden="true"></i>`;
 const sw = (label: string, on: boolean, detail = "", key = "") =>
   `<button type="button" role="switch" aria-checked="${on}" class="pm-sw"${key && ` data-sw="${key}"`}><span>${label}${detail && `<small>${detail}</small>`}</span><i></i></button>`;
 
 function markup(desk: P.Desk) {
-  return `<svg class="pm-sprite" aria-hidden="true"><defs>${Object.entries(ICON).map(([k, d]) => `<symbol id="pi-${k}" viewBox="0 -960 960 960"><path d="${d}"/></symbol>`).join("")}</defs></svg>
-<div class="pm-head"><svg aria-hidden="true"><use href="#pi-open"/></svg><span class="pm-word">Curtain</span><span class="pm-sum"></span></div>
+  return `<div class="pm-head">${svg("curtains.open")}<span class="pm-word">Curtain</span><span class="pm-sum"></span></div>
 <div class="pm-map" role="img">${desk.map((s) => `<span class="pm-tile${s.builtin ? " mac" : ""}" data-id="${s.id}"><i class="g"><i class="dl"></i><i class="dr"></i></i><i class="ft"></i><b>${s.name}</b></span>`).join("")}</div>
 <p class="pm-line" aria-hidden="true"></p>
 <div class="pm-rows">${desk.map((s) => `<div class="pm-row" role="group" aria-label="${s.name}" data-id="${s.id}"><i class="dl"></i><i class="dr"></i>
-<span class="pm-badge">${svg(s.builtin ? "mac" : "mon")}</span><span class="pm-name">${s.name}</span><span class="pm-btns"></span>
+<span class="pm-badge">${svg(s.builtin ? "laptopcomputer" : "display")}</span><span class="pm-name">${s.name}</span><span class="pm-btns"></span>
 <label class="pm-bar"><input type="range" min="5" max="100" aria-label="${s.name} brightness"><span class="pm-pct" aria-hidden="true"></span></label><p class="pm-off"></p></div>`).join("")}</div>
 <div class="pm-sws">${sw("Follow the Mac", false, "Monitors match your MacBook’s brightness", "follow")}${sw("Brightness keys", true, "Change the screen under the pointer")}${sw("Open at login", false)}</div>
 <div class="pm-foot"><span class="pm-keys"><span class="sr">Control Option C turns other screens off / on</span><span class="keys" aria-hidden="true"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></span> <span aria-hidden="true">turns other screens off / on</span></span><button type="button" class="pm-quit">Quit</button></div>`;
@@ -61,7 +53,7 @@ export function mount(host: Host) {
 
   const draw = () => {
     const desk_ = host.get(), off = desk_.some((s) => s.state !== "on");
-    $(".pm-head use").setAttribute("href", off ? "#pi-closed" : "#pi-open");
+    $(".pm-head .sf").style.setProperty("--i", `url(/sf/curtains.${off ? "closed" : "open"}.webp)`);
     $(".pm-sum").textContent = P.summary(desk_);
     $(".pm-map").setAttribute("aria-label", P.mapLabel(desk_));
     for (const s of desk_) {
@@ -148,7 +140,7 @@ export function mount(host: Host) {
     if (refocus) icon.focus();
   };
   addEventListener("resize", place);
-  document.addEventListener("pointerdown", (e) => { const t = e.target as Element; if (!menu.contains(t) && !t.closest(".cicon,.dk-curtain,.nt-open")) close(); });
+  document.addEventListener("pointerdown", (e) => { const t = e.target as Element; if (!menu.contains(t) && !t.closest(".cicon,[data-opens-menu]")) close(); });
   addEventListener("keydown", (e) => { if (e.key === "Escape") close(menu.contains(document.activeElement) || !!(e.target as Element).closest?.(".cicon")); });
   into.addEventListener("focusout", (e) => { const t = e.relatedTarget as Element | null; if (t && !menu.contains(t) && t !== icon) close(); });
 

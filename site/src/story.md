@@ -20,11 +20,14 @@ their words, tidied, signed Saaquib Labs). Change the copy here first, then the 
   call it's the bright thing at the edge of your eye. Turned all the way down, it still glows.
   Close the lid and you lose the trackpad, the mic and Touch ID; pull the cable and every window
   moves.
-- **Visual:** the page is your MacBook (#69, owner's pick, 2026-12-11): a Mac desktop with a menu bar
-  (Curtain · File · Edit · View · Window · Help; Curtain's icon and the clock), the two monitors
-  peeking in at its edges, still glowing, a Terminal window with the brew line, desktop icons and a
-  Dock. Curtain's icon opens the real menu, rebuilt in HTML; turning the MacBook off closes the
-  curtain over the whole desktop, with the Turn back on banner.
+- **Visual:** the page is your MacBook (#69, owner's pick, 2026-12-11: "exactly like" a live-demo
+  desktop, in our own wallpapers, colours and themes, with Apple's own icons). The whole window is the
+  Mac, and the site's header waits until you scroll past it. A wallpaper of drifting light and
+  ribbons in four looks (Dusk, Afterglow, Linen, Midnight); a menu bar whose menus work, with
+  Curtain's icon, which opens the real menu, rebuilt in HTML; a Curtain window carrying the headline,
+  the line and the brew command, which you can drag, close and bring back from the Dock; desktop
+  icons and a Dock that magnifies. Turning the MacBook off closes the curtain over the whole
+  desktop, with the Turn back on banner. The two monitors are on the desk under ⌃⌥C and in the menu.
 - **Notification:** **Curtain is running.** This Mac is a live demo. Click the curtain in the menu
   bar, or press ⌃⌥C. (Button: Open menu.)
 - **Action:** Install (to the install beat).
