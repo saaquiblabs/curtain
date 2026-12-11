@@ -125,6 +125,29 @@ export const LID_EDGE = 11.4;
 /** The MacBook shut, straight on: the open base exactly (y 569–600 of the frame), the lid's edge
  * on it where the closing lid's edge lands (Laptop.astro), so the two hand over without a jump.
  * 979 × 44, from y 556. */
+/** The shut lid's top, seen from a little above (#70 round 9, the owner's photo of a closed
+ * MacBook Air): the aluminium in perspective, narrower at the hinge than at the front edge, its
+ * corners rounded, the logo polished and foreshortened, the light along the front where it turns
+ * down into the lid's edge. It sits on macShutSVG's lid band, as wide as the base (979). Depth:
+ * 21.5 cm against 30.41 cm wide (Apple's specs), seen at about 9°: 107 of 979 deep, the hinge
+ * 0.8 of the front's width. */
+export const SHUT_TOP_D = 107;
+export function macShutTopSVG(id: string): string {
+  const g = (n: string) => `${id}-${n}`, D = SHUT_TOP_D, l = 3.5, r = 975.5, bl = 100.7, br = 878.3;
+  return `<svg viewBox="0 0 ${MAC.w} ${D}" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="${g("top")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9E3EA"/><stop offset=".55" stop-color="#C9D5DE"/><stop offset="1" stop-color="#BBC8D1"/></linearGradient>
+    <linearGradient id="${g("sheen")}" x1="0" y1="0" x2="1" y2=".35"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".42" stop-color="#fff" stop-opacity=".0"/><stop offset=".56" stop-color="#fff" stop-opacity=".32"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="${g("logo")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2F6F9"/><stop offset=".5" stop-color="#B7C3CC"/><stop offset="1" stop-color="#E4EBF0"/></linearGradient>
+    <mask id="${g("lm")}" maskUnits="userSpaceOnUse" x="0" y="0" width="${MAC.w}" height="${D}"><image href="/sf/apple.logo.svg" x="${489.5 - 26}" y="${D * 0.42}" width="52" height="${D * 0.15}" preserveAspectRatio="none" style="filter:invert(1)"/></mask>
+  </defs>
+  <path d="M${bl + 8} 0H${br - 8}Q${br} 0 ${br + 4} 3L${r - 10} ${D - 14}Q${r + 2} ${D - 3} ${r - 22} ${D}H${l + 22}Q${l - 2} ${D - 3} ${l + 10} ${D - 14}L${bl - 4} 3Q${bl} 0 ${bl + 8} 0Z" fill="url(#${g("top")})"/>
+  <path d="M${bl + 8} 0H${br - 8}Q${br} 0 ${br + 4} 3L${r - 10} ${D - 14}Q${r + 2} ${D - 3} ${r - 22} ${D}H${l + 22}Q${l - 2} ${D - 3} ${l + 10} ${D - 14}L${bl - 4} 3Q${bl} 0 ${bl + 8} 0Z" fill="url(#${g("sheen")})"/>
+  <path d="M${bl + 8} .5H${br - 8}" stroke="#97A5AE" stroke-width="1"/>
+  <rect x="0" y="0" width="${MAC.w}" height="${D}" fill="url(#${g("logo")})" mask="url(#${g("lm")})"/>
+</svg>`;
+}
+
 export function macShutSVG(id: string): string {
   const g = (n: string) => `${id}-${n}`;
   const base = macBaseSVG(g("b"));
