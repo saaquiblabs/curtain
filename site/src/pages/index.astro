@@ -2,14 +2,14 @@
 // Curtain's page. Leads with Turn off, windows stay (owner's pick on #42, 2026-11-25); names no
 // other apps. Built on D-Tox's product page: a serif headline with an italic accent, a sticky
 // story that swaps the product as you scroll, a lit footer. Pictures are the real menu from
-// `make renders` (site/scripts/menu-pictures.sh). The desk under ⌃⌥C is drawn in CSS with the
-// menu's drapes. The opening drapes part in 1.9 s (owner, #70: still too fast; slower and more dramatic).
+// `make renders` (site/scripts/menu-pictures.sh), shown one at a time on a giant MacBook drawn in
+// CSS (src/components/Laptop.astro); the keys under ⌃⌥C close the menu's drapes on a map of the desk. The opening drapes part in 1.9 s (owner, #70: still too fast; slower and more dramatic).
 import Base from "../layouts/Base.astro";
 import Brew from "../components/Brew.astro";
 import Glow from "../components/Glow.astro";
-import Menu from "../components/Menu.astro";
 import Mac from "../components/Mac.astro";
-import Desk from "../components/Desk.astro";
+import Laptop from "../components/Laptop.astro";
+import Keys from "../components/Keys.astro";
 import { pages } from "../seo";
 import { needs, repo } from "../site";
 import { readChangelog } from "../changelog.mjs";
@@ -25,17 +25,6 @@ const promises = [
 ];
 
 
-// The menu, in three real pictures (#70: the Mac above is the demo, so below it the page is short:
-// pictures, a few words, then install). Each says one thing; the third is Disconnect, with
-// Lenovo's published figures for the L27h-4A until Tools/measure-power.sh has a clean run.
-const shots = [
-  { pic: "off", h: "Turn off", p: "Black in half a second. Every window stays where it was.",
-    alt: "The menu with the L27h-4A turned off: drapes closed over its tile on the desk map and across its row, which says “Off. Its windows are still there, hidden.” beside a glowing Turn on button." },
-  { pic: "preview-turn-off", h: "Point first", p: "The map shows what a button will do before you click.",
-    alt: "The pointer on the L27h-4A’s Turn off button: its tile on the map is half-covered by drapes, and a line under the map says “Turns L27h-4A black at once. Its windows stay on it.”" },
-  { pic: "disconnected", h: "Disconnect", p: "As if unplugged: the monitor sleeps, from 21.7 W to under 0.5 W.", id: "which",
-    alt: "The L27h-4A disconnected: a dashed outline where its tile was on the map, and its row offers Reconnect." },
-];
 ---
 
 <Base {...pages["/"]}>
@@ -86,30 +75,16 @@ const shots = [
     </div>
   </section>
 
-  <section class="keys-sec screen" id="keys" data-beat="key">
-    <div class="wrap keys-in plane">
-      <Desk />
-    </div>
+  <!-- One thing at a time (owner, #70): one giant MacBook with Curtain's menu open, the menu's
+       three moves one after another, then the lid closes (src/components/Laptop.astro). -->
+  <section class="lap-sec screen" id="see" data-beat="menu">
+    <Laptop />
   </section>
 
-  <section class="see wrap screen" id="see" data-beat="menu">
-    <header class="sec-h centre">
-      <p class="kick">In your menu bar</p>
-      <h2>Your screens, <em>as they sit on your desk.</em></h2>
-    </header>
-    <ul class="shots plane" tabindex="0" aria-label="Curtain’s menu, in three pictures">
-      {shots.map((s) => (
-        <li id={s.id}>
-          <div class="pair">
-            <Menu name={s.pic} look="dark" alt="" class="pr-d" small sizes="(max-width:760px) 66vw, 290px" later />
-            <Menu name={s.pic} look="light" alt={s.alt} class="pr-l" small sizes="(max-width:760px) 66vw, 290px" later />
-          </div>
-          <h3>{s.h}</h3>
-          <p>{s.p}</p>
-        </li>
-      ))}
-    </ul>
-    <p class="src">Watts: <a href="https://psref.lenovo.com/Product/LenovoMonitors/Lenovo_L27h_4A">Lenovo’s sheet</a> for the L27h-4A on our desk.</p>
+  <section class="keys-sec screen" id="keys" data-beat="key">
+    <div class="wrap keys-in">
+      <Keys />
+    </div>
   </section>
 
   <section class="wrap screen" data-beat="care">
@@ -154,38 +129,32 @@ make run      # builds it and opens it</code></pre>
 </Base>
 
 <script is:inline>
-  // The menu's pictures are fetched as their row nears, not with the page (tests/verify.mjs's budget).
-  (() => {
-    const row = document.querySelector('.shots');
-    new IntersectionObserver(([e], o) => {
-      if (!e.isIntersecting) return; o.disconnect();
-      for (const el of row.querySelectorAll('[data-srcset]')) { el.srcset = el.dataset.srcset; el.removeAttribute('data-srcset'); }
-      for (const el of row.querySelectorAll('img[data-src]')) { el.src = el.dataset.src; el.removeAttribute('data-src'); }
-    }, { rootMargin: '600px 0px' }).observe(row);
-  })();
-  // The desk's screens show their desktops' wallpapers once the desk nears (a CSS background,
-  // fetched only when data-near applies it).
-  new IntersectionObserver(([e], o) => {
-    if (!e.isIntersecting) return; o.disconnect(); e.target.setAttribute('data-near', '');
-  }, { rootMargin: '600px 0px' }).observe(document.querySelector('.desk'));
+  // The MacBook's wallpaper, Dock and menu pictures, and the map's wallpaper, are fetched as their
+  // section nears, not with the page (tests/verify.mjs's budget): data-near applies the CSS
+  // backgrounds, data-src and data-srcset become the real ones.
+  for (const el of document.querySelectorAll('.lap-run,.tk')) new IntersectionObserver(([e], o) => {
+    if (!e.isIntersecting) return; o.disconnect(); el.setAttribute('data-near', '');
+    for (const i of el.querySelectorAll('[data-srcset]')) { i.srcset = i.dataset.srcset; i.removeAttribute('data-srcset'); }
+    for (const i of el.querySelectorAll('[data-src]')) { i.src = i.dataset.src; i.removeAttribute('data-src'); }
+  }, { rootMargin: '800px 0px' }).observe(el);
 </script>
 
 <script>
-  // One Mac, two views (#69): the first screen is the MacBook you're on; the try-it desk under ⌃⌥C
+  // One Mac, two views (#69): the first screen is the MacBook you're on; the map under ⌃⌥C
   // (#63) shows it with its two monitors. Curtain's icon in the menu bar (and the window's and the
   // notification's buttons) opens Curtain's menu (src/playmenu.ts, fetched the first time a visitor
   // points at, focuses or taps one). The menu, the Try button, C and ⌃⌥C all go through src/playground.mjs, the app's own rules.
   // ⌃⌥C plays it when Curtain isn't running. When it is, Curtain takes the C, but the page still sees
   // ⌃⌥ come and go (chordWatcher): it plays along and, unless the desktop is on screen, brings the
-  // try-it desk into view.
+  // keys into view.
   import { keyFor, chordWatcher } from "../demo.mjs";
   import * as P from "../playground.mjs";
   import { desktop } from "../desktop";
   import { repo, brew } from "../site";
   type Desk = P.Desk;
   const $ = (root: ParentNode, sel: string) => root.querySelector<HTMLElement>(sel)!;
-  const mac = $(document, ".mac-desk"), desk = $(document, ".desk"), sec = document.getElementById("keys")!;
-  const btn = $(desk, ".try"), lbl = $(btn, ".lbl"), said = $(desk, ".said"), real = $(desk, ".real"), screens = $(desk, ".screens");
+  const mac = $(document, ".mac-desk"), desk = $(document, ".tk"), sec = document.getElementById("keys")!;
+  const btn = $(desk, ".try"), lbl = $(btn, ".lbl"), said = $(desk, ".said"), real = $(desk, ".real"), screens = $(desk, ".kmap");
   const icon = mac.querySelector<HTMLButtonElement>(".cicon")!, banner = $(mac, ".tbo");
   let state: Desk = P.DESK, you: string = P.YOU; // you: the screen you're working on, the one ⌃⌥C keeps on
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
@@ -273,7 +242,7 @@ make run      # builds it and opens it</code></pre>
   notch.addEventListener("pointerenter", loadPlayer, { once: true, passive: true });
   for (const ev of ["focus", "touchstart"]) notchHit.addEventListener(ev, loadPlayer, { once: true, passive: true });
   notchHit.addEventListener("click", () => { if (!player) loadPlayer().then((p) => p.open(true)); });
-  // The rest of the Mac: menus, window, Dock, wallpapers, look, clock (src/desktop.ts).
+  // The rest of the Mac: menus, Dock, wallpapers, look, clock (src/desktop.ts).
   // the Dock's Music opens the player, and closes it if it's open, as clicking an open app's menu
   // extra does on a Mac. A press anywhere else closes the player before the click lands, so whether
   // it was open is read as the press begins. (On a phone, where the notch is hidden, it does nothing.)
@@ -309,7 +278,7 @@ make run      # builds it and opens it</code></pre>
   new IntersectionObserver(([e]) => { onDesktop = e.isIntersecting; }, { threshold: 0.4 }).observe(mac);
   // the desktop isn't on show once the drapes have closed over it
   new MutationObserver(() => { if ("shut" in mac.dataset) onDesktop = false; }).observe(mac, { attributes: true, attributeFilter: ["data-shut"] });
-  // The keyboard close-up (src/components/Desk.astro): a tap presses ⌃, ⌥ and C one after another,
+  // The keyboard close-up (src/components/Keys.astro): a tap presses ⌃, ⌥ and C one after another,
   // as fingers do, and the screens answer as C goes down; the visitor's own keys press them too.
   const key = (k: string, down: boolean) => desk.querySelector<HTMLElement>(`[data-k=${k}]`)!.toggleAttribute("data-down", down);
   const press = () => {
@@ -323,11 +292,11 @@ make run      # builds it and opens it</code></pre>
   addEventListener("blur", () => { for (const k of ["ctrl", "opt", "c"]) key(k, false); });
   // Click a screen to work on it (owner, #70: "you are here" shouldn't always be the MacBook);
   // click the one you're on to try ⌃⌥C.
-  for (const u of screens.querySelectorAll<HTMLButtonElement>(".unit")) u.addEventListener("click", () => {
+  for (const u of screens.querySelectorAll<HTMLButtonElement>(".ks")) u.addEventListener("click", () => {
     const id = u.dataset.unit!, name = state.find((s) => s.id === id)!.name;
     if (id === you) return flip();
     you = id;
-    for (const x of screens.querySelectorAll(".unit")) x.setAttribute("aria-pressed", String(x === u));
+    for (const x of screens.querySelectorAll(".ks")) x.setAttribute("aria-pressed", String(x === u));
     if (state.some((s) => s.state !== "on")) tell(P.quit(state), `You’re on the ${name} now, and every screen is back on.`);
     else said.textContent = `You’re on the ${name} now. Press C: the others go dark.`;
   });
@@ -348,6 +317,21 @@ make run      # builds it and opens it</code></pre>
     land();
   };
   addEventListener("keydown", taken); addEventListener("keyup", taken);
+
+  // The giant MacBook's run (src/components/Laptop.astro): where the browser can't drive its
+  // keyframes by the scroll, the run's progress goes into --lp once a frame while it's in view,
+  // and its CSS holds every keyframe at that point. Nothing else is restyled.
+  const run = document.querySelector<HTMLElement>(".lap-run")!;
+  if (!CSS.supports("animation-timeline: view()") && !reduce.matches) {
+    let near = false, raf = 0;
+    const step = () => {
+      raf = 0;
+      const r = run.getBoundingClientRect(), span = r.height - innerHeight;
+      run.style.setProperty("--lp", String(span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0));
+    };
+    new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) step(); }).observe(run);
+    addEventListener("scroll", () => { if (near && !raf) raf = requestAnimationFrame(step); }, { passive: true });
+  }
 </script>
 
 <style is:global>
@@ -425,33 +409,18 @@ make run      # builds it and opens it</code></pre>
 
   .sec-h{display:grid;gap:16px;max-width:44rem;margin-bottom:clamp(40px,5vw,64px)}
 
-  /* ⌃⌥C: a linen stage on the white page (owner, #70: no dark block between sections); the screens
-     and their drapes keep their own colour, so turning them off still reads */
-  /* Tall windows: more air round the stage, so its neighbours stay out of view when it lands (#63);
-     in an ordinary window it's the page's usual rhythm. */
-  .keys-sec.screen{padding-block:max(clamp(56px,9vh,112px),calc(50svh - 380px))}
-  /* The stage: a soft grey card, as Apple groups its devices (owner, #70); the desk itself is
-     src/components/Desk.astro. */
-  .keys-in{position:relative;max-width:calc(var(--wrap) + 200px)} /* wider than the page's measure: the devices are the picture */
-  .keys-in::before{content:"";position:absolute;inset:0 calc(var(--gut) - 0px);z-index:-1;border-radius:clamp(24px,3vw,40px);
-    background:#F4F4F6;box-shadow:inset 0 0 0 1px rgb(0 0 0 / .04)}
-  .keys-in>*{padding-inline:clamp(24px,5vw,72px)}
+  /* ⌃⌥C: its own soft grey card (src/components/Keys.astro); tall windows give it more air, so
+     its neighbours stay out of view when it lands (#63) */
+  .keys-sec.screen{padding-block:max(clamp(56px,9vh,112px),calc(50svh - 420px))}
+  .keys-in{position:relative}
   /* the open menu sits over the sections below */
   .keys-sec:has(.pmenu:not([hidden])){position:relative;z-index:5}
+  /* the giant MacBook: its own run, no padding of the page's (src/components/Laptop.astro) */
+  .lap-sec.screen{padding-block:0}
 
-  /* Below the hand-off the page is short (#70): three real pictures, the maker's note, install. */
+  /* Below the hand-off the page is short (#70): the MacBook, the keys, the maker's note, install. */
   .sec-h.centre{justify-items:center;margin-inline:auto;text-align:center}
-  .shots{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(32px,5vw,72px);max-width:1120px;margin-inline:auto}
-  .shots li{display:grid;align-content:start;justify-items:center;gap:8px;text-align:center;scroll-margin-top:96px}
-  /* both looks at once (owner, #70, after openship's stacked cards): night tilted behind, day in front */
-  .pair{position:relative;width:min(100%,290px);margin:0 0 22px;padding:28px 26px 0 0}
-  .pair img{width:100%;height:auto;border-radius:20px}
-  .pair .pr-l{position:relative;box-shadow:0 2px 4px rgb(40 52 80 / .06),0 34px 70px -28px rgb(40 52 80 / .45)}
-  .pair .pr-d{position:absolute;top:0;right:0;width:calc(100% - 26px);rotate:5deg;transform-origin:0 100%;box-shadow:0 30px 60px -24px rgb(20 24 36 / .5);filter:saturate(.95)}
-  .shots h3{font:400 clamp(24px,2.2vw,30px)/1.1 var(--disp);letter-spacing:-.01em}
-  .shots p{max-width:22rem;color:var(--t2);font-size:15.5px;line-height:1.55}
-  .src{margin-top:clamp(20px,3vw,32px);text-align:center;font-size:13px;color:var(--t3)}
-  .src a,.get a,.ver a,.source a{color:var(--text);text-decoration-color:rgb(var(--acc-rgb) / .6);text-underline-offset:.2em}
+  .get a,.ver a,.source a{color:var(--text);text-decoration-color:rgb(var(--acc-rgb) / .6);text-underline-offset:.2em}
 
   .note{max-width:64rem;margin:0 auto;display:grid;justify-items:center;gap:clamp(20px,3vw,32px);text-align:center}
   .note .sec-h{margin:0}
@@ -496,7 +465,6 @@ make run      # builds it and opens it</code></pre>
       .screen .sec-h{animation-name:head-in;animation-timeline:view();animation-range:cover 8vh cover 40vh}
       .plane>*{animation-name:card-in;animation-timeline:--plane;animation-range:cover calc(5vh + var(--i,0) * 3vh) cover calc(30vh + var(--i,0) * 3vh)}
       .plane>:nth-child(2){--i:1}.plane>:nth-child(3){--i:2}.plane>:nth-child(4){--i:3}.plane>:nth-child(5){--i:4}
-      .keys-in>*{animation-name:none} /* the stage's own parts arrive with it */
     }
   }
   /* in from below it zooms up to full size; out at the top it zooms back down (owner, 2026-12-11).
@@ -506,12 +474,4 @@ make run      # builds it and opens it</code></pre>
   @keyframes head-in{from{translate:0 40px;opacity:0}}
   @keyframes card-in{from{translate:0 20px;opacity:0}}
 
-  @media (max-width:760px){
-    /* phones: the pictures in a row you swipe, one and a bit in view */
-    .shots{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;margin-inline:calc(-1 * var(--gut));padding:4px var(--gut) 12px;scrollbar-width:none}
-    .shots li{flex:0 0 74%;scroll-snap-align:center}
-  }
-  @media (max-width:640px){
-    .keys-in::before{inset:0}
-  }
 </style>

@@ -4,30 +4,30 @@
    Increase Contrast takes Theme's contrast colours. SwiftUI's shadow radius is drawn here as a blur
    of twice it, as Core Animation does. */
 .pmenu{
-  --text:light-dark(#2A2F3B,#E9EAF0);--text2:light-dark(#687084,#A9AEC2);--faint:light-dark(#9AA0AE,#767C93);
-  --acc:light-dark(#5D6FA6,#E8B98F);--acc-hover:light-dark(#4E5F93,#F0C9A6);--on-acc:light-dark(#fff,#24293A);
-  --panel:light-dark(rgb(248 248 246 / .9),rgb(27 30 38 / .92));--panel-edge:light-dark(rgb(255 255 255 / .9),rgb(255 255 255 / .1));
+  --text:light-dark(#2A2F3B,#F5F5F7);--text2:light-dark(#687084,#AEAEB2);--faint:light-dark(#9AA0AE,#8E8E93);
+  --acc:light-dark(#5D6FA6,#0A84FF);--acc-hover:light-dark(#4E5F93,#409CFF);--on-acc:light-dark(#fff,#fff);
+  --panel:light-dark(rgb(248 248 246 / .9),rgb(30 30 32 / .9));--panel-edge:light-dark(rgb(255 255 255 / .9),rgb(255 255 255 / .1));
   --row:light-dark(rgb(255 255 255 / .94),rgb(255 255 255 / .065));--row-hover:light-dark(#fff,rgb(255 255 255 / .1));
-  --row-edge:light-dark(rgb(42 47 59 / .1),rgb(255 255 255 / .1));--row-edge-lit:light-dark(rgb(93 111 166 / .45),rgb(232 185 143 / .45));
+  --row-edge:light-dark(rgb(42 47 59 / .1),rgb(255 255 255 / .1));--row-edge-lit:light-dark(rgb(93 111 166 / .45),rgb(10 132 255 / .45));
   --row-shadow:light-dark(rgb(40 52 80 / .1),rgb(0 0 0 / .35));--row-shadow-hover:light-dark(rgb(40 52 80 / .16),rgb(0 0 0 / .45));
-  --badge:light-dark(rgb(93 111 166 / .12),rgb(232 185 143 / .14));--badge-off:light-dark(rgb(42 47 59 / .06),rgb(255 255 255 / .06));
+  --badge:light-dark(rgb(93 111 166 / .12),rgb(10 132 255 / .14));--badge-off:light-dark(rgb(42 47 59 / .06),rgb(255 255 255 / .06));
   --pill:light-dark(rgb(255 255 255 / .7),rgb(255 255 255 / .04));--pill-edge:light-dark(rgb(42 47 59 / .16),rgb(255 255 255 / .2));
-  --pill-hover:light-dark(#E2E7F4,rgb(232 185 143 / .2));--pill-edge-hover:light-dark(rgb(93 111 166 / .6),rgb(232 185 143 / .6));--pill-text-hover:light-dark(#4E5F93,#F0C9A6);
+  --pill-hover:light-dark(#E2E7F4,rgb(10 132 255 / .2));--pill-edge-hover:light-dark(rgb(93 111 166 / .6),rgb(10 132 255 / .6));--pill-text-hover:light-dark(#4E5F93,#409CFF);
   --pill-shadow:light-dark(rgb(40 52 80 / .1),rgb(0 0 0 / .3));
-  --glow:light-dark(rgb(93 111 166 / .45),rgb(232 185 143 / .4));--glow-hover:light-dark(rgb(93 111 166 / .7),rgb(232 185 143 / .65));
+  --glow:light-dark(rgb(93 111 166 / .45),rgb(10 132 255 / .4));--glow-hover:light-dark(rgb(93 111 166 / .7),rgb(10 132 255 / .65));
   --track:light-dark(rgb(42 47 59 / .07),rgb(255 255 255 / .07));--track-hover:light-dark(rgb(42 47 59 / .12),rgb(255 255 255 / .12));
   --track-shade:light-dark(rgb(42 47 59 / .07),rgb(0 0 0 / .25));
-  --fill-a:light-dark(rgb(93 111 166 / .32),rgb(232 185 143 / .3));--fill-b:light-dark(rgb(93 111 166 / .58),rgb(232 185 143 / .62));
+  --fill-a:light-dark(rgb(93 111 166 / .32),rgb(10 132 255 / .3));--fill-b:light-dark(rgb(93 111 166 / .58),rgb(10 132 255 / .62));
   --fill-weave:light-dark(rgb(255 255 255 / .18),rgb(255 255 255 / .12));--fill-hi:light-dark(rgb(255 255 255 / .45),rgb(255 255 255 / .22));
-  --fill-glow:light-dark(rgb(93 111 166 / .3),rgb(232 185 143 / .25));
-  --knob-mark:light-dark(#5D6FA6,#C48A57);--pct-on:light-dark(#2F3C66,#FFF3E6);
+  --fill-glow:light-dark(rgb(93 111 166 / .3),rgb(10 132 255 / .25));
+  --knob-mark:light-dark(#5D6FA6,#0A84FF);--pct-on:light-dark(#2F3C66,#FFFFFF);
   --sw-off:light-dark(rgb(42 47 59 / .14),rgb(255 255 255 / .16));--sw-off-hover:light-dark(rgb(42 47 59 / .24),rgb(255 255 255 / .26));
-  --sw-glow:light-dark(rgb(93 111 166 / .4),rgb(232 185 143 / .35));--sw-glow-hover:light-dark(rgb(93 111 166 / .6),rgb(232 185 143 / .55));
-  --pa:light-dark(rgb(238 241 248 / .97),rgb(64 71 106 / .96));--pb:light-dark(rgb(201 211 234 / .97),rgb(35 40 64 / .96));
+  --sw-glow:light-dark(rgb(93 111 166 / .4),rgb(10 132 255 / .35));--sw-glow-hover:light-dark(rgb(93 111 166 / .6),rgb(10 132 255 / .55));
+  --pa:light-dark(rgb(238 241 248 / .97),rgb(74 74 80 / .96));--pb:light-dark(rgb(201 211 234 / .97),rgb(40 40 44 / .96));
   --drape-shadow:light-dark(rgb(40 52 80 / .25),rgb(0 0 0 / .5));
-  --bezel:light-dark(#2A2F3B,#10131C);--bezel-edge:light-dark(transparent,rgb(255 255 255 / .14));--deck:light-dark(#C3C8D4,#4A5068);
-  --wp-a:light-dark(#E6EBF6,#F6D8B8);--wp-b:light-dark(#A9B6DA,#C79A92);--wp-c:light-dark(#5D6FA6,#4B4F78);
-  --outline:light-dark(rgb(42 47 59 / .38),rgb(233 234 240 / .34));--ring:light-dark(rgb(93 111 166 / .75),rgb(232 185 143 / .8));
+  --bezel:light-dark(#2A2F3B,#0C0C0E);--bezel-edge:light-dark(transparent,rgb(255 255 255 / .14));--deck:light-dark(#C3C8D4,#48484C);
+  --wp-a:light-dark(#E6EBF6,#B9CBE6);--wp-b:light-dark(#A9B6DA,#6F83A6);--wp-c:light-dark(#5D6FA6,#2E3A52);
+  --outline:light-dark(rgb(42 47 59 / .38),rgb(245 245 247 / .34));--ring:light-dark(rgb(93 111 166 / .75),rgb(10 132 255 / .8));
   --quit-hover:light-dark(rgb(42 47 59 / .08),rgb(255 255 255 / .1));
   --drapes:cubic-bezier(.45,.05,.25,1);
   position:absolute;z-index:20;width:372px;max-width:calc(100% - 16px);border-radius:18px;text-align:left;
@@ -188,8 +188,8 @@
 
 /* Increase Contrast: Theme's contrast colours */
 @media (prefers-contrast:more){
-  .pmenu{--panel:light-dark(rgb(250 250 247 / .97),rgb(36 41 58 / .97));--panel-edge:light-dark(rgb(42 47 59 / .4),rgb(255 255 255 / .4));
-    --text:light-dark(#14171E,#fff);--text2:light-dark(#3E4454,#D4D7E2);--faint:light-dark(#555B6B,#B4B9CA);--acc:light-dark(#4E5F93,#E8B98F);
+  .pmenu{--panel:light-dark(rgb(250 250 247 / .97),rgb(36 36 38 / .97));--panel-edge:light-dark(rgb(42 47 59 / .4),rgb(255 255 255 / .4));
+    --text:light-dark(#14171E,#fff);--text2:light-dark(#3E4454,#D1D1D6);--faint:light-dark(#555B6B,#AEAEB2);--acc:light-dark(#4E5F93,#409CFF);
     --row-edge:light-dark(rgb(42 47 59 / .35),rgb(255 255 255 / .35));--pill-edge:light-dark(rgb(42 47 59 / .6),rgb(255 255 255 / .6));
     --track:light-dark(rgb(42 47 59 / .16),rgb(255 255 255 / .16));--outline:light-dark(rgb(42 47 59 / .75),rgb(255 255 255 / .7))}
 }

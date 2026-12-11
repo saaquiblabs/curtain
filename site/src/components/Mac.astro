@@ -15,7 +15,7 @@
 //   quarter of its height, slots 57 px with 4 px between (icons are 80% of their slot, Apple's
 //   grid), a 4 px dot 6 px under each running app, a hairline before the Trash; it magnifies to
 //   76 px with icons rising out of the glass, which keeps its height; names in a frosted pill with
-//   a tail. Minimise pours the window into its icon (the genie, src/genie.mjs).
+//   a tail.
 //
 // Menus, window, Dock, wallpapers: src/desktop.ts. Icons: SF Symbols, exported from macOS by
 // scripts/sf-symbols.swift. Wallpapers: Unsplash photographs (src/wallpapers.mjs, NOTICE). Written
@@ -39,7 +39,7 @@ const DOCK: Dk[] = [
   { id: "music", tip: "Quran Recitation", label: "Quran recitation" },
   { id: "appstore", tip: "Install Curtain", href: "/#install" },
   "-",
-  { id: "curtain", tip: "Curtain", label: "Curtain window", run: true },
+  { id: "curtain", tip: "Curtain", label: "Open Curtain’s menu", run: true },
   "-",
 ];
 
@@ -64,7 +64,7 @@ const DESKTOP = [
       {["File", "Edit", "View", "Go", "Window", "Help"].map((m) => <button type="button" class="mb-m mb-more" data-m={m.toLowerCase()} aria-haspopup="menu" aria-expanded="false">{m}</button>)}
     </nav>
     <span class="mb-right">
-      <button type="button" class="cicon" aria-label={iconLabel(DESK)} aria-expanded="false" data-opens-menu><i class="sf" style={sf("curtains.open")} aria-hidden="true"></i></button>
+      <button type="button" class="cicon" aria-label={iconLabel(DESK)} aria-expanded="false" data-opens-menu data-action><i class="sf" style={sf("curtains.open")} aria-hidden="true"></i></button>
       <button type="button" class="mb-look" aria-label="Dark Mode" aria-pressed="false" title="Dark Mode"><i class="sf moon" style={sf("moon.fill")} aria-hidden="true"></i><i class="sf sun" style={sf("sun.max.fill")} aria-hidden="true"></i></button>
       <!-- the visitor's own battery and connection where the browser tells (src/desktop.ts); no
            Bluetooth, which a page can't read without asking (owner, 2026-12-11) -->
@@ -85,13 +85,6 @@ const DESKTOP = [
     <div class="n-panel" id="np" role="group" aria-label="Quran recitation" hidden></div>
   </div>
 
-  <aside class="notif" aria-label="Notification">
-    <img src="/icon-64.webp" alt="" width="38" height="38" />
-    <p><span class="nt-top"><b>Curtain is running</b><small>now</small></span>This Mac is a live demo. Click the curtain in the menu bar, or press <span class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></span>.</p>
-    <button type="button" class="nt-open" data-opens-menu>Open menu</button>
-    <button type="button" class="nt-x" aria-label="Close notification"><i class="sf" style={sf("xmark")} aria-hidden="true"></i></button>
-  </aside>
-
   <!-- The desktop: our links. Drag any of them into the Trash (or select one and press ⌘⌫); the
        Trash puts them back. Click selects, double-click opens, as in the Finder; Return opens from
        the keyboard. -->
@@ -99,21 +92,10 @@ const DESKTOP = [
     {DESKTOP.map((d) => <li><a class="di" href={d.href ?? undefined} role={d.href ? undefined : "button"} tabindex="0" data-di={d.id} draggable="false"><img src={`/dock/${d.img}.avif`} alt="" width="56" height="56" draggable="false" /><span>{d.name}</span></a></li>)}
   </ul>
 
-  <!-- Curtain's window: small and to the right, as an app's first window is (owner, 2026-12-11:
-       "keep it quieter"; the page is to make people love it first, and then look for how to get
-       it). Drag it by its title bar; the lights close, minimise (the genie) and zoom it. -->
-  <article class="win" aria-labelledby="hero-h">
-    <header class="win-bar">
-      <span class="lights"><button type="button" class="l-close" aria-label="Close window"></button><button type="button" class="l-min" aria-label="Minimise window"></button><button type="button" class="l-zoom" aria-label="Zoom window" aria-pressed="false"></button></span>
-      <span class="win-title" aria-hidden="true">Curtain</span>
-    </header>
-    <div class="win-body">
-      <img class="win-icon" src="/icon-168.webp" alt="" width="52" height="52" />
-      <h1 id="hero-h">You’re working on one screen.<br /><em>The other one is still glowing.</em></h1>
-      <p class="win-lead">Curtain turns off every screen but yours, and keeps every window just where it was.</p>
-      <p class="win-try"><button type="button" class="win-btn" data-opens-menu data-action><i class="sf" style={sf("curtains.open")} aria-hidden="true"></i>Try it here</button><span>It’s the curtain in the menu bar.</span></p>
-    </div>
-  </article>
+  <!-- No welcome window and no notification (owner, #70: once gone they're gone, and they added
+       little): the screen is the wallpaper, the menu bar, the Dock and Curtain's menu. The page's
+       headline is for search engines and screen readers; the curtain in the menu bar beckons. -->
+  <h1 class="sr">You’re working on one screen. The other one is still glowing. Curtain turns off every screen but yours, and keeps every window just where it was.</h1>
 
   <!-- The Dock: the apps' real icons (owner's call, 2026-12-11), exported from macOS by
        scripts/app-icons.swift. The ones that do something here say so in their name. -->
@@ -193,7 +175,8 @@ const DESKTOP = [
   .mbar .cicon .sf{width:19px;height:15px}
   .mbar .cicon{position:relative}
   .mbar .cicon::after{content:"";position:absolute;inset:-2px 1px;border-radius:9px;pointer-events:none}
-  @media (prefers-reduced-motion:no-preference){.mac-desk:not([data-opened]) .cicon::after{animation:beckon 2.4s var(--ease) 2s infinite;border:2px solid #F0C9A6}}
+  @media (prefers-reduced-motion:no-preference){.mac-desk:not([data-opened]) .cicon::after{animation:beckon 2.4s var(--ease) 2s infinite;border:2px solid currentColor}}
+  @keyframes beckon{0%{opacity:0;scale:.92}25%{opacity:.95}70%,100%{opacity:0;scale:1.3}}
   .mb-look .sun{display:none}
   .mac-desk[data-dark] .mb-look .sun{display:block}.mac-desk[data-dark] .mb-look .moon{display:none}
   .clock{display:flex;gap:6px;padding:0 10px 0 11px}
@@ -223,12 +206,13 @@ const DESKTOP = [
   .n-eq i{width:2.5px;height:30%;border-radius:2px;background:currentColor}
   .n-eq i:nth-child(2){height:75%}.n-eq i:nth-child(3){height:50%}.n-eq i:nth-child(4){height:90%}
   @media (prefers-reduced-motion:no-preference){
-    .notch:is([data-play=preview],[data-play=playing]) .n-eq i{animation:n-eq .9s ease-in-out infinite alternate}
+    .notch[data-play=playing] .n-eq i{animation:n-eq .9s ease-in-out infinite alternate}
     .n-eq i:nth-child(2){animation-duration:.7s !important;animation-delay:-.3s !important}
     .n-eq i:nth-child(3){animation-duration:1.1s !important;animation-delay:-.5s !important}
     .n-eq i:nth-child(4){animation-duration:.8s !important;animation-delay:-.2s !important}
   }
-  .notch[data-play=paused] .n-eq i{height:22%}
+  /* still unless the Quran is playing (owner, #70): low, resting bars until then */
+  .notch:not([data-play=playing]) .n-eq i{height:22%}
   @keyframes n-eq{from{height:22%}to{height:100%}}
   .n-now,.n-eq{transition:opacity .2s .15s}
   .notch[data-open] :is(.n-now,.n-eq){opacity:0;transition:opacity .1s}
@@ -262,24 +246,8 @@ const DESKTOP = [
   .mmenu [aria-haspopup]::after{content:"";margin-left:24px;width:8px;height:11px;background:currentColor;opacity:.75;-webkit-mask:url(/sf/chevron.right.webp) center/contain no-repeat;mask:url(/sf/chevron.right.webp) center/contain no-repeat}
   .mmenu hr{margin:5px 10px;border:0;border-top:1px solid light-dark(rgb(0 0 0 / .1),rgb(255 255 255 / .12))}
 
-  /* the notification: slides in from the right a moment after the page opens */
-  .notif{position:absolute;z-index:20;top:calc(var(--mb) + 10px);right:10px;width:min(356px,calc(100% - 24px));display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:11px;padding:12px 14px 12px 12px;border-radius:22px;
-    color:var(--ink);background:var(--glass);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
-    box-shadow:inset 0 0 0 1px var(--glass-edge),0 0 0 .5px rgb(0 0 0 / .2),0 10px 30px rgb(0 0 0 / .22);transition:opacity .3s,translate .3s}
-  .notif img{width:38px;height:38px;align-self:start}
-  .notif p{font-size:13px;line-height:1.35;color:light-dark(rgb(0 0 0 / .7),rgb(255 255 255 / .72))}
-  .nt-top{display:flex;justify-content:space-between;gap:8px;color:var(--ink)}.nt-top b{font-weight:600}.nt-top small{font-size:12px;opacity:.55}
-  .notif .keys kbd{font-size:10px}
-  .nt-open{padding:6px 12px;border:0;border-radius:999px;font:500 12.5px/1 var(--mac);color:var(--ink);background:light-dark(rgb(0 0 0 / .07),rgb(255 255 255 / .14));cursor:default;white-space:nowrap}
-  .nt-open:hover{background:light-dark(rgb(0 0 0 / .12),rgb(255 255 255 / .22))}
-  .nt-x{position:absolute;left:-6px;top:-6px;display:grid;place-items:center;width:20px;height:20px;padding:0;border:0;border-radius:50%;color:var(--ink);background:var(--glass);box-shadow:0 0 0 .5px rgb(0 0 0 / .25),0 2px 6px rgb(0 0 0 / .2);opacity:0;transition:opacity .15s}
-  .nt-x .sf{width:8px;height:8px}
-  .notif:is(:hover,:focus-within) .nt-x{opacity:1}
-  @media (prefers-reduced-motion:no-preference){.notif{animation:nt-in .5s cubic-bezier(.2,.9,.3,1.1) .9s backwards}}
-  @keyframes nt-in{from{opacity:0;translate:110% 0}}
-  .mac-desk[data-opened] .notif,.notif[data-gone]{opacity:0;translate:110% 0;pointer-events:none;visibility:hidden;transition:opacity .3s,translate .3s,visibility 0s .3s}
 
-  /* Desktop icons, top right under the notification, in columns from the right as the Finder lays
+  /* Desktop icons, top right, in columns from the right as the Finder lays
      them out. Each can be dragged anywhere (src/desktop.ts moves it by --x/--y) or into the Trash. */
   .dicons{position:absolute;z-index:5;right:14px;top:calc(var(--mb) + 132px);list-style:none;margin:0;padding:0;display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;direction:rtl;gap:10px 6px}
   .dicons li{direction:ltr}
@@ -296,7 +264,7 @@ const DESKTOP = [
   .di[data-gone]{display:none}
   @media (prefers-reduced-motion:no-preference){.di.to-trash{transition:translate .26s cubic-bezier(.5,0,.75,0),scale .26s cubic-bezier(.5,0,.75,0),opacity .26s;scale:.2;opacity:0}}
 
-  /* The Trash window: a small Finder window, glass like the Curtain window */
+  /* The Trash window: a small Finder window of glass */
   .twin{position:absolute;z-index:12;right:max(24px,calc(50% - 330px));bottom:110px;width:min(440px,calc(100% - 32px));border-radius:16px;overflow:hidden;color:var(--ink);
     background:light-dark(rgb(250 250 252 / .9),rgb(34 34 40 / .86));-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);
     box-shadow:inset 0 0 0 1px var(--glass-edge),0 0 0 .5px rgb(0 0 0 / .32),0 22px 70px -6px rgb(0 0 0 / .5)}
@@ -315,47 +283,26 @@ const DESKTOP = [
   .tw-list button[aria-pressed=true] span{background:var(--hl);color:#fff;border-radius:4px;padding:0 4px}
   .tw-empty{margin:auto;font-size:13px;opacity:.5}
 
-  /* The Curtain window, Tahoe's: 16 px corners, a 32 px title bar, traffic lights 12 px across,
-     the first 20 px in (24 px apart, not macOS's 20, so each is a full 24 px target), and the deep,
-     soft shadow of the window in front. Drag it by its title bar; close it and the Dock brings it
-     back; minimise it and it pours into the Dock (the genie). It opens on the left (owner,
-     2026-12-11): Curtain's menu drops down on the right, and would cover it there. */
-  .win{position:absolute;z-index:10;left:clamp(24px,7%,120px);top:calc(var(--mb) + clamp(100px,20%,220px));translate:var(--x,0px) var(--y,0px);
-    width:420px;border-radius:16px;overflow:hidden;color:var(--ink);
-    background:light-dark(rgb(251 251 252 / .95),rgb(30 31 35 / .94));-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);
-    box-shadow:inset 0 0 0 1px var(--glass-edge),0 0 0 .5px rgb(0 0 0 / .32),0 22px 70px -6px rgb(0 0 0 / .5),0 8px 22px -6px rgb(0 0 0 / .3)}
-  .win[hidden]{display:block;visibility:hidden;opacity:0;scale:.6;translate:var(--x,0px) calc(var(--y,0px) + 40vh)}
-  /* zoomed (the green light): larger where it is, its top-left corner and its lights staying put,
-     moved only as far as it must to stay on the desktop (src/desktop.ts); back again the same way */
-  .win[data-zoom]{width:min(760px,calc(100% - 48px))}
-  .win[data-zoom] .win-body{padding:18px 48px 40px;gap:16px}.win[data-zoom] h1{font-size:clamp(28px,3vw,40px)}.win[data-zoom] .win-lead{font-size:16px}
-  @media (prefers-reduced-motion:no-preference){.win{transition:opacity .35s,scale .35s var(--ease),translate .35s var(--ease),visibility 0s}.win[hidden]{transition:opacity .3s,scale .35s var(--ease),translate .35s var(--ease),visibility 0s .35s}.win[data-drag]{transition:none}}
-  /* while the genie plays, the window itself waits in place, unseen (src/desktop.ts) */
-  .win[data-genie]{transition:none !important;visibility:hidden !important}
-  .win[data-genie][hidden]{opacity:1;scale:none;translate:var(--x,0px) var(--y,0px)}
-  .genie{position:absolute;inset:0;z-index:26;pointer-events:none}
-  .genie>div{position:absolute;overflow:hidden;transform-origin:0 0;will-change:transform}
-  .genie .win{visibility:visible;opacity:1;inset:auto;left:0;translate:none;scale:none;transition:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;background:light-dark(#F7F6F8,#26252C)}
-  @media (max-width:1000px){.genie .win{max-height:none}}
   .win-bar{position:relative;display:flex;align-items:center;height:32px;padding:0 8px;cursor:default;touch-action:none}
   .win-title{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;font-size:13px;opacity:.85;pointer-events:none}
-  .lights{position:relative;z-index:1;display:flex}
-  .lights>*{position:relative;display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;background:none;cursor:default}
-  .lights>*::before{content:"";width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 .5px rgb(0 0 0 / .18)}
-  .l-close::before{background:#FF5F57}.l-min::before{background:#FEBC2E}.l-zoom::before{background:#28C840}
-  .lights button::after{position:absolute;inset:0;display:grid;place-items:center;font:700 9px/1 var(--mac);color:rgb(0 0 0 / .55)}
-  .lights:hover .l-close::after{content:"×";font-size:11px}.lights:hover .l-min::after{content:"−"}.lights:hover .l-zoom::after{content:"+";font-size:10px}
-  .lights:hover .l-zoom[aria-pressed=true]::after{content:"−";font-size:9px}
-  .win-body{display:grid;gap:10px;justify-items:start;padding:6px 28px 26px}
-  .win-icon{width:52px;height:52px}
-  .win-kick{font:600 12px/1 var(--mac);letter-spacing:.06em;text-transform:uppercase;opacity:.55}
-  .win h1{font:700 22px/1.2 var(--disp-mac);letter-spacing:-.02em;color:var(--ink)}
-  .win h1 em{font:inherit;color:light-dark(#4E5F93,#F0C9A6)}
-  .win-lead{font-size:13.5px;line-height:1.5;color:light-dark(rgb(0 0 0 / .62),rgb(255 255 255 / .66))}
-  .win-try{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:12.5px;color:light-dark(rgb(0 0 0 / .5),rgb(255 255 255 / .55))}
-  .win-btn{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border:0;border-radius:8px;font:500 13px/1 var(--mac);color:#fff;background:var(--hl);box-shadow:inset 0 1px 0 rgb(255 255 255 / .25),0 1px 2px rgb(0 0 0 / .25);cursor:default}
-  .win-btn:hover{filter:brightness(1.08)}
-  .win-btn .sf{width:16px;height:14px}
+  /* The traffic lights, as macOS draws them: 12 px across, 20 px apart, each its colour inside a
+     darker hairline rim. Pointed at, all three show their glyphs, drawn (not typed, so they sit
+     dead centre): ×, − and the two arrows of full screen, in each light's own dark shade. In a
+     window that isn't in front, or for a button that does nothing here, they're grey. */
+  .lights{position:relative;z-index:1;display:flex;gap:0;margin-left:2px}
+  .lights>*{position:relative;display:grid;place-items:center;width:20px;height:24px;padding:0;border:0;background:none;cursor:default}
+  .lights>*::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 .5px var(--rim)}
+  .l-close{--c:#FF5F57;--rim:#E0443E;--g:#4D0000}
+  .l-min{--c:#FEBC2E;--rim:#DEA123;--g:#995700}
+  .l-zoom{--c:#28C840;--rim:#1AAB29;--g:#006500}
+  .lights>*::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;translate:-50% -50%;background:var(--g);opacity:0;
+    -webkit-mask:var(--glyph) center/12px 12px no-repeat;mask:var(--glyph) center/12px 12px no-repeat}
+  .lights:hover>*::after,.lights:focus-within>*::after{opacity:1}
+  .l-close{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3.6 3.6l4.8 4.8M8.4 3.6L3.6 8.4' stroke='%23000' stroke-width='1.25' stroke-linecap='round'/%3E%3C/svg%3E")}
+  .l-min{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 6h6' stroke='%23000' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E")}
+  .l-zoom{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3.3 3.3h4.4L3.3 7.7zM8.7 8.7H4.3l4.4-4.4z'/%3E%3C/svg%3E")}
+  .lights .l-off{--c:light-dark(#DCDCDE,#4E4E54);--rim:light-dark(#C8C8CC,#3E3E44)}
+  .lights .l-off::after{display:none}
 
   /* The Dock, at the owner's settings (tile size 57, magnifying to 76). Light glass: the wallpaper
      shows through, lightly blurred and brightened, inside a 1 px light rim; darker glass at night.
@@ -509,9 +456,16 @@ const DESKTOP = [
   @media (prefers-reduced-motion:no-preference){.about:not([hidden]){animation:ab-in .25s var(--ease)}}
   @keyframes ab-in{from{opacity:0;scale:.96}}
   .ab-bar{display:flex;align-items:center;height:30px;padding:0 8px;touch-action:none}
-  .lights .l-off::before{background:light-dark(#D3D3D7,#5A5A60)}
   .ab-body{display:grid;justify-items:center;gap:3px;padding:4px 22px 20px;text-align:center}
-  .ab-pic .sf{width:118px;height:80px;background:linear-gradient(180deg,#7FA2F0,#3157C8)}
+  /* the computer, drawn: a MacBook Air seen straight on, its screen showing the desktop's wallpaper
+     (owner, #70: "just an icon, not a proper Mac") */
+  .ab-pic{position:relative;display:block;width:150px;height:98px;margin:6px 0 4px}
+  .ab-lid{position:absolute;left:14px;right:14px;top:0;height:86px;border-radius:6px 6px 1px 1px;background:#0B0B0D;box-shadow:0 0 0 .5px #8E9198,0 0 0 1px #D9DBDF}
+  .ab-scr{position:absolute;inset:3px 3px 4px;border-radius:3px 3px 0 0;background:linear-gradient(160deg,#9DB3D8,#4D6290) center/cover}
+  .ab-notch{position:absolute;left:50%;top:3px;width:18px;height:3px;translate:-50% 0;border-radius:0 0 2px 2px;background:#0B0B0D}
+  .ab-base{position:absolute;left:0;right:0;top:86px;height:6px;border-radius:1px 1px 6px 6px / 1px 1px 4px 4px;
+    background:linear-gradient(#F4F5F7,#D3D6DB 45%,#A9ADB4);box-shadow:0 5px 8px -4px rgb(0 0 0 / .45)}
+  .ab-base i{position:absolute;left:50%;top:0;width:22%;height:2.5px;translate:-50% 0;border-radius:0 0 4px 4px;background:linear-gradient(#B9BCC2,#D9DBDF)}
   .about h2{margin-top:6px;font:700 21px/1.2 var(--disp-mac);letter-spacing:-.01em}
   .ab-os{opacity:.6}
   .about dl{display:grid;grid-template-columns:auto auto;gap:3px 10px;margin:12px 0 0}
@@ -545,7 +499,7 @@ const DESKTOP = [
     font:600 14px/1 var(--mac);color:var(--ink);background:var(--glass);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
     box-shadow:inset 0 0 0 1px var(--glass-edge),0 16px 40px -12px rgb(0 0 0 / .5)}
   .tbo[hidden]{display:none}
-  .tbo-mark{width:22px;height:18px;color:light-dark(#5D6FA6,#E8B98F)}
+  .tbo-mark{width:22px;height:18px;color:light-dark(#5D6FA6,#0A84FF)}
   .tbo-on{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border:0;border-radius:999px;font:inherit;font-size:13px;color:#fff;background:var(--hl);cursor:default}
   .tbo-on:hover{filter:brightness(1.08)}
   .tbo-on .sf{width:13px;height:13px}
@@ -568,18 +522,11 @@ const DESKTOP = [
   @media (max-width:1100px){.mb-deco{display:none}}
   @media (max-width:1000px){
     .mbar .mb-more,.dicons{display:none}
-    .win-body{justify-items:stretch;padding:4px 20px 22px}.win-icon{width:48px;height:48px}
-    .win h1{font-size:clamp(20px,5.6vw,24px)}
-    .win,.win[data-zoom]{left:50%;top:calc(var(--mb) + 16px);translate:-50% 0;width:min(420px,calc(100% - 28px));max-height:calc(100% - var(--mb) - 120px);overflow:auto}
-    .win[hidden]{translate:-50% 40vh}
-    .win[data-genie][hidden]{translate:-50% 0}
-    .notif{display:none}
     .mac-desk{--tile:48px}
     .tbo{bottom:84px;gap:8px;font-size:13px}.tbo .keys{display:none}
   }
   @media (max-width:760px){.notch{display:none}}
-  @media (max-width:520px){.clock-d{display:none}.win-lead{font-size:13.5px}.dock [data-dock=finder]{display:none}}
-  @media (max-height:760px) and (min-width:1001px){.win-icon{display:none}.win-lead{font-size:13px}}
+  @media (max-width:520px){.clock-d{display:none}.dock [data-dock=finder]{display:none}}
   /* night: the desktop dims a little, as a Mac's dark wallpapers do, so its glass and windows read */
   @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mac-desk .wp{filter:brightness(.8) saturate(.92)}}
   :root[data-theme=dark] .mac-desk .wp{filter:brightness(.8) saturate(.92)}
