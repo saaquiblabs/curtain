@@ -8,6 +8,7 @@
 
 import { WALLPAPERS, after, srcset } from "./wallpapers.mjs";
 import { magnify } from "./dock.mjs";
+import { switchLook, theme } from "./look";
 
 export type Item = "-" | {
   label: string;
@@ -27,9 +28,6 @@ export type Item = "-" | {
 
 const WP_KEY = "curtain-wallpaper";
 const wpOf = (id: string | undefined) => WALLPAPERS.find((w) => w.id === id);
-
-interface Theme { readonly dark: boolean; system: MediaQueryList }
-const theme = () => (window as unknown as { curtainTheme?: Theme }).curtainTheme;
 
 export interface Desktop {
   wallpaper(id: string): void;
@@ -170,15 +168,14 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
     shutTo();
   }
 
-  // --- the look: the menu bar's moon (or sun) pulls the header's lamp, so it ripples from up there ---
-  const lamp = () => document.querySelector<HTMLButtonElement>("[data-lamp]");
+  // --- the look: the menu bar's moon (or sun) switches day and night (src/look.ts) ---
   const look = $<HTMLButtonElement>(".mb-look");
   const syncLook = () => {
     const dark = !!theme()?.dark;
     mac.toggleAttribute("data-dark", dark);
     look.setAttribute("aria-pressed", String(dark)); look.title = dark ? "Dark Mode is on: click for light" : "Dark Mode is off: click for dark";
   };
-  const setLook = (dark: boolean) => { if (!!theme()?.dark !== dark) lamp()?.click(); setTimeout(syncLook, 30); };
+  const setLook = (dark: boolean) => { switchLook(dark); setTimeout(syncLook, 30); };
   look.addEventListener("click", () => setLook(!theme()?.dark));
   theme()?.system.addEventListener("change", syncLook);
   new MutationObserver(syncLook).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
@@ -358,47 +355,6 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
     items(m)[0]?.focus({ preventScroll: true });
   });
   syncTrash();
-
-  // --- Finder, an easter egg (owner, #70 round 7): its Dock icon opens a Finder window on
-  // Applications, poured out of the icon with a genie (and back into it on close). The window is
-  // the Trash's glass; double-click Curtain to open its menu. Reduce Motion: a plain fade.
-  const fw = document.createElement("section");
-  fw.className = "twin fwin"; fw.hidden = true; fw.setAttribute("role", "dialog"); fw.setAttribute("aria-label", "Applications");
-  const apps: [string, string][] = [["Curtain", "/icon-168.webp"], ["App Store", "/dock/appstore.avif"], ["Music", "/dock/music.avif"], ["Photos", "/dock/photos.avif"], ["Safari", "/dock/safari.avif"], ["Finder", "/dock/finder.avif"]];
-  fw.innerHTML = `<header class="win-bar"><span class="lights"><button type="button" class="l-close" aria-label="Close Applications"></button><i class="l-min" aria-hidden="true"></i><i class="l-zoom" aria-hidden="true"></i></span><span class="win-title" aria-hidden="true">Applications</span></header>
-<div class="fw-body"><nav class="fw-side" aria-label="Favourites"><small>Favourites</small><span class="on">Applications</span><span>Desktop</span><span>Downloads</span><span>Documents</span><small>Locations</small><span>Macintosh HD</span></nav>
-<ul class="tw-list fw-list">${apps.map(([n, src]) => `<li><button type="button" data-app="${n}" aria-pressed="false"><img src="${src}" alt="" width="52" height="52"><span>${n}</span></button></li>`).join("")}</ul></div>`;
-  mac.append(fw);
-  const finderDock = $<HTMLElement>("[data-dock=finder]");
-  // where the Finder icon is, from the window's point of view: the genie's funnel ends on it
-  const aim = () => {
-    const w = fw.getBoundingClientRect(), d = finderDock.getBoundingClientRect(), cx = d.left + d.width / 2;
-    fw.style.setProperty("--gl", `${(((cx - d.width / 2 - w.left) / w.width) * 100).toFixed(1)}%`);
-    fw.style.setProperty("--gr", `${(((cx + d.width / 2 - w.left) / w.width) * 100).toFixed(1)}%`);
-    fw.style.setProperty("--gy", `${(d.top + d.height / 2 - w.bottom).toFixed(0)}px`);
-  };
-  let genie = 0;
-  const openFinder = () => {
-    clearTimeout(genie); fw.hidden = false; fw.classList.remove("going"); aim();
-    fw.classList.remove("coming"); void fw.offsetWidth; fw.classList.add("coming");
-    fw.querySelector<HTMLElement>(".fw-list button")!.focus({ preventScroll: true });
-  };
-  const closeFinder = () => {
-    if (fw.hidden || fw.classList.contains("going")) return;
-    aim(); fw.classList.remove("coming"); fw.classList.add("going");
-    genie = window.setTimeout(() => { fw.hidden = true; fw.classList.remove("going"); }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 150 : 520);
-    finderDock.focus({ preventScroll: true });
-  };
-  // the Finder in the Dock does nothing now (owner, #70 round 9: "we do not want Finder, let it do
-  // nothing"); its window stays closed
-  DOES.finder = () => {};
-  void openFinder;
-  fw.querySelector(".l-close")!.addEventListener("click", closeFinder);
-  fw.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); closeFinder(); } });
-  for (const b of fw.querySelectorAll<HTMLButtonElement>(".fw-list button")) {
-    b.addEventListener("click", () => fw.querySelectorAll(".fw-list button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))));
-    b.addEventListener("dblclick", () => { if (b.dataset.app === "Curtain") { closeFinder(); opts.openMenu(); } });
-  }
 
   // --- the clock: the visitor's own day and time, as macOS shows it ---
   const clock = () => {

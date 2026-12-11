@@ -1,6 +1,5 @@
 ---
-// Header, on every page: the app icon and wordmark, the page's sections, GitHub, Install, and the
-// pull switch below it for night or day (#41; src/lamp/header.ts, src/theme.mjs).
+// Header, on every page: the app icon and wordmark, the page's sections, GitHub, Install.
 // Ported from D-Tox's site/src/components/Header.astro; styles in src/styles/site.css.
 import { name, repo } from "../site";
 
@@ -22,41 +21,6 @@ const sections = [
     <a class="btn sm" href="/#install" data-umami-event="install-header">Install</a>
   </div>
 </div></header>
-<!-- The pull switch (#41): a ceiling pull switch under the header's right end, in the page margin.
-     Drawn here at rest; src/lamp/cord.mjs moves it once the visitor first moves, scrolls, taps or
-     types (src/lamp/header.ts). It scrolls away with the page, up under the header. -->
-<div class="pull"><div class="wrap"><div class="pull-in">
-  <span class="pull-cap" aria-hidden="true"><span class="n">Pull for night</span><span class="d">Pull for day</span></span>
-  <button class="sw" type="button" role="switch" aria-checked="false" aria-label="Night" data-lamp>
-    <svg viewBox="0 0 48 120" width="48" height="120" aria-hidden="true">
-      <defs>
-        <linearGradient id="sw-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="b0" /><stop offset="1" class="b1" /></linearGradient>
-        <linearGradient id="sw-acorn" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="a0" /><stop offset=".38" class="a1" /><stop offset="1" class="a2" /></linearGradient>
-        <radialGradient id="sw-glow"><stop offset="0" class="g0" /><stop offset="1" class="g1" /></radialGradient>
-        <radialGradient id="sw-glint"><stop offset="0" stop-color="#FFE3B8" /><stop offset=".35" stop-color="#FFC27A" stop-opacity=".7" /><stop offset="1" stop-color="#FFB35C" stop-opacity="0" /></radialGradient>
-      </defs>
-      <g class="plunger"><rect class="ferrule" x="22.5" y="8.5" width="3" height="4.5" rx="1" /></g>
-      <path class="box" d="M9-2H39V5.5A4.5 4.5 0 0 1 34.5 10H13.5A4.5 4.5 0 0 1 9 5.5Z" fill="url(#sw-box)" />
-      <path class="lip" d="M13.5 9.4H34.5" />
-      <ellipse class="glow" cx="24" cy="4.2" rx="9" ry="4.5" fill="url(#sw-glow)" />
-      <rect class="lamp" x="19" y="3" width="10" height="2.6" rx="1.3" />
-      <ellipse class="glint" cx="24" cy="4.3" rx="10" ry="6" fill="url(#sw-glint)" />
-      <ellipse class="hole" cx="24" cy="10" rx="2.4" ry=".9" />
-      <path class="cord" data-cord d="M24 11L24 65" />
-      <path class="cord-tw" data-cord d="M24 11L24 65" />
-      <path class="cord-hit" data-cord d="M24 11L24 65" />
-      <g class="acorn" transform="translate(24 65)">
-        <path class="body" d="M-1.5 2.2C-1.9 6-4.6 8.6-4.6 12.4-4.6 15.9-2.5 18.4 0 18.4 2.5 18.4 4.6 15.9 4.6 12.4 4.6 8.6 1.9 6 1.5 2.2Z" fill="url(#sw-acorn)" />
-        <path class="shine" d="M-2.6 9.6C-3.2 11.4-3.1 13.6-2.2 15.2" />
-        <rect class="collar" x="-2.1" y="-.4" width="4.2" height="3" rx="1.2" />
-        <circle class="acorn-hit" cx="0" cy="9" r="16" />
-      </g>
-    </svg>
-  </button>
-</div></div></div>
-<script>
-  import "../lamp/header.ts";
-</script>
 <script is:inline>
   (() => { const h = document.querySelector('.hbar'); const f = () => h.classList.toggle('stuck', scrollY > 8); addEventListener('scroll', f, { passive: true }); f(); })();
 </script>
