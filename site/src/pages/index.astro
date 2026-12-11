@@ -185,6 +185,17 @@ make run      # builds it and opens it</code></pre>
       for (const el of row.querySelectorAll('img[data-src]')) { el.src = el.dataset.src; el.removeAttribute('data-src'); }
     }, { rootMargin: '600px 0px' }).observe(row);
   })();
+  // "Build from source" opens upward when the footer is in view (owner, #70: the footer dropping
+  // out of sight as it opened looked broken): the page grows above the footer, which stays put.
+  (() => {
+    const d = document.querySelector('.source'), f = document.querySelector('.sft');
+    let y = null;
+    d.querySelector('summary').addEventListener('click', () => { y = f.getBoundingClientRect().top; });
+    d.addEventListener('toggle', () => {
+      if (d.open && y !== null && y < innerHeight) scrollBy({ top: f.getBoundingClientRect().top - y, behavior: 'instant' });
+      y = null;
+    });
+  })();
 </script>
 
 <script>
@@ -411,11 +422,13 @@ make run      # builds it and opens it</code></pre>
      into the page (--run drives them: src/components/Mac.astro); with Reduce Motion it simply
      scrolls away */
   @media (prefers-reduced-motion:no-preference){
-    .mac-run{height:calc(max(100svh,600px) + 190svh);view-timeline:--run block} /* owner, #70: a long, slow close, not one flick of the wheel */
+    .mac-run{height:calc(max(100svh,600px) + 150svh);view-timeline:--run block} /* owner, #70: a slow close, not one flick of the wheel, and no long hold after it */
     .mac-run>.mac-desk{position:sticky;top:0}
-    /* the hand-off rises into the last part of the run, as the page's colour covers the drapes,
-       so there's no stretch of empty page between them */
-    .bridge{margin-top:-82svh;z-index:1;pointer-events:none}.bridge .promises{pointer-events:auto}
+    /* the hand-off rises into the last Mac-height of the run riding the page's colour (.sh-floor in
+       src/components/Mac.astro moves at scroll speed over exactly that stretch), its words just under
+       the floor's edge: the closed drapes are still there above them, never a sheet of empty page
+       (owner, #70) */
+    .bridge{margin-top:calc(-1 * max(100svh,600px));z-index:1;pointer-events:none;align-content:start;padding-top:clamp(72px,15svh,150px)}.bridge .promises{pointer-events:auto}
   }
 
   .sec-h{display:grid;gap:16px;max-width:44rem;margin-bottom:clamp(40px,5vw,64px)}
