@@ -32,7 +32,7 @@ const VERB: Record<Kind, [string, string]> = { turnOff: ["Turn off", "power"], t
 const BOX: Record<string, [number, number]> = { power: [117, 120], "cable.connector.slash": [96, 129], "cable.connector": [57, 129], laptopcomputer: [162, 96], display: [138, 114] };
 const sf = (name: string, cls = "", pt = 0) => {
   const b = BOX[name], size = pt && b ? `;width:${(b[0] / 96) * pt}px;height:${(b[1] / 96) * pt}px` : "";
-  return `<i class="sf${cls && ` ${cls}`}" style="--i:url(/sf/${name}.webp)${size}" aria-hidden="true"></i>`;
+  return `<i class="sf${cls && ` ${cls}`}" style="--i:url(/sf/${name}.svg)${size}" aria-hidden="true"></i>`;
 };
 const sw = (label: string, on: boolean, detail = "", key = "") =>
   `<div class="pm-sw"><span><span>${label}</span>${detail && `<small>${detail}</small>`}</span><button type="button" role="switch" aria-checked="${on}" aria-label="${label}"${key && ` data-sw="${key}"`}><i></i></button></div>`;
@@ -124,7 +124,7 @@ export function mount(host: Host) {
 
   const draw = () => {
     const desk = host.get(), off = desk.some((s) => s.state !== "on");
-    $(".pm-mark").style.setProperty("--i", `url(/sf/curtains.${off ? "closed" : "open"}.webp)`);
+    $(".pm-mark").style.setProperty("--i", `url(/sf/curtains.${off ? "closed" : "open"}.svg)`);
     $(".pm-sum").textContent = P.summary(desk);
     menu.querySelector(".pm-map")?.setAttribute("aria-label", P.mapLabel(desk));
     for (const s of desk) {
@@ -156,7 +156,7 @@ export function mount(host: Host) {
     bar.style.setProperty("--fill", `${fill}px`); bar.style.setProperty("--sun", String(0.85 + 0.3 * v));
     bar.dataset.inside = String(inside);
     for (const p of bar.querySelectorAll<HTMLElement>(".b-pct")) p.textContent = `${pct}%`;
-    $(".b-knob .sf", bar).style.setProperty("--i", `url(/sf/sun.${v < 0.5 ? "min" : "max"}.fill.webp)`);
+    $(".b-knob .sf", bar).style.setProperty("--i", `url(/sf/sun.${v < 0.5 ? "min" : "max"}.fill.svg)`);
   };
 
   // Pointing at a control shows its result: the line under the map, its tile halfway (#26).

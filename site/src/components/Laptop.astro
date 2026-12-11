@@ -9,7 +9,7 @@
 // compositor; src/pages/index.astro moves it where the browser can't).
 // Every shape is our own drawing; no Apple picture is used (.references/70-desk/ is study only).
 import { macLidSVG, macBaseSVG, macShutSVG } from "../devices";
-const sf = (name: string) => `--i:url(/sf/${name}.webp)`;
+const sf = (name: string) => `--i:url(/sf/${name}.svg)`;
 const dock = ["finder", "safari", "photos", "music", "appstore"];
 // Each step: the menu's picture, a word or two, one line (src/story.md, beat 2). The third is
 // Disconnect, with Lenovo's published figures for the L27h-4A.
@@ -64,6 +64,7 @@ const steps = [
             <span class="lid-svg" aria-hidden="true" set:html={macLidSVG("lap")}></span>
           </div>
           <div class="lid-back" aria-hidden="true"></div>
+          <i class="lid-edge" aria-hidden="true"></i>
         </div>
         <span class="base" aria-hidden="true" set:html={macBaseSVG("lap")}></span>
         <span class="shut-edge" aria-hidden="true" set:html={macShutSVG("lap-shut")}></span>
@@ -104,13 +105,24 @@ const steps = [
      lid (thin black bezel, an aluminium rim, the camera notch), a dark hinge, then the silver
      bottom case, wider than the lid, with its front lip, the thumb notch and two feet. The screen
      is 1470 by 956 points; 1em on it is 13 points, as macOS's own text. */
-  /* the camera level with the hinge and far off, as a product shot's: the lid closing toward you
-     flattens to its edge, and the shut MacBook is a thin slab (owner's reference) */
-  .lap-run .mba{position:relative;width:100%;container-type:inline-size;perspective:600cqw;perspective-origin:50% calc(100% - 1.6cqw)}
+  /* The camera (round 9, owner: "while the lid shuts, a black band comes down from above as if it
+     were already shut"). Level with the hinge, at the distance Apple's front shot was taken from:
+     there the lid, as wide as the base in life, looks 836/979 of it, because the base's front edge
+     is a lid's height nearer than the hinge. So the camera is 415cqw away (the lid's plane at
+     85.4cqw wide; its edge, once shut, 58.1cqw nearer: 415 / (415 - 58.1) = 1.163 times larger, so
+     99.3cqw wide, on the base's front edge, as a real lid lands). Closing, the lid shows its screen
+     foreshortening, still lit, then its aluminium edge coming down onto the base: no black slab. */
+  .lap-run .mba{position:relative;width:100%;container-type:inline-size;perspective:415cqw;perspective-origin:50% calc(100% - 3.166cqw)}
   /* The lid and base are SVG traced from Apple's front shot (src/devices.ts), in its units: the base
      979 wide (100cqw), the lid 836 (85.39cqw) × 569, the screen in it 802 × 519 at (17, 17). */
   .lap-run .lid{position:relative;width:85.394cqw;margin-inline:auto;aspect-ratio:836/569;transform-origin:50% 100%;transform-style:preserve-3d;will-change:transform}
   .lap-run .lid-front,.lap-run .lid-back{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+  /* the lid's top edge, 1cqw of aluminium standing back from the screen's face, its ends rounding
+     away with the lid's corners (24 of 836): seen edge-on while the lid is up, it turns to face you
+     as the lid comes down and lands as the shut lid's edge (src/devices.ts macShutSVG draws the
+     same edge, LID_EDGE) */
+  .lap-run .lid-edge{position:absolute;left:0;right:0;bottom:100%;height:1cqw;transform-origin:50% 100%;transform:rotateX(90deg);-webkit-backface-visibility:hidden;backface-visibility:hidden;
+    border-radius:2.45cqw / 50%;background:linear-gradient(#F6F7F9 0 8%,#DADCDF 35%,#B5B8BD);box-shadow:inset 0 0 0 .04cqw rgb(120 124 132 / .45)}
   .lap-run .lid-svg,.lap-run .lid-svg svg,.lap-run .base svg,.lap-run .shut-edge svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
   /* the lid's back, seen only as it closes toward you: brushed aluminium */
   .lap-run .lid-back{transform:rotateX(180deg);border-radius:2.45cqw 2.45cqw .2cqw .2cqw;background:linear-gradient(180deg,#E9EBEE,#CDD0D5 60%,#B8BCC3);box-shadow:inset 0 0 0 .12cqw #A7ABB2}
@@ -142,7 +154,7 @@ const steps = [
   /* the base, under the lid's hinge line; the MacBook shut (one slab, straight on), over it, takes
      over as the lid lands: the two have their feet in the same place */
   .lap-run .base{position:relative;display:block;width:100cqw;aspect-ratio:979/31}
-  .lap-run .shut-edge{position:absolute;z-index:2;left:0;width:100cqw;bottom:-.204cqw;aspect-ratio:979/40;opacity:0}
+  .lap-run .shut-edge{position:absolute;z-index:2;left:0;width:100cqw;bottom:0;aspect-ratio:979/44;opacity:0}
 
   /* Still: one picture, every line */
   .lap-run .pm1,.lap-run .pm2{opacity:0}
@@ -191,11 +203,12 @@ const steps = [
     .lap-run .ls0{--a:.16;--b:.38}.lap-run .ls1{--a:.33;--b:.54}.lap-run .ls2{--a:.5;--b:.72}.lap-run .ls3{--a:.84;--b:1}
     .lap-run .pm0{animation-name:pm-first}.lap-run .pm1,.lap-run .pm2{animation-name:pm-step}
     .lap-run .ls0,.lap-run .ls1,.lap-run .ls2{animation-name:step}.lap-run .ls3{animation-name:step-last}
-    /* .78–.95: the lid, from upright to shut, eased as a hand closes it */
+    /* .78–.95: the lid, from upright to shut, eased as a hand closes it. The screen stays lit until
+       the last few degrees (a Mac's sleeps as it meets the base), then the shut MacBook, drawn to
+       the same lines, takes over from the landed lid. */
     .lap-run .lid{--a:.78;--b:.95;animation-name:lid-shut;animation-timing-function:cubic-bezier(.45,.05,.3,1)}
-    .lap-run .sleep{--a:.84;--b:.9;animation-name:sleep}
-    .lap-run .shut-edge{--a:.91;--b:.95;animation-name:sleep}
-    .lap-run .base{--a:.91;--b:.95;animation-name:gone}
+    .lap-run .sleep{--a:.925;--b:.948;animation-name:sleep}
+    .lap-run .shut-edge{--a:.948;--b:.962;animation-name:sleep}
     /* .82–.98: the shut MacBook rises to the middle of the window, so nothing is left empty above it */
     .lap-run .lap-settle{--a:.82;--b:.98;animation-name:lap-settle;animation-timing-function:cubic-bezier(.4,0,.2,1) !important}
   }
@@ -209,8 +222,8 @@ const steps = [
   @keyframes pm-step{0%{opacity:0;transform:scale(.96)}26%{opacity:1;transform:none}76%{opacity:1}100%{opacity:0}}
   @keyframes step{0%{opacity:0;transform:translateY(12px)}25%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
   @keyframes step-last{0%{opacity:0;transform:translateY(12px)}35%,100%{opacity:1;transform:none}}
-  /* the lid itself goes in its last few degrees: the shut edge on the base (.shut-edge) is the closed lid */
-  @keyframes lid-shut{0%{transform:rotateX(0deg)}90%{transform:rotateX(-84deg);opacity:1}100%{transform:rotateX(-90deg);opacity:0}}
+  /* all the way down: its edge lands on the base, where the shut MacBook (.shut-edge) has it */
+  @keyframes lid-shut{from{transform:rotateX(0deg)}to{transform:rotateX(-90deg)}}
   @keyframes sleep{to{opacity:1}}
   @keyframes gone{to{opacity:0}}
   @keyframes band{0%{opacity:0}12%,88%{opacity:1}100%{opacity:0}}

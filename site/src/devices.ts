@@ -6,7 +6,9 @@
 //   lid 836 wide (x 72–908), a 2-px aluminium rim; the screen 802 × 519 at (89, 17), its top corners
 //   round; the notch 84 wide, part of the bezel, as tall as the menu bar (to y 32), its camera inside;
 //   12 of black under the screen, a 21-px hinge band; the base 979 × 22, lit on its top edge and
-//   darkest 60% down; the thumb notch 156 wide, 10 deep; two flat rubber feet 56 wide.
+//   darkest 60% down; the thumb notch 156 wide, 10 deep, brighter than the lip around it (its
+//   scoop faces up into the light); two dark rubber feet 55 wide, 44 in from each end, standing
+//   5 below the base (round 9, target-base-feet-front.png: "the feet clearly under the base").
 // Lenovo L-series stand, straight on (target-monitor-stand-lenovo.png): a flat foot 45% of the
 //   monitor's width with a lighter top face and a raised hub; the arm, a U-frame, seen as two bars.
 
@@ -18,6 +20,10 @@ export const macScreenBox = {
   width: `${((MAC.scr.w / MAC.w) * 100).toFixed(3)}%`,
   height: `${((MAC.scr.h / MAC.h) * 100).toFixed(3)}%`,
 };
+
+/** The rubber feet, under the base's two ends: dark pads that stand clear of its lower edge. */
+const feet = (fill: string) =>
+  `<rect x="44" y="586" width="55" height="10" rx="3.5" fill="url(#${fill})"/><rect x="880" y="586" width="55" height="10" rx="3.5" fill="url(#${fill})"/>`;
 
 /** The MacBook's frame: bezel (with the screen cut out, notch and all), rim, hinge, base, feet.
  * `id` keeps gradient ids unique when the page draws more than one. */
@@ -36,7 +42,8 @@ export function macbookSVG(id: string): string {
       <stop offset=".45" stop-color="#C4C5C7"/><stop offset=".62" stop-color="#8E8F91"/><stop offset=".7" stop-color="#858688"/><stop offset=".82" stop-color="#A4A5A7"/><stop offset="1" stop-color="#BBBCBE"/></linearGradient>
     <linearGradient id="${g("ends")}" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#000" stop-opacity=".16"/><stop offset=".025" stop-color="#000" stop-opacity="0"/><stop offset=".975" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
-    <linearGradient id="${g("thumb")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7D7E81"/><stop offset=".5" stop-color="#A5A6A9"/><stop offset="1" stop-color="#C7C8CB"/></linearGradient>
+    <linearGradient id="${g("thumb")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9C9DA1"/><stop offset=".22" stop-color="#F4F4F6"/><stop offset=".8" stop-color="#ECEDEF"/><stop offset="1" stop-color="#C9CACD"/></linearGradient>
+    <linearGradient id="${g("foot")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D1E21"/><stop offset=".55" stop-color="#2C2D31"/><stop offset="1" stop-color="#151618"/></linearGradient>
     <radialGradient id="${g("shadow")}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#14181F" stop-opacity=".28"/><stop offset="1" stop-color="#14181F" stop-opacity="0"/></radialGradient>
   </defs>
   <ellipse cx="489.5" cy="595" rx="470" ry="7" fill="url(#${g("shadow")})"/>
@@ -45,11 +52,11 @@ export function macbookSVG(id: string): string {
   <path d="M75.5 569V26Q75.5 3.5 98 3.5H882Q904.5 3.5 904.5 26V569Z${hole}" fill="#070708" fill-rule="evenodd"/>
   <rect x="75.5" y="548" width="829" height="21" fill="url(#${g("hinge")})"/>
   <circle cx="490" cy="17.5" r="4.2" fill="#0F1014"/><circle cx="490" cy="17.5" r="2.4" fill="#1B2030"/><circle cx="489.2" cy="16.7" r=".8" fill="#4E5D80"/>
-  <rect x="44" y="589" width="56" height="5" rx="2.5" fill="#5E5F63"/><rect x="879" y="589" width="56" height="5" rx="2.5" fill="#5E5F63"/>
+  ${feet(g("foot"))}
   <path d="M0 569H979V583Q979 591 971 591H8Q0 591 0 583Z" fill="url(#${g("base")})"/>
   <path d="M0 569H979V583Q979 591 971 591H8Q0 591 0 583Z" fill="url(#${g("ends")})"/>
   <path d="M411.5 569.6C419 569.6 421 579.4 431 579.4H548C558 579.4 560 569.6 567.5 569.6Z" fill="url(#${g("thumb")})"/>
-  <path d="M411.5 569.6C419 569.6 421 579.4 431 579.4H548C558 579.4 560 569.6 567.5 569.6" fill="none" stroke="#F4F4F6" stroke-opacity=".55" stroke-width=".8" transform="translate(0 .6)"/>
+  <path d="M411.5 569.6C419 569.6 421 579.4 431 579.4H548C558 579.4 560 569.6 567.5 569.6" fill="none" stroke="#7E7F83" stroke-opacity=".7" stroke-width=".9"/>
 </svg>`;
 }
 
@@ -89,8 +96,8 @@ export function lenovoStandSVG(id: string, drop: number): string {
 // The giant MacBook (src/components/Laptop.astro) closes its lid, so it needs the frame in parts:
 // the lid (x 72–908, y 0–569 of the frame: rim, bezel, notch, camera, hinge band), turned in 3D;
 // the open base under it (y 569–600); and the MacBook shut, seen straight on
-// (target-lid-closed-front-2.png): one slab, the lid's edge over the base's, a fine seam between,
-// the thumb notch a dark slot with a lit lip, the feet under it.
+// (target-lid-closed-front-3.png): the lid's edge on the base, a dark seam between, the thumb notch
+// a dark slot, the feet under it.
 export const LID = { x: 72, w: 836, h: 569 } as const;
 
 /** The lid alone, in its own units (836 × 569): the screen opening at (17, 17), 802 × 519. */
@@ -111,24 +118,26 @@ export function macBaseSVG(id: string): string {
   return `<svg viewBox="0 569 ${MAC.w} 31" aria-hidden="true" focusable="false">${defs}${shadow}${body}</svg>`;
 }
 
-/** The MacBook shut, straight on: 979 × 40. */
+/** How thick the lid's edge looks once it's down, in the frame's units: Laptop.astro's camera puts
+ * the shut lid's edge 1.163 times nearer than the hinge, and the edge is 1% of the base's width. */
+export const LID_EDGE = 11.4;
+
+/** The MacBook shut, straight on: the open base exactly (y 569–600 of the frame), the lid's edge
+ * on it where the closing lid's edge lands (Laptop.astro), so the two hand over without a jump.
+ * 979 × 44, from y 556. */
 export function macShutSVG(id: string): string {
   const g = (n: string) => `${id}-${n}`;
-  return `<svg viewBox="0 0 ${MAC.w} 40" aria-hidden="true" focusable="false">
+  const base = macBaseSVG(g("b"));
+  const top = 569 - LID_EDGE;
+  const inner = base.slice(base.indexOf(">") + 1, base.lastIndexOf("</svg>"));
+  return `<svg viewBox="0 556 ${MAC.w} 44" aria-hidden="true" focusable="false">${inner}
   <defs>
-    <linearGradient id="${g("lid")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F5F7"/><stop offset=".25" stop-color="#E2E4E7"/><stop offset="1" stop-color="#CDCFD3"/></linearGradient>
-    <linearGradient id="${g("base")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9EAEC"/><stop offset=".45" stop-color="#D3D5D8"/><stop offset=".7" stop-color="#8F9296"/><stop offset="1" stop-color="#B3B5B9"/></linearGradient>
-    <linearGradient id="${g("ends")}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".2"/><stop offset=".02" stop-color="#000" stop-opacity="0"/><stop offset=".98" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>
-    <linearGradient id="${g("slot")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3E4248"/><stop offset=".45" stop-color="#5A5E64"/><stop offset=".5" stop-color="#E9EBEE"/><stop offset="1" stop-color="#C9CCD0"/></linearGradient>
-    <radialGradient id="${g("shadow")}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#14181F" stop-opacity=".3"/><stop offset="1" stop-color="#14181F" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${g("lid")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7F8FA"/><stop offset=".3" stop-color="#E4E6E9"/><stop offset="1" stop-color="#C9CCD0"/></linearGradient>
+    <linearGradient id="${g("slot")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E3136"/><stop offset=".7" stop-color="#4D5157"/><stop offset="1" stop-color="#8D9096"/></linearGradient>
   </defs>
-  <ellipse cx="489.5" cy="34" rx="480" ry="7" fill="url(#${g("shadow")})"/>
-  <rect x="44" y="27" width="56" height="5" rx="2.5" fill="#5E5F63"/><rect x="879" y="27" width="56" height="5" rx="2.5" fill="#5E5F63"/>
-  <path d="M0 14H979V22Q979 30 971 30H8Q0 30 0 22Z" fill="url(#${g("base")})"/>
-  <path d="M2 6Q2 2 7 2H972Q977 2 977 6V13H2Z" fill="url(#${g("lid")})"/>
-  <path d="M0 14H979V30H0Z" fill="url(#${g("ends")})"/>
-  <path d="M2 13H977V14.6H2Z" fill="#5B5F66"/>
-  <path d="M411.5 12.5C419 12.5 421 21.5 431 21.5H548C558 21.5 560 12.5 567.5 12.5Z" fill="url(#${g("slot")})"/>
-  <path d="M7 2.6H972" stroke="#fff" stroke-opacity=".9" stroke-width="1"/>
+  <path d="M27.5 ${top}H951.5C966 ${top} 975.5 ${top + 2.6} 975.5 ${top + LID_EDGE / 2}C975.5 ${569 - 2.6} 966 569 951.5 569H27.5C13 569 3.5 ${569 - 2.6} 3.5 ${top + LID_EDGE / 2}C3.5 ${top + 2.6} 13 ${top} 27.5 ${top}Z" fill="url(#${g("lid")})"/>
+  <path d="M27.5 ${top + 0.6}H951.5" stroke="#fff" stroke-opacity=".9" stroke-width=".9"/>
+  <path d="M0 569H979V570.4H0Z" fill="#4A4D53"/>
+  <path d="M411.5 569.6C419 569.6 421 577.4 431 577.4H548C558 577.4 560 569.6 567.5 569.6Z" fill="url(#${g("slot")})"/>
 </svg>`;
 }

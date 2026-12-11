@@ -1,12 +1,14 @@
-// Exports the SF Symbols the launch page's Mac desktop uses (#69) to public/sf/<name>.png: white on
-// transparent at 3× a 32 pt symbol, for CSS to use as a mask (`mask-image`), so a symbol takes any
-// colour, like a font icon. macOS draws SF Symbols only as pixels outside an app, hence pictures.
+// Exports the SF Symbols the launch page uses (#69) to public/sf/<name>.svg, as vectors: SwiftUI's
+// renderer writes each symbol's outlines to a PDF (scripts/sf-svg.mjs turns those into SVG paths),
+// for CSS to use as a mask (`mask-image`), so a symbol takes any colour, like a font icon, and stays
+// as crisp as the real menu bar's at any size and on any screen (owner, #70 round 9: the menu bar's
+// symbols, scaled-down pictures until then, looked soft beside the Mac's own).
 // Owner's call (2026-12-11): the desktop uses Apple's own symbols, as the app itself does.
 //
-//   swift site/scripts/sf-symbols.swift        (from the repo root; then `npm run sf` squeezes them)
-import AppKit
+//   cd site && npm run sf
+import SwiftUI
 
-let symbols: [(String, NSFont.Weight)] = [
+let symbols: [(String, Font.Weight)] = [
   // the menu bar
   ("apple.logo", .medium), ("curtains.open", .regular), ("curtains.closed", .regular), ("switch.2", .medium),
   ("wifi", .medium), ("magnifyingglass", .medium),
@@ -32,25 +34,19 @@ let symbols: [(String, NSFont.Weight)] = [
   ("bolt.fill", .heavy),
 ]
 
-let out = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../public/sf")
+let out = URL(fileURLWithPath: CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : NSTemporaryDirectory() + "sf-pdf")
 try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
 
-for (name, weight) in symbols {
-  let cfg = NSImage.SymbolConfiguration(pointSize: 32, weight: weight)
-  guard let img = NSImage(systemSymbolName: name, accessibilityDescription: nil)?.withSymbolConfiguration(cfg) else {
-    fputs("no symbol \(name)\n", stderr); exit(1)
+MainActor.assumeIsolated {
+  for (name, weight) in symbols {
+    guard NSImage(systemSymbolName: name, accessibilityDescription: nil) != nil else { fputs("no symbol \(name)\n", stderr); exit(1) }
+    let r = ImageRenderer(content: Image(systemName: name).symbolRenderingMode(.monochrome).font(.system(size: 32, weight: weight)).foregroundStyle(.black))
+    r.render { size, draw in
+      var box = CGRect(origin: .zero, size: size)
+      let ctx = CGContext(out.appendingPathComponent("\(name).pdf") as CFURL, mediaBox: &box, nil)!
+      ctx.beginPDFPage(nil); draw(ctx); ctx.endPDFPage(); ctx.closePDF()
+      print(name, size.width, "×", size.height)
+    }
   }
-  let size = img.size, scale: CGFloat = 3
-  let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(ceil(size.width * scale)), pixelsHigh: Int(ceil(size.height * scale)),
-                             bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
-                             colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
-  rep.size = size
-  NSGraphicsContext.saveGraphicsState()
-  NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
-  img.draw(in: NSRect(origin: .zero, size: size))
-  NSColor.white.set()
-  NSRect(origin: .zero, size: size).fill(using: .sourceIn) // white where the symbol is
-  NSGraphicsContext.restoreGraphicsState()
-  try rep.representation(using: .png, properties: [:])!.write(to: out.appendingPathComponent("\(name).png"))
-  print(name, Int(size.width * scale), "×", Int(size.height * scale))
 }
+print(out.path)

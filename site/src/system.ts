@@ -11,7 +11,7 @@
 // Written for this page, after how macOS looks; no other site's or app's code.
 
 type Mode = "lock" | "boot";
-const sf = (n: string) => `<i class="sf" style="--i:url(/sf/${n}.webp)" aria-hidden="true"></i>`;
+const sf = (n: string) => `<i class="sf" style="--i:url(/sf/${n}.svg)" aria-hidden="true"></i>`;
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 /** What the browser tells about this computer, as About This Mac's rows. Only what it really says. */

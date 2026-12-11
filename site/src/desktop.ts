@@ -414,7 +414,7 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
   // elsewhere it's Wi-Fi, crossed out when the browser is offline. Bluetooth isn't shown: a page
   // can't read it without asking.
   const batt = $(".mb-batt .batt"), pct = $(".batt-pct"), net = $(".mb-net");
-  const sfUrl = (n: string) => `url(/sf/${n}.webp)`;
+  const sfUrl = (n: string) => `url(/sf/${n}.svg)`;
   type Battery = EventTarget & { level: number; charging: boolean; chargingTime: number; dischargingTime: number };
   const nav = navigator as Navigator & { getBattery?: () => Promise<Battery>; connection?: EventTarget & { type?: string } };
   nav.getBattery?.().then((b) => {
@@ -537,7 +537,7 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
       if (it.off) el.setAttribute("aria-disabled", "true");
       if (it.sub) { el.setAttribute("aria-haspopup", "menu"); el.setAttribute("aria-expanded", "false"); }
       if (it.icon) el.append(Object.assign(document.createElement("i"), { className: "sf mi-ic", ariaHidden: "true" }));
-      if (it.icon) (el.lastChild as HTMLElement).style.setProperty("--i", `url(/sf/${it.icon}.webp)`);
+      if (it.icon) (el.lastChild as HTMLElement).style.setProperty("--i", `url(/sf/${it.icon}.svg)`);
       el.append(Object.assign(document.createElement("span"), { className: "mi-t", textContent: it.label }));
       if (it.badge) el.append(Object.assign(document.createElement("b"), { className: "mi-badge", textContent: it.badge }));
       if (it.key) el.append(Object.assign(document.createElement("kbd"), { textContent: it.key }));

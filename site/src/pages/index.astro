@@ -167,7 +167,7 @@ make run      # builds it and opens it</code></pre>
     desk.dataset.off = String(off); btn.setAttribute("aria-pressed", String(off));
     lbl.textContent = off ? "Turn them back on" : "Turn other screens off";
     icon.setAttribute("aria-label", P.iconLabel(state));
-    mac.querySelector<HTMLElement>(".cicon .sf")!.style.setProperty("--i", `url(/sf/curtains.${off ? "closed" : "open"}.webp)`);
+    mac.querySelector<HTMLElement>(".cicon .sf")!.style.setProperty("--i", `url(/sf/curtains.${off ? "closed" : "open"}.svg)`);
     for (const s of state) for (const el of document.querySelectorAll<HTMLElement>(`[data-screen=${s.id}]`)) {
       el.dataset.state = s.state; el.style.setProperty("--b", String(s.brightness));
     }
@@ -203,7 +203,9 @@ make run      # builds it and opens it</code></pre>
   let hudTimer = 0;
   const flash = (next: Desk) => {
     const off = next.filter((s) => s.state === "off").length;
-    $(hud, ".hud-t").textContent = off ? `${off === 1 ? "1 screen" : `${off} screens`} off` : "Every screen on";
+    const gone = next.filter((s) => s.state === "gone").length;
+    $(hud, ".hud-t").textContent = off ? `${off === 1 ? "1 screen" : `${off} screens`} off` : gone ? `${gone === 1 ? "1 screen" : `${gone} screens`} disconnected` : "Every screen on";
+    $(hud, ".hud-sub").textContent = off ? "Their windows are still there. ⌃⌥C brings them back." : gone ? "Your windows moved to the screens still on." : "Every window just where you left it.";
     const wp = mac.querySelector<HTMLImageElement>(".wallpaper .wp.on");
     if (wp?.currentSrc) hud.style.setProperty("--hud-wp", `url("${wp.currentSrc}")`);
     hud.classList.add("on"); clearTimeout(hudTimer); hudTimer = window.setTimeout(() => hud.classList.remove("on"), 2800);
@@ -426,12 +428,26 @@ make run      # builds it and opens it</code></pre>
 
   .sec-h{display:grid;gap:16px;max-width:44rem;margin-bottom:clamp(40px,5vw,64px)}
 
-  /* ⌃⌥C: the desk on a soft grey stage, as Apple groups its devices (src/components/Desk.astro);
+  /* ⌃⌥C: the desk on a night stage, as Apple groups its devices (src/components/Desk.astro);
      tall windows give it more air, so its neighbours stay out of view when it lands (#63) */
   .keys-sec.screen{padding-block:max(clamp(56px,9vh,112px),calc(50svh - 380px))}
   .keys-in{position:relative;max-width:calc(var(--wrap) + 200px)} /* wider than the page's measure: the devices are the picture */
+  /* Round 9 (owner: the module blended into the page; "give it life"): a night stage, as Apple
+     shows devices whose screens and backlit keys should glow. Its colours are the page's own
+     night ones, scoped here; a dawn glow, from the wallpaper on the screens (Tatra Dawn), rises
+     behind the screen you're on and moves with it, and the room darkens a little when the others
+     go off. */
+  @property --gx{syntax:"<percentage>";inherits:false;initial-value:64%}
+  @property --glow{syntax:"<number>";inherits:false;initial-value:1}
+  .keys-in{--text:#F5F5F7;--t2:#C9CCD6;--t3:#A2A7B5;--acc:#A9B8EE;--acc-rgb:169 184 238;--em:#B4C2F2;--line2:rgb(255 255 255 / .2);--surf:rgb(255 255 255 / .1);--surf2:rgb(255 255 255 / .05);color:var(--text)}
   .keys-in::before{content:"";position:absolute;inset:0 calc(var(--gut) - 0px);z-index:-1;border-radius:clamp(24px,3vw,40px);
-    background:#F2F2F4;box-shadow:inset 0 0 0 1px rgb(0 0 0 / .07)}
+    background:radial-gradient(44% 56% at var(--gx) 46%,rgb(222 98 140 / calc(.26 * var(--glow))),rgb(120 70 140 / calc(.14 * var(--glow))) 55%,transparent 78%),
+      radial-gradient(40% 50% at 12% 92%,rgb(93 111 166 / .22),transparent 70%),linear-gradient(165deg,#1C1D28,#12131B 55%,#0C0D13);
+    box-shadow:inset 0 0 0 1px rgb(255 255 255 / .07),inset 0 1px 0 rgb(255 255 255 / .08),0 50px 100px -50px rgb(12 14 24 / .65);
+    transition:--gx 1s var(--ease),--glow .9s ease}
+  .keys-in:has(.u-studio[aria-pressed=true])::before{--gx:48%}
+  .keys-in:has(.u-lenovo[aria-pressed=true])::before{--gx:88%}
+  .keys-in:has(.desk[data-off=true])::before{--glow:.55}
   .keys-in>*{padding-inline:clamp(24px,5vw,72px)}
   /* the open menu sits over the sections below */
   .keys-sec:has(.pmenu:not([hidden])){position:relative;z-index:5}

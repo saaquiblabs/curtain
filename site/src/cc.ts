@@ -7,7 +7,7 @@ export interface Deps {
   wallpaperName(): string; nextWallpaper(): void; openNotch(): void;
 }
 
-const icon = (n: string) => `<span class="cc-ic"><i class="sf" style="--i:url(/sf/${n}.webp)" aria-hidden="true"></i></span>`;
+const icon = (n: string) => `<span class="cc-ic"><i class="sf" style="--i:url(/sf/${n}.svg)" aria-hidden="true"></i></span>`;
 
 export function mount(mac: HTMLElement, btn: HTMLButtonElement, d: Deps) {
   const cc = document.createElement("section");
