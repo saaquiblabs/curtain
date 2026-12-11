@@ -52,7 +52,8 @@ npm run sync-brand           # refresh the Saaquib Labs mark (needs your access 
 - **Analytics:** self-hosted Umami, cookieless. The tag is left out until `analytics.websiteId` in
   `src/site.ts` is set (step 1 below); Privacy then says so by itself. Lighthouse blocks it.
 - **Verify:** D-Tox's budgets: Lighthouse 100 in all four categories on phone and desktop for every
-  sitemap page, page JS < 50 KB, page < 400 KB, every link answers. Callers: the git pre-push hook
+  sitemap page (one exception: the home page's phone performance may be 99, because its opening
+  drapes hold Speed Index back; owner, #70), page JS < 50 KB, page < 400 KB, every link answers. Callers: the git pre-push hook
   (`.githooks/pre-push`, installed by `npm ci`; full gate on pushes that touch the site) and the
   Openship deploy (`verify:deploy`, no Lighthouse, about 2 minutes; as D-Tox's #55).
 - **Versions:** exact pins only (`.npmrc`). Astro 7.4.7, Node ≥ 22.12, npm 11.19.1.

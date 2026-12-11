@@ -5,7 +5,7 @@
 // Lighthouse, no Chrome, so a deploy takes about two minutes (as D-Tox's #55, from the studio site's
 // #89). Keep every budget here.
 //
-// Budgets: Lighthouse 100 in all four categories, page JS < 50 KB, page < 400 KB. Bytes are what the
+// Budgets: Lighthouse 100 in all four categories (one exception, below), page JS < 50 KB, page < 400 KB. Bytes are what the
 // page loads, measured uncompressed (the local server doesn't gzip), so the live page is lighter.
 //
 // Chrome: CHROME_PATH, else Playwright's Chromium (`npx playwright install chromium`).
@@ -15,6 +15,11 @@ import { serve, dist } from "./serve.mjs";
 
 const origin = "https://curtain.saaquiblabs.com";
 const budget = { score: 1, js: 50_000, page: 400_000 };
+// The one exception (owner, #70, 2026-12-12): the home page on a phone may score 99 on performance.
+// Its opening drapes part slowly over the whole screen until about 2.3 s, by design ("slower and
+// more dramatic"), and Lighthouse's Speed Index waits for them (2.9 s; first paint 1.4 s, every other
+// metric 100). Every other page, form and category still needs 100.
+const floor = (tag, category) => (tag === "/ phone" && category === "performance" ? 0.99 : budget.score);
 // Lighthouse never reaches the real Umami: no counted visits, no third party in the numbers.
 const blocked = ["*analytics.saaquiblabs.com*"];
 const problems = [];
@@ -216,19 +221,19 @@ try {
       let lhr = await audit(base + path, config);
       // Performance is timing, so it wobbles; one more run before calling it a failure. The other
       // three categories are deterministic and never get a second try.
-      const others = (l) => Object.values(l.categories).every((c) => c.id === "performance" || c.score >= budget.score);
-      if (!lhr.runtimeError && lhr.categories.performance.score < budget.score && others(lhr)) {
+      const others = (l) => Object.values(l.categories).every((c) => c.id === "performance" || c.score >= floor(tag, c.id));
+      if (!lhr.runtimeError && lhr.categories.performance.score < floor(tag, "performance") && others(lhr)) {
         console.log(`verify: ${tag}: performance ${Math.round(lhr.categories.performance.score * 100)}, running again`);
         lhr = await audit(base + path, config);
       }
       if (lhr.runtimeError) { problems.push(`${tag}: Lighthouse: ${lhr.runtimeError.code}`); continue; }
       const scores = Object.values(lhr.categories).map((c) => [c.id, Math.round(c.score * 100)]);
       for (const c of Object.values(lhr.categories)) {
-        if (c.score >= budget.score) continue;
+        if (c.score >= floor(tag, c.id)) continue;
         const failing = c.auditRefs
           .filter((r) => r.weight > 0 && lhr.audits[r.id].score !== null && lhr.audits[r.id].score < 1)
           .map((r) => r.id + (lhr.audits[r.id].displayValue ? ` (${lhr.audits[r.id].displayValue})` : ""));
-        problems.push(`${tag}: ${c.id} ${Math.round(c.score * 100)}, want 100: ${failing.join(", ") || "see the report"}`);
+        problems.push(`${tag}: ${c.id} ${Math.round(c.score * 100)}, want ${Math.round(floor(tag, c.id) * 100)}: ${failing.join(", ") || "see the report"}`);
       }
       const reqs = lhr.audits["network-requests"].details?.items ?? [];
       const js = reqs.filter((r) => r.resourceType === "Script").reduce((n, r) => n + r.transferSize, 0) + (await inlineJs(path));
