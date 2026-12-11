@@ -27,7 +27,7 @@ npm run sync-brand           # refresh the Saaquib Labs mark (needs your access 
 - **What's new** is `../CHANGELOG.md` itself, read at build time (`src/changelog.mjs`): a version
   bump updates the page with the next deploy. It reads only the shapes the file uses (`##
   <version> — <date>`, paragraphs, `- ` lists, `**bold**`, `` `code` ``, `#n`); keep to them.
-- **Look:** Linen & Dusk, the app's (`Sources/Theme.swift`): light or dark from the visitor's
+- **Look:** Linen & Dusk, the app's (`Sources/Theme.swift`). The page is always day (owner, #70); night darkens only the Mac on the first screen (`.mac-desk`), from the visitor's
   setting, until they pull the switch under the header's right end (#41): it clicks at the bottom
   of the pull and the page's colours change, rippling from its lamp, kept in `localStorage` until
   pulled again. `src/theme.mjs` applies it before the first paint (`<html data-theme>`, and the

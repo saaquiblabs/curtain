@@ -7,10 +7,11 @@ import { readFileSync } from "node:fs";
 
 const css = readFileSync(new URL("../src/styles/site.css", import.meta.url), "utf8");
 
-// The three token blocks: day (:root), night by the Mac, night by the lamp.
+// The three token blocks: day (:root, the page's, always: owner #70), and night for the Mac on the
+// first screen, by the visitor's Mac or by the lamp.
 const day = css.match(/:root\{([^}]*)\}/)[1];
-const nightMac = css.match(/@media \(prefers-color-scheme:dark\)\{:root:not\(\[data-theme=light\]\)\{([^}]*)\}/)[1];
-const nightLamp = css.match(/:root\[data-theme=dark\]\{([^}]*)\}/)[1];
+const nightMac = css.match(/@media \(prefers-color-scheme:dark\)\{:root:not\(\[data-theme=light\]\) \.mac-desk\{([^}]*)\}/)[1];
+const nightLamp = css.match(/:root\[data-theme=dark\] \.mac-desk\{([^}]*)\}/)[1];
 const token = (block, name) => {
   const m = block.match(new RegExp(`--${name}:([^;]+);`));
   assert.ok(m, `--${name} is set`);
@@ -38,7 +39,9 @@ const over = (glass, behind) => glass.c.map((v, i) => v * glass.a + behind[i] * 
 const behindByDay = ["#000000", "#1C2030", "#24293A", "#3F4C7C"];
 const behindByNight = ["#FFFFFF", "#F0C9A6", "#E8B98F", "#C9A48A", "#FAFAF7"];
 
-for (const [look, block, behind] of [["day", day, behindByDay], ["night (Mac)", nightMac, behindByNight], ["night (lamp)", nightLamp, behindByNight]]) {
+// The header is always day (the page is white at night too; only the Mac darkens, #70).
+void behindByNight;
+for (const [look, block, behind] of [["day", day, behindByDay]]) {
   test(`${look}: the header's words are readable over anything that scrolls under it`, () => {
     const glass = rgb(token(block, "glass"));
     assert.ok(glass.a < 1, "the fill is glass, not solid");
@@ -52,8 +55,8 @@ for (const [look, block, behind] of [["day", day, behindByDay], ["night (Mac)", 
   });
 }
 
-test("both night blocks give the header the same glass", () => {
-  for (const name of ["glass", "glass-edge", "glass-shadow"]) assert.equal(token(nightMac, name), token(nightLamp, name));
+test("both night blocks are the same tokens", () => {
+  assert.equal(nightMac.trim(), nightLamp.trim());
 });
 
 const rule = (sel) => {
@@ -79,7 +82,6 @@ test("on desktop the header opens up: only the links sit in a glass pill, a prog
   assert.match(desk, /\.hb-blur\{display:block\}/);
   assert.match(desk, /\.hbar\{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none/);
   assert.match(desk, /\.hbar nav\{[^}]*background:var\(--glass\);-webkit-backdrop-filter:blur\(16px\) saturate\(1\.8\);backdrop-filter:blur\(16px\) saturate\(1\.8\)/);
-  assert.match(desk, /\.hbar\[data-dark\] \.brand\{color:#E9EAF0\}/);
   assert.match(css, /@media \(min-width:1001px\) and \(prefers-reduced-transparency:reduce\)\{\.hb-blur\{display:none\}\.hbar nav\{background:var\(--bg\)/);
 });
 

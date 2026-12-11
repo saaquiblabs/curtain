@@ -451,7 +451,7 @@ const DESKTOP = [
   .sh-name{position:relative;z-index:4;font:italic 400 clamp(54px,9vw,120px)/1 var(--disp);color:#fff;text-shadow:0 2px 24px rgb(0 0 0 / .25);opacity:0}
   /* then the page's own colour rises from below and covers them, so the next screen (the promises,
      index.astro) starts on the same ground, no edge (owner: "seamlessly into the product") */
-  .sh-floor{left:0;right:0;z-index:5;top:auto !important;bottom:0;height:200%;background:repeating-linear-gradient(0deg,var(--thread) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,var(--thread) 0 1px,transparent 1px 3px),linear-gradient(transparent,color-mix(in srgb,var(--bg) 75%,transparent) 18%,var(--bg) 30%);-webkit-mask:linear-gradient(transparent,#000 22%);mask:linear-gradient(transparent,#000 22%);transform:translateY(100%)}
+  .sh-floor{left:0;right:0;z-index:5;top:auto !important;bottom:0;height:200%;background:repeating-linear-gradient(0deg,var(--page-thread) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,var(--page-thread) 0 1px,transparent 1px 3px),linear-gradient(transparent,color-mix(in srgb,var(--page) 75%,transparent) 18%,var(--page) 30%);-webkit-mask:linear-gradient(transparent,#000 22%);mask:linear-gradient(transparent,#000 22%);transform:translateY(100%)}
   @media (prefers-reduced-motion:no-preference){
     @supports (animation-timeline:view()){
       .sh-rail{animation:sh-in both cubic-bezier(.2,.7,.3,1);animation-timeline:--run;animation-range:contain 0% contain 14%}
