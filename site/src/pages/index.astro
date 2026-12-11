@@ -129,6 +129,21 @@ make run      # builds it and opens it</code></pre>
     </details>
     </div>
   </section>
+
+  <!-- The closing scene (#70 round 9, idea D): the line, the desk with every screen but the
+       MacBook behind its curtain, and the two ways in. Its picture is the page's own desk
+       (src/components/Desk.astro), shot with the others off. -->
+  <section class="close screen" data-beat="close">
+    <div class="close-in">
+      <h2>Press <span class="close-k">⌃⌥C</span>. <em>Get back to work.</em></h2>
+      <img src="/closing/desk-off-900.webp" srcset="/closing/desk-off-900.webp 900w, /closing/desk-off.webp 1566w" sizes="(min-width: 1000px) 900px, 92vw" width="1566" height="864" loading="lazy" decoding="async"
+        alt="A desk with a monitor, a MacBook and a tall monitor: both monitors are behind Curtain's curtain, only the MacBook is lit." />
+      <div class="close-cta">
+        <a class="btn" href="/#install" data-umami-event="install-close">Install Curtain</a>
+        <a class="btn ghost" href={repo} data-umami-event="github-close">See the source on GitHub</a>
+      </div>
+    </div>
+  </section>
 </Base>
 
 <script is:inline>
@@ -472,6 +487,17 @@ make run      # builds it and opens it</code></pre>
   .install .ver{margin-top:24px;text-align:center;font-size:14.5px;color:var(--t2)}
   .src-room{min-height:var(--room,auto)}
   .install.screen{padding-bottom:clamp(28px,4vh,48px)}
+  /* The closing scene: a night stage like the keys', a pink dawn glow behind the MacBook. */
+  .close.screen{padding-block:clamp(24px,4vh,48px) clamp(56px,9vh,110px)}
+  .close-in{position:relative;max-width:1400px;margin:0 auto;border-radius:40px;overflow:hidden;padding:clamp(56px,8vh,96px) clamp(20px,4vw,48px) clamp(44px,6vh,72px);text-align:center;color:#F5F5F7;
+    background:radial-gradient(38% 52% at 50% 64%,rgb(222 98 140 / .22),transparent 75%),linear-gradient(165deg,#1C1D28,#12131B 55%,#0C0D13);box-shadow:0 40px 90px -40px rgb(12 14 24 / .6)}
+  .close h2{margin:0;font:400 clamp(40px,5.2vw,76px)/1.04 var(--disp);letter-spacing:-.02em;color:#F5F5F7;text-wrap:balance}
+  .close h2 em{color:#B4C2F2}
+  .close-k{white-space:nowrap}
+  .close img{display:block;width:min(100%,900px);height:auto;margin:clamp(28px,5vh,48px) auto 0}
+  .close-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:clamp(22px,3.5vh,34px)}
+  .close .ghost{background:transparent;color:#E5E8F2;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .24)}
+  .close .ghost:hover{background:rgb(255 255 255 / .06);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .5)}
   .source.measure::details-content{transition:none}
   .source{max-width:40rem;margin:20px auto 0;padding:16px 24px;border-radius:18px;border:1px solid var(--line2);background:var(--surf)}
   .source{interpolate-size:allow-keywords}
