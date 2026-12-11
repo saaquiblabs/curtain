@@ -109,15 +109,17 @@ named on the page): too much, too heavy, and none switched a screen off properly
   and Build from source. Copy copies the tab's command, then types it and what it prints,
   shortened from the tap's cask. Under it three steps, each with a small picture: Paste it in
   Terminal · Open it from Spotlight · Press ⌃⌥C.
-- **Under it:** Needs macOS 13 Ventura or newer and Apple's command line tools. Free, no account,
-  sends nothing (to /privacy). The latest version. No Homebrew yet? brew.sh
+- **Under it:** one quiet row of only what the glance doesn't say (owner: no duplication): Also
+  needs Apple's command line tools · No Homebrew? brew.sh · Latest: the version and its date.
 - **Action:** Copy.
 
 ## 7. close: get back to work (#70 round 9, idea D)
 
 - **Headline:** Press ⌃⌥C. *Get back to work.*
-- **Visual:** a night stage, the desk with both monitors behind the curtain and only the MacBook
-  lit (the page's own desk, shot with the others off), then See the source on GitHub beside it.
+- **Visual:** the page ends as it began (owner: the desk again was a duplicate of ⌃⌥C): two dark
+  glass drapes draw shut over a night stage as it comes into view, meeting under Curtain's icon,
+  the line and "Free and open source, for every Mac with more than one screen", then See the
+  source on GitHub beside Install.
 - **Action:** Install Curtain (to the install beat).
 
 ---

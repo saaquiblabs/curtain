@@ -8,9 +8,8 @@
 //   12 of black under the screen, a 21-px hinge band; the base 979 × 22, lit on its top edge and
 //   darkest 60% down; the thumb notch 156 wide, 10 deep, brighter than the lip around it (its
 //   scoop faces up into the light); two dark rubber feet 55 wide, 44 in from each end, standing
-//   13 below the base, 64 wide, with a lit lower edge: the owner's baseline (round 9: "wherever we
-//   have created a laptop the feet should be there, and prominent"), so they read small and on a
-//   dark stage. The SVGs that hold the frame let it overflow its viewBox below.
+//   7 below the base, 60 wide, a faint lit lower edge: on every MacBook, there but quiet (round 9,
+//   owner: "a strike a balance", about a fifth more than the first feet, not in your face).
 // Lenovo L-series stand, straight on (target-monitor-stand-lenovo.png): a flat foot 45% of the
 //   monitor's width with a lighter top face and a raised hub; the arm, a U-frame, seen as two bars.
 
@@ -25,7 +24,7 @@ export const macScreenBox = {
 
 /** The rubber feet, under the base's two ends: dark pads that stand clear of its lower edge. */
 const feet = (fill: string) =>
-  [40, 875].map((x) => `<rect x="${x}" y="585" width="64" height="19" rx="5" fill="url(#${fill})"/><path d="M${x + 5} 602.3H${x + 59}" stroke="#C3CDD5" stroke-opacity=".95" stroke-width="2" stroke-linecap="round"/>`).join("");
+  [42, 877].map((x) => `<rect x="${x}" y="586" width="60" height="12" rx="4" fill="url(#${fill})"/><path d="M${x + 5} 597.2H${x + 55}" stroke="#8C98A2" stroke-opacity=".35" stroke-width="1" stroke-linecap="round"/>`).join("");
 
 /** The MacBook's frame: bezel (with the screen cut out, notch and all), rim, hinge, base, feet.
  * `id` keeps gradient ids unique when the page draws more than one. */
@@ -45,10 +44,10 @@ export function macbookSVG(id: string): string {
     <linearGradient id="${g("ends")}" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#000" stop-opacity=".16"/><stop offset=".025" stop-color="#000" stop-opacity="0"/><stop offset=".975" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
     <linearGradient id="${g("thumb")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8E9BA4"/><stop offset=".22" stop-color="#E6EEF3"/><stop offset=".8" stop-color="#DCE5EB"/><stop offset="1" stop-color="#B9C6CF"/></linearGradient>
-    <linearGradient id="${g("foot")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A1C20"/><stop offset=".45" stop-color="#3A4046"/><stop offset="1" stop-color="#6E7881"/></linearGradient>
+    <linearGradient id="${g("foot")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D1E21"/><stop offset=".55" stop-color="#2E3034"/><stop offset="1" stop-color="#24262A"/></linearGradient>
     <radialGradient id="${g("shadow")}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#14181F" stop-opacity=".28"/><stop offset="1" stop-color="#14181F" stop-opacity="0"/></radialGradient>
   </defs>
-  <ellipse cx="489.5" cy="606" rx="470" ry="7" fill="url(#${g("shadow")})"/>
+  <ellipse cx="489.5" cy="599" rx="470" ry="7" fill="url(#${g("shadow")})"/>
   <path d="${lid}${hole}" fill="url(#${g("rim")})" fill-rule="evenodd"/>
   <path d="M74 569V25Q74 2 97 2H883Q906 2 906 25V569Z${hole}" fill="#202022" fill-rule="evenodd"/>
   <path d="M75.5 569V26Q75.5 3.5 98 3.5H882Q904.5 3.5 904.5 26V569Z${hole}" fill="#070708" fill-rule="evenodd"/>
