@@ -4,7 +4,7 @@
 interface Props { name: string; alt: string; width?: number; height?: number; eager?: boolean; class?: string;
   /** Also a 640 px copy (`<name>-<look>-640.webp`), picked by phones from `sizes`. */
   small?: boolean; sizes?: string;
-  /** Fetched only when the page asks (data-src, data-srcset): index.astro swaps them in as the story nears. */
+  /** Fetched only when the page asks (data-src, data-srcset): index.astro swaps them in as their row nears. */
   later?: boolean }
 const { name, alt, width = 372, height = 578, eager = false, class: cls, small = false, sizes, later = false } = Astro.props;
 const src = (attr: string) => (later ? `data-${attr}` : attr);
@@ -13,6 +13,6 @@ const set = (look: string) => small ? `/menu/${name}-${look}-640.webp 640w, /men
 
 <picture class={cls}>
   <source {...{ [src("srcset")]: set("dark") }} sizes={small ? sizes : undefined} media="(prefers-color-scheme: dark)" data-scheme="dark" />
-  <img {...{ [src("src")]: `/menu/${name}-light.webp` }} srcset={small ? set("light") : undefined} sizes={small ? sizes : undefined} alt={alt} width={width} height={height}
+  <img {...{ [src("src")]: `/menu/${name}-light.webp`, ...(small ? { [src("srcset")]: set("light") } : {}) }} sizes={small ? sizes : undefined} alt={alt} width={width} height={height}
     loading={eager ? "eager" : "lazy"} fetchpriority={eager ? "high" : undefined} decoding="async" />
 </picture>

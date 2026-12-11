@@ -7,7 +7,6 @@
 // (role=menuitem), checkmarks are menuitemradio.
 
 import { WALLPAPERS, after, srcset } from "./wallpapers.mjs";
-import { frame } from "./genie.mjs";
 import { magnify } from "./dock.mjs";
 
 export type Item = "-" | {
@@ -229,8 +228,12 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
   };
   // The genie (src/genie.mjs): the window, cloned into horizontal slices, each slice moved and
   // squeezed to where the genie puts it, frame by frame; the window itself waits unseen.
+  // Its maths is fetched the first time the window is minimised, or as the pointer nears a way to
+  // do it, so the page doesn't carry it until then (#70: the page's 50 KB of JS).
   const SLICES = 48, POUR = 560;
-  const genie = (back: boolean) => new Promise<void>((done) => {
+  let maths: Promise<typeof import("./genie.mjs")> | undefined;
+  const warm = () => (maths ??= import("./genie.mjs"));
+  const genie = async (back: boolean) => { const { frame } = await warm(); return new Promise<void>((done) => {
     const d = mac.getBoundingClientRect(), wr = win.getBoundingClientRect(), ir = curtainDock.getBoundingClientRect();
     const W = { x: wr.left - d.left, y: wr.top - d.top, w: wr.width, h: wr.height };
     // Into the icon's middle, at its resting size: the Dock may be magnified under the pointer.
@@ -263,7 +266,8 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
       if (t < 1) requestAnimationFrame(step); else { layer.remove(); done(); }
     };
     requestAnimationFrame(step);
-  });
+  }); };
+  for (const el of [$(".l-min"), curtainDock]) el.addEventListener("pointerenter", warm, { once: true, passive: true });
   $(".l-close").addEventListener("click", hideWindow);
   $(".l-min").addEventListener("click", minimise);
   // Zoom: larger where it is (owner, 2026-12-11: it jumped away, and the lights with it). Its
@@ -565,7 +569,7 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
     ],
     go: () => [
       { label: "One Key: ⌃⌥C", run: go("keys") },
-      { label: "See It", run: go("see") },
+      { label: "See the Menu", run: go("see") },
       { label: "Turn Off or Disconnect", run: go("which") },
       "-",
       { label: "Privacy", href: "/privacy" },
