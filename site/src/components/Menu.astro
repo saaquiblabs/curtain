@@ -8,7 +8,7 @@ interface Props { name: string; alt: string; width?: number; height?: number; ea
   later?: boolean;
   /** One look only, whatever the visitor's: the page shows both side by side (#70). */
   look?: "light" | "dark" }
-const { name, alt, width = 372, height = 578, eager = false, class: cls, small = false, sizes, later = false, look } = Astro.props;
+const { name, alt, width = 372, height = 694, eager = false, class: cls, small = false, sizes, later = false, look } = Astro.props;
 const src = (attr: string) => (later ? `data-${attr}` : attr);
 const set = (look: string) => small ? `/menu/${name}-${look}-640.webp 640w, /menu/${name}-${look}.webp ${width * 2}w` : `/menu/${name}-${look}.webp`;
 ---

@@ -6,6 +6,7 @@
 // version open, Expand all, and #v0.5.0 links that open what they name. A change's bold opening
 // is its headline; the rest is its detail. Headlines starting "Fix" count as fixes.
 import Base from "../layouts/Base.astro";
+import Drapes from "../components/Drapes.astro";
 import "../styles/page.css";
 import { pages } from "../seo";
 import { repo } from "../site";
@@ -23,6 +24,7 @@ const chev = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M
 <Base {...pages["/changelog"]}>
   <article class="wrap page cl">
     <header class="head">
+      <Drapes />
       <p class="kick">What’s new</p>
       <h1>Every version, <em>newest first.</em></h1>
       <p class="lead">Upgrade with <code>brew upgrade</code>: it quits Curtain, swaps it and opens it again. The code behind each version is <a href={`${repo}/tags`}>on GitHub</a>.</p>
