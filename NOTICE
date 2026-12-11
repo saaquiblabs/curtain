@@ -48,6 +48,12 @@ site/src/notch.ts, site/src/genie.mjs) is written for this project. Its icons ar
 from macOS by site/scripts/sf-symbols.swift (owner's decision, 2026-12-11). SF Symbols are Apple's,
 under Apple's own terms; they are not covered by this project's MIT licence.
 
+The Dock's and the desktop's app, folder, file and Trash icons (site/public/dock/) are the
+artwork of Apple and of each app's maker, exported from macOS by site/scripts/app-icons.swift.
+The owner chose to show the real icons, accepting that they are those companies' artwork
+(2026-12-11, on #69). They are not covered by this project's MIT licence; their makers' rights
+apply, and they are shown only to picture a Mac.
+
 The desktop's wallpapers are photographs from Unsplash, used under the Unsplash License
 (https://unsplash.com/license), which allows this use without asking. With thanks to:
   Tatra Dawn, by Tomasz Smal: https://unsplash.com/photos/_HJNQCoXVkU
