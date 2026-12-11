@@ -5,7 +5,28 @@ Curtain 0.5.1 is on GitHub (saaquiblabs/curtain, public, tags v0.1.0 → v0.5.1,
 owner's Mac (M2 MacBook Air, macOS 27.2, Lenovo L27h-4A over a USB-C/HDMI cable). Read
 `CHANGELOG.md` for what each version did and `README.md` for the features.
 
-## Handoff (2026-12-11, morning round 3): start here
+## Handoff (2026-12-11, late morning round 4): start here
+- **#69 still in progress, branch `69-mac-playground`, committed locally (3858d59), not pushed.**
+  Owner's round 4 (~11:15), all built, owner hasn't judged:
+  - Window **on the left** (the menu drops down on the right); zoom grows from its corners (a
+    transform-only animation), green light shows − when zoomed, zoomed window drags; the Dock icon
+    **toggles** minimise/restore; the genie aims at the icon's resting middle.
+  - **Notch at real size** (10.8% wide, 85% of the menu bar tall; `--wing` 14px, `--nh`).
+  - **Apple menu:** About (draggable), App Store, Recent Items, Restart, Lock Screen. No password:
+    click or any key opens the lock screen. Sleep / Shut Down / System Settings / Force Quit / Log
+    Out removed.
+  - **Wallpapers, second pick:** 5 photos (tatra, ranges, snowpeaks, alpenglow, annapurna) + 7
+    oils (magpie first, sainteadresse, heron, genoa, sierra, hunters, impression). Prints and
+    westfjords/cliff/sahara/valley dropped. Paintings at 1440 now q44 (magpie 127 → 69 KB).
+  - **Menu panel is fluted glass** (owner: "the actual app itself where we have the icons" =
+    the menu on the page, per their screenshot; the native app is untouched).
+  - **Hand-off after the drapes:** the page's colour + weave rise over them (`.sh-floor`), then
+    `.bridge` (index.astro): one line, one sentence, the promise strip centred over Glow (openship's
+    aurora, ported earlier, was unused). Copy in `story.md`.
+  - verify ok: Lighthouse 100; `/` desktop 336.2 KB, JS 48.6 KB; scroll 1–2 slow frames in ~200.
+- **Next:** owner looks; then the performance squeeze; then push + PR.
+
+## Handoff (2026-12-11, morning round 3)
 - **#69 still in progress, branch `69-mac-playground`, committed locally (facebcb), not pushed.**
   Owner's second round of feedback (~10:00), all built, owner hasn't judged:
   - **Scroll drapes:** a rod with rings and end caps, a clear acrylic wand at each leading edge,
