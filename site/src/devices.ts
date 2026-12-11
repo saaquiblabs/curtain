@@ -8,8 +8,9 @@
 //   12 of black under the screen, a 21-px hinge band; the base 979 × 22, lit on its top edge and
 //   darkest 60% down; the thumb notch 156 wide, 10 deep, brighter than the lip around it (its
 //   scoop faces up into the light); two dark rubber feet 55 wide, 44 in from each end, standing
-//   8 below the base with a lit lower edge, so they read even small and on a dark stage (round 9,
-//   target-base-feet-front.png: "the feet clearly under the base"; owner: feet on every MacBook).
+//   13 below the base, 64 wide, with a lit lower edge: the owner's baseline (round 9: "wherever we
+//   have created a laptop the feet should be there, and prominent"), so they read small and on a
+//   dark stage. The SVGs that hold the frame let it overflow its viewBox below.
 // Lenovo L-series stand, straight on (target-monitor-stand-lenovo.png): a flat foot 45% of the
 //   monitor's width with a lighter top face and a raised hub; the arm, a U-frame, seen as two bars.
 
@@ -24,7 +25,7 @@ export const macScreenBox = {
 
 /** The rubber feet, under the base's two ends: dark pads that stand clear of its lower edge. */
 const feet = (fill: string) =>
-  [44, 880].map((x) => `<rect x="${x}" y="584" width="55" height="15" rx="4" fill="url(#${fill})"/><path d="M${x + 4} 598.4H${x + 51}" stroke="#7E8A94" stroke-opacity=".75" stroke-width="1.2" stroke-linecap="round"/>`).join("");
+  [40, 875].map((x) => `<rect x="${x}" y="585" width="64" height="19" rx="5" fill="url(#${fill})"/><path d="M${x + 5} 602.3H${x + 59}" stroke="#C3CDD5" stroke-opacity=".95" stroke-width="2" stroke-linecap="round"/>`).join("");
 
 /** The MacBook's frame: bezel (with the screen cut out, notch and all), rim, hinge, base, feet.
  * `id` keeps gradient ids unique when the page draws more than one. */
@@ -44,10 +45,10 @@ export function macbookSVG(id: string): string {
     <linearGradient id="${g("ends")}" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#000" stop-opacity=".16"/><stop offset=".025" stop-color="#000" stop-opacity="0"/><stop offset=".975" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
     <linearGradient id="${g("thumb")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8E9BA4"/><stop offset=".22" stop-color="#E6EEF3"/><stop offset=".8" stop-color="#DCE5EB"/><stop offset="1" stop-color="#B9C6CF"/></linearGradient>
-    <linearGradient id="${g("foot")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15171A"/><stop offset=".6" stop-color="#2E3236"/><stop offset="1" stop-color="#43494F"/></linearGradient>
+    <linearGradient id="${g("foot")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A1C20"/><stop offset=".45" stop-color="#3A4046"/><stop offset="1" stop-color="#6E7881"/></linearGradient>
     <radialGradient id="${g("shadow")}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#14181F" stop-opacity=".28"/><stop offset="1" stop-color="#14181F" stop-opacity="0"/></radialGradient>
   </defs>
-  <ellipse cx="489.5" cy="595" rx="470" ry="7" fill="url(#${g("shadow")})"/>
+  <ellipse cx="489.5" cy="606" rx="470" ry="7" fill="url(#${g("shadow")})"/>
   <path d="${lid}${hole}" fill="url(#${g("rim")})" fill-rule="evenodd"/>
   <path d="M74 569V25Q74 2 97 2H883Q906 2 906 25V569Z${hole}" fill="#202022" fill-rule="evenodd"/>
   <path d="M75.5 569V26Q75.5 3.5 98 3.5H882Q904.5 3.5 904.5 26V569Z${hole}" fill="#070708" fill-rule="evenodd"/>
@@ -119,31 +120,3 @@ export function macBaseSVG(id: string): string {
   return `<svg viewBox="0 569 ${MAC.w} 31" aria-hidden="true" focusable="false">${defs}${shadow}${body}</svg>`;
 }
 
-/** How thick the shut lid looks straight on, in the frame's units (Apple's front shot of a closed
- * Air: the lid's band a third of the shut MacBook's height). */
-export const LID_EDGE = 11;
-
-/** The MacBook shut, straight on (#70 round 9, Apple's front shot of a closed MacBook Air, the
- * owner's pick): the lid's band drawn as the base is, as wide as it, lit along its top edge, its top
- * corners round, a little darker toward the seam, shaded at its ends; a crisp dark seam; then the
- * open base exactly (y 569–600 of the frame), thumb notch and feet. 979 × 44, from y 556. */
-export function macShutSVG(id: string): string {
-  const g = (n: string) => `${id}-${n}`;
-  const base = macBaseSVG(g("b"));
-  const top = 569 - LID_EDGE;
-  const inner = base.slice(base.indexOf(">") + 1, base.lastIndexOf("</svg>"));
-  const band = `M0 569V${top + 5}Q0 ${top} 5 ${top}H974Q979 ${top} 979 ${top + 5}V569Z`;
-  return `<svg viewBox="0 556 ${MAC.w} 44" aria-hidden="true" focusable="false">${inner}
-  <defs>
-    <linearGradient id="${g("lid")}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#6F7C86"/><stop offset=".09" stop-color="#EEF4F8"/><stop offset=".22" stop-color="#D6E0E7"/><stop offset=".55" stop-color="#C3CFD8"/><stop offset=".85" stop-color="#A9B6C0"/><stop offset="1" stop-color="#93A0AA"/></linearGradient>
-    <linearGradient id="${g("ends")}" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".02" stop-color="#000" stop-opacity="0"/><stop offset=".98" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
-    <linearGradient id="${g("slot")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#23272C"/><stop offset=".7" stop-color="#3E444A"/><stop offset="1" stop-color="#7D8992"/></linearGradient>
-  </defs>
-  <path d="${band}" fill="url(#${g("lid")})"/>
-  <path d="${band}" fill="url(#${g("ends")})"/>
-  <path d="M0 569H979V570.3H0Z" fill="#2A3036"/>
-  <path d="M411.5 569.6C419 569.6 421 577.4 431 577.4H548C558 577.4 560 569.6 567.5 569.6Z" fill="url(#${g("slot")})"/>
-</svg>`;
-}
