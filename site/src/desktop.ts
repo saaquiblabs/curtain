@@ -151,19 +151,20 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
     shutRaf = 0;
     const r = run!.getBoundingClientRect(), span = r.height - mac.offsetHeight;
     const p = span > 0 ? clamp01(-r.top / span) : 0;
-    if (p > 0.6 !== wasShut) { wasShut = !wasShut; mac.toggleAttribute("data-shut", wasShut); }
+    if (p > 0.4 !== wasShut) { wasShut = !wasShut; mac.toggleAttribute("data-shut", wasShut); }
     if (p > 0.001 !== wasIn) { wasIn = !wasIn; shut.toggleAttribute("data-on", wasIn); if (wasIn && !still.matches) frost(); }
     if (byCss || still.matches) return;
-    const d = inOut(clamp01((p - 0.02) / 0.56)), r0 = clamp01(p / 0.14);
+    const d = inOut(clamp01((p - 0.02) / 0.38)), r0 = clamp01(p / 0.1);
     shRail.style.opacity = r0.toFixed(3); shRail.style.transform = `translateY(${(-14 * (1 - r0)).toFixed(1)}px)`;
     for (const w of shut.querySelectorAll<HTMLElement>(".sh-wand")) w.style.height = `${(16 + 28 * d).toFixed(1)}%`;
     shL.style.transform = `translateX(${(-102 * (1 - d)).toFixed(2)}%)`;
     shR.style.transform = `translateX(${(102 * (1 - d)).toFixed(2)}%)`;
     frL.style.transform = `translateX(${(51 * (1 - d)).toFixed(3)}%)`;
     frR.style.transform = `translateX(${(-51 * (1 - d)).toFixed(3)}%)`;
-    const n = clamp01((p - 0.34) / 0.22);
+    const n = clamp01((p - 0.24) / 0.16);
     shName.style.opacity = n.toFixed(3); shName.style.transform = `translateY(${(16 * (1 - n)).toFixed(1)}px)`;
-    shFloor.style.transform = `translateY(${(100 * (1 - inOut(clamp01((p - 0.4) / 0.6)))).toFixed(2)}%)`;
+    const f0 = span > 0 ? clamp01(1 - mac.offsetHeight / span) : 0; // the run's last Mac-height, at scroll speed
+    shFloor.style.transform = `translateY(${(100 * (1 - clamp01((p - f0) / (1 - f0 || 1)))).toFixed(2)}%)`;
   };
   if (run) {
     addEventListener("scroll", () => { if (!shutRaf) shutRaf = requestAnimationFrame(shutTo); }, { passive: true });

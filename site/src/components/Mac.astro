@@ -449,16 +449,18 @@ const DESKTOP = [
   .sh-l{left:0;transform:translateX(-102%);box-shadow:inset -1px 0 0 rgb(255 255 255 / .45),18px 0 40px -6px rgb(0 0 0 / .32)}
   .sh-r{right:0;transform:translateX(102%);box-shadow:inset 1px 0 0 rgb(255 255 255 / .45),-18px 0 40px -6px rgb(0 0 0 / .32)}
   .sh-name{position:relative;z-index:4;font:italic 400 clamp(54px,9vw,120px)/1 var(--disp);color:#fff;text-shadow:0 2px 24px rgb(0 0 0 / .25);opacity:0}
-  /* then the page's own colour rises from below and covers them, so the next screen (the promises,
+  /* then the page's own colour rises from below at scroll speed and covers them, so the next screen (the promises,
      index.astro) starts on the same ground, no edge (owner: "seamlessly into the product") */
-  .sh-floor{left:0;right:0;z-index:5;top:auto !important;bottom:0;height:200%;background:repeating-linear-gradient(0deg,var(--page-thread) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,var(--page-thread) 0 1px,transparent 1px 3px),linear-gradient(transparent,color-mix(in srgb,var(--page) 75%,transparent) 18%,var(--page) 30%);-webkit-mask:linear-gradient(transparent,#000 22%);mask:linear-gradient(transparent,#000 22%);transform:translateY(100%)}
+  .sh-floor{left:0;right:0;z-index:5;top:auto !important;bottom:0;height:100%;background:repeating-linear-gradient(0deg,var(--page-thread) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,var(--page-thread) 0 1px,transparent 1px 3px),linear-gradient(transparent,color-mix(in srgb,var(--page) 75%,transparent) 7%,var(--page) 12%);-webkit-mask:linear-gradient(transparent,#000 9%);mask:linear-gradient(transparent,#000 9%);transform:translateY(100%)}
   @media (prefers-reduced-motion:no-preference){
     @supports (animation-timeline:view()){
-      .sh-rail{animation:sh-in both cubic-bezier(.2,.7,.3,1);animation-timeline:--run;animation-range:contain 0% contain 14%}
-      .sh-l,.sh-r,.sh-frost{animation:sh-in both cubic-bezier(.45,0,.25,1);animation-timeline:--run;animation-range:contain 2% contain 58%}
-      .sh-wand{animation:sh-wand both cubic-bezier(.45,0,.25,1);animation-timeline:--run;animation-range:contain 2% contain 58%}
-      .sh-name{animation:sh-name both cubic-bezier(.2,.7,.3,1);animation-timeline:--run;animation-range:contain 34% contain 56%}
-      .sh-floor{animation:sh-floor both cubic-bezier(.4,0,.3,1);animation-timeline:--run;animation-range:contain 40% contain 100%}
+      .sh-rail{animation:sh-in both cubic-bezier(.2,.7,.3,1);animation-timeline:--run;animation-range:contain 0% contain 10%}
+      .sh-l,.sh-r,.sh-frost{animation:sh-in both cubic-bezier(.45,0,.25,1);animation-timeline:--run;animation-range:contain 2% contain 40%}
+      .sh-wand{animation:sh-wand both cubic-bezier(.45,0,.25,1);animation-timeline:--run;animation-range:contain 2% contain 40%}
+      .sh-name{animation:sh-name both cubic-bezier(.2,.7,.3,1);animation-timeline:--run;animation-range:contain 24% contain 40%}
+      /* linear, over the run's last Mac-height: the floor moves exactly as the page scrolls, so the
+         hand-off's words (index.astro's .bridge) ride just under its edge */
+      .sh-floor{animation:sh-floor both linear;animation-timeline:--run;animation-range:contain calc(100% - max(100svh,600px)) contain 100%}
     }
   }
   @keyframes sh-in{to{transform:none;opacity:1}}
