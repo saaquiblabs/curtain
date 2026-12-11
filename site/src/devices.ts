@@ -1,0 +1,134 @@
+// Devices drawn as product shots (#70 round 8), traced from measurements of the references in
+// .references/70-desk/ (study only: no Apple or Lenovo picture is used, every shape is ours).
+//
+// MacBook Air, straight on (target-macbook-air-front-3.png, measured pixel by pixel): one SVG frame
+// that sits over the screen. Its units are the target's pixels, the base 979 wide:
+//   lid 836 wide (x 72–908), a 2-px aluminium rim; the screen 802 × 519 at (89, 17), its top corners
+//   round; the notch 84 wide, part of the bezel, as tall as the menu bar (to y 32), its camera inside;
+//   12 of black under the screen, a 21-px hinge band; the base 979 × 22, lit on its top edge and
+//   darkest 60% down; the thumb notch 156 wide, 10 deep; two flat rubber feet 56 wide.
+// Lenovo L-series stand, straight on (target-monitor-stand-lenovo.png): a flat foot 45% of the
+//   monitor's width with a lighter top face and a raised hub; the arm, a U-frame, seen as two bars.
+
+/** Where the screen sits inside the MacBook's frame, as fractions of the frame (left, top, width, height). */
+export const MAC = { w: 979, h: 600, scr: { x: 89, y: 17, w: 802, h: 519 }, notch: { w: 84, h: 15 } } as const;
+export const macScreenBox = {
+  left: `${((MAC.scr.x / MAC.w) * 100).toFixed(3)}%`,
+  top: `${((MAC.scr.y / MAC.h) * 100).toFixed(3)}%`,
+  width: `${((MAC.scr.w / MAC.w) * 100).toFixed(3)}%`,
+  height: `${((MAC.scr.h / MAC.h) * 100).toFixed(3)}%`,
+};
+
+/** The MacBook's frame: bezel (with the screen cut out, notch and all), rim, hinge, base, feet.
+ * `id` keeps gradient ids unique when the page draws more than one. */
+export function macbookSVG(id: string): string {
+  const g = (n: string) => `${id}-${n}`;
+  // the screen's opening: round top corners, the notch coming down from the bezel with small
+  // concave fillets where it meets it, square at the bottom (the chin is straight)
+  const hole = "M89 536V29Q89 17 101 17H443Q448 17 448 22V24Q448 32 456 32H524Q532 32 532 24V22Q532 17 537 17H879Q891 17 891 29V536Z";
+  const lid = "M72 569V24Q72 0 96 0H884Q908 0 908 24V569Z";
+  return `<svg viewBox="0 0 ${MAC.w} ${MAC.h}" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="${g("rim")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D2D3D6"/><stop offset=".5" stop-color="#A9AAAE"/><stop offset="1" stop-color="#8E8F93"/></linearGradient>
+    <linearGradient id="${g("hinge")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262628"/><stop offset=".55" stop-color="#1A1A1B"/><stop offset="1" stop-color="#0E0E0F"/></linearGradient>
+    <linearGradient id="${g("base")}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#68686A"/><stop offset=".05" stop-color="#F2F2F4"/><stop offset=".1" stop-color="#DCDDDF"/><stop offset=".28" stop-color="#D6D7D9"/>
+      <stop offset=".45" stop-color="#C4C5C7"/><stop offset=".62" stop-color="#8E8F91"/><stop offset=".7" stop-color="#858688"/><stop offset=".82" stop-color="#A4A5A7"/><stop offset="1" stop-color="#BBBCBE"/></linearGradient>
+    <linearGradient id="${g("ends")}" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity=".16"/><stop offset=".025" stop-color="#000" stop-opacity="0"/><stop offset=".975" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
+    <linearGradient id="${g("thumb")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7D7E81"/><stop offset=".5" stop-color="#A5A6A9"/><stop offset="1" stop-color="#C7C8CB"/></linearGradient>
+    <radialGradient id="${g("shadow")}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#14181F" stop-opacity=".28"/><stop offset="1" stop-color="#14181F" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="489.5" cy="595" rx="470" ry="7" fill="url(#${g("shadow")})"/>
+  <path d="${lid}${hole}" fill="url(#${g("rim")})" fill-rule="evenodd"/>
+  <path d="M74 569V25Q74 2 97 2H883Q906 2 906 25V569Z${hole}" fill="#202022" fill-rule="evenodd"/>
+  <path d="M75.5 569V26Q75.5 3.5 98 3.5H882Q904.5 3.5 904.5 26V569Z${hole}" fill="#070708" fill-rule="evenodd"/>
+  <rect x="75.5" y="548" width="829" height="21" fill="url(#${g("hinge")})"/>
+  <circle cx="490" cy="17.5" r="4.2" fill="#0F1014"/><circle cx="490" cy="17.5" r="2.4" fill="#1B2030"/><circle cx="489.2" cy="16.7" r=".8" fill="#4E5D80"/>
+  <rect x="44" y="589" width="56" height="5" rx="2.5" fill="#5E5F63"/><rect x="879" y="589" width="56" height="5" rx="2.5" fill="#5E5F63"/>
+  <path d="M0 569H979V583Q979 591 971 591H8Q0 591 0 583Z" fill="url(#${g("base")})"/>
+  <path d="M0 569H979V583Q979 591 971 591H8Q0 591 0 583Z" fill="url(#${g("ends")})"/>
+  <path d="M411.5 569.6C419 569.6 421 579.4 431 579.4H548C558 579.4 560 569.6 567.5 569.6Z" fill="url(#${g("thumb")})"/>
+  <path d="M411.5 569.6C419 569.6 421 579.4 431 579.4H548C558 579.4 560 569.6 567.5 569.6" fill="none" stroke="#F4F4F6" stroke-opacity=".55" stroke-width=".8" transform="translate(0 .6)"/>
+</svg>`;
+}
+
+/** Lenovo's L-series stand, straight on, in units where the landscape monitor is 1000 wide.
+ * `drop`: how far the foot's front edge sits below the monitor's bottom edge, in those units. */
+export function lenovoStandSVG(id: string, drop: number): string {
+  const g = (n: string) => `${id}-${n}`;
+  const W = 470, foot = 48, top = drop - foot; // foot: 470 wide, 48 tall (22 of top face, 26 of front)
+  const H = drop + 14;
+  const cx = W / 2;
+  return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="${g("bar")}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B3B7BD"/><stop offset=".14" stop-color="#E7E9EC"/><stop offset=".86" stop-color="#E2E4E7"/><stop offset="1" stop-color="#ADB1B7"/></linearGradient>
+    <linearGradient id="${g("shade")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".32"/><stop offset=".25" stop-color="#000" stop-opacity="0"/></linearGradient>
+    <linearGradient id="${g("top")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D5D8DC"/><stop offset="1" stop-color="#F3F4F5"/></linearGradient>
+    <linearGradient id="${g("front")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FAFAFB"/><stop offset=".18" stop-color="#E1E3E6"/><stop offset=".75" stop-color="#C9CCD0"/><stop offset="1" stop-color="#B2B6BB"/></linearGradient>
+    <linearGradient id="${g("hub")}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C3C6CB"/><stop offset=".4" stop-color="#ECEDEF"/><stop offset="1" stop-color="#C0C3C8"/></linearGradient>
+    <pattern id="${g("rib")}" width="5" height="10" patternUnits="userSpaceOnUse"><rect width="2" height="10" fill="#000" fill-opacity=".018"/></pattern>
+    <radialGradient id="${g("shadow")}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#14181F" stop-opacity=".3"/><stop offset="1" stop-color="#14181F" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="${cx}" cy="${drop + 2}" rx="${W * 0.56}" ry="11" fill="url(#${g("shadow")})"/>
+  <!-- the hinge block, under the screen -->
+  <rect x="${cx - 62}" y="-4" width="124" height="20" rx="4" fill="#B9BDC2"/>
+  <!-- the arm: a U-frame, seen as two bars with air between -->
+  <rect x="${cx - 46}" y="0" width="24" height="${top + 10}" fill="url(#${g("bar")})"/>
+  <rect x="${cx + 22}" y="0" width="24" height="${top + 10}" fill="url(#${g("bar")})"/>
+  <rect x="${cx - 46}" y="0" width="92" height="${Math.min(60, top)}" fill="url(#${g("shade")})"/>
+  <!-- the foot: its top face (narrower at the back), the raised hub the arm goes into, its front face -->
+  <path d="M14 ${top}H${W - 14}L${W} ${top + 22}H0Z" fill="url(#${g("top")})"/>
+  <path d="M14 ${top}H${W - 14}L${W} ${top + 22}H0Z" fill="url(#${g("rib")})"/>
+  <path d="M${cx - 62} ${top + 9}Q${cx - 62} ${top - 6} ${cx - 50} ${top - 6}H${cx + 50}Q${cx + 62} ${top - 6} ${cx + 62} ${top + 9}V${top + 14}H${cx - 62}Z" fill="url(#${g("hub")})"/>
+  <path d="M0 ${top + 22}H${W}V${drop - 7}Q${W} ${drop} ${W - 7} ${drop}H7Q0 ${drop} 0 ${drop - 7}Z" fill="url(#${g("front")})"/>
+  <path d="M1 ${top + 22.5}H${W - 1}" stroke="#fff" stroke-opacity=".85" stroke-width="1.2"/>
+</svg>`;
+}
+
+// The giant MacBook (src/components/Laptop.astro) closes its lid, so it needs the frame in parts:
+// the lid (x 72–908, y 0–569 of the frame: rim, bezel, notch, camera, hinge band), turned in 3D;
+// the open base under it (y 569–600); and the MacBook shut, seen straight on
+// (target-lid-closed-front-2.png): one slab, the lid's edge over the base's, a fine seam between,
+// the thumb notch a dark slot with a lit lip, the feet under it.
+export const LID = { x: 72, w: 836, h: 569 } as const;
+
+/** The lid alone, in its own units (836 × 569): the screen opening at (17, 17), 802 × 519. */
+export function macLidSVG(id: string): string {
+  const svg = macbookSVG(id);
+  const defs = svg.slice(svg.indexOf("<defs>"), svg.indexOf("</defs>") + 7);
+  const body = svg.slice(svg.indexOf("</defs>") + 7, svg.indexOf('<rect x="44"'))
+    .replace(/<ellipse[^>]*\/>/, "");
+  return `<svg viewBox="${LID.x} 0 ${LID.w} ${LID.h}" aria-hidden="true" focusable="false">${defs}${body}</svg>`;
+}
+
+/** The open base alone: 979 × 31 (its top edge is the lid's hinge line). */
+export function macBaseSVG(id: string): string {
+  const svg = macbookSVG(id);
+  const defs = svg.slice(svg.indexOf("<defs>"), svg.indexOf("</defs>") + 7);
+  const body = svg.slice(svg.indexOf('<rect x="44"'), svg.indexOf("</svg>"));
+  const shadow = (svg.match(/<ellipse[^>]*\/>/) ?? [""])[0];
+  return `<svg viewBox="0 569 ${MAC.w} 31" aria-hidden="true" focusable="false">${defs}${shadow}${body}</svg>`;
+}
+
+/** The MacBook shut, straight on: 979 × 40. */
+export function macShutSVG(id: string): string {
+  const g = (n: string) => `${id}-${n}`;
+  return `<svg viewBox="0 0 ${MAC.w} 40" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="${g("lid")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F5F7"/><stop offset=".25" stop-color="#E2E4E7"/><stop offset="1" stop-color="#CDCFD3"/></linearGradient>
+    <linearGradient id="${g("base")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9EAEC"/><stop offset=".45" stop-color="#D3D5D8"/><stop offset=".7" stop-color="#8F9296"/><stop offset="1" stop-color="#B3B5B9"/></linearGradient>
+    <linearGradient id="${g("ends")}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".2"/><stop offset=".02" stop-color="#000" stop-opacity="0"/><stop offset=".98" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>
+    <linearGradient id="${g("slot")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3E4248"/><stop offset=".45" stop-color="#5A5E64"/><stop offset=".5" stop-color="#E9EBEE"/><stop offset="1" stop-color="#C9CCD0"/></linearGradient>
+    <radialGradient id="${g("shadow")}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#14181F" stop-opacity=".3"/><stop offset="1" stop-color="#14181F" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="489.5" cy="34" rx="480" ry="7" fill="url(#${g("shadow")})"/>
+  <rect x="44" y="27" width="56" height="5" rx="2.5" fill="#5E5F63"/><rect x="879" y="27" width="56" height="5" rx="2.5" fill="#5E5F63"/>
+  <path d="M0 14H979V22Q979 30 971 30H8Q0 30 0 22Z" fill="url(#${g("base")})"/>
+  <path d="M2 6Q2 2 7 2H972Q977 2 977 6V13H2Z" fill="url(#${g("lid")})"/>
+  <path d="M0 14H979V30H0Z" fill="url(#${g("ends")})"/>
+  <path d="M2 13H977V14.6H2Z" fill="#5B5F66"/>
+  <path d="M411.5 12.5C419 12.5 421 21.5 431 21.5H548C558 21.5 560 12.5 567.5 12.5Z" fill="url(#${g("slot")})"/>
+  <path d="M7 2.6H972" stroke="#fff" stroke-opacity=".9" stroke-width="1"/>
+</svg>`;
+}
