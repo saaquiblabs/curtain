@@ -105,7 +105,7 @@ if (!(await access(chromePath).then(() => true, () => false))) {
   process.exit(1);
 }
 
-// --- Day or night (#41): the pull switch under the header switches the look, and the choice is kept.
+// --- Day or night (#41): the Mac's menu bar moon switches the look, and the choice is kept.
 // The page stays white at night; only the Mac on the first screen goes dark (owner, #70). ---
 {
   const browser = await pw.chromium.launch({ executablePath: chromePath });
@@ -120,32 +120,23 @@ if (!(await access(chromePath).then(() => true, () => false))) {
       bg: getComputedStyle(document.body).backgroundColor,
       // the Mac's own ground (home page only): twilight at night
       mac: document.querySelector(".mac-desk") ? getComputedStyle(document.querySelector(".mac-desk")).getPropertyValue("--bg").trim() : null,
-      night: document.querySelector("[data-lamp]")?.getAttribute("aria-checked"),
-      live: document.querySelector("[data-lamp]")?.hasAttribute("data-live"),
     }));
     // The change of look: done when the page is no longer changing.
     const settled = () => page.waitForFunction(() => !document.documentElement.classList.contains("theming"), null, { timeout: 4000 }).catch(() => {});
     await page.goto(base + "/");
     let s = await look();
-    if (s.theme !== null || s.night !== "false" || s.live) fail(`on load (Mac light): want day, nothing chosen, no motion fetched; got ${JSON.stringify(s)}`);
-    // On the home page the Mac's menu bar has the lamp (#69): its moon pulls the switch. Before the
-    // motion arrives, a click switches too (a bare click: nothing fetched it first).
+    if (s.theme !== null) fail(`on load (Mac light): want day, nothing chosen; got ${JSON.stringify(s)}`);
+    // On the home page the Mac's menu bar has the moon (#69): a click is night.
     await page.evaluate(() => document.querySelector(".mb-look").click());
-    await page.waitForFunction(() => document.querySelector("[data-lamp]").hasAttribute("data-live"));
     await settled();
     s = await look();
-    if (s.theme !== "dark" || s.bg !== "rgb(250, 250, 247)" || s.mac?.toLowerCase() !== "#1c1c1e" || s.night !== "true")
-      fail(`first click: want night; got ${JSON.stringify(s)}`);
-    // The cord is out of sight on every page (#70 round 9, owner: "Pull for night … get rid of"):
-    // the switch stays in the page only for the moon to pull.
-    await page.goto(base + "/privacy");
-    if (await page.locator(".pull").isVisible()) fail("the pull cord shows on /privacy; it should be out of sight");
-    // Whatever was chosen last is kept on the next page, on a light Mac, with no flash.
-    const chosen = (await look()).theme;
+    const pressed = await page.getAttribute(".mb-look", "aria-pressed");
+    if (s.theme !== "dark" || s.bg !== "rgb(250, 250, 247)" || s.mac?.toLowerCase() !== "#1c1c1e" || pressed !== "true")
+      fail(`first click: want night; got ${JSON.stringify({ ...s, pressed })}`);
+    // Whatever was chosen last is kept on the next page, with no flash; the page itself stays day.
     await page.goto(base + "/changelog");
     s = await look();
-    const want = chosen === "dark" ? "true" : "false";
-    if (!chosen || s.theme !== chosen || s.night !== want || s.bg !== "rgb(250, 250, 247)") fail(`${chosen} kept on /changelog; got ${JSON.stringify(s)}`);
+    if (s.theme !== "dark" || s.bg !== "rgb(250, 250, 247)") fail(`dark kept on /changelog; got ${JSON.stringify(s)}`);
     await ctx.close();
     const dark = await browser.newContext({ colorScheme: "dark", viewport: { width: 1280, height: 800 } });
     await dark.addInitScript(() => localStorage.setItem("curtain-theme", "light"));
@@ -158,7 +149,7 @@ if (!(await access(chromePath).then(() => true, () => false))) {
   } finally {
     await browser.close();
   }
-  console.log("verify: look checked (the menu bar's moon; the cord out of sight; kept across pages)");
+  console.log("verify: look checked (the menu bar's moon; kept across pages)");
 }
 
 // --- The header's frosted glass (#65): blurred in the built page, solid with reduced transparency.

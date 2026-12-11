@@ -292,7 +292,7 @@ const DESKTOP = [
     background:light-dark(rgb(250 250 252 / .9),rgb(34 34 40 / .86));-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);
     box-shadow:inset 0 0 0 1px var(--glass-edge),0 0 0 .5px rgb(0 0 0 / .32),0 22px 70px -6px rgb(0 0 0 / .5)}
   .twin[hidden]{display:none}
-  @media (prefers-reduced-motion:no-preference){.twin:not([hidden],.fwin){animation:tw-in .22s var(--ease)}}
+  @media (prefers-reduced-motion:no-preference){.twin:not([hidden]){animation:tw-in .22s var(--ease)}}
   @keyframes tw-in{from{opacity:0;scale:.92}}
   .twin .win-bar{gap:8px}
   .tw-tools{margin-left:auto;display:flex;gap:6px;position:relative;z-index:1}
@@ -306,28 +306,6 @@ const DESKTOP = [
   .tw-list button[aria-pressed=true] span{background:var(--hl);color:#fff;border-radius:4px;padding:0 4px}
   .tw-empty{margin:auto;font-size:13px;opacity:.5}
 
-  /* Finder (an easter egg, src/desktop.ts): the Trash's glass, a sidebar, Applications. It pours out
-     of the Finder icon in the Dock with a genie: a funnel narrowing to the icon (--gl, --gr: the
-     icon's edges across the window; --gy: how far below the window it sits), the window stretching
-     up out of it; closing, back in. */
-  .fwin{left:max(24px,calc(50% - 300px));right:auto;bottom:120px;width:min(600px,calc(100% - 32px));transform-origin:50% 100%}
-  .fw-body{display:flex;border-top:1px solid light-dark(rgb(0 0 0 / .08),rgb(255 255 255 / .08))}
-  .fw-side{flex:none;width:150px;display:grid;align-content:start;gap:1px;padding:10px 8px 14px;font:400 13px/1.2 var(--mac);background:light-dark(rgb(0 0 0 / .03),rgb(255 255 255 / .04))}
-  .fw-side small{margin:8px 8px 3px;font-size:11px;font-weight:600;opacity:.5}
-  .fw-side small:first-child{margin-top:0}
-  .fw-side span{padding:4px 8px;border-radius:6px}
-  .fw-side .on{background:light-dark(rgb(0 0 0 / .08),rgb(255 255 255 / .12))}
-  .fw-list{flex:1;border-top:0;align-content:flex-start;min-height:230px}
-  @media (prefers-reduced-motion:no-preference){
-    .fwin.coming{animation:genie-in .52s cubic-bezier(.3,.7,.2,1) both}
-    .fwin.going{animation:genie-in .48s cubic-bezier(.6,0,.8,.4) reverse both}
-  }
-  @media (prefers-reduced-motion:reduce){.fwin.coming{animation:tw-in .15s ease}.fwin.going{opacity:0;transition:opacity .15s}}
-  @keyframes genie-in{
-    0%{transform:translateY(var(--gy)) scaleY(.02);clip-path:polygon(var(--gl) 0,var(--gr) 0,var(--gr) 100%,var(--gl) 100%);opacity:.6}
-    35%{transform:translateY(calc(var(--gy) * .55)) scaleY(.45);clip-path:polygon(8% 0,92% 0,var(--gr) 100%,var(--gl) 100%);opacity:1}
-    70%{transform:translateY(calc(var(--gy) * .08)) scaleY(.94);clip-path:polygon(0 0,100% 0,calc(var(--gr) + 30%) 100%,calc(var(--gl) - 30%) 100%)}
-    100%{transform:none;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}}
   .win-bar{position:relative;display:flex;align-items:center;height:32px;padding:0 8px;cursor:default;touch-action:none}
   .win-title{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;font-size:13px;opacity:.85;pointer-events:none}
   /* The traffic lights, as macOS draws them: 12 px across, 20 px apart, each its colour inside a
@@ -608,12 +586,11 @@ const DESKTOP = [
   .mac-desk .pmenu{z-index:35}
 
   /* The site's header waits above the Mac (the Mac's menu bar is the top of the window) and slides
-     in once you scroll past it, or tab into it. The lamp's place is taken by the menu bar's moon. */
+     in once you scroll past it, or tab into it. */
   body:has(.mac-desk) .hbar{position:fixed;inset:0 0 auto;translate:0 -110%;transition:translate .35s var(--ease)}
   body:has(.mac-desk) .hb-blur{opacity:0;transition:opacity .35s}
   html[data-past] body:has(.mac-desk) .hbar,body:has(.mac-desk) .hbar:focus-within{translate:none}
   html[data-past] body:has(.mac-desk) .hb-blur{opacity:1}
-  body:has(.mac-desk) .pull{visibility:hidden}
 
   @media (max-width:1100px){.mb-deco{display:none}}
   @media (max-width:1000px){

@@ -29,7 +29,7 @@ test("the inline script is one self-contained expression", () => {
   assert.ok(bootScript.includes(JSON.stringify(KEY)));
 });
 
-test("everything that reads light or dark from the Mac also obeys the lamp", async () => {
+test("everything that reads light or dark from the Mac also obeys a kept choice", async () => {
   const { readFileSync, readdirSync } = await import("node:fs");
   const dir = new URL("../src/", import.meta.url);
   const files = readdirSync(dir, { recursive: true }).filter((f) => /\.(astro|css)$/.test(f));
