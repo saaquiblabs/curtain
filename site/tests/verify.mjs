@@ -162,7 +162,7 @@ if (!(await access(chromePath).then(() => true, () => false))) {
 }
 
 // --- The header's frosted glass (#65): blurred in the built page, solid with reduced transparency.
-// Phones: one glass bar. Desktop: open, the links in a glass pill, a progressive blur under it.
+// Phones: one glass capsule. Desktop: open, the links in a glass pill, a progressive blur under it.
 // The build's CSS minifier once kept only -webkit-backdrop-filter, which Chrome ignores, so the
 // source alone can't prove it. ---
 {
@@ -170,7 +170,8 @@ if (!(await access(chromePath).then(() => true, () => false))) {
   const fail = (what) => problems.push(`header: ${what}`);
   const read = (page) => page.evaluate(() => {
     const css = (sel) => { const s = getComputedStyle(document.querySelector(sel)); return { filter: s.backdropFilter, bg: s.backgroundColor }; };
-    return { bar: css(".hbar"), pill: css(".hbar nav"), blur: getComputedStyle(document.querySelector(".hb-blur")).display, page: getComputedStyle(document.body).backgroundColor };
+    // phones: the glass is the floating capsule (.hbar .in, #70 round 9); desktop: the links' pill
+    return { bar: css(".hbar"), cap: css(".hbar .in"), pill: css(".hbar nav"), blur: getComputedStyle(document.querySelector(".hb-blur")).display, page: getComputedStyle(document.body).backgroundColor };
   });
   const glass = (g, blur) => new RegExp(`blur\\(${blur}px\\) saturate`).test(g.filter) && /rgba\(.*0\.8\d\)/.test(g.bg);
   try {
@@ -180,7 +181,7 @@ if (!(await access(chromePath).then(() => true, () => false))) {
         const page = await ctx.newPage();
         await page.goto(base + "/");
         const h = await read(page);
-        const ok = width < 1001 ? glass(h.bar, 22) : glass(h.pill, 16) && h.bar.filter === "none" && h.blur === "block";
+        const ok = width < 1001 ? glass(h.cap, 20) && h.blur === "block" : glass(h.pill, 16) && h.bar.filter === "none" && h.blur === "block";
         if (!ok) fail(`${colorScheme} at ${width} px: not frosted glass; got ${JSON.stringify(h)}`);
         await ctx.close();
       }
@@ -192,8 +193,8 @@ if (!(await access(chromePath).then(() => true, () => false))) {
       await cdp.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-transparency", value: "reduce" }] });
       await page.goto(base + "/");
       const h = await read(page);
-      const glassy = width < 1001 ? h.bar : h.pill;
-      if (glassy.filter !== "none" || glassy.bg !== h.page || (width >= 1001 && h.blur !== "none")) fail(`reduced transparency at ${width} px: not solid; got ${JSON.stringify(h)}`);
+      const glassy = width < 1001 ? h.cap : h.pill;
+      if (glassy.filter !== "none" || glassy.bg !== h.page || h.blur !== "none") fail(`reduced transparency at ${width} px: not solid; got ${JSON.stringify(h)}`);
       await plain.close();
     }
   } finally {
