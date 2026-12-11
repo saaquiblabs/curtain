@@ -537,6 +537,10 @@ const DESKTOP = [
      (the notch is the hardware; the scroll's drapes stay, as they're the page's) */
   .mac-desk[data-asleep]>:not(.sys,.wallpaper,.shut,.notch){visibility:hidden}
   .mac-desk[data-asleep] .notch{z-index:96}
+  /* the notch stays (it's the hardware) but bare: no surah, no bars and no player while the Mac is
+     restarting, asleep or locked (owner, #70 round 9) */
+  .mac-desk[data-asleep] .notch :is(.n-now,.n-eq,.n-hit,.n-panel){display:none}
+  .mac-desk[data-asleep] .notch[data-open]{width:calc(var(--nw) + var(--wing) * 2);height:var(--nh);border-radius:0 0 10px 10px;box-shadow:none}
   /* a heavy, even blur, as macOS softens the wallpaper behind the login: scaled past its edges so
      none of the blur's fade shows, a little more colour, a darker foot for the account */
   /* The lock screen (#70 round 8, owner: mature, 3D; no circle; a very subtle hover). The blurred
