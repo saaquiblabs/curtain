@@ -126,3 +126,44 @@ test("the Turn back on banner names what's off, and its button brings those scre
   assert.deepEqual(states(back), { studio: "on", mac: "on", lenovo: "off" }, "only the screens it names");
   assert.deepEqual(states(P.turnOn(P.act(P.DESK, "lenovo", "disconnect"), ["lenovo"])), states(P.act(P.DESK, "lenovo", "disconnect")), "only turned-off screens");
 });
+
+// The desk map's layout and previews, ported with the app's own cases (Tests/desk-layout,
+// Tests/tile-preview), so the page's map sits as the app's does.
+const near = (a, b) => Math.abs(a - b) < 0.01;
+const nearR = (a, b) => near(a.x, b.x) && near(a.y, b.y) && near(a.w, b.w) && near(a.h, b.h);
+
+test("tiles: the owner's desk, the Lenovo at 90 pt, the MacBook beside it, lower, 6 pt apart", () => {
+  const lenovo = { x: 0, y: 0, w: 2560, h: 1440 }, mac = { x: 2560, y: 198, w: 1710, h: 1112 };
+  const t = P.tiles([mac, lenovo], 340, 90, 6), s = 90 / 1440;
+  assert.ok(nearR(t[1], { x: 0, y: 0, w: 160, h: 90 }), JSON.stringify(t[1]));
+  assert.ok(nearR(t[0], { x: 166, y: 198 * s, w: 1710 * s, h: 1112 * s }), JSON.stringify(t[0]));
+});
+
+test("tiles: three wide monitors shrink to the panel's width, gaps stay 6 pt, shapes kept", () => {
+  const t = P.tiles([0, 1, 2].map((i) => ({ x: i * 2560, y: 0, w: 2560, h: 1440 })), 340, 90, 6);
+  assert.ok(near(t[2].x + t[2].w, 340));
+  assert.ok(near(t[1].x - (t[0].x + t[0].w), 6));
+  assert.ok(t[0].h < 90 && near(t[0].w / t[0].h, 2560 / 1440));
+});
+
+test("tiles: a screen above another sits above it, 6 pt apart, the pair 90 pt high", () => {
+  const t = P.tiles([{ x: 0, y: 0, w: 1440, h: 900 }, { x: 0, y: -900, w: 1440, h: 900 }], 340, 90, 6);
+  assert.ok(near(t[1].y, 0) && near(t[0].y, 48) && near(t[0].h, 42), JSON.stringify(t));
+});
+
+test("every screen on the page's desk has bounds, and the map fits the panel", () => {
+  const t = P.tiles(P.DESK.map((s) => s.bounds), 340, 90, 6);
+  assert.ok(t.every((r) => r.w > 0 && r.x + r.w <= 340.01 && r.y + r.h <= 90.01));
+});
+
+test("look: a preview goes halfway, only on its own tile; Quit reaches every tile", () => {
+  assert.deepEqual(P.look({ state: "on", brightness: 0.6 }, { kind: "turnOff", aimed: true }), { closed: 0.5, shown: 1, brightness: 0.6 });
+  assert.deepEqual(P.look({ state: "on", brightness: 0.6 }, { kind: "turnOff", aimed: false }), { closed: 0, shown: 1, brightness: 0.6 });
+  assert.deepEqual(P.look({ state: "off", brightness: 0.6 }, { kind: "turnOn", aimed: true }), { closed: 0.5, shown: 1, brightness: 0.6 });
+  assert.deepEqual(P.look({ state: "on", brightness: 0.6 }, { kind: "disconnect", aimed: true }), { closed: 0, shown: 0.5, brightness: 0.6 });
+  assert.deepEqual(P.look({ state: "gone", brightness: 0.6 }, { kind: "reconnect", aimed: true }), { closed: 0, shown: 0.5, brightness: 0.6 });
+  assert.deepEqual(P.look({ state: "on", brightness: 0.6 }, { kind: "brightness", value: 0.2, aimed: true }), { closed: 0, shown: 1, brightness: 0.2 });
+  assert.deepEqual(P.look({ state: "off", brightness: 0.6 }, { kind: "quit", aimed: false }), { closed: 0.5, shown: 1, brightness: 0.6 });
+  assert.deepEqual(P.look({ state: "gone", brightness: 0.6 }, { kind: "quit", aimed: false }), { closed: 0, shown: 0.5, brightness: 0.6 });
+  assert.deepEqual(P.look({ state: "off", brightness: 0.6 }, null), { closed: 1, shown: 1, brightness: 0.6 });
+});

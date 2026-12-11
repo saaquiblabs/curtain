@@ -17,6 +17,8 @@ let symbols: [(String, NSFont.Weight)] = [
   // Curtain's menu, as the app draws it (Sources/UI.swift, Banner.swift)
   ("laptopcomputer", .regular), ("display", .regular), ("cable.connector", .medium), ("cable.connector.slash", .medium),
   ("sun.min.fill", .medium),
+  // the notch's recitation player
+  ("play.fill", .medium), ("pause.fill", .medium), ("backward.fill", .medium), ("forward.fill", .medium), ("book.closed.fill", .medium),
 ]
 
 let out = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../public/sf")

@@ -6,17 +6,58 @@
 // file, so a line here can't drift from the app's).
 
 /** @typedef {"on"|"off"|"gone"} State  gone: disconnected */
-/** @typedef {{id:string,name:string,builtin:boolean,brightness:number,state:State}} Screen */
+/** @typedef {{x:number,y:number,w:number,h:number}} Rect */
+/** @typedef {{id:string,name:string,builtin:boolean,brightness:number,state:State,bounds:Rect}} Screen */
 
 /** The lowest a slider goes, as the app's software dimming floor. */
 export const MIN = 0.05;
 
-/** Left to right as they sit on the desk; you're working on the MacBook. @type {readonly Screen[]} */
+/** Left to right as they sit on the desk; you're working on the MacBook. Bounds are macOS's
+ * (CGDisplayBounds, points): two 27-inch monitors either side of a MacBook Air, which sits lower,
+ * as on the owner's desk (Tools/render-menu). @type {readonly Screen[]} */
 export const DESK = Object.freeze([
-  { id: "studio", name: "Studio monitor", builtin: false, brightness: 0.6, state: "on" },
-  { id: "mac", name: "MacBook", builtin: true, brightness: 0.9, state: "on" },
-  { id: "lenovo", name: "L27h-4A", builtin: false, brightness: 0.45, state: "on" },
+  { id: "studio", name: "Studio monitor", builtin: false, brightness: 0.6, state: "on", bounds: { x: -2560, y: 0, w: 2560, h: 1440 } },
+  { id: "mac", name: "MacBook", builtin: true, brightness: 0.9, state: "on", bounds: { x: 0, y: 198, w: 1710, h: 1112 } },
+  { id: "lenovo", name: "L27h-4A", builtin: false, brightness: 0.45, state: "on", bounds: { x: 1710, y: 0, w: 2560, h: 1440 } },
 ]);
+
+/** Where each screen's tile goes on the desk map (Sources/DeskLayout.swift tiles): one scale for
+ * all, the largest that fits the desk in maxW × maxH, neighbours `gap` apart.
+ * @param {Rect[]} bounds @returns {Rect[]} */
+export function tiles(bounds, maxW, maxH, gap) {
+  const minX = Math.min(...bounds.map((r) => r.x)), minY = Math.min(...bounds.map((r) => r.y));
+  const before = (r) => [bounds.filter((o) => o.x + o.w <= r.x).length, bounds.filter((o) => o.y + o.h <= r.y).length];
+  let scale = Infinity;
+  for (const r of bounds) {
+    const [gx, gy] = before(r), across = maxW - gx * gap, down = maxH - gy * gap;
+    if (across > 0) scale = Math.min(scale, across / (r.x + r.w - minX));
+    if (down > 0) scale = Math.min(scale, down / (r.y + r.h - minY));
+  }
+  return bounds.map((r) => {
+    const [gx, gy] = before(r);
+    return { x: (r.x - minX) * scale + gx * gap, y: (r.y - minY) * scale + gy * gap, w: r.w * scale, h: r.h * scale };
+  });
+}
+
+/** How a tile is drawn while a control is pointed at (Sources/TilePreview.swift look): its drapes
+ * (0 open, 1 closed), the monitor (1 drawn, 0 only its outline) and its glow. A preview goes
+ * halfway; Quit reaches every tile.
+ * @param {Pick<Screen,"state"|"brightness">} s
+ * @param {{kind:string,aimed:boolean,value?:number}|null} preview */
+export function look(s, preview) {
+  const off = s.state === "off", gone = s.state === "gone";
+  const l = { closed: off ? 1 : 0, shown: gone ? 0 : 1, brightness: s.brightness };
+  if (!preview || !(preview.aimed || preview.kind === "quit")) return l;
+  switch (preview.kind) {
+    case "turnOff": if (!off && !gone) l.closed = 0.5; break;
+    case "turnOn": if (off) l.closed = 0.5; break;
+    case "disconnect": if (!gone) l.shown = 0.5; break;
+    case "reconnect": if (gone) l.shown = 0.5; break;
+    case "brightness": if (!off && !gone) l.brightness = preview.value; break;
+    case "quit": if (off) l.closed = 0.5; if (gone) l.shown = 0.5; break;
+  }
+  return l;
+}
 export const YOU = "mac";
 
 const isOff = (s) => s.state !== "on";

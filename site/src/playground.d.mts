@@ -1,6 +1,9 @@
 export type State = "on" | "off" | "gone";
 export type Kind = "turnOff" | "turnOn" | "disconnect" | "reconnect";
-export interface Screen { id: string; name: string; builtin: boolean; brightness: number; state: State }
+export interface Rect { x: number; y: number; w: number; h: number }
+export interface Screen { id: string; name: string; builtin: boolean; brightness: number; state: State; bounds: Rect }
+export interface Look { closed: number; shown: number; brightness: number }
+export interface Preview { kind: Kind | "brightness" | "quit"; aimed: boolean; value?: number }
 export type Desk = readonly Screen[];
 export const MIN: number;
 export const DESK: Desk;
@@ -22,3 +25,5 @@ export function mapLabel(desk: Desk): string;
 export function bannerLine(names: string[]): string;
 export function offNames(desk: Desk): string[];
 export function turnOn(desk: Desk, ids: string[]): Desk;
+export function tiles(bounds: Rect[], maxW: number, maxH: number, gap: number): Rect[];
+export function look(s: Pick<Screen, "state" | "brightness">, preview: Preview | null): Look;

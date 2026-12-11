@@ -7,7 +7,7 @@ import "../styles/page.css";
 import { pages } from "../seo";
 import { analytics, email, mailto, name, repo } from "../site";
 
-const updated = { iso: "2026-11-25", text: "25 November 2026" };
+const updated = { iso: "2026-12-11", text: "11 December 2026" };
 const app: [string, string][] = [
   ["What it collects", "Nothing."],
   ["What it sends", "Nothing. Curtain has no network code: it never connects to anything."],
@@ -47,6 +47,7 @@ const app: [string, string][] = [
       {analytics.websiteId
         ? <p>It counts visits with Umami, which we run ourselves. Umami notes the page, the site that sent you, your browser, operating system, device type, screen size, language and country. It sets no cookies and does not store your IP address.</p>
         : <p>It does not count visits.</p>}
+      <p>The Mac on the home page can play Quran recitation from its notch. Only when you press play does your browser fetch the recitation straight from <a href="https://quranicaudio.com">QuranicAudio</a>, run by the Quran.com team, which then sees your IP address as any website would. Nothing loads from there until you press play. The wallpaper you pick and the last surah and reciter you chose are kept in your browser, never sent to us.</p>
       <p>Our web server logs each request (IP address, page, time and browser) to keep the site up and to stop abuse. The logs are kept for a short time, then overwritten. The server is ours, in Mumbai, India, on Oracle Cloud.</p>
     </section>
 

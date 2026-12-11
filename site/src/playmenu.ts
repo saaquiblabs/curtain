@@ -1,12 +1,15 @@
-// Curtain's menu, rebuilt in HTML for the Mac playground under ⌃⌥C (#69), from the app's own
-// layout (Sources/UI.swift: PopoverView, ScreenRow, PillButton, BrightnessSlider, SwitchRow; the
-// desk map, Sources/DeskMap.swift) and colours (Sources/Theme.swift; styles/playmenu.css). Its words
-// come from src/playground.mjs (the app's Wording.swift). Fetched the first time a visitor points
-// at, focuses or taps a curtain in a menu bar (index.astro), so a page load alone stays inside
-// tests/verify.mjs's budget, as the header's lamp does.
-// Icons: the app's own SF Symbols (Sources/UI.swift), exported by scripts/sf-symbols.swift to
-// public/sf and drawn as masks (.sf, in index.astro's styles), so they take the menu's colours.
-// Its CSS comes with it, as a string: imported plainly, Astro would inline it into the page.
+// Curtain's menu, rebuilt in HTML for the Mac on the first screen and the desk under ⌃⌥C (#69),
+// point for point from the app: Sources/UI.swift (PopoverView, ScreenRow, PillButton,
+// BrightnessSlider, SwitchRow, Keycap, StitchedThread, QuitButton), Sources/DeskMap.swift (DeskTile,
+// Drapes) and Sources/Theme.swift (every colour, size and timing: styles/playmenu.css). A CSS px is
+// one of the app's points. Where the map's tiles go and what a preview shows come from
+// src/playground.mjs (DeskLayout.tiles, TilePreview.look), its words from Wording.swift's port.
+// Checked against `make renders` side by side (docs/screenshots).
+//
+// Fetched the first time a visitor points at, focuses or taps a curtain in a menu bar
+// (index.astro), so a page load alone stays inside tests/verify.mjs's budget. Its CSS comes with
+// it, as a string: imported plainly, Astro would inline it into the page.
+// Icons: the app's own SF Symbols, exported by scripts/sf-symbols.swift to public/sf, drawn as masks.
 import css from "./styles/playmenu.css?inline";
 import * as P from "./playground.mjs";
 
@@ -23,19 +26,52 @@ export interface Host {
 }
 
 const VERB: Record<Kind, [string, string]> = { turnOff: ["Turn off", "power"], turnOn: ["Turn on", "power"], disconnect: ["Disconnect", "cable.connector.slash"], reconnect: ["Reconnect", "cable.connector"] };
-const svg = (name: string) => `<i class="sf" style="--i:url(/sf/${name}.webp)" aria-hidden="true"></i>`;
+// Each symbol at its own size, as SwiftUI lays it out: its box in pixels exported at 32 pt × 3
+// (scripts/sf-symbols.swift), scaled to the point size it's drawn at.
+const BOX: Record<string, [number, number]> = { power: [117, 120], "cable.connector.slash": [96, 129], "cable.connector": [57, 129], laptopcomputer: [162, 96], display: [138, 114] };
+const sf = (name: string, cls = "", pt = 0) => {
+  const b = BOX[name], size = pt && b ? `;width:${(b[0] / 96) * pt}px;height:${(b[1] / 96) * pt}px` : "";
+  return `<i class="sf${cls && ` ${cls}`}" style="--i:url(/sf/${name}.webp)${size}" aria-hidden="true"></i>`;
+};
 const sw = (label: string, on: boolean, detail = "", key = "") =>
-  `<button type="button" role="switch" aria-checked="${on}" class="pm-sw"${key && ` data-sw="${key}"`}><span>${label}${detail && `<small>${detail}</small>`}</span><i></i></button>`;
+  `<div class="pm-sw"><span><span>${label}</span>${detail && `<small>${detail}</small>`}</span><button type="button" role="switch" aria-checked="${on}" aria-label="${label}"${key && ` data-sw="${key}"`}><i></i></button></div>`;
+
+// Theme.Size: the map's box, the gap between tiles, the room under them for a stand and a name.
+const MAP_W = 340, MAP_H = 90, GAP = 6, FOOT = 28;
+// The drapes' pleats (Theme.Size.folds), each lit in its middle and shaded at both edges: one
+// repeating stripe, so cloth isn't even. A tile's are 0.36 as wide.
+const FOLDS = [15, 19, 13, 17, 14, 20, 16];
+const pleats = (k: number) => {
+  let at = 0;
+  const stops = FOLDS.flatMap((f) => {
+    const w = f * k, s = [`var(--pb) ${at}px`, `var(--pa) ${at + w / 3}px`, `var(--pa) ${at + (2 * w) / 3}px`, `var(--pb) ${at + w}px`];
+    at += w; return s;
+  });
+  return `linear-gradient(90deg,${stops.join(",")}) 0 0/${at}px 100%`;
+};
 
 function markup(desk: P.Desk) {
-  return `<div class="pm-head">${svg("curtains.open")}<span class="pm-word">Curtain</span><span class="pm-sum"></span></div>
-<div class="pm-map" role="img">${desk.map((s) => `<span class="pm-tile${s.builtin ? " mac" : ""}" data-id="${s.id}"><i class="g"><i class="dl"></i><i class="dr"></i></i><i class="ft"></i><b>${s.name}</b></span>`).join("")}</div>
-<p class="pm-line" aria-hidden="true"></p>
+  const frames = P.tiles(desk.map((s) => s.bounds), MAP_W, MAP_H, GAP);
+  const w = Math.max(...frames.map((f) => f.x + f.w)), h = Math.max(...frames.map((f) => f.y + f.h));
+  const tile = (s: P.Screen, f: P.Rect) => {
+    const r = s.builtin ? "6px 6px 2px 2px" : "5px";
+    return `<span class="pm-tile${s.builtin ? " mac" : ""}" data-id="${s.id}" style="left:${f.x}px;top:${f.y}px;width:${f.w}px;height:${f.h}px;--r:${r}">
+<i class="t-body"><i class="t-glass"><i class="dl"></i><i class="dr"></i></i></i>
+<svg class="t-out" aria-hidden="true"><rect x=".75" y=".75" width="${f.w - 1.5}" height="${f.h - 1.5}" rx="${s.builtin ? 5.25 : 4.25}" /></svg>
+<i class="t-ring"></i><i class="t-base"><i></i></i><b>${s.name}</b></span>`;
+  };
+  return `<div class="pm-in">
+<div class="pm-head">${sf("curtains.open", "pm-mark")}<span class="pm-word">Curtain</span><span class="pm-sum"></span></div>
+<div class="pm-top">${desk.length > 1 ? `<div class="pm-map" role="img" style="width:${w}px;height:${h + FOOT}px">${desk.map((s, i) => tile(s, frames[i])).join("")}</div>` : ""}
+<p class="pm-line" aria-hidden="true"> </p></div>
 <div class="pm-rows">${desk.map((s) => `<div class="pm-row" role="group" aria-label="${s.name}" data-id="${s.id}"><i class="dl"></i><i class="dr"></i>
-<span class="pm-badge">${svg(s.builtin ? "laptopcomputer" : "display")}</span><span class="pm-name">${s.name}</span><span class="pm-btns"></span>
-<label class="pm-bar"><input type="range" min="5" max="100" aria-label="${s.name} brightness"><span class="pm-pct" aria-hidden="true"></span></label><p class="pm-off"></p></div>`).join("")}</div>
+<div class="pm-rh"><span class="pm-badge">${sf(s.builtin ? "laptopcomputer" : "display", "", 12)}</span><span class="pm-name">${s.name}</span><span class="pm-btns"></span></div>
+<div class="pm-bar"><i class="b-fill"><i class="b-pct"></i></i><i class="b-knob">${sf("sun.max.fill")}</i><i class="b-pct out"></i><input type="range" min="0" max="100" aria-label="${s.name} brightness"></div><p class="pm-off"></p></div>`).join("")}</div>
+<i class="pm-thread"></i>
 <div class="pm-sws">${sw("Follow the Mac", false, "Monitors match your MacBook’s brightness", "follow")}${sw("Brightness keys", true, "Change the screen under the pointer")}${sw("Open at login", false)}</div>
-<div class="pm-foot"><span class="pm-keys"><span class="sr">Control Option C turns other screens off / on</span><span class="keys" aria-hidden="true"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></span> <span aria-hidden="true">turns other screens off / on</span></span><button type="button" class="pm-quit">Quit</button></div>`;
+<i class="pm-thread"></i>
+<div class="pm-foot"><span class="pm-keys"><span class="sr">Control Option C turns other screens off / on</span><span class="pm-caps" aria-hidden="true"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></span><span aria-hidden="true">turns other screens off / on</span></span><button type="button" class="pm-quit">Quit</button></div>
+</div>`;
 }
 
 export function mount(host: Host) {
@@ -44,80 +80,118 @@ export function mount(host: Host) {
   const menu = document.createElement("div");
   Object.assign(menu, { className: "pmenu", id: "pg-menu", tabIndex: -1, hidden: true });
   menu.setAttribute("role", "dialog"); menu.setAttribute("aria-label", "Curtain’s menu");
+  menu.style.setProperty("--pleat", pleats(1)); menu.style.setProperty("--pleat-tile", pleats(0.36));
   menu.innerHTML = markup(host.get());
   into.append(menu);
   icon.setAttribute("aria-controls", menu.id);
   const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = menu) => root.querySelector<T>(sel)!;
+  const tileOf = (id: string) => menu.querySelector<HTMLElement>(`.pm-tile[data-id=${id}]`);
   const line = $(".pm-line");
   let follow = false;
+  // The control under the pointer (or focus) and what it would do, shown on its tile (#26).
+  let pointed: { id: string | null; preview: P.Preview } | null = null;
+
+  // A tile, as TilePreview.look says: its drapes, its monitor or outline, its glow.
+  const drawTile = (s: P.Screen) => {
+    const t = tileOf(s.id); if (!t) return;
+    const l = P.look(s, pointed && { ...pointed.preview, aimed: pointed.id === s.id });
+    // A real change takes the drapes' own 720 ms; a preview comes and goes in 0.2 s.
+    t.dataset.real = String(t.dataset.state !== s.state);
+    t.style.setProperty("--closed", String(l.closed)); t.dataset.drapes = String(l.closed > 0); t.style.setProperty("--shown", String(l.shown));
+    t.style.setProperty("--b", String(l.brightness)); t.dataset.state = s.state;
+  };
 
   const draw = () => {
-    const desk_ = host.get(), off = desk_.some((s) => s.state !== "on");
-    $(".pm-head .sf").style.setProperty("--i", `url(/sf/curtains.${off ? "closed" : "open"}.webp)`);
-    $(".pm-sum").textContent = P.summary(desk_);
-    $(".pm-map").setAttribute("aria-label", P.mapLabel(desk_));
-    for (const s of desk_) {
-      const tile = $(`.pm-tile[data-id=${s.id}]`), row = $(`.pm-row[data-id=${s.id}]`), pct = Math.round(s.brightness * 100);
-      tile.dataset.state = s.state; tile.style.setProperty("--b", String(s.brightness));
-      const range = $<HTMLInputElement>("input", row);
-      range.value = String(pct); range.setAttribute("aria-valuetext", `${pct} percent`); range.style.setProperty("--v", String((pct - 5) / 95));
-      // Near the end the percent moves onto the fill, left of the knob (Theme.Size.percentRoom).
-      const p = $(".pm-pct", row), v = (pct - 5) / 95; p.textContent = `${pct}%`;
-      p.classList.toggle("on", v > 0.78); p.style.right = v > 0.78 ? `calc(${1 - v} * (100% - 26px) + 32px)` : "";
-      $(".pm-off", row).textContent = s.state === "on" ? "" : P.offLine(desk_, s.id);
+    const desk = host.get(), off = desk.some((s) => s.state !== "on");
+    $(".pm-mark").style.setProperty("--i", `url(/sf/curtains.${off ? "closed" : "open"}.webp)`);
+    $(".pm-sum").textContent = P.summary(desk);
+    menu.querySelector(".pm-map")?.setAttribute("aria-label", P.mapLabel(desk));
+    for (const s of desk) {
+      drawTile(s);
+      const row = $(`.pm-row[data-id=${s.id}]`);
+      // A row's drapes close while its screen is off or disconnected (ScreenRow: screen.isOff).
+      row.style.setProperty("--closed", s.state === "on" ? "0" : "1"); row.dataset.drapes = String(s.state !== "on");
+      drawBar(row, s.brightness);
+      $(".pm-off", row).textContent = s.state === "on" ? "" : P.offLine(desk, s.id);
       const pills = $(".pm-btns", row);
       if (row.dataset.state !== s.state) {
         // Turn off becomes Turn on under the pointer, as in the app; focus follows to it.
         const had = pills.contains(document.activeElement);
-        pills.innerHTML = P.buttons(s).map((k) => `<button type="button" data-k="${k}" aria-label="${VERB[k][0]} ${s.name}"${k === "turnOn" || k === "reconnect" ? ' class="solid"' : ""}>${svg(VERB[k][1])}${VERB[k][0]}</button>`).join("");
+        pills.innerHTML = P.buttons(s).map((k) => `<button type="button" data-k="${k}" aria-label="${VERB[k][0]} ${s.name}"${k === "turnOn" || k === "reconnect" ? ' class="solid"' : ""}>${sf(VERB[k][1], "", 11)}<span>${VERB[k][0]}</span></button>`).join("");
         row.dataset.state = s.state;
         if (had) $<HTMLButtonElement>("button", pills).focus();
       }
       // The last screen on can't go: its buttons stay, greyed, and say why when pointed at.
-      for (const b of pills.querySelectorAll("[data-k=turnOff],[data-k=disconnect]")) b.setAttribute("aria-disabled", String(!P.canTurnOff(desk_, s.id)));
+      for (const b of pills.querySelectorAll("[data-k=turnOff],[data-k=disconnect]")) b.setAttribute("aria-disabled", String(!P.canTurnOff(desk, s.id)));
     }
+  };
+
+  // The brightness bar (BrightnessSlider): fill to the knob, the percent beside it, or on the fill
+  // once the knob is within 52 pt of the end; the sun grows as the screen brightens.
+  const drawBar = (row: HTMLElement, v: number) => {
+    const bar = $(".pm-bar", row), range = $<HTMLInputElement>("input", bar), pct = Math.round(v * 100);
+    range.value = String(pct); range.setAttribute("aria-valuetext", `${pct} percent`);
+    const w = bar.offsetWidth || 314, fill = 26 + (w - 26) * v, inside = fill > w - 52;
+    bar.style.setProperty("--fill", `${fill}px`); bar.style.setProperty("--sun", String(0.85 + 0.3 * v));
+    bar.dataset.inside = String(inside);
+    for (const p of bar.querySelectorAll<HTMLElement>(".b-pct")) p.textContent = `${pct}%`;
+    $(".b-knob .sf", bar).style.setProperty("--i", `url(/sf/sun.${v < 0.5 ? "min" : "max"}.fill.webp)`);
   };
 
   // Pointing at a control shows its result: the line under the map, its tile halfway (#26).
   const preview = (el: Element | null, value?: number) => {
-    menu.querySelectorAll<HTMLElement>(".pm-tile,.pm-row").forEach((t) => { delete t.dataset.preview; t.classList.remove("lit"); });
-    const desk_ = host.get(), row = el?.closest<HTMLElement>(".pm-row"), id = row?.dataset.id, k = (el as HTMLElement | null)?.dataset?.k as Kind | undefined;
-    const tile = id ? $(`.pm-tile[data-id=${id}]`) : null;
-    if (row && tile) { row.classList.add("lit"); tile.classList.add("lit"); }
-    if (id && k && tile) { line.textContent = P.line(desk_, id, k); if (k === "turnOn" || k === "reconnect" || P.canTurnOff(desk_, id)) tile.dataset.preview = k; }
-    else if (id && el?.matches("input")) line.textContent = P.brightnessLine(desk_.find((s) => s.id === id)!.name, value ?? +(el as HTMLInputElement).value / 100);
-    else if (el?.matches(".pm-quit")) { line.textContent = P.QUIT_LINE; menu.querySelectorAll<HTMLElement>(".pm-tile[data-state=off]").forEach((t) => (t.dataset.preview = "turnOn")); }
-    else line.textContent = "";
+    menu.querySelectorAll<HTMLElement>(".pm-tile,.pm-row").forEach((t) => t.classList.remove("lit"));
+    const desk = host.get(), row = el?.closest<HTMLElement>(".pm-row"), id = row?.dataset.id ?? null, k = (el as HTMLElement | null)?.dataset?.k as Kind | undefined;
+    if (id) { row!.classList.add("lit"); tileOf(id)?.classList.add("lit"); }
+    pointed = null;
+    if (id && k) {
+      line.textContent = P.line(desk, id, k);
+      if (k === "turnOn" || k === "reconnect" || P.canTurnOff(desk, id)) pointed = { id, preview: { kind: k, aimed: true } };
+    } else if (id && el?.matches("input")) {
+      const v = value ?? +(el as HTMLInputElement).value / 100;
+      line.textContent = P.brightnessLine(desk.find((s) => s.id === id)!.name, v); pointed = { id, preview: { kind: "brightness", value: v, aimed: true } };
+    } else if (el?.matches(".pm-quit")) { line.textContent = P.QUIT_LINE; pointed = { id: null, preview: { kind: "quit", aimed: false } }; }
+    line.classList.toggle("on", !!pointed || !!(id && k));
+    if (!line.classList.contains("on")) line.textContent = " ";
+    desk.forEach(drawTile);
   };
+  // A tile lit by the pointer lights its row too, and the other way round.
+  menu.addEventListener("pointerover", (e) => {
+    const t = (e.target as Element).closest<HTMLElement>(".pm-tile");
+    if (t) { preview(null); t.classList.add("lit"); $(`.pm-row[data-id=${t.dataset.id}]`).classList.add("lit"); }
+  });
   const here = () => (menu.contains(document.activeElement) && document.activeElement !== menu ? document.activeElement : null);
   // A finger has no hover: previews are for a pointer or the keyboard, never left behind by a tap.
   let touch = false;
   menu.addEventListener("pointerdown", (e) => { touch = e.pointerType === "touch"; }, true);
   menu.addEventListener("keydown", () => { touch = false; }, true);
-  const pointed = (e: Event) => preview(touch ? null : (e.target as Element).closest("[data-k],input,.pm-quit,.pm-row"));
-  menu.addEventListener("pointerover", pointed); menu.addEventListener("focusin", pointed);
+  const onPoint = (e: Event) => { if (!(e.target as Element).closest(".pm-tile")) preview(touch ? null : (e.target as Element).closest("[data-k],input,.pm-quit,.pm-row")); };
+  menu.addEventListener("pointerover", onPoint); menu.addEventListener("focusin", onPoint);
   menu.addEventListener("pointerleave", () => preview(here()));
   menu.addEventListener("pointermove", (e) => {
-    const r = (e.target as Element).closest("input"); if (!r) return;
+    const r = (e.target as Element).closest("input"); if (!r || touch) return;
     const b = r.getBoundingClientRect(); preview(r, Math.max(P.MIN, Math.min(1, (e.clientX - b.left - 13) / (b.width - 26))));
   });
 
   menu.addEventListener("click", (e) => {
-    const b = (e.target as Element).closest<HTMLElement>("[data-k],.pm-sw,.pm-quit");
+    const b = (e.target as Element).closest<HTMLElement>("[data-k],[role=switch],.pm-quit");
     if (!b) return;
-    if (b.matches(".pm-sw")) {
+    if (b.matches("[role=switch]")) {
       const on = b.getAttribute("aria-checked") !== "true"; b.setAttribute("aria-checked", String(on));
       if (b.dataset.sw === "follow" && (follow = on)) host.level(P.YOU, host.get().find((s) => s.id === P.YOU)!.brightness, true);
     } else if (b.matches(".pm-quit")) {
       host.tell(P.quit(host.get()), "Curtain quit, and every screen came back on."); close(true);
     } else if (b.getAttribute("aria-disabled") !== "true") {
+      // A click ends the preview: the real change takes over (PillButton).
       const id = b.closest<HTMLElement>(".pm-row")!.dataset.id!, next = P.act(host.get(), id, b.dataset.k as Kind), s = next.find((x) => x.id === id)!;
+      // The button that takes its place waits for the pointer to come back before it previews.
+      preview(touch ? null : b.closest(".pm-row"));
       host.tell(next, s.state === "on" ? `${s.name} is on.` : P.offLine(next, id));
-      preview(touch ? null : here());
     }
   });
   menu.addEventListener("input", (e) => {
     const r = e.target as HTMLInputElement;
+    if (+r.value < P.MIN * 100) r.value = String(P.MIN * 100);
     host.level(r.closest<HTMLElement>(".pm-row")!.dataset.id!, +r.value / 100, follow); preview(r);
   });
 
@@ -125,11 +199,11 @@ export function mount(host: Host) {
   const place = () => {
     if (menu.hidden) return;
     const d = into.getBoundingClientRect(), a = icon.getBoundingClientRect(), w = menu.offsetWidth;
-    menu.style.left = `${Math.max(8, Math.min(d.width - w - 8, a.right - d.left - w + 14))}px`;
+    menu.style.left = `${Math.max(8, Math.min(d.width - w - 8, a.left + a.width / 2 - d.left - w / 2))}px`;
     menu.style.top = `${a.bottom - d.top + 6}px`;
   };
   const open = () => {
-    menu.hidden = false; into.dataset.menu = "open"; draw(); place();
+    menu.hidden = false; into.dataset.menu = "open"; draw(); place(); draw();
     icon.setAttribute("aria-expanded", "true");
     menu.focus({ preventScroll: true });
   };

@@ -113,7 +113,7 @@ const care = [
           <button type="button" class="mb-m mb-app" data-m="finder" aria-haspopup="menu" aria-expanded="false">Finder</button>
           {["File", "Edit", "View", "Go", "Window", "Help"].map((m) => <button type="button" class="mb-m mb-more" data-m={m.toLowerCase()} aria-haspopup="menu" aria-expanded="false">{m}</button>)}
         </nav>
-        <i class="notch" aria-hidden="true"></i>
+        <button type="button" class="notch" aria-label="Quran recitation" aria-expanded="false" aria-haspopup="dialog"><i class="sf n-book" style="--i:url(/sf/book.closed.fill.webp)" aria-hidden="true"></i><span class="n-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
         <span class="mb-right">
           <button type="button" class="cicon" aria-label={iconLabel(DESK)} aria-expanded="false" data-opens-menu><i class="sf" style="--i:url(/sf/curtains.open.webp)" aria-hidden="true"></i></button>
           <button type="button" class="mb-look" aria-label="Night"><i class="sf moon" style="--i:url(/sf/moon.fill.webp)" aria-hidden="true"></i><i class="sf sun" style="--i:url(/sf/sun.max.fill.webp)" aria-hidden="true"></i></button>
@@ -466,6 +466,13 @@ make run      # builds it and opens it</code></pre>
     o.addEventListener("click", (e) => { e.stopPropagation(); mac.dataset.opened = ""; load().then(() => (o === icon ? menu!.toggle(icon) : menu!.open(icon))); });
   }
   draw();
+  // The notch plays Quran recitation (src/notch.ts): fetched the first time it's pointed at,
+  // focused or tapped, so a page load stays inside the budget; its audio only on play.
+  const notch = mac.querySelector<HTMLButtonElement>(".notch")!;
+  let island: Promise<{ toggle(): void }> | null = null;
+  const loadIsland = () => (island ??= import("../notch").then((m) => m.mount(mac, notch)));
+  for (const ev of ["pointerenter", "focus", "touchstart"]) notch.addEventListener(ev, loadIsland, { once: true, passive: true });
+  notch.addEventListener("click", () => loadIsland().then((i) => i.toggle()));
   // The rest of the Mac: menus, window, Dock, wallpapers, look, clock (src/desktop.ts).
   desktop(mac, { repo, brew, openMenu: () => icon.click() });
   // The site's header slides in once the Mac has scrolled up out of the window (styles below).
@@ -566,7 +573,23 @@ make run      # builds it and opens it</code></pre>
   /* the wallpaper: a deep base, two layers of soft light drifting (38 s, 46 s), a third breathing,
      glowing ribbons swaying (52 s), and a little grain. Four looks in Curtain's palette, each with a
      day version. */
-  .wallpaper{position:absolute;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(120% 90% at 50% 110%,var(--w0) 0%,var(--w1) 45%,var(--w2) 100%);transition:background .8s}
+  .wallpaper{position:absolute;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(120% 90% at 50% 110%,var(--w0) 0%,var(--w1) 45%,var(--w2) 100%)}
+  /* Changing wallpaper crossfades: its colours are registered, so they glide from one look to the
+     next (1.6 s), and every gradient, ribbon and the menu bar's ink follow. A fade, so it stays
+     with Reduce Motion (only the wallpaper's own cycle stops, src/desktop.ts). */
+  @property --w0{syntax:"<color>";inherits:true;initial-value:#000}
+  @property --w1{syntax:"<color>";inherits:true;initial-value:#000}
+  @property --w2{syntax:"<color>";inherits:true;initial-value:#000}
+  @property --a1{syntax:"<color>";inherits:true;initial-value:#0000}
+  @property --a2{syntax:"<color>";inherits:true;initial-value:#0000}
+  @property --b1{syntax:"<color>";inherits:true;initial-value:#0000}
+  @property --b2{syntax:"<color>";inherits:true;initial-value:#0000}
+  @property --c1{syntax:"<color>";inherits:true;initial-value:#0000}
+  @property --r1{syntax:"<color>";inherits:true;initial-value:#fff}
+  @property --r3{syntax:"<color>";inherits:true;initial-value:#fff}
+  @property --bar{syntax:"<color>";inherits:true;initial-value:#fff}
+  @property --tint{syntax:"<color>";inherits:true;initial-value:#0000}
+  .mac-desk{transition:--w0 1.6s,--w1 1.6s,--w2 1.6s,--a1 1.6s,--a2 1.6s,--b1 1.6s,--b2 1.6s,--c1 1.6s,--r1 1.6s,--r3 1.6s,--bar 1.6s,--tint 1.6s;transition-timing-function:ease-in-out}
   .wallpaper>i{position:absolute;inset:-20%;display:block}
   .wp-a{background:radial-gradient(38% 34% at 24% 30%,var(--a1),transparent 70%),radial-gradient(30% 30% at 76% 22%,var(--a2),transparent 70%)}
   .wp-b{background:radial-gradient(34% 30% at 64% 70%,var(--b1),transparent 70%),radial-gradient(26% 24% at 30% 78%,var(--b2),transparent 70%)}
@@ -598,8 +621,7 @@ make run      # builds it and opens it</code></pre>
     --b1:rgb(245 175 110 / .55);--b2:rgb(120 70 200 / .5);--c1:rgb(255 140 110 / .3);--r1:#FFA98F;--r3:#FFF0E4}
   .mac-desk[data-wp=midnight]{--w0:#0C1A3C;--w1:#060C1E;--w2:#02040A;--a1:rgb(40 95 220 / .8);--a2:rgb(60 170 235 / .6);
     --b1:rgb(95 60 210 / .55);--b2:rgb(30 190 200 / .4);--c1:rgb(80 120 255 / .3);--r1:#5FA8FF;--r3:#E1F1FF}
-  .mac-desk[data-wp=linen] .mbar{background:rgb(255 255 255 / .3)}
-  .mac-desk[data-wp=linen]{--bar:rgb(0 0 0 / .85);--w0:#DCD3C4;--w1:#EEE8DE;--w2:#F9F6F1;--a1:rgb(150 165 215 / .6);--a2:rgb(240 195 155 / .6);
+  .mac-desk[data-wp=linen]{--bar:rgb(0 0 0 / .85);--tint:rgb(255 255 255 / .38);--w0:#DCD3C4;--w1:#EEE8DE;--w2:#F9F6F1;--a1:rgb(150 165 215 / .6);--a2:rgb(240 195 155 / .6);
     --b1:rgb(205 170 200 / .5);--b2:rgb(160 200 215 / .45);--c1:rgb(255 255 255 / .7);--r1:#fff;--r3:#fff}
   /* the MacBook's brightness dims the whole desktop (gentler than Theme.screenDim, to stay readable) */
   .mac-desk::after{content:"";position:absolute;inset:0;z-index:40;background:#000;opacity:calc((1 - var(--b,1)) * .55);pointer-events:none;transition:opacity .2s}
@@ -607,14 +629,40 @@ make run      # builds it and opens it</code></pre>
   .mac-desk.blink::before{animation:blink .3s}
 
   /* the menu bar */
+  /* macOS's menu bar glass (owner's Mac, Tahoe): no tint of its own, a strong blur with the
+     wallpaper's colour pushed through it, a breath of white to frost it (more over Linen). */
+  .mac-desk{--tint:rgb(255 255 255 / .13)}
   .mbar{position:absolute;inset:0 0 auto;z-index:30;height:var(--mb);display:flex;align-items:center;padding:0 8px 0 10px;color:var(--bar);
-    background:rgb(0 0 0 / .14);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%)}
+    background:var(--tint);-webkit-backdrop-filter:blur(40px) saturate(1.5);backdrop-filter:blur(40px) saturate(1.5);
+    box-shadow:inset 0 -.5px 0 rgb(255 255 255 / .08)}
+  .mbar>*{text-shadow:0 .5px 1px rgb(0 0 0 / .12)}
   .mb-menus{display:flex;align-items:center;height:100%}
   .mbar button{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border:0;border-radius:6px;font:inherit;color:inherit;background:none;cursor:default;white-space:nowrap}
   .mbar button[aria-expanded=true],.mbar button:active{background:color-mix(in srgb,var(--bar) 22%,transparent)}
   .mb-apple{padding:0 12px}.mb-apple .sf{width:14px;height:17px}
   .mb-app{font-weight:700}
-  .notch{position:absolute;left:50%;top:0;translate:-50% 0;width:184px;height:var(--mb);border-radius:0 0 12px 12px;background:#000}
+  /* The notch plays Quran recitation (src/notch.ts, fetched when first pointed at, focused or
+     tapped): a click opens it like a Dynamic Island. While a surah plays and it's closed, it
+     widens to show a book and a small equaliser, as a MacBook's notch apps do. */
+  .mbar .notch{position:absolute;left:50%;top:0;translate:-50% 0;display:flex;align-items:center;justify-content:space-between;width:184px;height:var(--mb);padding:0 14px;border-radius:0 0 12px 12px;background:#000;color:#E8B98F;
+    transition:width .45s cubic-bezier(.3,1.3,.5,1)}
+  .mbar .notch:hover,.mbar .notch[aria-expanded=true],.mbar .notch:active{background:#000}
+  .mbar .notch::before,.mbar .notch::after{content:"";position:absolute;top:0;width:12px;height:12px;background:radial-gradient(circle at var(--at) 100%,transparent 11.5px,#000 12px)}
+  .mbar .notch::before{left:-12px;--at:0}.mbar .notch::after{right:-12px;--at:100%}
+  .notch>*{opacity:0;transition:opacity .2s}
+  .mac-desk[data-reciting] .notch{width:248px}
+  .mac-desk[data-reciting] .notch>*{opacity:1;transition:opacity .3s .2s}
+  .n-book{width:14px;height:14px}
+  .n-eq{display:flex;align-items:center;gap:2px;height:14px}
+  .n-eq i{width:2.5px;height:60%;border-radius:2px;background:currentColor}
+  @media (prefers-reduced-motion:no-preference){
+    .mac-desk[data-reciting] .n-eq i{animation:n-eq .9s ease-in-out infinite alternate}
+    .n-eq i:nth-child(2){animation-duration:.7s !important;animation-delay:-.3s !important}
+    .n-eq i:nth-child(3){animation-duration:1.1s !important;animation-delay:-.5s !important}
+    .n-eq i:nth-child(4){animation-duration:.8s !important;animation-delay:-.2s !important}
+  }
+  @keyframes n-eq{from{height:20%}to{height:100%}}
+  @media (prefers-reduced-motion:reduce){.mbar .notch{transition:none}}
   .mb-right{margin-left:auto;display:flex;align-items:center;gap:2px;font-variant-numeric:tabular-nums}
   .mb-right .sf{width:16px;height:16px}
   .mb-deco{display:flex;align-items:center;gap:18px;padding:0 10px}.mb-deco .wide{width:24px}
@@ -703,15 +751,21 @@ make run      # builds it and opens it</code></pre>
   .win-btn:hover{filter:brightness(1.08)}
   .win-btn .sf{width:16px;height:14px}
 
-  /* the Dock: icons swell toward the pointer (src/desktop.ts sets --s), each named above it */
-  .dock{position:absolute;z-index:25;left:50%;bottom:8px;translate:-50% 0;display:flex;align-items:flex-end;gap:6px;height:72px;padding:8px 10px;border-radius:24px;
-    background:light-dark(rgb(255 255 255 / .35),rgb(30 30 36 / .4));-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
-    box-shadow:inset 0 0 0 1px var(--glass-edge),0 0 0 .5px rgb(0 0 0 / .18),0 10px 30px -10px rgb(0 0 0 / .4)}
-  .dk{--s:1;position:relative;display:block;flex:none;width:calc(56px * var(--s));height:calc(56px * var(--s));padding:0;border:0;background:none;color:inherit;cursor:default;transition:width .12s,height .12s}
-  .dk>img,.dk>.tile{width:100%;height:100%;border-radius:22.5%}
+  /* The Dock, as macOS draws it at the owner's settings: 57 pt slots that magnify to 76 pt. An app
+     icon fills 824 of its 1024 canvas (Apple's icon grid), so the slots touch and the icons' own
+     margins space them; our plain tiles are drawn at that size inside their slots. Liquid glass: a
+     blur with the wallpaper's colour through it, a light rim, lit along the top. A running app has a
+     dot under it; separators are hairlines. Icons swell toward the pointer (src/desktop.ts sets --s). */
+  .mac-desk{--tile:57px}
+  .dock{position:absolute;z-index:25;left:50%;bottom:6px;translate:-50% 0;display:flex;align-items:flex-end;height:calc(var(--tile) + 10px);padding:5px 6px;border-radius:22px;
+    background:light-dark(rgb(255 255 255 / .3),rgb(255 255 255 / .1));-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);
+    box-shadow:inset 0 0 0 .5px light-dark(rgb(255 255 255 / .6),rgb(255 255 255 / .28)),inset 0 1px 0 rgb(255 255 255 / .22),0 0 0 .5px rgb(0 0 0 / .12),0 10px 30px -8px rgb(0 0 0 / .35)}
+  .dk{--s:1;position:relative;display:grid;place-items:center;flex:none;width:calc(var(--tile) * var(--s));height:calc(var(--tile) * var(--s));padding:0;border:0;background:none;color:inherit;cursor:default;transition:width .12s,height .12s}
+  .dk>img{width:100%;height:100%}
+  .dk>.tile{width:80.5%;height:80.5%;border-radius:22.5%}
   .dk>.tile .sf{width:48%;height:48%}.dk>.tile svg{width:54%;height:54%}
-  .dk-sep{flex:none;align-self:stretch;width:1px;margin:4px 3px;background:light-dark(rgb(0 0 0 / .18),rgb(255 255 255 / .22))}
-  .run{position:absolute;left:50%;bottom:-6px;translate:-50% 0;width:4px;height:4px;border-radius:50%;background:var(--bar);opacity:.8}
+  .dk-sep{flex:none;align-self:stretch;width:1px;margin:6px 7px;background:light-dark(rgb(0 0 0 / .16),rgb(255 255 255 / .24))}
+  .run{position:absolute;left:50%;bottom:-3px;translate:-50% 0;width:4px;height:4px;border-radius:50%;background:light-dark(rgb(0 0 0 / .75),rgb(255 255 255 / .8))}
   .tip{position:absolute;left:50%;bottom:calc(100% + 10px);translate:-50% 0;padding:4px 10px;border-radius:7px;font:500 13px/1.2 var(--mac);white-space:nowrap;color:var(--ink);background:var(--glass);
     -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:inset 0 0 0 1px var(--glass-edge),0 0 0 .5px rgb(0 0 0 / .2),0 4px 12px rgb(0 0 0 / .2);opacity:0;pointer-events:none;transition:opacity .12s}
   .dk:is(:hover,:focus-visible) .tip{opacity:1}
@@ -750,16 +804,16 @@ make run      # builds it and opens it</code></pre>
   html[data-past] body:has(.mac-desk) .hb-blur{opacity:1}
   body:has(.mac-desk) .pull{visibility:hidden}
 
-  @media (max-width:1100px){.mb-deco{display:none}.notch{width:150px}}
+  @media (max-width:1100px){.mb-deco{display:none}.mbar .notch{width:150px}.mac-desk[data-reciting] .notch{width:214px}}
   @media (max-width:1000px){
-    .mbar .mb-more,.notch,.dicons{display:none}
+    .mbar .mb-more,.mbar .notch,.dicons{display:none}
     .win-body{justify-items:stretch;padding:4px 20px 22px}.win-icon{width:48px;height:48px}
     .win h1{font-size:clamp(22px,6.4vw,30px)}
     .win .brew{min-width:0}.win .brew code{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .win{top:calc(var(--mb) + 16px);translate:-50% 0;width:calc(100% - 28px);max-height:calc(100% - var(--mb) - 120px);overflow:auto}
     .win[hidden]{translate:-50% 40vh}
     .notif{display:none}
-    .dk{width:calc(46px * var(--s));height:calc(46px * var(--s))}.dock{height:60px;gap:5px;padding:6px 8px;border-radius:20px}
+    .mac-desk{--tile:48px}.dock{border-radius:19px}
     .tbo{bottom:84px;gap:8px;font-size:13px}.tbo .keys{display:none}
   }
   @media (max-width:520px){.clock-d{display:none}.win-lead{font-size:13.5px}.dock .dk-sep:last-of-type,.dock [data-dock=wallpaper]{display:none}}
