@@ -8,7 +8,8 @@
 //   12 of black under the screen, a 21-px hinge band; the base 979 × 22, lit on its top edge and
 //   darkest 60% down; the thumb notch 156 wide, 10 deep, brighter than the lip around it (its
 //   scoop faces up into the light); two dark rubber feet 55 wide, 44 in from each end, standing
-//   5 below the base (round 9, target-base-feet-front.png: "the feet clearly under the base").
+//   8 below the base with a lit lower edge, so they read even small and on a dark stage (round 9,
+//   target-base-feet-front.png: "the feet clearly under the base"; owner: feet on every MacBook).
 // Lenovo L-series stand, straight on (target-monitor-stand-lenovo.png): a flat foot 45% of the
 //   monitor's width with a lighter top face and a raised hub; the arm, a U-frame, seen as two bars.
 
@@ -23,7 +24,7 @@ export const macScreenBox = {
 
 /** The rubber feet, under the base's two ends: dark pads that stand clear of its lower edge. */
 const feet = (fill: string) =>
-  `<rect x="44" y="586" width="55" height="10" rx="3.5" fill="url(#${fill})"/><rect x="880" y="586" width="55" height="10" rx="3.5" fill="url(#${fill})"/>`;
+  [44, 880].map((x) => `<rect x="${x}" y="584" width="55" height="15" rx="4" fill="url(#${fill})"/><path d="M${x + 4} 598.4H${x + 51}" stroke="#7E8A94" stroke-opacity=".75" stroke-width="1.2" stroke-linecap="round"/>`).join("");
 
 /** The MacBook's frame: bezel (with the screen cut out, notch and all), rim, hinge, base, feet.
  * `id` keeps gradient ids unique when the page draws more than one. */
@@ -43,7 +44,7 @@ export function macbookSVG(id: string): string {
     <linearGradient id="${g("ends")}" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#000" stop-opacity=".16"/><stop offset=".025" stop-color="#000" stop-opacity="0"/><stop offset=".975" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
     <linearGradient id="${g("thumb")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8E9BA4"/><stop offset=".22" stop-color="#E6EEF3"/><stop offset=".8" stop-color="#DCE5EB"/><stop offset="1" stop-color="#B9C6CF"/></linearGradient>
-    <linearGradient id="${g("foot")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D1E21"/><stop offset=".55" stop-color="#2C2D31"/><stop offset="1" stop-color="#151618"/></linearGradient>
+    <linearGradient id="${g("foot")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15171A"/><stop offset=".6" stop-color="#2E3236"/><stop offset="1" stop-color="#43494F"/></linearGradient>
     <radialGradient id="${g("shadow")}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#14181F" stop-opacity=".28"/><stop offset="1" stop-color="#14181F" stop-opacity="0"/></radialGradient>
   </defs>
   <ellipse cx="489.5" cy="595" rx="470" ry="7" fill="url(#${g("shadow")})"/>
@@ -118,49 +119,31 @@ export function macBaseSVG(id: string): string {
   return `<svg viewBox="0 569 ${MAC.w} 31" aria-hidden="true" focusable="false">${defs}${shadow}${body}</svg>`;
 }
 
-/** How thick the lid's edge looks once it's down, in the frame's units: Laptop.astro's camera puts
- * the shut lid's edge 1.163 times nearer than the hinge, and the edge is 1% of the base's width. */
-export const LID_EDGE = 11.4;
+/** How thick the shut lid looks straight on, in the frame's units (Apple's front shot of a closed
+ * Air: the lid's band a third of the shut MacBook's height). */
+export const LID_EDGE = 11;
 
-/** The MacBook shut, straight on: the open base exactly (y 569–600 of the frame), the lid's edge
- * on it where the closing lid's edge lands (Laptop.astro), so the two hand over without a jump.
- * 979 × 44, from y 556. */
-/** The shut lid's top, seen from a little above (#70 round 9, the owner's photo of a closed
- * MacBook Air): the aluminium in perspective, narrower at the hinge than at the front edge, its
- * corners rounded, the logo polished and foreshortened, the light along the front where it turns
- * down into the lid's edge. It sits on macShutSVG's lid band, as wide as the base (979). Depth:
- * 21.5 cm against 30.41 cm wide (Apple's specs), seen at about 9°: 107 of 979 deep, the hinge
- * 0.8 of the front's width. */
-export const SHUT_TOP_D = 107;
-export function macShutTopSVG(id: string): string {
-  const g = (n: string) => `${id}-${n}`, D = SHUT_TOP_D, l = 3.5, r = 975.5, bl = 100.7, br = 878.3;
-  return `<svg viewBox="0 0 ${MAC.w} ${D}" aria-hidden="true" focusable="false">
-  <defs>
-    <linearGradient id="${g("top")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9E3EA"/><stop offset=".55" stop-color="#C9D5DE"/><stop offset="1" stop-color="#BBC8D1"/></linearGradient>
-    <linearGradient id="${g("sheen")}" x1="0" y1="0" x2="1" y2=".35"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".42" stop-color="#fff" stop-opacity=".0"/><stop offset=".56" stop-color="#fff" stop-opacity=".32"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    <linearGradient id="${g("logo")}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2F6F9"/><stop offset=".5" stop-color="#B7C3CC"/><stop offset="1" stop-color="#E4EBF0"/></linearGradient>
-    <mask id="${g("lm")}" maskUnits="userSpaceOnUse" x="0" y="0" width="${MAC.w}" height="${D}"><image href="/sf/apple.logo.svg" x="${489.5 - 26}" y="${D * 0.42}" width="52" height="${D * 0.15}" preserveAspectRatio="none" style="filter:invert(1)"/></mask>
-  </defs>
-  <path d="M${bl + 8} 0H${br - 8}Q${br} 0 ${br + 4} 3L${r - 10} ${D - 14}Q${r + 2} ${D - 3} ${r - 22} ${D}H${l + 22}Q${l - 2} ${D - 3} ${l + 10} ${D - 14}L${bl - 4} 3Q${bl} 0 ${bl + 8} 0Z" fill="url(#${g("top")})"/>
-  <path d="M${bl + 8} 0H${br - 8}Q${br} 0 ${br + 4} 3L${r - 10} ${D - 14}Q${r + 2} ${D - 3} ${r - 22} ${D}H${l + 22}Q${l - 2} ${D - 3} ${l + 10} ${D - 14}L${bl - 4} 3Q${bl} 0 ${bl + 8} 0Z" fill="url(#${g("sheen")})"/>
-  <path d="M${bl + 8} .5H${br - 8}" stroke="#97A5AE" stroke-width="1"/>
-  <rect x="0" y="0" width="${MAC.w}" height="${D}" fill="url(#${g("logo")})" mask="url(#${g("lm")})"/>
-</svg>`;
-}
-
+/** The MacBook shut, straight on (#70 round 9, Apple's front shot of a closed MacBook Air, the
+ * owner's pick): the lid's band drawn as the base is, as wide as it, lit along its top edge, its top
+ * corners round, a little darker toward the seam, shaded at its ends; a crisp dark seam; then the
+ * open base exactly (y 569–600 of the frame), thumb notch and feet. 979 × 44, from y 556. */
 export function macShutSVG(id: string): string {
   const g = (n: string) => `${id}-${n}`;
   const base = macBaseSVG(g("b"));
   const top = 569 - LID_EDGE;
   const inner = base.slice(base.indexOf(">") + 1, base.lastIndexOf("</svg>"));
+  const band = `M0 569V${top + 5}Q0 ${top} 5 ${top}H974Q979 ${top} 979 ${top + 5}V569Z`;
   return `<svg viewBox="0 556 ${MAC.w} 44" aria-hidden="true" focusable="false">${inner}
   <defs>
-    <linearGradient id="${g("lid")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E3EBF1"/><stop offset=".3" stop-color="#CBD6DF"/><stop offset="1" stop-color="#B3C0CA"/></linearGradient>
-    <linearGradient id="${g("slot")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E3136"/><stop offset=".7" stop-color="#4D5157"/><stop offset="1" stop-color="#8D9096"/></linearGradient>
+    <linearGradient id="${g("lid")}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6F7C86"/><stop offset=".09" stop-color="#EEF4F8"/><stop offset=".22" stop-color="#D6E0E7"/><stop offset=".55" stop-color="#C3CFD8"/><stop offset=".85" stop-color="#A9B6C0"/><stop offset="1" stop-color="#93A0AA"/></linearGradient>
+    <linearGradient id="${g("ends")}" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".02" stop-color="#000" stop-opacity="0"/><stop offset=".98" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
+    <linearGradient id="${g("slot")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#23272C"/><stop offset=".7" stop-color="#3E444A"/><stop offset="1" stop-color="#7D8992"/></linearGradient>
   </defs>
-  <path d="M27.5 ${top}H951.5C966 ${top} 975.5 ${top + 2.6} 975.5 ${top + LID_EDGE / 2}C975.5 ${569 - 2.6} 966 569 951.5 569H27.5C13 569 3.5 ${569 - 2.6} 3.5 ${top + LID_EDGE / 2}C3.5 ${top + 2.6} 13 ${top} 27.5 ${top}Z" fill="url(#${g("lid")})"/>
-  <path d="M27.5 ${top + 0.6}H951.5" stroke="#fff" stroke-opacity=".9" stroke-width=".9"/>
-  <path d="M0 569H979V570.4H0Z" fill="#46515A"/>
+  <path d="${band}" fill="url(#${g("lid")})"/>
+  <path d="${band}" fill="url(#${g("ends")})"/>
+  <path d="M0 569H979V570.3H0Z" fill="#2A3036"/>
   <path d="M411.5 569.6C419 569.6 421 577.4 431 577.4H548C558 577.4 560 569.6 567.5 569.6Z" fill="url(#${g("slot")})"/>
 </svg>`;
 }
