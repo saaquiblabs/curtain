@@ -1,11 +1,11 @@
 // Day or night on Curtain's page (#41, 2026-11-26). The page follows the visitor's light/dark
-// setting until they pull the lamp in the header; their choice is kept (localStorage) until they
-// pull it again. `boot` runs inline at the top of <head> (src/layouts/Base.astro), so a kept choice
+// setting until they choose with the Mac's menu bar moon (src/look.ts); their choice is kept
+// (localStorage) until they choose again. `boot` runs inline at the top of <head> (src/layouts/Base.astro), so a kept choice
 // is in place before the first paint: no flash of day at night.
 //
 // What it sets: <html data-theme="light|dark"> (src/styles/site.css follows it), and the `media`
 // of every element marked `data-scheme="light|dark"`: the menu pictures' <source>s, the hero's
-// preloads, `theme-color`, the lamp's still. While nothing is chosen they keep their own
+// preloads, `theme-color`. While nothing is chosen they keep their own
 // prefers-color-scheme query, so with no script at all the page still follows the visitor's Mac.
 
 export const KEY = "curtain-theme";
@@ -23,7 +23,7 @@ export function choiceOf(value) {
 
 /**
  * Runs in the page, self-contained (it is inlined with its helpers passed in). Applies a kept
- * choice and exposes `window.curtainTheme` for the lamp.
+ * choice and exposes `window.curtainTheme` for src/look.ts.
  */
 export function boot(key, mediaFor, choiceOf) {
   const root = document.documentElement;
@@ -55,11 +55,11 @@ export function boot(key, mediaFor, choiceOf) {
     document.startViewTransition(apply);
   };
   window.curtainTheme = {
-    /** Whether the visitor has chosen (pulled the lamp), rather than following their Mac. */
+    /** Whether the visitor has chosen (the menu bar moon), rather than following their Mac. */
     get chosen() { return choice !== null; },
     /** Whether the page is at night now. */
     get dark() { return choice ? choice === "dark" : system.matches; },
-    /** Keep `theme` ("light" or "dark") until the next pull. */
+    /** Keep `theme` ("light" or "dark") until the next choice. */
     choose(theme) {
       choice = choiceOf(theme);
       try { localStorage.setItem(key, choice); } catch { /* kept for this page only */ }

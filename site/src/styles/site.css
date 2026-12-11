@@ -1,7 +1,7 @@
 /* Curtain's page: the shared look. Tokens are the app's Linen & Dusk (Sources/Theme.swift): frosted
    linen with dusk blue by day, twilight with afterglow at night. The page itself is always day
-   (owner, 2026-12-11, #70: a white page, as openship's); night, from the visitor's Mac or the lamp
-   in the header (#41), darkens only the Mac on the first screen (.mac-desk) and what opens in it.
+   (owner, 2026-12-11, #70: a white page, as openship's); night, from the visitor's Mac or the Mac's
+   menu bar moon (#41), darkens only the Mac on the first screen (.mac-desk) and what opens in it.
    Type is the app's (Sources/Fonts.swift): Manrope for everything you read, Newsreader for the
    wordmark and headlines, italic for the accent. Self-hosted latin subsets, /fonts/LICENSES.txt.
    Structure (header, footer knock-out, buttons) ported from D-Tox's site/src/styles/site.css. */
@@ -28,9 +28,6 @@
   --term:#24293A;--term-fg:#E9EAF0;--term-dim:#A9AEC2;--term-acc:#E8B98F;
   --wall:linear-gradient(160deg,#9AA9D3 0%,#6E7FB4 45%,#3F4C7C 100%);
   --drape-a:#EEF1F8;--drape-b:#D2D9EA;
-  /* the pull switch (#41): its box and lamp (lit by day), the cord, the acorn (dusk by day, afterglow at night) */
-  --sw-box-a:#FFFFFF;--sw-box-b:#E6E4DC;--sw-line:rgb(42 47 59 / .24);--sw-lamp:#FFB35C;--sw-glow:rgb(255 170 80 / .6);
-  --cord:#F4F1E8;--cord-edge:rgb(42 47 59 / .5);--acorn-a:#AEBBE0;--acorn-b:#5D6FA6;--acorn-c:#36416B;
   /* the header's frosted glass (#65, saaquiblabs.com's): as thick as tests/header.test.mjs allows text to
      stay readable over black; a lit top edge; a soft shadow */
   --glass:rgb(255 255 255 / .88);--glass-edge:rgb(255 255 255 / .7);
@@ -42,8 +39,8 @@
 /* The page's own ground, kept as it is by day inside the Mac at night, where its hand-off rises
    into the page (Mac.astro .sh-floor): resolved here, so the Mac inherits day's values. */
 :root{--page:var(--bg);--page-thread:var(--thread)}
-/* Night, on the Mac only: the visitor's Mac is dark and they haven't chosen day, or they pulled
-   the lamp for night (src/theme.mjs sets data-theme). The two blocks are the same tokens; change
+/* Night, on the Mac only: the visitor's Mac is dark and they haven't chosen day, or they chose
+   night with the menu bar moon (src/theme.mjs sets data-theme). The two blocks are the same tokens; change
    both together. */
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mac-desk{color-scheme:dark;
   /* macOS graphite at night (owner, #70: the warm twilight didn't work): neutral dark glass, white
@@ -60,8 +57,6 @@
   --term:#111113;--term-fg:#F5F5F7;--term-dim:#8E8E93;--term-acc:#64A8FF;
   --wall:linear-gradient(160deg,#7F8EA8 0%,#4A5468 45%,#24272E 100%);
   --drape-a:#4A4A50;--drape-b:#2C2C30;
-  --sw-box-a:#3A3A3C;--sw-box-b:#1C1C1E;--sw-line:rgb(255 255 255 / .16);--sw-lamp:#48484A;--sw-glow:transparent;
-  --cord:#D1D1D6;--cord-edge:rgb(0 0 0 / .6);--acorn-a:#BFD9FF;--acorn-b:#0A84FF;--acorn-c:#0A4FA0;
   --glass:rgb(30 30 32 / .84);--glass-edge:rgb(255 255 255 / .08);
   --glass-shadow:0 1px 2px rgb(0 0 0 / .3),0 10px 30px -12px rgb(0 0 0 / .6);
 }}
@@ -80,8 +75,6 @@
   --term:#111113;--term-fg:#F5F5F7;--term-dim:#8E8E93;--term-acc:#64A8FF;
   --wall:linear-gradient(160deg,#7F8EA8 0%,#4A5468 45%,#24272E 100%);
   --drape-a:#4A4A50;--drape-b:#2C2C30;
-  --sw-box-a:#3A3A3C;--sw-box-b:#1C1C1E;--sw-line:rgb(255 255 255 / .16);--sw-lamp:#48484A;--sw-glow:transparent;
-  --cord:#D1D1D6;--cord-edge:rgb(0 0 0 / .6);--acorn-a:#BFD9FF;--acorn-b:#0A84FF;--acorn-c:#0A4FA0;
   --glass:rgb(30 30 32 / .84);--glass-edge:rgb(255 255 255 / .08);
   --glass-shadow:0 1px 2px rgb(0 0 0 / .3),0 10px 30px -12px rgb(0 0 0 / .6);
 }
@@ -110,12 +103,11 @@ main{display:block;overflow-x:clip}
    still be selected, in a quiet grey */
 html{-webkit-tap-highlight-color:transparent}
 ::selection{background:rgb(120 124 134 / .22);color:inherit}
-:is(header,.hbar,button,.btn,.ghost,nav,.mac-desk,.lap-run,.desk,.scene,.steps,.close,.glance,.chips,.pull,.term .tm-bar,.tm-tabs,img,svg){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:is(header,.hbar,button,.btn,.ghost,nav,.mac-desk,.lap-run,.desk,.scene,.steps,.close,.glance,.term .tm-bar,.tm-tabs,img,svg){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* a ring only after the keyboard moved focus (Base.astro sets data-kbd): none after a click, and
    none where the page moved focus for the pointer's sake (owner, #70 round 6) */
 html:not([data-kbd]) :is(:focus-visible,:focus-visible *){outline:none !important}
 html:not([data-kbd]) .pm-bar:has(input:focus-visible){box-shadow:none !important}
-html:not([data-kbd]) .sw:focus-visible .body{stroke:none !important}
 .skip{position:absolute;left:16px;top:-100px;z-index:100;padding:8px 14px;border-radius:999px;background:var(--text);color:var(--bg);text-decoration:none}
 .skip:focus{top:16px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -140,19 +132,6 @@ html:not([data-kbd]) .sw:focus-visible .body{stroke:none !important}
 .keys kbd{display:inline-grid;place-items:center;min-width:1.7em;height:1.7em;padding:0 .35em;border-radius:6px;font:600 .82em/1 var(--sans);color:var(--text);
   background:linear-gradient(180deg,var(--surf),var(--surf2));border:1px solid var(--line2);box-shadow:0 1.5px 0 var(--line2)}
 
-/* the brew line: a small terminal with a copy button */
-.brew{display:inline-flex;align-items:center;gap:14px;max-width:100%;padding:8px 8px 8px 20px;border-radius:16px;background:var(--term);color:var(--term-fg);
-  box-shadow:0 0 0 1px rgb(255 255 255 / .06) inset,var(--shadow)}
-.brew code{flex:1;min-width:0;font-size:14.5px;white-space:nowrap;overflow:auto;scrollbar-width:none}
-.brew code::-webkit-scrollbar{display:none}
-.brew code .p{color:var(--term-dim);user-select:none}
-.brew code .c{color:var(--term-acc)}
-.brew button{flex:none;display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:10px;border:0;cursor:pointer;font:650 13px/1 var(--sans);
-  color:var(--term-fg);background:rgb(255 255 255 / .09);transition:background .2s}
-.brew button:hover{background:rgb(255 255 255 / .16)}
-.brew button svg{width:14px;height:14px}
-.brew button .ok{display:none}
-.brew.copied button .ok{display:inline}.brew.copied button .cp{display:none}
 
 /* header */
 /* Thick frosted glass (#65), ported from saaquiblabs.com's Header.astro (.nb-in): blur 22 px with
@@ -189,54 +168,16 @@ html:not([data-kbd]) .sw:focus-visible .body{stroke:none !important}
   .hbar nav a{padding:8px 14px;border-radius:999px;transition:background .2s,color .3s}
   .hbar nav a:hover,.hbar nav a[aria-current=page]{background:rgb(var(--acc-rgb) / .1)}
   .hbar .brand{transition:color .3s}
-  .pull{top:76px}
 }
 @media (min-width:1001px) and (prefers-reduced-transparency:reduce){.hb-blur{display:none}.hbar nav{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
 
-/* the pull switch (#41): a ceiling pull switch hanging under the header's right end, in the page
-   margin, its cord and acorn below; pull it for night or day. It scrolls with the page, up under the
-   header. Only the box, a wide band along the
-   cord and the acorn take a pointer. Drawn in src/components/Header.astro, moved by src/lamp/cord.mjs. */
-/* hidden (#70 round 9, owner: "Pull for night … we need to get rid of"): the switch stays in the
-   page, out of sight, because the Mac's menu bar moon (src/desktop.ts) pulls it to change the look */
-.pull{position:absolute;top:68px;left:0;right:0;z-index:40;pointer-events:none;overflow-x:clip;display:none}
-.pull .wrap{display:flex;justify-content:flex-end}
-.pull-in{position:relative;width:48px;height:120px;margin-right:calc(-.5 * var(--gut) - 20px)}
-@media (max-width:560px){.pull-in{margin-right:-12px}}
-.sw{all:unset;position:absolute;inset:0;touch-action:none;-webkit-tap-highlight-color:transparent}
-.sw svg{display:block;overflow:visible}
-.sw .box,.sw .acorn-hit,.sw .cord-hit{touch-action:none}
-.sw .box,.sw .acorn-hit{pointer-events:all;cursor:grab}
-.sw .cord-hit{fill:none;stroke:transparent;stroke-width:22;stroke-linecap:round;pointer-events:stroke;cursor:grab}
-.sw.held .box,.sw.held .cord-hit,.sw.held .acorn-hit{cursor:grabbing}
-.sw .acorn-hit{fill:transparent}
-.sw .b0{stop-color:var(--sw-box-a)}.sw .b1{stop-color:var(--sw-box-b)}
-.sw .box{stroke:var(--sw-line);stroke-width:.6}
-.sw .lip{stroke:rgb(255 255 255 / .35);stroke-width:.6;stroke-linecap:round}
-.sw .hole{fill:var(--sw-line)}
-.sw .lamp{fill:var(--sw-lamp)}
-.sw .g0{stop-color:var(--sw-glow)}.sw .g1{stop-color:transparent}
-.sw .ferrule{fill:var(--sw-box-b);stroke:var(--sw-line);stroke-width:.5}
-.sw .cord{fill:none;stroke:var(--cord-edge);stroke-width:2.4;stroke-linecap:round}
-.sw .cord-tw{fill:none;stroke:var(--cord);stroke-width:1.5;stroke-linecap:round;stroke-dasharray:1.6 .9}
-.sw .collar{fill:var(--acorn-c)}
-.sw .body{stroke:var(--acorn-c);stroke-width:.4}
-.sw .shine{fill:none;stroke:rgb(255 255 255 / .55);stroke-width:.9;stroke-linecap:round}
-.sw .a0{stop-color:var(--acorn-a)}.sw .a1{stop-color:var(--acorn-b)}.sw .a2{stop-color:var(--acorn-c)}
-.sw:focus-visible{outline:none}
-.sw:focus-visible .body{stroke:var(--acc);stroke-width:1.5;paint-order:stroke}
-.pull-cap{position:absolute;right:46px;top:3px;white-space:nowrap;font:italic 400 14px/1 var(--disp);color:var(--t3);pointer-events:none}
-.pull-cap .d{display:none}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pull-cap .n{display:none}:root:not([data-theme=light]) .pull-cap .d{display:inline}}
-:root[data-theme=dark] .pull-cap .n{display:none}:root[data-theme=dark] .pull-cap .d{display:inline}
-/* the genie that rides the change (src/lamp/header.ts): a soft warm ring of light, screened onto the
+/* the genie that rides the change (src/look.ts): a soft warm ring of light, screened onto the
    page so it only ever adds a little light, never covers */
 @property --gr{syntax:"<length>";inherits:false;initial-value:0px}
 .genie{position:fixed;inset:0;z-index:60;pointer-events:none;mix-blend-mode:screen;
   background:radial-gradient(circle at var(--gx) var(--gy),transparent calc(var(--gr) - 110px),rgb(255 205 145 / .2) calc(var(--gr) - 40px),rgb(255 225 185 / .28) calc(var(--gr) - 12px),transparent var(--gr))}
-.sw .glint{opacity:0;transform-box:fill-box;transform-origin:center;pointer-events:none}
-/* while the look changes (src/lamp/header.ts), every colour eases to the other look; each element's
-   delay, set from its distance to the switch's lamp, makes the change ripple from the lamp */
+/* while the look changes (src/look.ts), every colour eases to the other look; each element's
+   delay, set from its distance to where it starts, makes the change ripple */
 .theming,.theming *,.theming *::before,.theming *::after{
   transition-property:color,background-color,border-color,outline-color,fill,stroke,stop-color,box-shadow,text-decoration-color !important;
   transition-duration:var(--theming,.38s) !important;transition-timing-function:ease !important}
@@ -279,7 +220,7 @@ html:not([data-kbd]) .sw:focus-visible .body{stroke:none !important}
 }
 /* Reduce Transparency: the phone capsule is solid, no blur under it */
 @media (max-width:1000px) and (prefers-reduced-transparency:reduce){.hb-blur{display:none}.hbar .in{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
-@media (max-width:560px){.sft .links{grid-template-columns:1fr 1fr}.brew code{font-size:13px}.brew{padding-left:14px;gap:10px}}
+@media (max-width:560px){.sft .links{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none !important;animation:none !important}
@@ -295,7 +236,6 @@ html:not([data-kbd]) .sw:focus-visible .body{stroke:none !important}
   --gd:repeating-linear-gradient(90deg,rgb(255 255 255 / .22) 0,rgb(255 255 255 / .05) calc(var(--rib) * .09),rgb(255 255 255 / 0) calc(var(--rib) * .32),rgb(0 0 0 / .06) calc(var(--rib) * .64),rgb(0 0 0 / .22) calc(var(--rib) * .955),rgb(255 255 255 / .22) var(--rib)),
     linear-gradient(180deg,rgb(255 255 255 / .12),transparent 32%,rgb(0 0 0 / .14)),
     linear-gradient(color-mix(in srgb,var(--drape-a) 52%,transparent),color-mix(in srgb,var(--drape-b) 66%,transparent))}
-.gd-blur{-webkit-backdrop-filter:blur(var(--gb)) saturate(1.4);backdrop-filter:blur(var(--gb)) saturate(1.4)}
 @media (prefers-reduced-transparency:reduce){.dl,.dr,.sd{--gd:linear-gradient(var(--drape-b),var(--drape-b))}}
 
 /* Day to night (src/theme.mjs): the new look opens in a circle from where it was asked for, out of

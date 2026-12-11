@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 const css = readFileSync(new URL("../src/styles/site.css", import.meta.url), "utf8");
 
 // The three token blocks: day (:root, the page's, always: owner #70), and night for the Mac on the
-// first screen, by the visitor's Mac or by the lamp.
+// first screen, by the visitor's Mac or by their choice (data-theme).
 const day = css.match(/:root\{([^}]*)\}/)[1];
 const nightMac = css.match(/@media \(prefers-color-scheme:dark\)\{:root:not\(\[data-theme=light\]\) \.mac-desk\{([^}]*)\}/)[1];
 const nightLamp = css.match(/:root\[data-theme=dark\] \.mac-desk\{([^}]*)\}/)[1];

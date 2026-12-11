@@ -28,14 +28,12 @@ npm run sync-brand           # refresh the Saaquib Labs mark (needs your access 
   bump updates the page with the next deploy. It reads only the shapes the file uses (`##
   <version> — <date>`, paragraphs, `- ` lists, `**bold**`, `` `code` ``, `#n`); keep to them.
 - **Look:** Linen & Dusk, the app's (`Sources/Theme.swift`). The page is always day (owner, #70); night darkens only the Mac on the first screen (`.mac-desk`), from the visitor's
-  setting, until they pull the switch under the header's right end (#41): it clicks at the bottom
-  of the pull and the page's colours change, rippling from its lamp, kept in `localStorage` until
-  pulled again. `src/theme.mjs` applies it before the first paint (`<html data-theme>`, and the
-  `media` of every `data-scheme` element); a new dark rule or picture must obey it too
-  (`tests/theme.test.mjs` checks). The switch is SVG drawn at rest in `Header.astro`; its motion is
-  `src/lamp/cord.mjs` (5 KB, after lamp-mode and Kokonut UI, MIT, `public/lamp/LICENSE.txt`),
-  fetched on the visitor's first move so Lighthouse never counts it. How it must feel is in numbers
-  in `tests/cord.test.mjs`; research behind it in `../docs/research/pull-cord-switches.md`.
+  setting, until they choose with the menu bar's moon on `/` (#41, #69): the page's colours change
+  in a ripple (`src/look.ts`), kept in `localStorage` until chosen again. `src/theme.mjs` applies it
+  before the first paint (`<html data-theme>`, and the `media` of every `data-scheme` element); a
+  new dark rule or picture must obey it too (`tests/theme.test.mjs` checks). The header's pull
+  switch was removed in #70 (owner, round 9); its research stays in
+  `../docs/research/pull-cord-switches.md`.
 - **Pictures:** `public/menu/*.webp` (light and dark, the renders' own names), `og.png` and the icons come from the app's
   renders and `docs/img`. Openship has no Swift, so they're committed; after a UI change run
   `make renders` at the root, then `npm run pictures`, look at them, commit.
