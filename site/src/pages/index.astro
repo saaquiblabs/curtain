@@ -3,7 +3,7 @@
 // other apps. Built on D-Tox's product page: a serif headline with an italic accent, a sticky
 // story that swaps the product as you scroll, a lit footer. Pictures are the real menu from
 // `make renders` (site/scripts/menu-pictures.sh). The desk under ⌃⌥C is drawn in CSS with the
-// menu's drapes: two panels meeting in the middle in 720 ms, as on the map (CHANGELOG 0.4.0).
+// menu's drapes: two panels meeting in the middle in 1.15 s on the page (the app takes 720 ms; the owner asked for slower, 2026-12-11, so the eye can follow).
 import Base from "../layouts/Base.astro";
 import Brew from "../components/Brew.astro";
 import Glow from "../components/Glow.astro";
@@ -23,10 +23,7 @@ const promises = [
   ["gift", "Free, all of it"], ["seal-check", "No pro tier, no trial"], ["github-logo", "Open source, MIT"], ["wifi-slash", "Sends nothing"],
   ["user-minus", "No account"], ["arrow-counter-clockwise", "Everything comes back"], ["laptop", needs.replace(" Ventura or newer", "+")],
 ];
-// Each mark sits on its own small coloured tile, like an app's icon (owner, 2026-12-11: "the ribbon
-// can be more powerful … icons with colours"): two tones of one hue, lit from the top.
-const hues = [["#F2A65A", "#E0765A"], ["#7C8CF8", "#5A63D8"], ["#3D4452", "#1E222B"], ["#5CC8B8", "#2E9A93"],
-  ["#F07CA0", "#C9558A"], ["#8BD06A", "#4FA45A"], ["#9AA7C4", "#5D6FA6"]];
+
 
 const steps = [
   { pic: "off", h: "Dark in half a second.", alt: "The menu at night with the L27h-4A turned off: drapes closed over its tile on the desk map and across its row, which says “Off. Its windows are still there, hidden.” beside a glowing Turn on button.",
@@ -97,7 +94,6 @@ const care = [
          under openship's aurora (Glow): one line on how it feels, then the promises in the middle. -->
     <div class="bridge">
       <Glow />
-      <i class="br-tie l" aria-hidden="true"></i><i class="br-tie r" aria-hidden="true"></i>
       <p class="br-line">The other screens rest. <em>Your work stays where it is.</em></p>
       <p class="br-sub">Curtain is a small Mac app that turns off every screen you aren’t using, and brings them all back with one key.</p>
     <!-- The promises (#65): saaquiblabs's logo ticker (from openship's hero), carrying words from
@@ -116,7 +112,7 @@ const care = [
       <ul class="pr-mask" aria-label="Promises" data-pause>
         {[false, true].map((dup) => (
           <li class="pr-set" aria-hidden={dup ? "true" : undefined}>
-            {promises.map(([icon, p], i) => <span><i class="pr-ic" style={`--a:${hues[i][0]};--b:${hues[i][1]}`}><svg aria-hidden="true"><use href={`#p-${icon}`} /></svg></i>{p}</span>)}
+            {promises.map(([icon, p]) => <span><svg aria-hidden="true"><use href={`#p-${icon}`} /></svg>{p}</span>)}
           </li>
         ))}
       </ul>
@@ -384,7 +380,7 @@ make run      # builds it and opens it</code></pre>
   const flash = (next: Desk) => {
     const off = next.filter((s) => s.state === "off").length;
     $(hud, ".hud-t").textContent = off ? `${off === 1 ? "1 screen" : `${off} screens`} off` : "Every screen on";
-    hud.classList.add("on"); clearTimeout(hudTimer); hudTimer = window.setTimeout(() => hud.classList.remove("on"), 1700);
+    hud.classList.add("on"); clearTimeout(hudTimer); hudTimer = window.setTimeout(() => hud.classList.remove("on"), 2800);
   };
   const tell = (next: Desk, words: string) => {
     const prev = state;
@@ -486,7 +482,7 @@ make run      # builds it and opens it</code></pre>
   .stage-drapes .r{right:0;--to:100%;box-shadow:-12px 0 30px rgb(0 0 0 / .18)}
   .stage-drapes .l{--to:-100%}
   .stage-drapes .sd-name{position:relative;font:italic 400 clamp(54px,9vw,120px)/1 var(--disp);color:var(--text);animation:fade .5s ease .2s forwards}
-  @keyframes part{to{transform:translateX(var(--to))}}
+  @keyframes part{to{transform:translateX(var(--to));visibility:hidden}} /* gone once open: parked off the page, their shadows still shaded its edges */
   @keyframes fade{to{opacity:0;transform:scale(.97)}}
   .drawn .stage-drapes{display:none}
 
@@ -501,18 +497,12 @@ make run      # builds it and opens it</code></pre>
      band under a small label, solid marks in quiet ink, faded at both ends, 40 s a loop, paused on
      hover and off screen; still and wrapped under reduced motion. */
   .promises{width:100%;max-width:880px;margin-top:clamp(72px,13vh,140px);text-align:center}
-  /* the edges: Curtain's glass drapes, opened and tied back at both sides of the screen, faint, so
-     the page isn't empty there and says what it's about without a word */
-  .br-tie{position:absolute;top:-8%;bottom:6%;z-index:-1;width:clamp(56px,9vw,150px);background:var(--gd);--rib:16px;opacity:.55;
-    -webkit-mask:linear-gradient(transparent,#000 18%,#000 70%,transparent);mask:linear-gradient(transparent,#000 18%,#000 70%,transparent)}
-  .br-tie.l{left:0;border-radius:0 0 100% 0 / 0 0 22% 0;clip-path:polygon(0 0,100% 0,62% 56%,100% 100%,0 100%)}
-  .br-tie.r{right:0;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,38% 56%)}
-  @media (max-width:640px){.br-tie{display:none}}
-  .bridge .glow{height:78%;bottom:-4%;filter:saturate(1.7) brightness(1.02)}
+  /* openship's: the light sits at the foot, under the strip, not behind the words */
+  .bridge .glow{height:62%;bottom:-18%;filter:saturate(2.1) hue-rotate(-8deg)}
   /* the hand-off screen: on the page's own ground, centred, the aurora rising behind the strip */
   .bridge{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;min-height:min(86svh,760px);padding:clamp(40px,8vh,96px) 24px;text-align:center}
   .br-line{max-width:min(20ch,100%);margin:0;font:400 clamp(34px,5vw,64px)/1.08 var(--disp);letter-spacing:-.015em;color:var(--text);text-wrap:balance}
-  .br-line em{font-style:italic;color:var(--acc)}
+  .br-line em{color:color-mix(in srgb,var(--acc) 70%,var(--t2));font-style:italic}
   .br-sub{max-width:34rem;margin:18px 0 0;font-size:clamp(15px,1.4vw,17px);line-height:1.6;color:var(--t2);text-wrap:pretty}
   @media (prefers-reduced-motion:no-preference){
     @supports (animation-timeline:view()){
@@ -521,16 +511,13 @@ make run      # builds it and opens it</code></pre>
     }
   }
   @keyframes br-in{from{opacity:0;transform:translateY(24px)}}
-  .pr-label{margin:0 0 20px;font:600 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--t2)}
+  .pr-label{margin:0 0 28px;font:500 13px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--t2)}
   .pr-mask{list-style:none;margin:0;padding:0;display:flex;width:100%;overflow:hidden;gap:48px;
     -webkit-mask:linear-gradient(90deg,transparent 0%,#000 8%,#000 92%,transparent 100%);mask:linear-gradient(90deg,transparent 0%,#000 8%,#000 92%,transparent 100%)}
-  .pr-set{display:flex;flex-shrink:0;align-items:center;gap:48px;font-size:15px;font-weight:600;color:var(--text);white-space:nowrap}
-  .pr-set span{display:inline-flex;align-items:center;gap:12px}
-  .pr-ic{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:10px;color:#fff;
-    background:linear-gradient(180deg,rgb(255 255 255 / .28),transparent 55%),linear-gradient(160deg,var(--a),var(--b));
-    box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .35),inset 0 -1px 0 rgb(0 0 0 / .12),0 4px 10px -3px color-mix(in srgb,var(--b) 60%,transparent)}
+  .pr-set{display:flex;flex-shrink:0;align-items:center;gap:56px;font-size:16px;font-weight:500;color:var(--t2);opacity:.75;white-space:nowrap}
+  .pr-set span{display:inline-flex;align-items:center;gap:10px}
   .pr-sprite{position:absolute;width:0;height:0}
-  .pr-set svg{width:19px;height:19px;flex:none;fill:currentColor;filter:drop-shadow(0 1px 1px rgb(0 0 0 / .2))}
+  .pr-set svg{width:26px;height:26px;flex:none;fill:currentColor;opacity:.8}
   @media (prefers-reduced-motion:no-preference){
     .pr-set{animation:pr-ticker 40s linear infinite}
     .pr-mask:hover .pr-set,.pr-mask[data-off] .pr-set{animation-play-state:paused}
@@ -600,12 +587,12 @@ make run      # builds it and opens it</code></pre>
   .screens{display:grid;grid-template-columns:1fr .78fr 1fr;align-items:end;gap:clamp(12px,3vw,40px);width:min(920px,100cqw,calc((100cqh - 28px) * 4.1))}
   .screens p{margin-top:12px;text-align:center;font-size:13px;color:#A9AEC2}
   .scr{position:relative;overflow:hidden;aspect-ratio:16/10;border-radius:10px;border:clamp(4px,.6vw,7px) solid #0E1017;background:linear-gradient(160deg,#C9A48A 0%,#8A6F86 45%,#3A3D5A 100%);
-    box-shadow:0 0 0 1px rgb(255 255 255 / .06),0 30px 60px -20px rgb(232 185 143 / .35);transition:box-shadow .72s var(--drape),filter .72s var(--drape)}
+    box-shadow:0 0 0 1px rgb(255 255 255 / .06),0 30px 60px -20px rgb(232 185 143 / .35);transition:box-shadow 1.15s var(--drape),filter 1.15s var(--drape)}
   .mac .scr{border-radius:8px 8px 2px 2px}
   .neck{width:12%;height:clamp(14px,2vw,24px);margin-inline:auto;background:linear-gradient(90deg,#3A3F52,#535A70,#3A3F52)}
   .foot{width:36%;height:5px;margin-inline:auto;border-radius:3px 3px 1px 1px;background:#535A70}
   .deck{height:clamp(7px,1vw,10px);margin-inline:-7%;border-radius:0 0 10px 10px;background:linear-gradient(180deg,#6A7088,#40455A)}
-  .scr .dl,.scr .dr{position:absolute;top:0;bottom:0;width:50%;transition:transform .72s var(--drape);--rib:11px;--gb:5px;background:var(--gd);
+  .scr .dl,.scr .dr{position:absolute;top:0;bottom:0;width:50%;transition:transform 1.15s var(--drape);--rib:11px;--gb:5px;background:var(--gd);
     -webkit-backdrop-filter:blur(var(--gb)) saturate(1.4);backdrop-filter:blur(var(--gb)) saturate(1.4)}
   .scr .dl{left:0;transform:translateX(-102%);box-shadow:inset -1px 0 0 rgb(255 255 255 / .4)}
   .scr .dr{right:0;transform:translateX(102%);box-shadow:inset 1px 0 0 rgb(255 255 255 / .4)}
@@ -642,7 +629,7 @@ make run      # builds it and opens it</code></pre>
   .try{position:relative}
   .try::after{content:"";position:absolute;inset:-4px;border-radius:inherit;border:2px solid #E8B98F;opacity:0;pointer-events:none}
   .screens{cursor:pointer}
-  .screens .side .scr{transition:box-shadow .72s var(--drape),filter .72s var(--drape),transform .3s var(--ease)}
+  .screens .side .scr{transition:box-shadow 1.15s var(--drape),filter 1.15s var(--drape),transform .3s var(--ease)}
   .screens:hover .side .scr{transform:translateY(-3px)}
   .desk[data-off=false]:not([data-menu]) .screens:hover .side .dl{transform:translateX(-90%)}
   .desk[data-off=false]:not([data-menu]) .screens:hover .side .dr{transform:translateX(90%)}
