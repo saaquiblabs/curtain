@@ -14,25 +14,38 @@
 // The page's script (src/pages/index.astro) drives it: data-state and --b on each [data-screen],
 // data-off on .desk, aria-pressed on the screen you're on.
 import { DESK } from "../playground.mjs";
+import { MAC, macbookSVG, lenovoStandSVG, macScreenBox } from "../devices";
 
-// Where each device stands on the stage, in hundredths of the stage's width (the stage is 100 by 55,
-// its floor at 53.5). x, y: the top-left of the device's body; w: its width; bz: the bezel; lw: the
-// screen's width in points, which sets the size of everything drawn on it (13 pt text, as macOS).
-type Geo = { x: number; y: number; w: number; ar: number; bz: number; top: number; chin: number; lw: number };
-const G: Record<string, Geo> = {
-  lenovo: { x: 75, y: 4, w: 19, ar: 9 / 16, bz: 0.5, top: 0.5, chin: 0.5, lw: 1440 },
-  studio: { x: 26, y: 7.6, w: 50, ar: 16 / 9, bz: 0.85, top: 0.85, chin: 0.85, lw: 2560 },
-  mac: { x: 5, y: 25.9, w: 38, ar: 1.538, bz: 0.5, top: 0.7, chin: 1.3, lw: 1470 },
+// Round 8 (owner's pick of the mock, 2026-12-12): the devices as they sit on the desk, in the order
+// Curtain's menu shows them: the Studio monitor on the left, the L27h-4A in portrait on the right,
+// the MacBook in front between them. Both monitors stand on Lenovo's L-series stand, drawn in SVG
+// (src/devices.ts); the MacBook is the SVG frame traced from Apple's front shot.
+// The stage is 100 by 55, in hundredths of its width (cqw); the monitors' feet on the floor at 50,
+// the MacBook a little in front. x: the device's left edge; w: its width (a monitor's face, the
+// MacBook's base); bz: a monitor's bezel; lw: the screen's width in points (13 pt text, as macOS).
+const FLOOR = 50, BZ = 0.5;
+const U = 47 / 1000; // one stand unit: a thousandth of the 27-inch landscape monitor's width
+type Mon = { x: number; w: number; ar: number; drop: number; lw: number };
+const MON: Record<string, Mon> = {
+  studio: { x: 3, w: 47, ar: 16 / 9, drop: 175, lw: 2560 },
+  lenovo: { x: 71, w: 26.5, ar: 9 / 16, drop: 64, lw: 1440 },
 };
-const FLOOR = 53.5;
+const LAP = { x: 30, w: 40, front: 3.2, lw: 1470 };
 const r = (n: number) => Math.round(n * 1000) / 1000;
 const geo = (id: string) => {
-  const g = G[id], sw = g.w - 2 * g.bz, sh = sw / g.ar, bh = g.top + sh + g.chin;
+  if (id === "mac") {
+    const h = (LAP.w * MAC.h) / MAC.w, y = FLOOR + LAP.front - h * (594 / MAC.h);
+    return {
+      unit: `left:${LAP.x}cqw;top:${r(y)}cqw;width:${LAP.w}cqw;aspect-ratio:${MAC.w}/${MAC.h}`,
+      scr: `left:${macScreenBox.left};top:${macScreenBox.top};width:${macScreenBox.width};height:${macScreenBox.height};--sx:${r(LAP.x + (LAP.w * MAC.scr.x) / MAC.w)}cqw;--sy:${r(y + (h * MAC.scr.y) / MAC.h)}cqw;--lw:${LAP.lw}`,
+      stand: "",
+    };
+  }
+  const m = MON[id], bh = (m.w - 2 * BZ) / m.ar + 2 * BZ, y = FLOOR - m.drop * U - bh;
   return {
-    // the device, and where its screen sits on the stage, so the one wallpaper runs across all three
-    unit: `left:${g.x}cqw;top:${g.y}cqw;width:${g.w}cqw;--bh:${r(bh)}cqw;--stand:${r(FLOOR - g.y - bh)}cqw`,
-    body: `padding:${g.top}cqw ${g.bz}cqw ${g.chin}cqw`,
-    scr: `--sx:${r(g.x + g.bz)}cqw;--sy:${r(g.y + g.top)}cqw;--lw:${g.lw}`,
+    unit: `left:${m.x}cqw;top:${r(y)}cqw;width:${m.w}cqw`,
+    scr: `aspect-ratio:${m.ar};--sx:${r(m.x + BZ)}cqw;--sy:${r(y + BZ)}cqw;--lw:${m.lw}`,
+    stand: `width:${r(470 * U)}cqw;height:${r((m.drop + 14) * U)}cqw;top:calc(100% - ${r(4 * U)}cqw)`,
   };
 };
 const icon: Record<string, string> = { studio: "display", mac: "laptopcomputer", lenovo: "display" };
@@ -82,17 +95,16 @@ const order = ["lenovo", "studio", "mac"].map((id) => DESK.find((s) => s.id === 
         const g = geo(s.id), here = s.id === "mac";
         return (
           <button type="button" class={`unit u-${s.id} ${s.builtin ? "mac" : "mon"}`} data-unit={s.id} aria-pressed={here ? "true" : "false"} aria-label={`Work on the ${s.name}`} style={g.unit}>
-            {s.builtin ? <span class="hinge" aria-hidden="true"></span> : <span class="stand" aria-hidden="true"><i class="hole"></i><i class="ft"></i></span>}
-            <span class="body" style={g.body}>
+            {!s.builtin && <span class="stand" aria-hidden="true" style={g.stand} set:html={lenovoStandSVG(`dst-${s.id}`, MON[s.id].drop)}></span>}
+            <span class="body" style={s.builtin ? undefined : `padding:${BZ}cqw`}>
               {!s.builtin && <i class="cam" aria-hidden="true"></i>}
               <span class="scr" data-screen={s.id} data-state="on" style={`${g.scr};--b:${s.brightness}`}>
                 <span class="os" aria-hidden="true">
                   <span class="mb">
-                    <span class="mb-l"><i class="sf" style={sf("apple.logo")}></i><b>{s.id === "lenovo" ? "TextEdit" : s.id === "studio" ? "Safari" : "Notes"}</b>
-                      {(s.id === "studio" ? ["File", "Edit", "View", "History", "Bookmarks", "Window", "Help"] : ["File", "Edit", "Format", "View", "Window", "Help"]).map((m) => <span>{m}</span>)}</span>
+                    <span class="mb-l"><i class="sf" style={sf("apple.logo")}></i><b>Curtain</b>
+                      {["File", "Edit", "View", "Window", "Help"].map((m) => <span>{m}</span>)}</span>
                     <span class="mb-r"><i class="sf ci"></i><i class="sf" style={sf("wifi")}></i><i class="sf" style={sf("switch.2")}></i><span>Fri 11 Dec&nbsp; 9:41</span></span>
                   </span>
-                  {s.builtin && <i class="dnotch"></i>}
                   {s.id === "studio" && (
                     <span class="dwin w-safari">
                       <span class="tb"><i class="tl"></i><span class="url">curtain.saaquiblabs.com</span></span>
@@ -116,18 +128,6 @@ const order = ["lenovo", "studio", "mac"].map((id) => DESK.find((s) => s.id === 
                       </span>
                     </span>
                   )}
-                  {s.id === "mac" && (
-                    <span class="dwin w-notes">
-                      <span class="side"><i class="tl"></i><span class="n-sel"><b>Launch day</b><span>9:41 · 4 to do</span></span><span><b>Ideas</b><span>Yesterday</span></span><span><b>Groceries</b><span>Monday</span></span></span>
-                      <span class="note-b">
-                        <b>Launch day</b>
-                        <span class="done">Lighthouse 100 on every page</span>
-                        <span class="done">brew install on a clean account</span>
-                        <span>Post on r/macapps</span>
-                        <span>Thank everyone who tries it</span>
-                      </span>
-                    </span>
-                  )}
                   <span class="ddock">{dock.map((d) => <img src={`/dock/${d}.avif`} alt="" width="64" height="64" loading="lazy" decoding="async" />)}<i class="sep"></i><img class="cur" src="/icon-64.webp" alt="" width="64" height="64" loading="lazy" decoding="async" /><i class="sep"></i><img src="/dock/trash.avif" alt="" width="64" height="64" loading="lazy" decoding="async" /></span>
                   <span class="cm">
                     <span class="cm-h"><b>Curtain</b><span>⌃⌥C</span></span>
@@ -140,8 +140,9 @@ const order = ["lenovo", "studio", "mac"].map((id) => DESK.find((s) => s.id === 
                 <span class="here">You’re here</span><span class="go">Work here</span>
                 <span class="dim"></span><span class="dl"></span><span class="dr"></span>
               </span>
-              {s.builtin && <span class="base" aria-hidden="true"><i class="lip"></i></span>}
             </span>
+            {s.builtin && <span class="frame" aria-hidden="true" set:html={macbookSVG("dmb")}></span>}
+            <span class="ring" aria-hidden="true"></span>
           </button>
         );
       })}
@@ -169,51 +170,47 @@ const order = ["lenovo", "studio", "mac"].map((id) => DESK.find((s) => s.id === 
   /* The stage: 100 by 55, in hundredths of its width (cqw), so the devices keep their places at
      any size; as wide as the column, and no taller than the window leaves room for. */
   .desk .screens{position:relative;width:min(100%,calc((100svh - 150px) * 100 / 55));margin-inline:auto;aspect-ratio:100/55;container-type:inline-size;cursor:pointer}
-  .desk .floor{position:absolute;left:-4cqw;right:-4cqw;top:53.5cqw;height:3cqw;pointer-events:none;
+  .desk .floor{position:absolute;left:-4cqw;right:-4cqw;top:50cqw;height:3cqw;pointer-events:none;
     background:radial-gradient(50% 50% at 50% 0%,rgb(30 34 44 / .16),transparent 70%)}
   .desk .unit{all:unset;position:absolute;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:translate .3s var(--ease)}
-  .desk .unit:focus-visible .body{outline:2px solid rgb(var(--acc-rgb) / .5);outline-offset:.8cqw}
-  .desk .unit[aria-pressed=false]:hover{translate:0 -.3cqw}
+  .desk .unit:focus-visible .ring{outline:2px solid rgb(var(--acc-rgb) / .6);outline-offset:.5cqw}
+  /* The screen you're on (owner's pick, #70 round 8: "others step back"): the others' screens dim
+     and lose some colour; yours keeps its light, its edge drawn in white and the accent. The ring
+     follows the face (a monitor's) or the lid (the MacBook's: x 72–908, y 0–569 of 979 × 600). */
+  .desk .ring{position:absolute;inset:0;z-index:8;pointer-events:none;border-radius:.55cqw;transition:box-shadow .35s}
+  .desk .mac .ring{left:7.354%;right:7.252%;top:0;bottom:5.17%;border-radius:2.9% 2.9% .4% .4% / 4.3% 4.3% .6% .6%}
+  .desk .unit[aria-pressed=true] .ring{box-shadow:0 0 0 .12cqw #fff,0 0 0 .3cqw rgb(var(--acc-rgb) / .55),0 1.2cqw 2.6cqw -1cqw rgb(var(--acc-rgb) / .35)}
+  .desk .scr{transition:filter .35s}
+  .desk .unit[aria-pressed=false] .scr{filter:brightness(.84) saturate(.75)}
+  .desk .unit[aria-pressed=false]:hover .scr{filter:brightness(.94) saturate(.9)}
   .desk .u-lenovo{z-index:1}.desk .u-studio{z-index:2}.desk .u-mac{z-index:3}
 
   /* A display's body: black glass behind a thin bezel, in a hairline of aluminium */
-  .desk .body{position:relative;display:block;background:#0B0B0D;border-radius:1cqw;
+  .desk .body{position:relative;display:block;background:#0B0B0D;border-radius:.55cqw;
     box-shadow:0 0 0 .1cqw #A9ADB5,0 0 0 .2cqw #E4E6EA,0 .4cqw .8cqw rgb(20 24 32 / .12),0 2.4cqw 4cqw -1.6cqw rgb(20 24 32 / .32)}
   .desk .cam{position:absolute;top:calc(var(--t,.42) * 1cqw - .12cqw);left:50%;width:.24cqw;height:.24cqw;translate:-50% 0;border-radius:50%;background:radial-gradient(circle at 35% 35%,#3A4256,#0B0B0D 70%)}
-  .desk .u-lenovo .cam{--t:.25}
-  /* The Studio monitor's stand: a flat slab of aluminium behind the screen, its cable hole, its foot */
-  .desk .stand{position:absolute;left:50%;top:calc(var(--bh) - 1cqw);height:calc(var(--stand) + 1cqw);translate:-50% 0;width:26%;
-    background:linear-gradient(90deg,#B9BDC4,#DADDE2 8%,#E8EAED 30%,#DFE1E5 70%,#CFD2D7 92%,#AEB2B9);box-shadow:inset 0 1.2cqw 1cqw -.6cqw rgb(0 0 0 / .28)}
-  .desk .hole{position:absolute;left:50%;top:2.6cqw;width:2.2cqw;aspect-ratio:1;translate:-50% 0;border-radius:50%;background:#EEEEF1;box-shadow:inset 0 .15cqw .3cqw rgb(0 0 0 / .35),0 .05cqw 0 rgb(255 255 255 / .8)}
-  .desk .stand .ft{position:absolute;left:-14%;right:-14%;bottom:-.3cqw;height:.75cqw;border-radius:.2cqw .2cqw .35cqw .35cqw;background:linear-gradient(#F1F2F4,#C9CCD2 45%,#A4A8B0);box-shadow:0 .5cqw .9cqw -.2cqw rgb(20 24 32 / .3)}
-  /* the portrait monitor's: a dark neck on a round foot */
-  .desk .u-lenovo .stand{width:13%;background:linear-gradient(90deg,#26272B,#4A4C52 40%,#3A3C41 70%,#1E1F22);box-shadow:inset 0 1cqw .8cqw -.5cqw rgb(0 0 0 / .5)}
-  .desk .u-lenovo .hole{display:none}
-  .desk .u-lenovo .stand .ft{left:-150%;right:-150%;height:.9cqw;border-radius:50%;background:radial-gradient(60% 80% at 50% 20%,#5A5C62,#2A2B2F 70%)}
+  .desk .cam{--t:.25}
+  /* Lenovo's L-series stand under each monitor (src/devices.ts): behind the face, its foot on the floor */
+  .desk .stand{position:absolute;left:50%;translate:-50% 0;z-index:-1;pointer-events:none}
+  .desk .stand svg,.desk .frame svg{display:block;width:100%;height:100%;overflow:visible}
+  .desk .unit{isolation:isolate}
 
-  /* The MacBook Air, seen straight on: the lid's thin bezel, the notch, a dark hinge, then the
-     silver bottom case, wider than the lid, with its front lip, the thumb notch and two feet. */
-  .desk .mac .body{border-radius:1cqw 1cqw .25cqw .25cqw}
-  .desk .hinge{position:absolute;left:4%;right:4%;top:calc(var(--bh) - .1cqw);height:.4cqw;background:linear-gradient(#050506,#2C2D31)}
-  .desk .base{position:absolute;left:-6%;right:-6%;top:calc(100% + .25cqw);height:1.25cqw;border-radius:.12cqw .12cqw 1.1cqw 1.1cqw / .12cqw .12cqw .8cqw .8cqw;
-    background:linear-gradient(#FAFBFC 0 .1cqw,#E3E5E9 .18cqw,#D4D7DC 55%,#B4B8BF 90%,#9DA1A9);
-    box-shadow:0 1cqw 1.4cqw -.5cqw rgb(20 24 32 / .4)}
-  .desk .base::before,.desk .base::after{content:"";position:absolute;bottom:-.14cqw;width:4%;height:.2cqw;border-radius:0 0 .2cqw .2cqw;background:#2A2C31}
-  .desk .base::before{left:9%}.desk .base::after{right:9%}
-  .desk .lip{position:absolute;left:50%;top:0;width:15%;height:.55cqw;translate:-50% 0;border-radius:0 0 .7cqw .7cqw / 0 0 .5cqw .5cqw;
-    background:linear-gradient(#C3C6CC,#D6D9DE 60%,#E2E4E8);box-shadow:inset 0 .1cqw .15cqw rgb(0 0 0 / .18),0 .06cqw 0 rgb(255 255 255 / .7)}
+  /* The MacBook Air, straight on: the screen under its SVG frame (bezel, notch and camera, rim,
+     hinge, the silver base with its thumb notch and feet), traced from Apple's front shot. */
+  .desk .mac .body{position:absolute;inset:0;background:none;box-shadow:none;border-radius:0}
+  .desk .mac .scr{position:absolute;border-radius:1.2% 1.2% 0 0 / 1.9% 1.9% 0 0}
+  .desk .frame{position:absolute;inset:0;z-index:7;pointer-events:none}
 
   /* The screen: one wallpaper across all three, each showing its own part of it */
   .desk .scr{position:relative;display:block;overflow:hidden;container-type:inline-size;border-radius:.15cqw;background:#D9DCE2}
-  .desk .mac .scr{border-radius:.5cqw .5cqw 0 0}
   .desk[data-near] .scr{background:url(/wallpapers/magpie-1440.avif) calc(-1 * var(--sx)) calc(-1 * var(--sy) - 5.8cqw) / 100cqw auto no-repeat,#D9DCE2}
-  .desk .u-lenovo .scr{aspect-ratio:9/16}.desk .u-studio .scr{aspect-ratio:16/9}.desk .mac .scr{aspect-ratio:1.538}
 
   /* What macOS draws on it, at the screen's own scale: 1em is 13 pt */
   .desk .os{position:absolute;inset:0;font:400 calc(100cqw * 13 / var(--lw))/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",var(--sans);color:#1D1D1F;letter-spacing:0;-webkit-font-smoothing:antialiased}
   .desk .os .sf{display:inline-block;width:1.15em;height:1.15em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
-  .desk .mb{position:absolute;inset:0 0 auto;height:1.85em;display:flex;justify-content:space-between;align-items:center;padding:0 1em;background:rgb(255 255 255 / .28)}
-  .desk .mac .mb{height:2.85em}
+  .desk .mb{position:absolute;inset:0 0 auto;height:1.85em;display:flex;justify-content:space-between;align-items:center;padding:0 1em;background:linear-gradient(rgb(255 255 255 / .6),rgb(255 255 255 / .46));box-shadow:0 .06em 0 rgb(0 0 0 / .08)}
+  /* the MacBook's menu bar is as tall as its notch */
+  .desk .mac .mb{height:2.12em}
   .desk .mb-l,.desk .mb-r{display:flex;align-items:center;gap:1.55em;white-space:nowrap}
   .desk .mb-l .sf{width:1.05em}
   .desk .mb-r{gap:1.25em}
@@ -222,7 +219,6 @@ const order = ["lenovo", "studio", "mac"].map((id) => DESK.find((s) => s.id === 
   .desk[data-off=true] .mb .ci{--i:url(/sf/curtains.closed.webp)}
   /* the menu bar of a screen you're not on is dimmed, as macOS does */
   .desk .unit[aria-pressed=false] .mb>*{opacity:.5}
-  .desk .dnotch{position:absolute;top:0;left:50%;translate:-50% 0;width:14.5em;height:2.6em;border-radius:0 0 .75em .75em;background:#0B0B0D}
 
   .desk .dwin{position:absolute;display:flex;flex-direction:column;overflow:hidden;border-radius:.8em;background:#FBFBFD;
     box-shadow:0 0 0 .08em rgb(0 0 0 / .18),0 1.6em 4.5em rgb(0 0 0 / .32),0 .3em .8em rgb(0 0 0 / .12)}
@@ -245,20 +241,6 @@ const order = ["lenovo", "studio", "mac"].map((id) => DESK.find((s) => s.id === 
   .desk .w-doc{left:6%;top:5%;width:88%;height:50%}
   .desk .doc{flex:1;display:flex;flex-direction:column;gap:1em;padding:2.6em 3em;background:#fff;font-size:1.25em;line-height:1.5;color:#2A2A2E}
   .desk .doc b{font-size:1.5em;font-weight:700}
-  /* Notes, on the MacBook */
-  .desk .w-notes{left:8%;top:12%;width:56%;height:54%;flex-direction:row}
-  .desk .side{flex:none;width:34%;display:flex;flex-direction:column;gap:.3em;padding:1.4em .9em;background:#EEEEF1;border-right:.08em solid #DCDCE0}
-  .desk .side .tl{margin:0 0 1.6em .5em}
-  .desk .side>span{display:grid;gap:.25em;padding:.7em .8em;border-radius:.6em}
-  .desk .side>span span{color:#7A7A80;font-size:.9em}
-  .desk .side .n-sel{background:#F7D774}
-  .desk .note-b{flex:1;display:flex;flex-direction:column;gap:.9em;padding:3em 2.4em}
-  .desk .note-b b{font-size:1.75em;font-weight:700;margin-bottom:.3em}
-  .desk .note-b span{display:flex;align-items:center;gap:.7em}
-  .desk .note-b span::before{content:"";flex:none;width:1.1em;height:1.1em;border-radius:50%;box-shadow:inset 0 0 0 .1em #B9B9BF}
-  .desk .note-b .done{color:#8A8A90}
-  .desk .note-b .done::before{content:"✓";display:grid;place-items:center;font-size:.8em;width:1.375em;height:1.375em;font-weight:700;color:#fff;background:#E6B422;box-shadow:none}
-
   /* The Dock and Curtain's menu are on the screen you're on */
   .desk .ddock{position:absolute;left:50%;bottom:.55em;translate:-50% 0;display:flex;align-items:center;gap:.35em;padding:.4em;border-radius:1.5em;
     background:rgb(255 255 255 / .42);box-shadow:inset 0 0 0 .08em rgb(255 255 255 / .6),0 .6em 2em rgb(0 0 0 / .12)}
@@ -267,7 +249,9 @@ const order = ["lenovo", "studio", "mac"].map((id) => DESK.find((s) => s.id === 
   .desk .ddock .sep{align-self:stretch;width:.08em;margin:.4em .3em;background:rgb(0 0 0 / .18)}
   .desk .cm{position:absolute;right:9.5em;top:calc(var(--mbh,1.85em) + .4em);width:22em;display:flex;flex-direction:column;gap:.2em;padding:.6em;border-radius:1em;
     background:rgb(246 246 248 / .94);box-shadow:0 0 0 .08em rgb(0 0 0 / .14),0 1.4em 3.6em rgb(0 0 0 / .26)}
-  .desk .mac .cm{--mbh:2.85em}
+  .desk .mac .cm{--mbh:2.12em;right:4em}
+  /* the MacBook shows only its wallpaper, menu bar, notch and Curtain's menu (owner, #70 round 7) */
+  .desk .mac .ddock{display:none}
   .desk .unit[aria-pressed=false] .ddock,.desk .unit[aria-pressed=false] .cm{display:none}
   .desk .cm-h{display:flex;justify-content:space-between;padding:.4em .6em .6em;color:#6A6A70}
   .desk .cm-h b{color:#1D1D1F}
