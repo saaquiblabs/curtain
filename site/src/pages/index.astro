@@ -204,6 +204,8 @@ make run      # builds it and opens it</code></pre>
   const flash = (next: Desk) => {
     const off = next.filter((s) => s.state === "off").length;
     $(hud, ".hud-t").textContent = off ? `${off === 1 ? "1 screen" : `${off} screens`} off` : "Every screen on";
+    const wp = mac.querySelector<HTMLImageElement>(".wallpaper .wp.on");
+    if (wp?.currentSrc) hud.style.setProperty("--hud-wp", `url("${wp.currentSrc}")`);
     hud.classList.add("on"); clearTimeout(hudTimer); hudTimer = window.setTimeout(() => hud.classList.remove("on"), 2800);
   };
   const tell = (next: Desk, words: string) => {

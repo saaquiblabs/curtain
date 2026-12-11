@@ -99,9 +99,9 @@ export function system(mac: HTMLElement, opts: { restarted?: () => void }) {
       const wp = mac.querySelector<HTMLImageElement>(".wp.on.top") ?? mac.querySelector<HTMLImageElement>(".wp.on");
       sys.setAttribute("role", "dialog"); sys.setAttribute("aria-label", "Lock Screen");
       sys.innerHTML = `${wp ? `<img class="lk-wp" src="${esc(wp.currentSrc || wp.src)}" alt="" style="object-position:${esc(wp.style.objectPosition || "50% 50%")}">` : ""}
-<div class="lk-top"><p class="lk-day"></p><p class="lk-time"></p></div>
-<button type="button" class="lk-user"><span class="lk-cur" aria-hidden="true"><i class="lk-win"></i><i class="lk-rod"></i><i class="lk-d l"></i><i class="lk-d r"></i></span><b>Guest</b>
-<small>Click or press any key to open</small></button>`;
+<div class="lk-scene"><div class="lk-top"><p class="lk-day"></p><p class="lk-time"></p></div>
+<button type="button" class="lk-user"><span class="lk-cur" aria-hidden="true"><i class="lk-win"></i><i class="lk-d l"></i><i class="lk-d r"></i><i class="lk-rod"></i></span><b>Guest</b>
+<small>Click or press any key to open</small></button></div>`;
       time(); clock = window.setInterval(time, 10_000);
       const btn = sys.querySelector<HTMLButtonElement>(".lk-user")!;
       setTimeout(() => btn.focus({ preventScroll: true }), still.matches ? 0 : 350);
@@ -121,6 +121,13 @@ export function system(mac: HTMLElement, opts: { restarted?: () => void }) {
   let since = 0;
   const unlock = (e: Event) => { if (mode !== "lock" || performance.now() - since < 400) return; e.preventDefault(); set(null); };
   sys.addEventListener("pointerdown", unlock);
+  // the lock screen leans a little toward the pointer (Mac.astro: --rx, --ry, each -1 to 1)
+  sys.addEventListener("pointermove", (e) => {
+    if (mode !== "lock" || still.matches) return;
+    const r = sys.getBoundingClientRect();
+    sys.style.setProperty("--ry", (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
+    sys.style.setProperty("--rx", (1 - ((e.clientY - r.top) / r.height) * 2).toFixed(3));
+  });
   addEventListener("keydown", (e) => { if (mode === "lock" && !e.metaKey && !e.ctrlKey) unlock(e); });
 
   return {

@@ -12,6 +12,7 @@
 // Icons: the app's own SF Symbols, exported by scripts/sf-symbols.swift to public/sf, drawn as masks.
 import css from "./styles/playmenu.css?inline";
 import * as P from "./playground.mjs";
+import { lenovoStandSVG, macBaseSVG } from "./devices";
 
 type Kind = P.Kind;
 export interface Host {
@@ -36,22 +37,51 @@ const sf = (name: string, cls = "", pt = 0) => {
 const sw = (label: string, on: boolean, detail = "", key = "") =>
   `<div class="pm-sw"><span><span>${label}</span>${detail && `<small>${detail}</small>`}</span><button type="button" role="switch" aria-checked="${on}" aria-label="${label}"${key && ` data-sw="${key}"`}><i></i></button></div>`;
 
-// Theme.Size: the map's box, the gap between tiles, the room under them for a stand and a name.
-const MAP_W = 340, MAP_H = 90, GAP = 6, FOOT = 28;
+// The map (#70 round 8, owner: "it wastes its space"): the screens as a stack, as they sit on the
+// desk, left to right, overlapping; each on its own stand (Lenovo's L-series under a monitor, the
+// MacBook on its base: src/devices.ts) and each showing its part of the desktop's wallpaper. The
+// one you choose comes forward; the others step back. A 27-inch monitor is 140 px wide on its side,
+// 116 px tall standing up (a little wider than to scale, so its tile reads); the MacBook 108.
+const MAP_W = 340, FLOOR = 124, MAP_H = FLOOR + 16;
+type Tile = P.Rect & { stand: number; u: number };
+function stack(desk: P.Desk): Tile[] {
+  const u = 140 / 1000; // one stand unit (src/devices.ts): a thousandth of a landscape monitor
+  const sized = desk.map((s) => {
+    const portrait = s.bounds.h > s.bounds.w;
+    const w = s.builtin ? 108 : portrait ? Math.round((116 * s.bounds.w) / s.bounds.h * 1.12) : 140;
+    const h = s.builtin ? (w * s.bounds.h) / s.bounds.w : portrait ? 116 : (w * s.bounds.h) / s.bounds.w;
+    const stand = s.builtin ? 0 : portrait ? 7 : 18; // how much stand shows under the screen, px
+    return { w, h, stand };
+  });
+  const order = desk.map((s, i) => i).sort((a, b) => desk[a].bounds.x - desk[b].bounds.x);
+  const xs: number[] = [];
+  let x = 0;
+  order.forEach((i, k) => {
+    if (k) x -= Math.round(Math.min(sized[i].w, sized[order[k - 1]].w) * 0.2);
+    xs[i] = x; x += sized[i].w;
+  });
+  const left = (MAP_W - x) / 2;
+  return desk.map((s, i) => {
+    const z = sized[i], bottom = s.builtin ? FLOOR + 3 - 4 : FLOOR - z.stand;
+    return { x: Math.round(left + xs[i]), y: Math.round(bottom - z.h), w: z.w, h: Math.round(z.h), stand: z.stand, u };
+  });
+}
 
 function markup(desk: P.Desk) {
-  const frames = P.tiles(desk.map((s) => s.bounds), MAP_W, MAP_H, GAP);
-  const w = Math.max(...frames.map((f) => f.x + f.w)), h = Math.max(...frames.map((f) => f.y + f.h));
-  const tile = (s: P.Screen, f: P.Rect) => {
-    const r = s.builtin ? "6px 6px 2px 2px" : "5px";
-    return `<span class="pm-tile${s.builtin ? " mac" : ""}" data-id="${s.id}" style="left:${f.x}px;top:${f.y}px;width:${f.w}px;height:${f.h}px;--r:${r}">
+  const frames = stack(desk);
+  const tile = (s: P.Screen, f: Tile) => {
+    const r = s.builtin ? "6px 6px 2px 2px" : "4px";
+    const base = s.builtin
+      ? `<i class="t-base" style="width:${((979 / 836) * 100).toFixed(2)}%">${macBaseSVG(`pmb-${s.id}`)}</i>`
+      : `<i class="t-base" style="width:${(470 * f.u).toFixed(1)}px;height:${((f.stand / f.u + 14) * f.u).toFixed(1)}px">${lenovoStandSVG(`pms-${s.id}`, f.stand / f.u)}</i>`;
+    return `<span class="pm-tile${s.builtin ? " mac" : ""}" data-id="${s.id}" style="left:${f.x}px;top:${f.y}px;width:${f.w}px;height:${f.h}px;--r:${r};--lb:${FLOOR + 7 - (f.y + f.h)}px;--mx:${-f.x}px;--my:${-f.y}px">
 <i class="t-body"><i class="t-glass"><i class="dl"></i><i class="dr"></i></i></i>
-<svg class="t-out" aria-hidden="true"><rect x=".75" y=".75" width="${f.w - 1.5}" height="${f.h - 1.5}" rx="${s.builtin ? 5.25 : 4.25}" /></svg>
-<i class="t-ring"></i><i class="t-base"><i></i></i><b>${s.name}</b></span>`;
+<svg class="t-out" aria-hidden="true"><rect x=".75" y=".75" width="${f.w - 1.5}" height="${f.h - 1.5}" rx="${s.builtin ? 5.25 : 3.25}" /></svg>
+<i class="t-ring"></i>${base}<b>${s.name}</b></span>`;
   };
   return `<div class="pm-in">
 <div class="pm-head">${sf("curtains.open", "pm-mark")}<span class="pm-word">Curtain</span><span class="pm-sum"></span></div>
-<div class="pm-top">${desk.length > 1 ? `<div class="pm-map" role="img" style="width:${w}px;height:${h + FOOT}px">${desk.map((s, i) => tile(s, frames[i])).join("")}</div>` : ""}
+<div class="pm-top">${desk.length > 1 ? `<div class="pm-map" role="img" style="width:${MAP_W}px;height:${MAP_H}px">${desk.map((s, i) => tile(s, frames[i])).join("")}</div>` : ""}
 <p class="pm-line" aria-hidden="true"> </p></div>
 <div class="pm-rows">${desk.map((s) => `<div class="pm-row" role="group" aria-label="${s.name}" data-id="${s.id}"><i class="dl"></i><i class="dr"></i>
 <div class="pm-rh"><span class="pm-badge">${sf(s.builtin ? "laptopcomputer" : "display", "", 12)}</span><span class="pm-name">${s.name}</span><span class="pm-btns"></span></div>
@@ -76,6 +106,9 @@ export function mount(host: Host) {
   const tileOf = (id: string) => menu.querySelector<HTMLElement>(`.pm-tile[data-id=${id}]`);
   const line = $(".pm-line");
   let follow = false;
+  // The tile in front: the screen you're on, until you choose another (a click on its tile).
+  let front: string = P.YOU;
+  const restack = () => menu.querySelectorAll<HTMLElement>(".pm-tile").forEach((t) => t.toggleAttribute("data-front", t.dataset.id === front));
   // The control under the pointer (or focus) and what it would do, shown on its tile (#26).
   let pointed: { id: string | null; preview: P.Preview } | null = null;
 
@@ -162,6 +195,8 @@ export function mount(host: Host) {
   });
 
   menu.addEventListener("click", (e) => {
+    const t = (e.target as Element).closest<HTMLElement>(".pm-tile");
+    if (t) { front = t.dataset.id!; restack(); return; }
     const b = (e.target as Element).closest<HTMLElement>("[data-k],[role=switch],.pm-quit");
     if (!b) return;
     if (b.matches("[role=switch]")) {
@@ -191,6 +226,10 @@ export function mount(host: Host) {
     menu.style.top = `${a.bottom - d.top + 6}px`;
   };
   const open = () => {
+    // the map's tiles show the wallpaper the desktop has on now
+    const wp = into.querySelector<HTMLImageElement>(".wallpaper .wp.on");
+    if (wp?.currentSrc) menu.style.setProperty("--pm-wp", `url("${wp.currentSrc}")`);
+    restack();
     menu.hidden = false; into.dataset.menu = "open"; draw(); place(); draw();
     icon.setAttribute("aria-expanded", "true");
     menu.focus({ preventScroll: true });
@@ -202,9 +241,12 @@ export function mount(host: Host) {
     if (refocus) icon.focus();
   };
   addEventListener("resize", place);
-  document.addEventListener("pointerdown", (e) => { const t = e.target as Element; if (!menu.contains(t) && !t.closest(".cicon,[data-opens-menu]")) close(); });
+  // The icon, and Curtain in the Dock, toggle it themselves: a press on them isn't a click outside
+  // (owner, #70 round 7: the Dock's icon reopened it on every click).
+  const opener = ".cicon,[data-opens-menu],[data-dock=curtain]";
+  document.addEventListener("pointerdown", (e) => { const t = e.target as Element; if (!menu.contains(t) && !t.closest(opener)) close(); });
   addEventListener("keydown", (e) => { if (e.key === "Escape") close(menu.contains(document.activeElement) || !!(e.target as Element).closest?.(".cicon")); });
-  into.addEventListener("focusout", (e) => { const t = e.relatedTarget as Element | null; if (t && !menu.contains(t) && t !== icon && !t.closest("[data-opens-menu]")) close(); });
+  into.addEventListener("focusout", (e) => { const t = e.relatedTarget as Element | null; if (t && !menu.contains(t) && t !== icon && !t.closest(opener)) close(); });
 
   draw();
   return { draw, open, toggle: () => (menu.hidden ? open() : close()) };
