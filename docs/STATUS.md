@@ -5,7 +5,21 @@ Curtain 0.5.1 is on GitHub (saaquiblabs/curtain, public, tags v0.1.0 → v0.5.1,
 owner's Mac (M2 MacBook Air, macOS 27.2, Lenovo L27h-4A over a USB-C/HDMI cable). Read
 `CHANGELOG.md` for what each version did and `README.md` for the features.
 
-## Handoff (2026-12-11, late night): start here
+## Handoff (2026-12-11, morning): start here
+- **#69 in progress, branch `69-mac-playground`, committed locally (1956abf), not pushed.** The first
+  screen is now a full-window Mac (owner: "exactly like" vorssaint.com, our wallpapers and colours,
+  Apple's icons): four drifting wallpapers, a menu bar whose menus all work, a draggable Curtain
+  window carrying the headline, a notification, desktop icons, a magnifying Dock. Header hides
+  until you scroll past; the menu bar's moon is the lamp on `/` (verify.mjs checks the cord on
+  /privacy). SF Symbols exported by `site/scripts/sf-symbols.swift` (`npm run sf`), used as CSS
+  masks. Story pictures load as the story nears: desktop `/` 208.8 KB of 400, Lighthouse 100.
+- **Owner's next round (2026-12-11), all on #69 (see its latest comment):** wallpaper changes by
+  itself every ~10 s (as boring.notch's site does); the menu bar is real macOS frosted glass; the
+  notch plays Quran recitation (owner supplies the source); the Dock matches macOS exactly; and
+  Curtain's menu must look like the real app (it doesn't yet). Then push + PR.
+- **Next:** continue #69 with the prompt in that comment.
+
+## Handoff (2026-12-11, late night)
 - **#66 done (owner signed off on the dev server):** every beat is one section (`.screen`) with one
   headline and the one action its beat names (`data-action`; `site/tests/story.test.mjs` checks
   both against `story.md`). Owner's balance: sections keep their own height on one rhythm; only the
