@@ -28,6 +28,10 @@ their words, tidied, signed Saaquib Labs). Change the copy here first, then the 
 - **Notification:** **Curtain is running.** This Mac is a live demo. Click the curtain in the menu
   bar, or press ⌃⌥C. (Button: Open menu.)
 - **Action:** Try it here (opens Curtain's menu).
+- **Hand-off (owner, 2026-12-11):** after the drapes meet, the page's colour covers them and a
+  quiet screen follows, centred over the aurora: *The other screens rest. Your work stays where it
+  is.* Then: Curtain is a small Mac app that turns off every screen you aren't using, and brings
+  them all back with one key. The strip sits under it, in the middle.
 - **Strip (#65):** under the label "Made with care" (owner, 2026-12-11), at the foot
   of the first screen, a slow line of promises with solid marks, all words agreed
   in the beats below: Free, all of it · No pro tier, no trial · Open source, MIT · Sends nothing ·

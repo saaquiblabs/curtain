@@ -163,7 +163,7 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
     frR.style.transform = `translateX(${(-51 * (1 - d)).toFixed(3)}%)`;
     const n = clamp01((p - 0.62) / 0.22);
     shName.style.opacity = n.toFixed(3); shName.style.transform = `translateY(${(16 * (1 - n)).toFixed(1)}px)`;
-    shFloor.style.opacity = clamp01((p - 0.76) / 0.24).toFixed(3);
+    shFloor.style.transform = `translateY(${(100 * (1 - clamp01((p - 0.72) / 0.28))).toFixed(2)}%)`;
   };
   if (run) {
     addEventListener("scroll", () => { if (!shutRaf) shutRaf = requestAnimationFrame(shutTo); }, { passive: true });
@@ -232,7 +232,9 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
   const genie = (back: boolean) => new Promise<void>((done) => {
     const d = mac.getBoundingClientRect(), wr = win.getBoundingClientRect(), ir = curtainDock.getBoundingClientRect();
     const W = { x: wr.left - d.left, y: wr.top - d.top, w: wr.width, h: wr.height };
-    const T = { x: ir.left - d.left + ir.width * 0.1, y: ir.top - d.top + ir.height * 0.1, w: ir.width * 0.8, h: ir.height * 0.8 };
+    // Into the icon's middle, at its resting size: the Dock may be magnified under the pointer.
+    const rest = curtainDock.querySelector("img")!.width * 0.8, cx = ir.left + ir.width / 2 - d.left, cy = ir.top + ir.height / 2 - d.top;
+    const T = { x: cx - rest / 2, y: cy - rest / 2, w: rest, h: rest };
     const layer = document.createElement("div");
     layer.className = "genie"; layer.setAttribute("aria-hidden", "true"); layer.inert = true;
     const h = W.h / SLICES, slices: HTMLElement[] = [];
@@ -263,12 +265,28 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
   });
   $(".l-close").addEventListener("click", hideWindow);
   $(".l-min").addEventListener("click", minimise);
-  // Zoom: larger, in the middle of the desktop; again, back where it was.
+  // Zoom: larger, in the middle of the desktop; again, back where it was (and where it had been
+  // dragged to). It grows out of its own corners: the new frame is drawn at once and then eased
+  // out from the old one, with a transform only (owner: "stretched from all the corners").
   const zoomBtn = $<HTMLButtonElement>(".l-zoom");
-  const zoom = () => { const on = !("zoom" in win.dataset); win.toggleAttribute("data-zoom", on); zoomBtn.setAttribute("aria-pressed", String(on)); };
+  let unzoomed = { x: 0, y: 0 };
+  const moveTo = (nx: number, ny: number) => { x = nx; y = ny; win.style.setProperty("--x", `${x}px`); win.style.setProperty("--y", `${y}px`); };
+  const zoom = () => {
+    const on = !("zoom" in win.dataset), a = win.getBoundingClientRect();
+    if (on) { unzoomed = { x, y }; moveTo(0, 0); } else moveTo(unzoomed.x, unzoomed.y);
+    win.toggleAttribute("data-zoom", on); zoomBtn.setAttribute("aria-pressed", String(on));
+    if (still.matches) return;
+    const b = win.getBoundingClientRect();
+    win.animate([
+      { transformOrigin: "0 0", transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})` },
+      { transformOrigin: "0 0", transform: "none" },
+    ], { duration: 380, easing: "cubic-bezier(.2,.8,.2,1)" });
+  };
   zoomBtn.addEventListener("click", zoom);
   bar.addEventListener("dblclick", (e) => { if (!(e.target as Element).closest("button")) zoom(); });
-  curtainDock.addEventListener("click", showWindow);
+  // The Dock's icon: open, it minimises the window into itself; again, it pours it back out
+  // (owner: one click each way, as Music opens and closes the player).
+  curtainDock.addEventListener("click", () => (win.hidden ? showWindow() : minimise()));
   $(".nt-x").addEventListener("click", () => { notif.dataset.gone = ""; });
 
   // --- the Dock swells toward the pointer, as macOS's does (src/dock.mjs): every frame, each slot
@@ -479,12 +497,12 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
 
   // Restart puts the desktop back as it was when the page opened, with a new wallpaper; the Apple
   // menu's system items are src/system.ts.
-  const reset = () => { show(after(mac.dataset.wp!)); x = y = 0; win.style.removeProperty("--x"); win.style.removeProperty("--y"); delete win.dataset.min; delete win.dataset.zoom; win.hidden = false; };
+  const reset = () => { show(after(mac.dataset.wp!)); x = y = 0; win.style.removeProperty("--x"); win.style.removeProperty("--y"); delete win.dataset.min; delete win.dataset.zoom; zoomBtn.setAttribute("aria-pressed", "false"); win.hidden = false; };
   // Loaded on first use, so the page doesn't carry it until someone picks one.
   let sysP: Promise<ReturnType<typeof import("./system").system>> | undefined;
-  const sysRun = (k: "about" | "lock" | "sleep" | "shutDown" | "restart") => () =>
+  const sysRun = (k: "about" | "lock" | "restart") => () =>
     void (sysP ??= import("./system").then((m) => m.system(mac, { restarted: reset }))).then((s) => s[k]());
-  const sys = { about: sysRun("about"), lock: sysRun("lock"), sleep: sysRun("sleep"), shutDown: sysRun("shutDown"), restart: sysRun("restart") };
+  const sys = { about: sysRun("about"), lock: sysRun("lock"), restart: sysRun("restart") };
 
   // --- the menus ---
   const go = (id: string) => () => document.getElementById(id)?.scrollIntoView({ block: "start" });
@@ -494,7 +512,6 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
     apple: () => [
       { label: "About This Mac", icon: "laptopcomputer", run: sys.about },
       "-",
-      { label: "System Settings…", icon: "gearshape", off: true },
       { label: "App Store…", icon: "arrow.down.circle", badge: "1 update", run: go("install") },
       "-",
       { label: "Recent Items", sub: () => [
@@ -503,14 +520,8 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
         { label: "Curtain on GitHub", href: opts.repo },
       ] },
       "-",
-      { label: "Force Quit Finder…", key: "⌥⇧⌘⎋", off: true },
-      "-",
-      { label: "Sleep", run: sys.sleep },
       { label: "Restart…", run: sys.restart },
-      { label: "Shut Down…", run: sys.shutDown },
-      "-",
       { label: "Lock Screen", key: "⌃⌘Q", run: sys.lock },
-      { label: "Log Out Guest…", key: "⇧⌘Q", off: true },
     ],
     finder: () => [
       { label: "About Finder", off: true },
