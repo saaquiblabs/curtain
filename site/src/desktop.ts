@@ -359,6 +359,44 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
   });
   syncTrash();
 
+  // --- Finder, an easter egg (owner, #70 round 7): its Dock icon opens a Finder window on
+  // Applications, poured out of the icon with a genie (and back into it on close). The window is
+  // the Trash's glass; double-click Curtain to open its menu. Reduce Motion: a plain fade.
+  const fw = document.createElement("section");
+  fw.className = "twin fwin"; fw.hidden = true; fw.setAttribute("role", "dialog"); fw.setAttribute("aria-label", "Applications");
+  const apps: [string, string][] = [["Curtain", "/icon-168.webp"], ["App Store", "/dock/appstore.avif"], ["Music", "/dock/music.avif"], ["Photos", "/dock/photos.avif"], ["Safari", "/dock/safari.avif"], ["Finder", "/dock/finder.avif"]];
+  fw.innerHTML = `<header class="win-bar"><span class="lights"><button type="button" class="l-close" aria-label="Close Applications"></button><i class="l-min" aria-hidden="true"></i><i class="l-zoom" aria-hidden="true"></i></span><span class="win-title" aria-hidden="true">Applications</span></header>
+<div class="fw-body"><nav class="fw-side" aria-label="Favourites"><small>Favourites</small><span class="on">Applications</span><span>Desktop</span><span>Downloads</span><span>Documents</span><small>Locations</small><span>Macintosh HD</span></nav>
+<ul class="tw-list fw-list">${apps.map(([n, src]) => `<li><button type="button" data-app="${n}" aria-pressed="false"><img src="${src}" alt="" width="52" height="52"><span>${n}</span></button></li>`).join("")}</ul></div>`;
+  mac.append(fw);
+  const finderDock = $<HTMLElement>("[data-dock=finder]");
+  // where the Finder icon is, from the window's point of view: the genie's funnel ends on it
+  const aim = () => {
+    const w = fw.getBoundingClientRect(), d = finderDock.getBoundingClientRect(), cx = d.left + d.width / 2;
+    fw.style.setProperty("--gl", `${(((cx - d.width / 2 - w.left) / w.width) * 100).toFixed(1)}%`);
+    fw.style.setProperty("--gr", `${(((cx + d.width / 2 - w.left) / w.width) * 100).toFixed(1)}%`);
+    fw.style.setProperty("--gy", `${(d.top + d.height / 2 - w.bottom).toFixed(0)}px`);
+  };
+  let genie = 0;
+  const openFinder = () => {
+    clearTimeout(genie); fw.hidden = false; fw.classList.remove("going"); aim();
+    fw.classList.remove("coming"); void fw.offsetWidth; fw.classList.add("coming");
+    fw.querySelector<HTMLElement>(".fw-list button")!.focus({ preventScroll: true });
+  };
+  const closeFinder = () => {
+    if (fw.hidden || fw.classList.contains("going")) return;
+    aim(); fw.classList.remove("coming"); fw.classList.add("going");
+    genie = window.setTimeout(() => { fw.hidden = true; fw.classList.remove("going"); }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 150 : 520);
+    finderDock.focus({ preventScroll: true });
+  };
+  DOES.finder = () => (fw.hidden ? openFinder() : closeFinder());
+  fw.querySelector(".l-close")!.addEventListener("click", closeFinder);
+  fw.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); closeFinder(); } });
+  for (const b of fw.querySelectorAll<HTMLButtonElement>(".fw-list button")) {
+    b.addEventListener("click", () => fw.querySelectorAll(".fw-list button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))));
+    b.addEventListener("dblclick", () => { if (b.dataset.app === "Curtain") { closeFinder(); opts.openMenu(); } });
+  }
+
   // --- the clock: the visitor's own day and time, as macOS shows it ---
   const clock = () => {
     const d = new Date();
@@ -425,14 +463,15 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
       { label: "Restart…", run: sys.restart },
       { label: "Lock Screen", key: "⌃⌘Q", run: sys.lock },
     ],
-    finder: () => [
-      { label: "About Finder", off: true },
+    // the app beside the Apple logo is always Curtain (owner, #70 round 7: never Finder)
+    curtain: () => [
+      { label: "About Curtain", run: go("see") },
       "-",
-      { label: "Settings…", key: "⌘,", off: true },
+      { label: "Settings…", key: "⌘,", run: opts.openMenu },
       "-",
       { label: "Empty Trash…", key: "⇧⌘⌫", run: emptyTrash, off: !binned.length },
       "-",
-      { label: "Hide Finder", key: "⌘H", off: true },
+      { label: "Hide Curtain", key: "⌘H", off: true },
     ],
     file: () => [
       { label: "Open Curtain’s Menu", icon: "macwindow.badge.plus", run: opts.openMenu },
