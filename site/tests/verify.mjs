@@ -105,7 +105,8 @@ if (!(await access(chromePath).then(() => true, () => false))) {
   process.exit(1);
 }
 
-// --- Day or night (#41): the pull switch under the header switches the page, and the choice is kept. ---
+// --- Day or night (#41): the pull switch under the header switches the look, and the choice is kept.
+// The page stays white at night; only the Mac on the first screen goes dark (owner, #70). ---
 {
   const browser = await pw.chromium.launch({ executablePath: chromePath });
   const fail = (what) => problems.push(`switch: ${what}`);
@@ -117,8 +118,8 @@ if (!(await access(chromePath).then(() => true, () => false))) {
     const look = () => page.evaluate(() => ({
       theme: document.documentElement.dataset.theme ?? null,
       bg: getComputedStyle(document.body).backgroundColor,
-      // The menu's pictures follow the look: their night source is on ("all") once night is chosen.
-      hero: document.querySelector('main source[data-scheme="dark"]')?.getAttribute("media") === "all" ? "-dark" : "-light",
+      // the Mac's own ground (home page only): twilight at night
+      mac: document.querySelector(".mac-desk") ? getComputedStyle(document.querySelector(".mac-desk")).getPropertyValue("--bg").trim() : null,
       night: document.querySelector("[data-lamp]")?.getAttribute("aria-checked"),
       live: document.querySelector("[data-lamp]")?.hasAttribute("data-live"),
     }));
@@ -133,7 +134,7 @@ if (!(await access(chromePath).then(() => true, () => false))) {
     await page.waitForFunction(() => document.querySelector("[data-lamp]").hasAttribute("data-live"));
     await settled();
     s = await look();
-    if (s.theme !== "dark" || s.bg !== "rgb(25, 28, 39)" || !s.hero.includes("-dark") || s.night !== "true")
+    if (s.theme !== "dark" || s.bg !== "rgb(250, 250, 247)" || s.mac?.toLowerCase() !== "#191c27" || s.night !== "true")
       fail(`first click: want night; got ${JSON.stringify(s)}`);
     // The cord itself hangs under the header on every other page: its pulls are checked there.
     await page.goto(base + "/privacy");
@@ -209,15 +210,15 @@ if (!(await access(chromePath).then(() => true, () => false))) {
     const chosen = (await look()).theme;
     await page.goto(base + "/changelog");
     s = await look();
-    const want = chosen === "dark" ? ["true", "rgb(25, 28, 39)"] : ["false", "rgb(250, 250, 247)"];
-    if (!chosen || s.theme !== chosen || s.night !== want[0] || s.bg !== want[1]) fail(`${chosen} kept on /changelog; got ${JSON.stringify(s)}`);
+    const want = chosen === "dark" ? "true" : "false";
+    if (!chosen || s.theme !== chosen || s.night !== want || s.bg !== "rgb(250, 250, 247)") fail(`${chosen} kept on /changelog; got ${JSON.stringify(s)}`);
     await ctx.close();
     const dark = await browser.newContext({ colorScheme: "dark", viewport: { width: 1280, height: 800 } });
     await dark.addInitScript(() => localStorage.setItem("curtain-theme", "light"));
     const p2 = await dark.newPage();
     await p2.goto(base + "/");
-    const d = await p2.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, hero: document.querySelector('main source[data-scheme="dark"]')?.getAttribute("media") === "all" ? "-dark" : "-light" }));
-    if (d.bg !== "rgb(250, 250, 247)" || !d.hero.includes("-light")) fail(`day chosen on a dark Mac: got ${JSON.stringify(d)}`);
+    const d = await p2.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, mac: getComputedStyle(document.querySelector(".mac-desk")).getPropertyValue("--bg").trim() }));
+    if (d.bg !== "rgb(250, 250, 247)" || d.mac.toLowerCase() !== "#fafaf7") fail(`day chosen on a dark Mac: got ${JSON.stringify(d)}`);
     await dark.close();
     if (errors.length) fail(`page errors: ${errors.join("; ")}`);
   } finally {

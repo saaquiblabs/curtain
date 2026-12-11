@@ -3,7 +3,7 @@
 // other apps. Built on D-Tox's product page: a serif headline with an italic accent, a sticky
 // story that swaps the product as you scroll, a lit footer. Pictures are the real menu from
 // `make renders` (site/scripts/menu-pictures.sh). The desk under ⌃⌥C is drawn in CSS with the
-// menu's drapes: two panels meeting in the middle in 1.15 s on the page (the app takes 720 ms; the owner asked for slower, 2026-12-11, so the eye can follow).
+// menu's drapes. The opening drapes part in 1.9 s (owner, #70: still too fast; slower and more dramatic).
 import Base from "../layouts/Base.astro";
 import Brew from "../components/Brew.astro";
 import Glow from "../components/Glow.astro";
@@ -30,7 +30,7 @@ const promises = [
 // Lenovo's published figures for the L27h-4A until Tools/measure-power.sh has a clean run.
 const shots = [
   { pic: "off", h: "Turn off", p: "Black in half a second. Every window stays where it was.",
-    alt: "The menu at night with the L27h-4A turned off: drapes closed over its tile on the desk map and across its row, which says “Off. Its windows are still there, hidden.” beside a glowing Turn on button." },
+    alt: "The menu with the L27h-4A turned off: drapes closed over its tile on the desk map and across its row, which says “Off. Its windows are still there, hidden.” beside a glowing Turn on button." },
   { pic: "preview-turn-off", h: "Point first", p: "The map shows what a button will do before you click.",
     alt: "The pointer on the L27h-4A’s Turn off button: its tile on the map is half-covered by drapes, and a line under the map says “Turns L27h-4A black at once. Its windows stay on it.”" },
   { pic: "disconnected", h: "Disconnect", p: "As if unplugged: the monitor sleeps, from 21.7 W to under 0.5 W.", id: "which",
@@ -87,8 +87,8 @@ const shots = [
   </section>
 
   <section class="keys-sec screen" id="keys" data-beat="key">
-    <div class="wrap keys-in plane" data-section="dark">
-      <header class="sec-h light">
+    <div class="wrap keys-in plane">
+      <header class="sec-h">
         <p class="kick">⌃⌥C</p>
         <h2>Every screen but yours goes dark. <em>One key.</em></h2>
         <p class="lead">Press <span class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></span> anywhere on your Mac and every screen except the one you’re working on goes dark in half a second. Press it again and they all come back, with every window where you left it. Try it below: press <span class="keys"><kbd>C</kbd></span>, or the button.</p>
@@ -128,7 +128,10 @@ const shots = [
     <ul class="shots plane" tabindex="0" aria-label="Curtain’s menu, in three pictures">
       {shots.map((s) => (
         <li id={s.id}>
-          <Menu name={s.pic} alt={s.alt} small sizes="(max-width:760px) 74vw, 320px" later />
+          <div class="pair">
+            <Menu name={s.pic} look="dark" alt="" class="pr-d" small sizes="(max-width:760px) 66vw, 290px" later />
+            <Menu name={s.pic} look="light" alt={s.alt} class="pr-l" small sizes="(max-width:760px) 66vw, 290px" later />
+          </div>
           <h3>{s.h}</h3>
           <p>{s.p}</p>
         </li>
@@ -348,7 +351,7 @@ make run      # builds it and opens it</code></pre>
   /* the opening drapes */
   .stage-drapes{position:fixed;inset:0;z-index:90;pointer-events:none;display:grid;place-items:center;overflow:hidden}
   .stage-drapes .sd{position:absolute;top:0;bottom:0;width:50%;background:var(--gd),var(--bg);
-    animation:part 1.15s var(--drape) .35s forwards}
+    animation:part 1.9s var(--drape) .4s forwards}
   .stage-drapes .l{left:0;box-shadow:12px 0 30px rgb(0 0 0 / .18)}
   .stage-drapes .r{right:0;--to:100%;box-shadow:-12px 0 30px rgb(0 0 0 / .18)}
   .stage-drapes .l{--to:-100%}
@@ -367,14 +370,12 @@ make run      # builds it and opens it</code></pre>
   /* The promise strip: saaquiblabs's ticker (Hero.astro .h-stack, after openship's hero): a centred
      band under a small label, solid marks in quiet ink, faded at both ends, 40 s a loop, paused on
      hover and off screen; still and wrapped under reduced motion. */
-  .promises{width:100%;max-width:880px;margin-top:clamp(72px,13vh,140px);text-align:center}
+  .promises{width:100%;max-width:880px;margin-top:clamp(56px,10vh,112px);text-align:center}
   /* openship's: the light sits at the foot, under the strip, not behind the words */
   .bridge .glow{height:62%;bottom:-18%;filter:saturate(2.1) hue-rotate(-8deg);
     -webkit-mask:linear-gradient(transparent,#000 35%);mask:linear-gradient(transparent,#000 35%)}
-  @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bridge .glow{filter:saturate(1.7) brightness(1.9);opacity:.55}}
-  :root[data-theme=dark] .bridge .glow{filter:saturate(1.7) brightness(1.9);opacity:.55}
   /* the hand-off screen: on the page's own ground, centred, the aurora rising behind the strip */
-  .bridge{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;min-height:min(86svh,760px);padding:clamp(40px,8vh,96px) 24px;text-align:center}
+  .bridge{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;min-height:min(76svh,680px);padding:clamp(40px,8vh,96px) 24px clamp(16px,3vh,40px);text-align:center}
   .br-line{max-width:min(20ch,100%);margin:0;font:400 clamp(34px,5vw,64px)/1.08 var(--disp);letter-spacing:-.015em;color:var(--text);text-wrap:balance}
   .br-line em{color:color-mix(in srgb,var(--acc) 70%,var(--t2));font-style:italic}
   .br-sub{max-width:34rem;margin:18px 0 0;font-size:clamp(15px,1.4vw,17px);line-height:1.6;color:var(--t2);text-wrap:pretty}
@@ -410,7 +411,7 @@ make run      # builds it and opens it</code></pre>
      into the page (--run drives them: src/components/Mac.astro); with Reduce Motion it simply
      scrolls away */
   @media (prefers-reduced-motion:no-preference){
-    .mac-run{height:calc(max(100svh,600px) + 90svh);view-timeline:--run block}
+    .mac-run{height:calc(max(100svh,600px) + 190svh);view-timeline:--run block} /* owner, #70: a long, slow close, not one flick of the wheel */
     .mac-run>.mac-desk{position:sticky;top:0}
     /* the hand-off rises into the last part of the run, as the page's colour covers the drapes,
        so there's no stretch of empty page between them */
@@ -419,7 +420,8 @@ make run      # builds it and opens it</code></pre>
 
   .sec-h{display:grid;gap:16px;max-width:44rem;margin-bottom:clamp(40px,5vw,64px)}
 
-  /* ⌃⌥C: a twilight stage in both looks */
+  /* ⌃⌥C: a linen stage on the white page (owner, #70: no dark block between sections); the screens
+     and their drapes keep their own colour, so turning them off still reads */
   /* Tall windows: more air round the stage, so its neighbours stay out of view when it lands (#63);
      in an ordinary window it's the page's usual rhythm. */
   .keys-sec.screen{padding-block:max(clamp(56px,9vh,112px),calc(50svh - 380px))}
@@ -430,58 +432,55 @@ make run      # builds it and opens it</code></pre>
      width (28px of labels, plus 1/4.1 of the width, 1/2.64 on phones), and it gives way first. */
   .keys-in{position:relative;display:flex;flex-direction:column;max-height:calc(100svh - 108px)}
   .keys-in::before{content:"";position:absolute;inset:0 calc(var(--gut) - 0px);z-index:-1;border-radius:clamp(24px,3vw,40px);
-    background:radial-gradient(60% 70% at 85% 0%,rgb(232 185 143 / .16),transparent 70%),radial-gradient(50% 60% at 0% 100%,rgb(93 111 166 / .3),transparent 70%),#1C2030;
-    box-shadow:inset 0 0 0 1px rgb(255 255 255 / .06),inset 0 1px 0 rgb(255 255 255 / .1)}
+    background:radial-gradient(60% 70% at 85% 0%,rgb(232 185 143 / .14),transparent 70%),radial-gradient(50% 60% at 0% 100%,rgb(93 111 166 / .12),transparent 70%),var(--surf2);
+    box-shadow:inset 0 0 0 1px var(--line),inset 0 1px 0 rgb(255 255 255 / .9),var(--shadow)}
   .keys-in>*{padding-inline:clamp(24px,5vw,72px)}
   .keys-in .sec-h{padding-top:clamp(28px,7vh,88px);margin-bottom:clamp(16px,3vh,40px)}
-  .sec-h.light{color:#E9EAF0}.sec-h.light .lead{color:#A9AEC2}.sec-h.light .kick,.sec-h.light em{color:#F0C9A6}
-  .sec-h.light .keys kbd{color:#E9EAF0;background:linear-gradient(180deg,#2E3448,#262B3C);border-color:rgb(255 255 255 / .14);box-shadow:0 1.5px 0 rgb(255 255 255 / .1)}
   .desk{flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:clamp(20px,5vh,72px)}
   .fit{flex:0 1 calc(min(920px,100vw - 2 * var(--gut) - 2 * clamp(24px,5vw,72px)) / 4.1 + 28px);min-height:90px;container-type:size;display:grid;place-items:center}
   .screens{display:grid;grid-template-columns:1fr .78fr 1fr;align-items:end;gap:clamp(12px,3vw,40px);width:min(920px,100cqw,calc((100cqh - 28px) * 4.1))}
-  .screens p{margin-top:12px;text-align:center;font-size:13px;color:#A9AEC2}
+  .screens p{margin-top:12px;text-align:center;font-size:13px;color:var(--t2)}
   .scr{position:relative;overflow:hidden;aspect-ratio:16/10;border-radius:10px;border:clamp(4px,.6vw,7px) solid #0E1017;background:linear-gradient(160deg,#C9A48A 0%,#8A6F86 45%,#3A3D5A 100%);
-    box-shadow:0 0 0 1px rgb(255 255 255 / .06),0 30px 60px -20px rgb(232 185 143 / .35);transition:box-shadow 1.15s var(--drape),filter 1.15s var(--drape)}
+    box-shadow:0 0 0 1px rgb(42 47 59 / .08),0 30px 60px -20px rgb(232 185 143 / .35);transition:box-shadow 1.15s var(--drape),filter 1.15s var(--drape)}
   .mac .scr{border-radius:8px 8px 2px 2px}
-  .neck{width:12%;height:clamp(14px,2vw,24px);margin-inline:auto;background:linear-gradient(90deg,#3A3F52,#535A70,#3A3F52)}
-  .foot{width:36%;height:5px;margin-inline:auto;border-radius:3px 3px 1px 1px;background:#535A70}
-  .deck{height:clamp(7px,1vw,10px);margin-inline:-7%;border-radius:0 0 10px 10px;background:linear-gradient(180deg,#6A7088,#40455A)}
+  .neck{width:12%;height:clamp(14px,2vw,24px);margin-inline:auto;background:linear-gradient(90deg,#B9BDC9,#DDE0E7,#B9BDC9)}
+  .foot{width:36%;height:5px;margin-inline:auto;border-radius:3px 3px 1px 1px;background:#AEB2BF}
+  .deck{height:clamp(7px,1vw,10px);margin-inline:-7%;border-radius:0 0 10px 10px;background:linear-gradient(180deg,#D9DCE3,#A9AEBB)}
   .scr .dl,.scr .dr{position:absolute;top:0;bottom:0;width:50%;transition:transform 1.15s var(--drape);--rib:11px;--gb:5px;background:var(--gd);
     -webkit-backdrop-filter:blur(var(--gb)) saturate(1.4);backdrop-filter:blur(var(--gb)) saturate(1.4)}
   .scr .dl{left:0;transform:translateX(-102%);box-shadow:inset -1px 0 0 rgb(255 255 255 / .4)}
   .scr .dr{right:0;transform:translateX(102%);box-shadow:inset 1px 0 0 rgb(255 255 255 / .4)}
-  .scr:not([data-state=on]){box-shadow:0 0 0 1px rgb(255 255 255 / .06);filter:saturate(.8)}
+  .scr:not([data-state=on]){box-shadow:0 0 0 1px rgb(42 47 59 / .08),0 24px 50px -24px rgb(40 52 80 / .35);filter:saturate(.8)}
   .scr[data-state=off] .dl,.scr[data-state=off] .dr{transform:none}
   /* The desk shares the desktop's three screens (#69): each dimmed by its brightness
      (Theme.screenDim: black, up to 82% at 0%), drapes when off, black glass when disconnected, and
      every screen blinking once while macOS rearranges them. */
   .desk{position:relative}
   .pm-sprite{position:absolute;width:0;height:0}
-  .scr{container-type:inline-size;box-shadow:0 0 0 1px rgb(255 255 255 / .06),0 30px 60px -20px rgb(232 185 143 / calc(.35 * var(--b,1)))}
+  .scr{container-type:inline-size;box-shadow:0 0 0 1px rgb(42 47 59 / .08),0 30px 60px -20px rgb(232 185 143 / calc(.35 * var(--b,1)))}
   .here{z-index:2}
   .dim{position:absolute;inset:0;z-index:3;background:#000;opacity:calc((1 - var(--b,1)) * .82);pointer-events:none;transition:opacity .2s}
   .scr .dl,.scr .dr{z-index:4}
   .scr::before,.scr::after{content:"";position:absolute;inset:0;z-index:5;background:#07080C;opacity:0;pointer-events:none;transition:opacity .3s}
   .scr::before{z-index:6;transition:none}
   .scr[data-state=gone]::after{opacity:1}
-  .scr[data-state=gone]~p::after{content:" · disconnected";color:#8A90A8}
+  .scr[data-state=gone]~p::after{content:" · disconnected";color:var(--t3)}
   .screens.blink .scr::before{animation:blink .3s}
   @keyframes blink{50%{opacity:1}}
   /* the open menu sits over the sections below */
   .keys-sec:has(.pmenu:not([hidden])){position:relative;z-index:5}
   .here{position:absolute;left:50%;top:50%;translate:-50% -50%;padding:.45em .85em;border-radius:999px;font:600 clamp(8px,4.6cqh,11.5px)/1 var(--sans);color:#24293A;background:rgb(255 255 255 / .85);box-shadow:0 4px 14px rgb(0 0 0 / .2);white-space:nowrap}
   .desk-ctl{display:grid;justify-items:center;gap:clamp(8px,1.6vh,14px);margin-top:clamp(16px,3vh,40px)}
-  .try{display:inline-flex;align-items:center;gap:14px;padding:10px 20px 10px 12px;border-radius:999px;cursor:pointer;font:650 15px/1 var(--sans);color:#24293A;background:#E8B98F;border:0;
-    box-shadow:0 10px 34px -8px rgb(232 185 143 / .7);transition:transform .2s var(--ease),background .2s}
-  .try:hover{background:#F0C9A6;transform:translateY(-1px)}
-  .try .keys kbd{color:#24293A;background:rgb(255 255 255 / .55);border-color:rgb(36 41 58 / .2);box-shadow:0 1.5px 0 rgb(36 41 58 / .2)}
-  .said{min-height:1.4em;font-size:14px;color:#A9AEC2}
-  .real{max-width:44rem;text-align:center;font-size:13.5px;line-height:1.6;color:#8A90A8}
-  .real{transition:color .4s}.real[data-now=true]{color:#E9EAF0}
-  .real .keys kbd{color:#E9EAF0;background:linear-gradient(180deg,#2E3448,#262B3C);border-color:rgb(255 255 255 / .14);box-shadow:0 1.5px 0 rgb(255 255 255 / .1)}
+  .try{display:inline-flex;align-items:center;gap:14px;padding:10px 20px 10px 12px;border-radius:999px;cursor:pointer;font:650 15px/1 var(--sans);color:#fff;background:var(--acc);border:0;
+    box-shadow:0 10px 34px -8px rgb(var(--acc-rgb) / .6);transition:transform .2s var(--ease),background .2s}
+  .try:hover{background:var(--acc-deep);transform:translateY(-1px)}
+  .try .keys kbd{color:#fff;background:rgb(255 255 255 / .18);border-color:rgb(255 255 255 / .3);box-shadow:0 1.5px 0 rgb(0 0 0 / .15)}
+  .said{min-height:1.4em;font-size:14px;color:var(--t2)}
+  .real{max-width:44rem;text-align:center;font-size:13.5px;line-height:1.6;color:var(--t3)}
+  .real{transition:color .4s}.real[data-now=true]{color:var(--text)}
   /* inviting a first try: a slow glow around the button, and the side screens answer the pointer */
   .try{position:relative}
-  .try::after{content:"";position:absolute;inset:-4px;border-radius:inherit;border:2px solid #E8B98F;opacity:0;pointer-events:none}
+  .try::after{content:"";position:absolute;inset:-4px;border-radius:inherit;border:2px solid var(--acc);opacity:0;pointer-events:none}
   .screens{cursor:pointer}
   .screens .side .scr{transition:box-shadow 1.15s var(--drape),filter 1.15s var(--drape),transform .3s var(--ease)}
   .screens:hover .side .scr{transform:translateY(-3px)}
@@ -494,7 +493,7 @@ make run      # builds it and opens it</code></pre>
     .desk:not([data-tried]) .try{animation:glow 2.4s var(--ease) 1s infinite}
   }
   @keyframes beckon{0%{opacity:.7;transform:scale(1)}70%,100%{opacity:0;transform:scale(1.12,1.35)}}
-  @keyframes glow{0%,100%{box-shadow:0 10px 34px -8px rgb(232 185 143 / .7)}50%{box-shadow:0 10px 44px -4px rgb(232 185 143 / .95)}}
+  @keyframes glow{0%,100%{box-shadow:0 10px 34px -8px rgb(var(--acc-rgb) / .6)}50%{box-shadow:0 10px 44px -4px rgb(var(--acc-rgb) / .85)}}
   /* short windows: smaller words, so the monitors keep their size */
   @media (max-height:820px){
     .keys-in .sec-h{gap:10px}
@@ -510,7 +509,11 @@ make run      # builds it and opens it</code></pre>
   .sec-h.centre{justify-items:center;margin-inline:auto;text-align:center}
   .shots{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px);max-width:1040px;margin-inline:auto}
   .shots li{display:grid;align-content:start;justify-items:center;gap:8px;text-align:center;scroll-margin-top:96px}
-  .shots img{width:100%;max-width:320px;height:auto;margin-bottom:12px;border-radius:20px;box-shadow:var(--shadow-lg)}
+  /* both looks at once (owner, #70, after openship's stacked cards): night tilted behind, day in front */
+  .pair{position:relative;width:min(100%,290px);margin:0 0 22px;padding:28px 26px 0 0}
+  .pair img{width:100%;height:auto;border-radius:20px}
+  .pair .pr-l{position:relative;box-shadow:0 2px 4px rgb(40 52 80 / .06),0 34px 70px -28px rgb(40 52 80 / .45)}
+  .pair .pr-d{position:absolute;top:0;right:0;width:calc(100% - 26px);rotate:5deg;transform-origin:0 100%;box-shadow:0 30px 60px -24px rgb(20 24 36 / .5);filter:saturate(.95)}
   .shots h3{font:400 clamp(24px,2.2vw,30px)/1.1 var(--disp);letter-spacing:-.01em}
   .shots p{max-width:22rem;color:var(--t2);font-size:15.5px;line-height:1.55}
   .src{margin-top:clamp(20px,3vw,32px);text-align:center;font-size:13px;color:var(--t3)}

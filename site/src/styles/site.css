@@ -1,6 +1,7 @@
 /* Curtain's page: the shared look. Tokens are the app's Linen & Dusk (Sources/Theme.swift): frosted
-   linen with dusk blue by day, twilight with afterglow at night, following the visitor's Mac until
-   they pull the lamp in the header (#41).
+   linen with dusk blue by day, twilight with afterglow at night. The page itself is always day
+   (owner, 2026-12-11, #70: a white page, as openship's); night, from the visitor's Mac or the lamp
+   in the header (#41), darkens only the Mac on the first screen (.mac-desk) and what opens in it.
    Type is the app's (Sources/Fonts.swift): Manrope for everything you read, Newsreader for the
    wordmark and headlines, italic for the accent. Self-hosted latin subsets, /fonts/LICENSES.txt.
    Structure (header, footer knock-out, buttons) ported from D-Tox's site/src/styles/site.css. */
@@ -11,7 +12,7 @@
 @font-face{font-family:'Newsreader';font-style:italic;font-weight:400;font-display:swap;src:url(/fonts/Newsreader-italic-400.woff2) format('woff2')}
 
 :root{
-  color-scheme:light dark;
+  color-scheme:light;
   /* Linen by day */
   --bg:#FAFAF7;--bg2:#F3F2EC;--surf:#FFFFFF;--surf2:#F6F5F0;
   --line:rgb(42 47 59 / .09);--line2:rgb(42 47 59 / .16);
@@ -36,9 +37,13 @@
   --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
   --wrap:1200px;--gut:clamp(16px,4vw,40px);--ease:cubic-bezier(.22,.8,.24,1);--drape:cubic-bezier(.65,0,.35,1);
 }
-/* Night: the visitor's Mac is dark and they haven't chosen day, or they pulled the lamp for night
-   (src/theme.mjs sets data-theme). The two blocks are the same tokens; change both together. */
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+/* The page's own ground, kept as it is by day inside the Mac at night, where its hand-off rises
+   into the page (Mac.astro .sh-floor): resolved here, so the Mac inherits day's values. */
+:root{--page:var(--bg);--page-thread:var(--thread)}
+/* Night, on the Mac only: the visitor's Mac is dark and they haven't chosen day, or they pulled
+   the lamp for night (src/theme.mjs sets data-theme). The two blocks are the same tokens; change
+   both together. */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mac-desk{color-scheme:dark;
   /* Twilight at night, afterglow for the accent */
   --bg:#191C27;--bg2:#1E2230;--surf:#24293A;--surf2:#2A3043;
   --line:rgb(255 255 255 / .07);--line2:rgb(255 255 255 / .13);
@@ -57,7 +62,7 @@
   --glass:rgb(25 28 39 / .84);--glass-edge:rgb(255 255 255 / .06);
   --glass-shadow:0 1px 2px rgb(0 0 0 / .3),0 10px 30px -12px rgb(0 0 0 / .6);
 }}
-:root[data-theme=dark]{
+:root[data-theme=dark] .mac-desk{color-scheme:dark;
   /* Twilight at night, afterglow for the accent */
   --bg:#191C27;--bg2:#1E2230;--surf:#24293A;--surf2:#2A3043;
   --line:rgb(255 255 255 / .07);--line2:rgb(255 255 255 / .13);
@@ -76,8 +81,6 @@
   --glass:rgb(25 28 39 / .84);--glass-edge:rgb(255 255 255 / .06);
   --glass-shadow:0 1px 2px rgb(0 0 0 / .3),0 10px 30px -12px rgb(0 0 0 / .6);
 }
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
 
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:88px;scroll-behavior:smooth}
@@ -155,8 +158,7 @@ main{display:block;overflow-x:clip}
 /* Desktop (#65, owner's pick of four): saaquiblabs's open layout (Header.astro, after openship's
    navbar.tsx, Apache-2.0, © Oblien): the icon, name and buttons loose on the page, only the links
    in a glass pill, and a progressive blur under it (.hb-blur, 2 layers over 90 px), the page
-   blurring more the nearer it gets to the top. Over the dark ⌃⌥C desk ([data-section=dark]) it
-   turns light (data-dark, Header.astro). Phones keep the glass bar above: a loose logo over
+   blurring more the nearer it gets to the top. Phones keep the glass bar above: a loose logo over
    scrolling content can't be read there. */
 .hb-blur{display:none;position:fixed;top:0;left:0;right:0;height:90px;z-index:49;pointer-events:none}
 .hb-blur i{position:absolute;inset:0}
@@ -171,11 +173,6 @@ main{display:block;overflow-x:clip}
   .hbar nav a{padding:8px 14px;border-radius:999px;transition:background .2s,color .3s}
   .hbar nav a:hover,.hbar nav a[aria-current=page]{background:rgb(var(--acc-rgb) / .1)}
   .hbar .brand{transition:color .3s}
-  .hbar[data-dark] .brand{color:#E9EAF0}
-  .hbar[data-dark] nav{background:rgb(255 255 255 / .08);border-color:transparent;box-shadow:none}
-  .hbar[data-dark] nav a{color:rgb(255 255 255 / .7)}
-  .hbar[data-dark] nav a:hover{color:#fff;background:rgb(255 255 255 / .08)}
-  .hbar[data-dark] .ghost{color:rgb(255 255 255 / .85);border-color:rgb(255 255 255 / .2);background:none}
   .pull{top:76px}
 }
 @media (min-width:1001px) and (prefers-reduced-transparency:reduce){.hb-blur{display:none}.hbar nav{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
@@ -284,4 +281,3 @@ main{display:block;overflow-x:clip}
 /* the page's ground only: the slightest grain behind everything, so it isn't fully polished (owner,
    2026-12-11); windows, menus and pictures sit above it, clean */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--grain) 0 0/200px;opacity:.035}
-:root[data-theme=dark] body::before{opacity:.05}
