@@ -29,6 +29,39 @@ const wp = WALLPAPERS[0];
 // GitHub's mark, as the header draws it.
 const GH = "M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z";
 const sf = (name: string) => `--i:url(/sf/${name}.webp)`;
+
+// The Dock, left to right. tip: the name over it (what it does here, for the ones that act); run: a
+// dot under it (it's open); opt: drops out first on a narrower screen (1 first, then 2).
+type Dk = "-" | { id: string; tip: string; label?: string; href?: string; run?: boolean; opt?: number };
+const DOCK: Dk[] = [
+  { id: "finder", tip: "Finder", run: true },
+  { id: "apps", tip: "Apps", opt: 2 },
+  { id: "safari", tip: "Curtain on GitHub", href: repo },
+  { id: "messages", tip: "Messages", opt: 1 },
+  { id: "mail", tip: "Mail", opt: 1 },
+  { id: "maps", tip: "Maps", opt: 1 },
+  { id: "photos", tip: "Next Wallpaper" },
+  { id: "facetime", tip: "FaceTime", opt: 1 },
+  { id: "calendar", tip: "Calendar", opt: 2 },
+  { id: "notes", tip: "What’s New", href: "/changelog" },
+  { id: "music", tip: "Quran Recitation", label: "Quran recitation" },
+  { id: "appstore", tip: "Install Curtain", href: "/#install" },
+  { id: "settings", tip: "Curtain’s Settings", label: "Curtain’s settings: open its menu" },
+  "-",
+  { id: "curtain", tip: "Curtain", label: "Curtain window", run: true },
+  { id: "github", tip: "GitHub", label: "GitHub", href: repo, opt: 2 },
+  "-",
+];
+
+// The desktop: our links, then the leftovers Curtain replaces (a black picture for the other
+// screen, a note to pull the cable, a folder of brightness hacks), to drag into the Trash.
+const DESKTOP = [
+  { id: "install", name: "Install Curtain", href: "/#install", img: "downloads" },
+  { id: "new", name: "What’s new", href: "/changelog", img: "doc-pdf" },
+  { id: "black", name: "black.png", img: "doc-png" },
+  { id: "unplug", name: "Unplug the monitor.pdf", img: "doc-pdf" },
+  { id: "hacks", name: "brightness hacks.zip", img: "doc-zip" },
+];
 ---
 
 <div class="mac-desk" data-screen="mac" data-state="on" data-wp={wp.id} data-ink={wp.ink} style={`--b:.9;--shade:${wp.shade}`}>
@@ -46,7 +79,9 @@ const sf = (name: string) => `--i:url(/sf/${name}.webp)`;
     <span class="mb-right">
       <button type="button" class="cicon" aria-label={iconLabel(DESK)} aria-expanded="false" data-opens-menu><i class="sf" style={sf("curtains.open")} aria-hidden="true"></i></button>
       <button type="button" class="mb-look" aria-label="Night"><i class="sf moon" style={sf("moon.fill")} aria-hidden="true"></i><i class="sf sun" style={sf("sun.max.fill")} aria-hidden="true"></i></button>
-      <span class="mb-deco" aria-hidden="true"><i class="sf" style={sf("wifi")}></i><i class="sf batt" style={sf("battery.100percent")}></i><i class="sf" style={sf("switch.2")}></i></span>
+      <!-- the visitor's own battery and connection where the browser tells (src/desktop.ts); no
+           Bluetooth, which a page can't read without asking (owner, 2026-12-11) -->
+      <span class="mb-deco" aria-hidden="true"><span class="mb-batt"><span class="batt-pct"></span><i class="sf batt" style={sf("battery.100percent")}></i></span><i class="sf mb-net" style={sf("wifi")}></i><i class="sf" style={sf("switch.2")}></i></span>
       <span class="clock"><span class="clock-d"></span><span class="clock-t"></span></span>
     </span>
   </div>
@@ -68,10 +103,11 @@ const sf = (name: string) => `--i:url(/sf/${name}.webp)`;
     <button type="button" class="nt-x" aria-label="Close notification"><i class="sf" style={sf("xmark")} aria-hidden="true"></i></button>
   </aside>
 
+  <!-- The desktop: our links, and a few files the old ways of darkening a screen left behind. Drag
+       any of them into the Trash (or select one and press ⌘⌫); the Trash puts them back. Click
+       selects, double-click opens, as in the Finder; Return opens from the keyboard. -->
   <ul class="dicons" aria-label="Desktop">
-    <li><a href="/#install"><i class="tile t-dl"><i class="sf" style={sf("arrow.down")} aria-hidden="true"></i></i><span>Install Curtain</span></a></li>
-    <li><a href={repo}><i class="tile t-gh"><svg viewBox="0 0 16 16" aria-hidden="true"><path d={GH} /></svg></i><span>GitHub</span></a></li>
-    <li><a href="/changelog"><i class="tile t-new"><i class="sf" style={sf("sparkles")} aria-hidden="true"></i></i><span>What’s new</span></a></li>
+    {DESKTOP.map((d) => <li><a class="di" href={d.href ?? undefined} role={d.href ? undefined : "button"} tabindex="0" data-di={d.id} draggable="false"><img src={`/dock/${d.img}.avif`} alt="" width="56" height="56" draggable="false" /><span>{d.name}</span></a></li>)}
   </ul>
 
   <article class="win" aria-labelledby="hero-h">
@@ -89,18 +125,18 @@ const sf = (name: string) => `--i:url(/sf/${name}.webp)`;
     </div>
   </article>
 
+  <!-- The Dock: the apps' real icons (owner's call, 2026-12-11), exported from macOS by
+       scripts/app-icons.swift. The ones that do something here say so in their name. -->
   <nav class="dock" aria-label="Dock">
-    <button type="button" class="dk" data-dock="curtain" aria-label="Curtain window"><img src="/icon-168.webp" alt="" width="64" height="64" /><span class="tip">Curtain</span><i class="run" aria-hidden="true"></i></button>
-    <a class="dk" href="/#install"><i class="tile t-dl"><i class="sf" style={sf("arrow.down")} aria-hidden="true"></i></i><span class="tip">Install</span><i class="run" aria-hidden="true"></i></a>
-    <a class="dk" href={repo}><i class="tile t-gh"><svg viewBox="0 0 16 16" aria-hidden="true"><path d={GH} /></svg></i><span class="tip">GitHub</span><i class="run" aria-hidden="true"></i></a>
-    <a class="dk" href="/privacy"><i class="tile t-pv"><i class="sf" style={sf("hand.raised.fill")} aria-hidden="true"></i></i><span class="tip">Privacy</span><i class="run" aria-hidden="true"></i></a>
-    <a class="dk" href="/changelog"><i class="tile t-new"><i class="sf" style={sf("sparkles")} aria-hidden="true"></i></i><span class="tip">What’s new</span><i class="run" aria-hidden="true"></i></a>
-    <button type="button" class="dk" data-dock="wallpaper"><i class="tile t-wp"><i class="sf" style={sf("photo.on.rectangle.angled")} aria-hidden="true"></i></i><span class="tip">Next Wallpaper</span><i class="run" aria-hidden="true"></i></button>
-    <i class="dk-sep" aria-hidden="true"></i>
-    <span class="dk dk-trash" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="tr-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7" /><stop offset="1" stop-color="#fff" stop-opacity=".38" /></linearGradient></defs><path class="tr-body" d="M12.5 13.5h39l-3.6 41.2a5 5 0 0 1-5 4.6H21.1a5 5 0 0 1-5-4.6Z" /><path class="tr-ribs" d="M21.5 20l1.7 33M32 20v33M42.5 20l-1.7 33" /><rect class="tr-rim" x="10" y="9" width="44" height="6" rx="3" /></svg></span>
+    {DOCK.map((d) => d === "-" ? <i class="dk-sep" aria-hidden="true"></i>
+      : d.href ? <a class="dk" href={d.href} data-dock={d.id} data-opt={d.opt} aria-label={d.label}>{d.id === "github" ? <i class="tile t-gh"><svg viewBox="0 0 16 16" aria-hidden="true"><path d={GH} /></svg></i> : <img src={`/dock/${d.id}.avif`} alt="" width="57" height="57" draggable="false" />}<span class="tip">{d.tip}</span></a>
+      : <button type="button" class="dk" data-dock={d.id} data-opt={d.opt} aria-label={d.label ?? d.tip}>{d.id === "curtain" ? <img src="/icon-168.webp" alt="" width="57" height="57" draggable="false" /> : <img src={`/dock/${d.id}.avif`} alt="" width="57" height="57" draggable="false" />}<span class="tip">{d.tip}</span>{d.run && <i class="run" aria-hidden="true"></i>}</button>)}
+    <button type="button" class="dk dk-trash" data-dock="trash" aria-label="Trash, empty" aria-haspopup="dialog"><img class="tr-empty" src="/dock/trash.avif" alt="" width="57" height="57" draggable="false" /><img class="tr-full" src="/dock/trash-full.avif" alt="" width="57" height="57" draggable="false" loading="lazy" /><span class="tip">Trash</span></button>
   </nav>
 
   <i class="dl" aria-hidden="true"></i><i class="dr" aria-hidden="true"></i>
+  <!-- the drapes that close as you scroll on (src/desktop.ts sets --shut, 0 open … 1 closed) -->
+  <div class="shut" aria-hidden="true"><i class="sh-l"></i><i class="sh-r"></i><span class="sh-name">Curtain</span></div>
   <div class="tbo" hidden><i class="sf tbo-mark" style={sf("curtains.closed")} aria-hidden="true"></i><b></b><button type="button" class="tbo-on"><i class="sf" style={sf("power")} aria-hidden="true"></i>Turn back on</button><span class="keys" aria-hidden="true"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></span><button type="button" class="tbo-x" aria-label="Close"><i class="sf" style={sf("xmark")} aria-hidden="true"></i></button></div>
 </div>
 
@@ -116,11 +152,13 @@ const sf = (name: string) => `--i:url(/sf/${name}.webp)`;
   .mac-desk[data-ink=dark]{--bar:rgb(0 0 0 / .86);--bar-shadow:none}
   .mac-desk :focus-visible{outline:2px solid var(--hl);outline-offset:2px}
 
-  /* The wallpaper: a photograph, cropped to the window. A new one fades in over 1.6 s (a fade, so
-     it stays under Reduce Motion; only the cycle stops, src/desktop.ts). */
+  /* The wallpaper: a photograph or a painting, cropped to the window. A new one fades in over the
+     old over 1.6 s, the old staying whole beneath it until it's covered, so the screen never dips
+     through the two half-seen (a fade, so it stays under Reduce Motion; only the cycle stops). */
   .wallpaper{position:absolute;inset:0;z-index:-1;overflow:hidden;background:#1d1a24}
   .wp{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease-in-out}
   .wp.on{opacity:1}
+  .wp.top{z-index:1}
   .wp:not([src]){visibility:hidden}
   /* the MacBook's brightness dims the whole desktop (gentler than Theme.screenDim, to stay readable) */
   .mac-desk::after{content:"";position:absolute;inset:0;z-index:40;background:#000;opacity:calc((1 - var(--b,1)) * .55);pointer-events:none;transition:opacity .2s}
@@ -149,6 +187,7 @@ const sf = (name: string) => `--i:url(/sf/${name}.webp)`;
   .mb-right .sf{width:16px;height:15px}
   .mb-right button{padding:0 10px}
   .mb-deco{display:flex;align-items:center;gap:21px;padding:0 10px}.mb-deco .batt{width:25px;height:12px}
+  .mb-batt{display:flex;align-items:center;gap:5px}.batt-pct:empty{display:none}
   .mbar .cicon .sf{width:19px;height:15px}
   .mbar .cicon{position:relative}
   .mbar .cicon::after{content:"";position:absolute;inset:-2px 1px;border-radius:9px;pointer-events:none}
@@ -193,19 +232,32 @@ const sf = (name: string) => `--i:url(/sf/${name}.webp)`;
   .n-panel[hidden]{display:none}
   @media (prefers-reduced-motion:reduce){.notch,.notch[data-open]{transition:none}}
 
-  /* the menus (src/desktop.ts builds them): Tahoe's, a 12 px glass card, 24 px rows */
-  .mmenu{position:absolute;z-index:35;min-width:230px;padding:5px;border-radius:12px;color:var(--ink);background:var(--glass);
-    -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
-    box-shadow:inset 0 0 0 1px var(--glass-edge),0 0 0 .5px rgb(0 0 0 / .28),0 12px 34px rgb(0 0 0 / .28)}
+  /* The menus (src/desktop.ts builds them), measured on the real Apple menu (Tahoe, at 2×): rich
+     frosted glass that takes the colour of what's under it, a light rim, 14 px corners, 24 px rows
+     of the 13 px system font at its own weight (the system's text rendering, not the page's thinner
+     one). Text starts 15 px in; an item with a symbol has it there and its text at 40 px. The
+     pointed-at item is the accent, in a rounded bar; shortcuts in grey at the end; separators
+     inset as far as the text. */
+  .mmenu{position:absolute;z-index:35;min-width:240px;padding:5px;border-radius:14px;color:light-dark(rgb(0 0 0 / .86),rgb(255 255 255 / .9));
+    background:light-dark(rgb(251 250 250 / .58),rgb(38 38 42 / .58));
+    -webkit-backdrop-filter:blur(26px) saturate(2.1) brightness(1.04);backdrop-filter:blur(26px) saturate(2.1) brightness(1.04);
+    box-shadow:inset 0 0 0 .5px light-dark(rgb(255 255 255 / .75),rgb(255 255 255 / .2)),inset 0 1px 0 light-dark(rgb(255 255 255 / .6),rgb(255 255 255 / .1)),0 0 0 .5px rgb(0 0 0 / .2),0 10px 32px rgb(0 0 0 / .24),0 2px 6px rgb(0 0 0 / .08);
+    -webkit-font-smoothing:auto}
   @media (prefers-reduced-motion:no-preference){.mmenu{animation:mm-in .12s ease-out}}
   @keyframes mm-in{from{opacity:0}}
-  .mmenu [role^=menuitem]{display:flex;align-items:center;gap:8px;width:100%;height:24px;padding:0 10px 0 24px;border:0;border-radius:7px;font:inherit;color:inherit;background:none;text-align:left;text-decoration:none;cursor:default;position:relative;white-space:nowrap}
+  .mmenu [role^=menuitem]{display:flex;align-items:center;width:100%;height:24px;padding:0 10px;border:0;border-radius:8px;font:400 13px/1 var(--mac);color:inherit;background:none;text-align:left;text-decoration:none;cursor:default;position:relative;white-space:nowrap}
+  .mmenu.mm-check [role^=menuitem]{padding-left:24px}
   .mmenu [role^=menuitem]:is(:hover,:focus):not([aria-disabled=true]){background:var(--hl);color:#fff;outline:none}
-  .mmenu [aria-disabled=true]{opacity:.38}
-  .mmenu [aria-checked=true]::before{content:"✓";position:absolute;left:8px;font-size:12px}
-  .mmenu kbd{margin-left:auto;padding-left:24px;font:inherit;opacity:.5}
-  .mmenu [aria-haspopup]::after{content:"";margin-left:auto;width:6px;height:6px;border:solid currentColor;border-width:1.5px 1.5px 0 0;rotate:45deg;opacity:.6}
-  .mmenu hr{margin:5px 10px;border:0;border-top:1px solid light-dark(rgb(0 0 0 / .12),rgb(255 255 255 / .14))}
+  .mmenu [aria-disabled=true]{color:light-dark(rgb(0 0 0 / .3),rgb(255 255 255 / .3))}
+  .mmenu [aria-checked=true]::before{content:"";position:absolute;left:8px;width:10px;height:10px;background:currentColor;-webkit-mask:url(/sf/checkmark.webp) center/contain no-repeat;mask:url(/sf/checkmark.webp) center/contain no-repeat}
+  .mi-ic{width:16px;height:15px;margin-right:9px;opacity:.9}
+  .mi-t{flex:1}
+  .mi-badge{margin-left:24px;padding:3px 8px;border-radius:999px;font:500 11.5px/1 var(--mac);color:light-dark(rgb(0 0 0 / .62),rgb(255 255 255 / .7));background:light-dark(rgb(0 0 0 / .08),rgb(255 255 255 / .12))}
+  .mmenu [role^=menuitem]:is(:hover,:focus) .mi-badge{color:#fff;background:rgb(255 255 255 / .22)}
+  .mmenu kbd{margin-left:28px;font:400 13px/1 var(--mac);letter-spacing:.06em;color:light-dark(rgb(0 0 0 / .4),rgb(255 255 255 / .42))}
+  .mmenu [role^=menuitem]:is(:hover,:focus) kbd{color:rgb(255 255 255 / .75)}
+  .mmenu [aria-haspopup]::after{content:"";margin-left:24px;width:8px;height:11px;background:currentColor;opacity:.75;-webkit-mask:url(/sf/chevron.right.webp) center/contain no-repeat;mask:url(/sf/chevron.right.webp) center/contain no-repeat}
+  .mmenu hr{margin:5px 10px;border:0;border-top:1px solid light-dark(rgb(0 0 0 / .1),rgb(255 255 255 / .12))}
 
   /* the notification: slides in from the right a moment after the page opens */
   .notif{position:absolute;z-index:20;top:calc(var(--mb) + 10px);right:10px;width:min(356px,calc(100% - 24px));display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:11px;padding:12px 14px 12px 12px;border-radius:22px;
@@ -229,21 +281,43 @@ const sf = (name: string) => `--i:url(/sf/${name}.webp)`;
   .tile{display:grid;place-items:center;width:56px;height:56px;border-radius:22.5%;color:#fff;
     box-shadow:inset 0 1px 0 rgb(255 255 255 / .35),inset 0 0 0 .5px rgb(255 255 255 / .18),inset 0 -1px 2px rgb(0 0 0 / .12),0 1px 1.5px rgb(0 0 0 / .22),0 3px 8px -2px rgb(0 0 0 / .25)}
   .tile .sf{width:48%;height:48%;filter:drop-shadow(0 1px 1px rgb(0 0 0 / .18))}.tile svg{width:54%;height:54%;fill:currentColor}
-  .t-dl{background:linear-gradient(180deg,#5AB8FF,#0A6CFF)}
   .t-gh{background:linear-gradient(180deg,#454B55,#16181C)}
-  .t-pv{background:linear-gradient(180deg,#5AA5FF,#1D5FD6)}
-  .t-new{background:linear-gradient(180deg,#CF8BFF,#7B4BEB)}
-  .t-wp{background:linear-gradient(180deg,#5FDCF5,#1592D6)}
 
-  /* desktop icons, top right, under the notification */
-  .dicons{position:absolute;z-index:5;right:18px;top:calc(var(--mb) + 136px);list-style:none;margin:0;padding:0;display:grid;gap:14px}
-  .dicons a{display:grid;justify-items:center;gap:5px;width:90px;padding:6px 2px;border-radius:8px;text-decoration:none;color:var(--bar)}
-  .dicons .tile{width:52px;height:52px}
-  .dicons span{padding:1px 5px;border-radius:4px;font:500 12px/1.25 var(--mac);text-align:center;text-shadow:0 1px 3px rgb(0 0 0 / .8),0 0 1px rgb(0 0 0 / .6)}
-  .mac-desk[data-ink=dark] .dicons span{text-shadow:0 0 6px rgb(255 255 255 / .6)}
-  .dicons a:focus-visible{outline:none}
-  .dicons a:is(:hover,:focus-visible) .tile{outline:3px solid rgb(255 255 255 / .35);outline-offset:3px}
-  .dicons a:is(:active,:focus-visible) span{background:var(--hl);color:#fff;text-shadow:none}
+  /* Desktop icons, top right under the notification, in columns from the right as the Finder lays
+     them out. Each can be dragged anywhere (src/desktop.ts moves it by --x/--y) or into the Trash. */
+  .dicons{position:absolute;z-index:5;right:14px;top:calc(var(--mb) + 132px);list-style:none;margin:0;padding:0;display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;direction:rtl;gap:10px 6px}
+  .dicons li{direction:ltr}
+  .di{display:grid;justify-items:center;align-content:start;gap:3px;width:92px;padding:4px 2px;border-radius:6px;text-decoration:none;color:var(--bar);translate:var(--x,0) var(--y,0);touch-action:none;outline:none}
+  .di img{width:56px;height:56px;padding:2px;border-radius:7px;-webkit-user-drag:none;pointer-events:none}
+  .di span{max-width:100%;padding:1px 5px;border-radius:4px;font:500 12px/1.25 var(--mac);text-align:center;overflow-wrap:anywhere;text-shadow:0 1px 3px rgb(0 0 0 / .8),0 0 1px rgb(0 0 0 / .6)}
+  .mac-desk[data-ink=dark] .di span{text-shadow:0 0 6px rgb(255 255 255 / .6)}
+  /* selected: a grey wash behind the icon and the name in the accent, as the Finder marks it */
+  .di:focus img{background:rgb(0 0 0 / .28)}
+  .di:focus span{background:var(--hl);color:#fff;text-shadow:none}
+  .di:focus-visible img{outline:2px solid var(--hl);outline-offset:1px}
+  .di[data-drag]{z-index:30;position:relative;opacity:.8;cursor:default}
+  .di[data-drag] span{background:none}
+  .di[data-gone]{display:none}
+  @media (prefers-reduced-motion:no-preference){.di.to-trash{transition:translate .26s cubic-bezier(.5,0,.75,0),scale .26s cubic-bezier(.5,0,.75,0),opacity .26s;scale:.2;opacity:0}}
+
+  /* The Trash window: a small Finder window, glass like the Curtain window */
+  .twin{position:absolute;z-index:12;right:max(24px,calc(50% - 330px));bottom:110px;width:min(440px,calc(100% - 32px));border-radius:16px;overflow:hidden;color:var(--ink);
+    background:light-dark(rgb(250 250 252 / .9),rgb(34 34 40 / .86));-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);
+    box-shadow:inset 0 0 0 1px var(--glass-edge),0 0 0 .5px rgb(0 0 0 / .32),0 22px 70px -6px rgb(0 0 0 / .5)}
+  .twin[hidden]{display:none}
+  @media (prefers-reduced-motion:no-preference){.twin:not([hidden]){animation:tw-in .22s var(--ease)}}
+  @keyframes tw-in{from{opacity:0;scale:.92}}
+  .twin .win-bar{gap:8px}
+  .tw-tools{margin-left:auto;display:flex;gap:6px;position:relative;z-index:1}
+  .tw-tools button{padding:4px 11px;border:0;border-radius:7px;font:500 12px/1.2 var(--mac);color:var(--ink);background:light-dark(rgb(0 0 0 / .06),rgb(255 255 255 / .1));cursor:default}
+  .tw-tools button:not(:disabled):hover{background:light-dark(rgb(0 0 0 / .1),rgb(255 255 255 / .16))}
+  .tw-tools button:disabled{opacity:.4}
+  .tw-list{display:flex;flex-wrap:wrap;gap:6px;min-height:118px;margin:0;padding:10px 14px 16px;list-style:none;border-top:1px solid light-dark(rgb(0 0 0 / .08),rgb(255 255 255 / .08))}
+  .tw-list button{display:grid;justify-items:center;gap:3px;width:92px;padding:4px 2px;border:0;border-radius:6px;font:400 12px/1.25 var(--mac);color:inherit;background:none;cursor:default}
+  .tw-list img{width:52px;height:52px;padding:2px;border-radius:7px}
+  .tw-list button[aria-pressed=true] img{background:light-dark(rgb(0 0 0 / .1),rgb(255 255 255 / .14))}
+  .tw-list button[aria-pressed=true] span{background:var(--hl);color:#fff;border-radius:4px;padding:0 4px}
+  .tw-empty{margin:auto;font-size:13px;opacity:.5}
 
   /* The Curtain window, Tahoe's: 16 px corners, a 32 px title bar, traffic lights 12 px across,
      the first 20 px in (24 px apart, not macOS's 20, so each is a full 24 px target), and the deep,
@@ -286,19 +360,25 @@ const sf = (name: string) => `--i:url(/sf/${name}.webp)`;
      shows through, lightly blurred and brightened, inside a 1 px light rim; darker glass at night.
      Slots are 57 px with 4 px between and 9.5 px of glass above and below, so a magnified icon
      rises out of the glass, which keeps its height (src/desktop.ts sets --s). */
-  .mac-desk{--tile:57px}
-  .dock{position:absolute;z-index:25;left:50%;bottom:5px;translate:-50% 0;display:flex;align-items:flex-end;gap:4px;height:calc(var(--tile) + 20px);padding:0 7px calc(var(--tile) / 6);border-radius:calc((var(--tile) + 20px) / 3.6);
+  .mac-desk{--tile:57px;--shut:0}
+  .dock{position:absolute;z-index:25;left:50%;bottom:5px;translate:calc(-50% + var(--dx,0px)) 0;display:flex;align-items:flex-end;gap:4px;height:calc(var(--tile) + 20px);padding:0 7px calc(var(--tile) / 6);border-radius:calc((var(--tile) + 20px) / 3.6);
     background:light-dark(rgb(255 255 255 / .2),rgb(28 28 32 / .36));-webkit-backdrop-filter:blur(14px) saturate(1.6) brightness(1.06);backdrop-filter:blur(14px) saturate(1.6) brightness(1.06);
     box-shadow:inset 0 0 0 1px light-dark(rgb(255 255 255 / .5),rgb(255 255 255 / .26)),inset 0 1px 1px light-dark(rgb(255 255 255 / .35),rgb(255 255 255 / .12)),0 0 0 .5px rgb(0 0 0 / .1),0 8px 28px -6px rgb(0 0 0 / .3)}
-  .dk{--s:1;position:relative;display:grid;place-items:center;flex:none;width:calc(var(--tile) * var(--s));height:calc(var(--tile) * var(--s));padding:0;border:0;background:none;color:inherit;cursor:default;transition:width .14s ease-out,height .14s ease-out}
-  .dk>img{width:100%;height:100%;filter:drop-shadow(0 1.5px 2px rgb(0 0 0 / .25))}
+  /* a slot: src/desktop.ts sets its width every frame while the Dock magnifies (src/dock.mjs), so
+     no transition here; the icon is the slot's full size (the artwork carries Apple's margins) */
+  .dk{position:relative;display:grid;place-items:center;flex:none;width:var(--tile);height:var(--tile);padding:0;border:0;background:none;color:inherit;cursor:default;-webkit-tap-highlight-color:transparent}
+  .dk>img{width:100%;height:100%;-webkit-user-drag:none}
   .dk>.tile{width:80.5%;height:80.5%}
-  .dk-sep{flex:none;align-self:flex-end;width:1px;height:var(--tile);margin:0 6px;background:light-dark(rgb(0 0 0 / .42),rgb(255 255 255 / .3))}
+  /* Curtain's own icon is drawn edge to edge; the apps' carry Apple's margins, so it's set to their size */
+  .dk[data-dock=curtain]>img{width:84%;height:84%}
+  .dk:active>img{filter:brightness(.72)}
+  .dk-sep{flex:none;align-self:center;width:1px;height:calc(var(--tile) * .82);margin:0 6px;background:light-dark(rgb(0 0 0 / .28),rgb(255 255 255 / .3))}
   .run{position:absolute;left:50%;bottom:calc(var(--tile) / -7.1);translate:-50% 0;width:4px;height:4px;border-radius:50%;background:light-dark(rgb(0 0 0 / .82),rgb(255 255 255 / .82))}
-  .dk-trash svg{width:80.5%;height:80.5%;overflow:visible;filter:drop-shadow(0 1px 1.5px rgb(0 0 0 / .2))}
-  .tr-body{fill:url(#tr-g);stroke:rgb(255 255 255 / .85);stroke-width:1}
-  .tr-ribs{fill:none;stroke:rgb(120 120 130 / .35);stroke-width:1.4;stroke-linecap:round}
-  .tr-rim{fill:rgb(255 255 255 / .82);stroke:rgb(150 150 160 / .5);stroke-width:.6}
+  .dk-trash .tr-full{display:none}
+  .dk-trash[data-full] .tr-full{display:block}.dk-trash[data-full] .tr-empty{display:none}
+  /* something dragged over the Trash: it darkens, as the real one does, and says what will happen */
+  .dk-trash[data-over]>img{filter:brightness(.6)}
+  .dk-trash[data-over] .tip{opacity:1}
   /* the name: a frosted pill with a small tail, over the icon */
   .tip{position:absolute;left:50%;bottom:calc(100% + 9px);translate:-50% 0;padding:3px 11px 4px;border-radius:999px;font:400 13px/1.3 var(--mac);white-space:nowrap;
     color:light-dark(rgb(0 0 0 / .85),#fff);--tip:light-dark(rgb(232 232 232 / .62),rgb(70 70 76 / .72));background:var(--tip);
@@ -316,6 +396,18 @@ const sf = (name: string) => `--i:url(/sf/${name}.webp)`;
   .mac-desk>.dl{left:0;transform:translateX(-101%);box-shadow:12px 0 30px rgb(0 0 0 / .18)}.mac-desk>.dr{right:0;transform:translateX(101%);box-shadow:-12px 0 30px rgb(0 0 0 / .18)}
   .mac-desk[data-state=off]>.dl,.mac-desk[data-state=off]>.dr{transform:none}
   .mac-desk>.dl,.mac-desk>.dr{pointer-events:none}.mac-desk[data-state=off]>.dl,.mac-desk[data-state=off]>.dr{pointer-events:auto}
+  /* Scrolling on: Curtain's drapes draw across the whole Mac from both sides, as they close over a
+     screen in the app, with the light catching their folds; when they meet, the name shows on
+     them, and the page carries on from there. */
+  .shut{position:absolute;inset:0;z-index:70;pointer-events:none;display:grid;place-items:center;overflow:hidden}
+  .shut>i{position:absolute;top:0;bottom:0;width:50.5%;will-change:transform;
+    background:linear-gradient(180deg,rgb(255 255 255 / .06),transparent 30%,rgb(0 0 0 / .1)),linear-gradient(90deg,rgb(0 0 0 / .0),rgb(0 0 0 / .12)),repeating-linear-gradient(90deg,var(--drape-a) 0 14px,var(--drape-b) 22px,var(--drape-a) 30px)}
+  .sh-l{left:0;transform:translateX(calc(-101% * (1 - var(--shut))));box-shadow:14px 0 34px rgb(0 0 0 / calc(.3 * var(--shut)))}
+  .sh-r{right:0;transform:translateX(calc(101% * (1 - var(--shut))));box-shadow:-14px 0 34px rgb(0 0 0 / calc(.3 * var(--shut)))}
+  .mac-desk:not([data-shutting]) .shut>i{visibility:hidden}
+  .sh-name{position:relative;font:italic 400 clamp(54px,9vw,120px)/1 var(--disp);color:var(--text);opacity:clamp(0,(var(--shut) - .82) * 6,1);translate:0 calc((1 - clamp(0,(var(--shut) - .82) * 6,1)) * 12px)}
+  .mac-desk[data-shut] .shut{pointer-events:auto}
+
   /* the Turn back on banner (Sources/Banner.swift): over the curtain, at the foot of the screen */
   .tbo{position:absolute;z-index:50;left:50%;bottom:110px;translate:-50% 0;display:flex;align-items:center;gap:12px;padding:7px 8px 7px 16px;border-radius:999px;white-space:nowrap;
     font:600 14px/1 var(--mac);color:var(--ink);background:var(--glass);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
@@ -355,6 +447,9 @@ const sf = (name: string) => `--i:url(/sf/${name}.webp)`;
     .tbo{bottom:84px;gap:8px;font-size:13px}.tbo .keys{display:none}
   }
   @media (max-width:760px){.notch{display:none}}
-  @media (max-width:520px){.clock-d{display:none}.win-lead{font-size:13.5px}.dock [data-dock=wallpaper],.dock .dk-sep,.dock .dk-trash{display:none}}
+  /* a narrower screen keeps fewer apps in the Dock, the ones that only decorate first */
+  @media (max-width:1240px){.dock [data-opt="1"]{display:none}}
+  @media (max-width:960px){.dock [data-opt="2"]{display:none}}
+  @media (max-width:520px){.clock-d{display:none}.win-lead{font-size:13.5px}.dock :is([data-dock=finder],[data-dock=music],[data-dock=settings]),.dock .dk-sep:first-of-type{display:none}}
   @media (max-height:760px) and (min-width:1001px){.win-icon{display:none}.win-lead{font-size:13px}}
 </style>
