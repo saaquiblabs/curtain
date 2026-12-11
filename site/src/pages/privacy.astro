@@ -3,6 +3,7 @@
 // what Sources/ stores and does, and change it in the same PR as anything that changes that. The app
 // has no network code; what it keeps are four keys in its own defaults (com.saaquiblabs.curtain).
 import Base from "../layouts/Base.astro";
+import Drapes from "../components/Drapes.astro";
 import "../styles/page.css";
 import { pages } from "../seo";
 import { analytics, email, mailto, name, repo } from "../site";
@@ -23,6 +24,7 @@ const app: [string, string][] = [
 <Base {...pages["/privacy"]}>
   <article class="wrap page pv">
     <header class="head">
+      <Drapes />
       <p class="kick">Privacy</p>
       <h1>{name} <em>sends nothing</em><br />anywhere.</h1>
       <p class="lead">Last updated <time datetime={updated.iso}>{updated.text}</time>.</p>

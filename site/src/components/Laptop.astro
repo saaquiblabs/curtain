@@ -57,7 +57,7 @@ const steps = [
               <div class="pop">
                 {steps.map((s, i) => (
                   <img class={`pm pm${i}`} data-src={`/menu/${s.pic}-light.webp`} data-srcset={`/menu/${s.pic}-light-640.webp 640w, /menu/${s.pic}-light.webp 744w`}
-                    sizes="(max-width:760px) 45vw, 480px" alt={s.alt} width="372" height="578" decoding="async" />
+                    sizes="(max-width:760px) 45vw, 480px" alt={s.alt} width="372" height="694" decoding="async" />
                 ))}
               </div>
                           </div>
@@ -132,7 +132,7 @@ const steps = [
   .lap-run .ddock .cur{width:3.5em;height:3.5em;margin:.35em;border-radius:.8em}
   .lap-run .ddock .sep{align-self:stretch;width:.08em;margin:.5em .3em;background:rgb(255 255 255 / .5)}
   /* Curtain's menu, hanging from its icon: the real menu, at its real size (372 points wide) */
-  .lap-run .pop{position:absolute;right:calc(var(--pt) * 196);top:calc(var(--pt) * 33);width:calc(var(--pt) * 372);aspect-ratio:372/578;filter:drop-shadow(0 calc(var(--pt) * 16) calc(var(--pt) * 28) rgb(0 0 0 / .32))}
+  .lap-run .pop{position:absolute;right:calc(var(--pt) * 196);top:calc(var(--pt) * 33);width:calc(var(--pt) * 310);aspect-ratio:372/694;filter:drop-shadow(0 calc(var(--pt) * 16) calc(var(--pt) * 28) rgb(0 0 0 / .32))}
   .lap-run .pm{position:absolute;inset:0;width:100%;height:100%;border-radius:calc(var(--pt) * 18)}
   .lap-run .pm:not([src]){visibility:hidden}
   /* the base, under the lid's hinge line, its feet standing clear under it */

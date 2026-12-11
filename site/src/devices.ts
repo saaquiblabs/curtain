@@ -36,7 +36,7 @@ export function macbookSVG(id: string): string {
   const lid = "M72 569V24Q72 0 96 0H884Q908 0 908 24V569Z";
   return `<svg viewBox="0 0 ${MAC.w} ${MAC.h}" aria-hidden="true" focusable="false">
   <defs>
-    <linearGradient id="${g("rim")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CBD6DF"/><stop offset=".5" stop-color="#9FADB7"/><stop offset="1" stop-color="#84919B"/></linearGradient>
+    <linearGradient id="${g("rim")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5E6A74"/><stop offset=".5" stop-color="#4A555E"/><stop offset="1" stop-color="#3C454D"/></linearGradient>
     <linearGradient id="${g("hinge")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262628"/><stop offset=".55" stop-color="#1A1A1B"/><stop offset="1" stop-color="#0E0E0F"/></linearGradient>
     <linearGradient id="${g("base")}" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#5E6A73"/><stop offset=".05" stop-color="#E4ECF2"/><stop offset=".1" stop-color="#CCD7DF"/><stop offset=".28" stop-color="#C7D2DC"/>

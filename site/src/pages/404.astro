@@ -1,12 +1,14 @@
 ---
 // 404: ported from D-Tox's 404.astro. Not indexed; the sitemap leaves it out (astro.config.mjs).
 import Base from "../layouts/Base.astro";
+import Drapes from "../components/Drapes.astro";
 import "../styles/page.css";
 ---
 
 <Base title="Page not found" description="This page doesn't exist or has moved." noindex>
   <section class="wrap page">
     <div class="head">
+      <Drapes />
       <p class="kick">404</p>
       <h1>This page is <em>off.</em></h1>
       <p class="lead">It doesn't exist, or it has moved. Its windows aren't here either.</p>
