@@ -697,7 +697,7 @@ const promises = [
   @media (prefers-reduced-motion:no-preference){
     .close .cd-wand{rotate:1.2deg;animation:sw-sway 5.5s ease-in-out infinite alternate}.close .cd-r .cd-wand{animation-delay:-2.7s}
     @supports (animation-timeline:view()){
-      .close .cd,.close .cd-frost{animation:cd-shut both cubic-bezier(.45,0,.25,1);animation-timeline:view();animation-range:entry 10% cover 50%}
+      .close .cd,.close .cd-frost{animation-name:cd-shut;animation-fill-mode:both;animation-timing-function:cubic-bezier(.45,0,.25,1);animation-duration:auto;animation-timeline:view();animation-range:entry 10% cover 50%}
       .close .cd-l{--from:-101%}.close .cd-r{--from:101%}
       .close .cd-l .cd-frost{--from:50.5%}.close .cd-r .cd-frost{--from:-50.5%}
     }
