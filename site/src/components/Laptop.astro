@@ -94,7 +94,8 @@ const steps = [
   .lap-run .lap-steps b{color:var(--text);font-weight:650}
   .lap-run .lap-steps a{color:var(--t2);text-decoration-color:rgb(var(--acc-rgb) / .6);text-underline-offset:.2em}
   .lap-run .ls{grid-area:1/1}
-  /* the MacBook floats: a soft shadow on the "floor" well below it, wider than its base */
+  /* the MacBook floats: it holds still, and only a soft shadow on the "floor" well below it, wider
+     than its base, says it is in the air (owner, round 9: "steady, only a shadow") */
   .lap-run .lap-rise,.lap-run .lap-settle,.lap-run .lap-bob{position:relative;display:block;width:100%}
   /* the MacBook's own box (the lean-in centres on its menu, in hundredths of it) */
   .lap-run .lap-zoom{--w:min(100%,calc((100svh - 330px) * 1.55),1160px);position:relative;display:block;width:var(--w);margin-inline:auto;padding-bottom:clamp(24px,4vh,48px)}
@@ -180,9 +181,6 @@ const steps = [
     .lap-run .ls b{display:block;margin:2px 0 6px;font:400 clamp(28px,2.7vw,40px)/1.08 var(--disp);letter-spacing:-.012em;color:var(--text)}
     .lap-run .ls .ln{display:block;font:italic 400 clamp(14px,1.1vw,16px)/1 var(--disp);color:var(--acc);letter-spacing:.02em}
     .lap-run .ls3{display:block}
-    /* the idle float, apart from the scroll: up and down 6 s a round trip, its shadow breathing with it */
-    .lap-run .lap-bob{animation:lap-bob 6s ease-in-out infinite}
-    .lap-run .lap-shadow{animation:lap-shade 6s ease-in-out infinite}
     /* Each moving part runs over its own stretch of the run, from --a to --b (fractions of it).
        Scroll-driven where the browser has it; elsewhere src/pages/index.astro sets --lp (the run's
        progress) and the same keyframes are held at that point (a negative delay, paused). */
@@ -212,8 +210,6 @@ const steps = [
     /* .82–.98: the shut MacBook rises to the middle of the window, so nothing is left empty above it */
     .lap-run .lap-settle{--a:.82;--b:.98;animation-name:lap-settle;animation-timing-function:cubic-bezier(.4,0,.2,1) !important}
   }
-  @keyframes lap-bob{50%{translate:0 -10px}}
-  @keyframes lap-shade{50%{scale:.92;opacity:.75}}
   @keyframes lap-rise{from{transform:translateY(14%) scale(.86);opacity:.3}}
   @keyframes lap-zoom{0%{transform:none}16%{transform:translate(-22%,8%) scale(1.5)}45%{transform:translate(-22%,9%) scale(1.58)}72%,86%{transform:translate(-22%,10%) scale(1.66)}100%{transform:none}}
   @keyframes lap-head{0%{opacity:1;transform:none}9%,86%{opacity:0;transform:translateY(-16px)}100%{opacity:1;transform:none}}
