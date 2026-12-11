@@ -5,7 +5,37 @@ Curtain 0.5.1 is on GitHub (saaquiblabs/curtain, public, tags v0.1.0 → v0.5.1,
 owner's Mac (M2 MacBook Air, macOS 27.2, Lenovo L27h-4A over a USB-C/HDMI cable). Read
 `CHANGELOG.md` for what each version did and `README.md` for the features.
 
-## Handoff (2026-12-11, morning round 2): start here
+## Handoff (2026-12-11, morning round 3): start here
+- **#69 still in progress, branch `69-mac-playground`, committed locally (facebcb), not pushed.**
+  Owner's second round of feedback (~10:00), all built, owner hasn't judged:
+  - **Scroll drapes:** a rod with rings and end caps, a clear acrylic wand at each leading edge,
+    edges that meet (no overlap), hidden off-screen at ±102% with `.shut[data-on]` so nothing sticks
+    at the sides after scrolling back, faster (rail 0–14%, drapes 4–70% of the run).
+  - **Glass everywhere Curtain draws:** a shared `--gd` (site.css: ribs, sheen, tint from
+    `--drape-a/b`) on the desk screens, Curtain's menu rows + tiles (live blur, small),
+    the opening drapes and the tie-backs (no blur); the Mac turned off uses the painted frost
+    (`--frost` now on `.mac`, painted when `data-state` becomes `off`). The old `--pleat` stripes are gone.
+  - **Wallpapers:** the owner's 17 (`wallpapers.mjs`: 9 Unsplash photos, 8 public-domain paintings
+    from Commons), random 10–30 s, a different one of 5 transitions each time. NOTICE credits all;
+    **the 5 new photos' Unsplash pages aren't recorded yet** (credit links to the licence page);
+    fill in `page` when known.
+  - **Apple menu works or is greyed out** (`src/system.ts`, loaded on first use): About This Mac
+    (UA client hints, cores, display; "Nothing is sent anywhere"), Lock Screen (any password),
+    Sleep, Shut Down (boots to lock), Restart (boots, resets the desktop). System Settings greyed.
+  - **Light mode was hard to find:** the sun/moon now has a tooltip, and a **Control Center**
+    (`src/cc.ts`, loaded on first click) has Dark Mode, Wi-Fi, the Quran player and the wallpaper.
+  - **Second click closes:** Music (notch), Control Center, Curtain's menu from every opener (the
+    menu used to close on focus-out before the click toggled it back open).
+  - **The window:** 420 px, on the right, quieter (headline, one line, Try it here), zoom (green
+    light, double-click the title bar, Window > Zoom), drag, minimise, close. `story.md` updated;
+    the first beat's action is now Try it here.
+  - `npm run verify` ok: Lighthouse 100 on every page; `/` JS 49.2 KB of 50 (system screens and
+    Control Center split out to fit), page 344.5 KB of 400. Scroll: 1–2 slow frames in ~200.
+- **Asked the owner:** does "on the app itself" mean the macOS app's drapes too? That's app work,
+  not #69; their answer goes on #69 (no new issue).
+- **Next:** owner looks; then the performance squeeze; then push + PR.
+
+## Handoff (2026-12-11, morning round 2)
 - **#69 still in progress, branch `69-mac-playground`, committed locally (bf3d74c), not pushed.**
   Owner looked at the midday round (09:05) and asked for these, now built (owner hasn't judged):
   - **Dock: six apps at most.** Finder, Safari (GitHub), Photos (next wallpaper), Music (Quran),
