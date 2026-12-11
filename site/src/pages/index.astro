@@ -95,16 +95,20 @@ const shots = [
       </header>
       <div class="desk" data-off="false">
         <div class="fit">
+          <!-- Each screen is a desktop in use (menu bar, a window, the Dock; owner, #70), and a button:
+               click one to work on it, and ⌃⌥C keeps that one on. -->
           <div class="screens">
             {DESK.map((s) => (
-              <div class={s.builtin ? "mac" : "mon side"}>
-                <div class="scr" data-screen={s.id} data-state="on" style={`--b:${s.brightness}`}>
-                  {s.builtin && <span class="here">You’re here</span>}
+              <button type="button" class={`unit u-${s.id} ${s.builtin ? "mac" : "mon"}`} data-unit={s.id} aria-pressed={s.builtin ? "true" : "false"} aria-label={`Work on the ${s.name}`} style={`--wp:url(/wallpapers/${({ studio: "ranges", mac: "annapurna", lenovo: "snowpeaks" } as Record<string, string>)[s.id]}-800.avif)`}>
+                <span class="scr" data-screen={s.id} data-state="on" style={`--b:${s.brightness}`}>
+                  <span class="ui"><i class="ui-mb"></i><i class="ui-win"></i><i class="ui-dock"></i></span>
+                  {s.builtin && <i class="nt"></i>}
+                  <span class="here">You’re here</span><span class="go">Work here</span>
                   <span class="dim"></span><span class="dl"></span><span class="dr"></span>
-                </div>
-                {s.builtin ? <div class="deck"></div> : <><div class="neck"></div><div class="foot"></div></>}
-                <p>{s.name}</p>
-              </div>
+                </span>
+                {s.builtin ? <span class="base"><i class="kb"></i><i class="tp"></i></span> : <><span class="neck"></span><span class="foot"></span></>}
+                <span class="nm">{s.name}</span>
+              </button>
             ))}
           </div>
         </div>
@@ -113,7 +117,7 @@ const shots = [
             <span class="keys"><kbd>C</kbd></span>
             <span class="lbl">Turn other screens off</span>
           </button>
-          <p class="said" aria-live="polite"></p>
+          <p class="said" aria-live="polite">You’re on the MacBook. Click another screen to work there instead.</p>
           <p class="real">Curtain’s installed? Then <span class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></span> just turned your other screens off. That was the real one. Here, press <span class="keys"><kbd>C</kbd></span>.</p>
         </div>
       </div>
@@ -146,9 +150,15 @@ const shots = [
         <p class="kick">Why I built this</p>
         <h2>Free for everyone. <em>Made with care.</em></h2>
       </figcaption>
+      <!-- The owner's words, in short beats a glance can take in (owner, #70: one long paragraph was
+           hard to read) -->
       <blockquote>
-        <p>My monitor is my main screen; the MacBook’s is too small to work on. But I keep the MacBook open beside it, because closing the lid takes its trackpad, its mic and Touch ID with it. And its brightness never goes low enough to disappear. So it sat there all day, lit up in my face, using power for nothing. The apps I tried did a lot of things, but not this one simple thing: switch a screen off properly, and leave everything else alone. So I made Curtain.</p>
-        <p>It’s free because I doubt I’m the only one with this problem, and not everyone can pay for a pro version. I’ve learned so much from the open-source community and from Reddit; this is my thank-you. If it solves the problem for five more people, it has done what I made it for.</p>
+        <p><span class="em" aria-hidden="true">🖥️</span>My monitor is my main screen; the MacBook’s is too small to work on.</p>
+        <p><span class="em" aria-hidden="true">💻</span>But I keep the MacBook open beside it: closing the lid takes its trackpad, its mic and Touch ID with it.</p>
+        <p><span class="em" aria-hidden="true">💡</span>Its brightness never goes low enough to disappear. So it sat there all day, lit up in my face, using power for nothing.</p>
+        <p><span class="em" aria-hidden="true">🧰</span>The apps I tried did a lot, but not this one simple thing: switch a screen off properly, and leave everything else alone. So I made Curtain.</p>
+        <p><span class="em" aria-hidden="true">🎁</span>It’s free because I doubt I’m the only one with this problem, and not everyone can pay for a pro version.</p>
+        <p><span class="em" aria-hidden="true">🙏</span>I’ve learned so much from the open-source community and from Reddit; this is my thank-you. If it helps five more people, it has done what I made it for.</p>
       </blockquote>
       <p class="sign">Saaquib Labs</p>
     </figure>
@@ -185,17 +195,11 @@ make run      # builds it and opens it</code></pre>
       for (const el of row.querySelectorAll('img[data-src]')) { el.src = el.dataset.src; el.removeAttribute('data-src'); }
     }, { rootMargin: '600px 0px' }).observe(row);
   })();
-  // "Build from source" opens upward when the footer is in view (owner, #70: the footer dropping
-  // out of sight as it opened looked broken): the page grows above the footer, which stays put.
-  (() => {
-    const d = document.querySelector('.source'), f = document.querySelector('.sft');
-    let y = null;
-    d.querySelector('summary').addEventListener('click', () => { y = f.getBoundingClientRect().top; });
-    d.addEventListener('toggle', () => {
-      if (d.open && y !== null && y < innerHeight) scrollBy({ top: f.getBoundingClientRect().top - y, behavior: 'instant' });
-      y = null;
-    });
-  })();
+  // The desk's screens show their desktops' wallpapers once the desk nears (a CSS background,
+  // fetched only when data-near applies it).
+  new IntersectionObserver(([e], o) => {
+    if (!e.isIntersecting) return; o.disconnect(); e.target.setAttribute('data-near', '');
+  }, { rootMargin: '600px 0px' }).observe(document.querySelector('.desk'));
 </script>
 
 <script>
@@ -215,7 +219,7 @@ make run      # builds it and opens it</code></pre>
   const mac = $(document, ".mac-desk"), desk = $(document, ".desk"), sec = document.getElementById("keys")!;
   const btn = $(desk, ".try"), lbl = $(btn, ".lbl"), said = $(desk, ".said"), real = $(desk, ".real"), screens = $(desk, ".screens");
   const icon = mac.querySelector<HTMLButtonElement>(".cicon")!, banner = $(mac, ".tbo");
-  let state: Desk = P.DESK;
+  let state: Desk = P.DESK, you: string = P.YOU; // you: the screen you're working on, the one ⌃⌥C keeps on
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 
   const draw = () => {
@@ -272,7 +276,7 @@ make run      # builds it and opens it</code></pre>
     if (blink && !reduce.matches) for (const el of [screens, mac]) { el.classList.remove("blink"); void el.offsetWidth; el.classList.add("blink"); }
   };
   const flip = (announce = true) => {
-    const next = P.toggleAll(state, P.YOU), off = next.filter((s) => s.state !== "on").length;
+    const next = P.toggleAll(state, you), off = next.filter((s) => s.state !== "on").length;
     tell(next, !announce ? "" : off ? `${off} screens are off. Their windows are still there.` : "Every screen is on.");
   };
   // Follow the Mac: the monitors take the MacBook's brightness as it changes.
@@ -338,7 +342,16 @@ make run      # builds it and opens it</code></pre>
   // the desktop isn't on show once the drapes have closed over it
   new MutationObserver(() => { if ("shut" in mac.dataset) onDesktop = false; }).observe(mac, { attributes: true, attributeFilter: ["data-shut"] });
   btn.addEventListener("click", () => flip());
-  screens.addEventListener("click", () => flip());
+  // Click a screen to work on it (owner, #70: "you are here" shouldn't always be the MacBook);
+  // click the one you're on to try ⌃⌥C.
+  for (const u of screens.querySelectorAll<HTMLButtonElement>(".unit")) u.addEventListener("click", () => {
+    const id = u.dataset.unit!, name = state.find((s) => s.id === id)!.name;
+    if (id === you) return flip();
+    you = id;
+    for (const x of screens.querySelectorAll(".unit")) x.setAttribute("aria-pressed", String(x === u));
+    if (state.some((s) => s.state !== "on")) tell(P.quit(state), `You’re on the ${name} now, and every screen is back on.`);
+    else said.textContent = `You’re on the ${name} now. Press C: the others go dark.`;
+  });
   addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !banner.hidden) hide();
     const k = keyFor(e, inView || onDesktop);
@@ -450,15 +463,54 @@ make run      # builds it and opens it</code></pre>
   .keys-in>*{padding-inline:clamp(24px,5vw,72px)}
   .keys-in .sec-h{padding-top:clamp(28px,7vh,88px);margin-bottom:clamp(16px,3vh,40px)}
   .desk{flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:clamp(20px,5vh,72px)}
-  .fit{flex:0 1 calc(min(920px,100vw - 2 * var(--gut) - 2 * clamp(24px,5vw,72px)) / 4.1 + 28px);min-height:90px;container-type:size;display:grid;place-items:center}
-  .screens{display:grid;grid-template-columns:1fr .78fr 1fr;align-items:end;gap:clamp(12px,3vw,40px);width:min(920px,100cqw,calc((100cqh - 28px) * 4.1))}
-  .screens p{margin-top:12px;text-align:center;font-size:13px;color:var(--t2)}
-  .scr{position:relative;overflow:hidden;aspect-ratio:16/10;border-radius:10px;border:clamp(4px,.6vw,7px) solid #0E1017;background:linear-gradient(160deg,#C9A48A 0%,#8A6F86 45%,#3A3D5A 100%);
+  .fit{flex:0 1 calc(min(940px,100vw - 2 * var(--gut) - 2 * clamp(24px,5vw,72px)) / 2.8 + 34px);min-height:90px;container-type:size;display:grid;place-items:center}
+  .screens{display:grid;grid-template-columns:1fr .8fr .43fr;align-items:end;gap:clamp(20px,4vw,56px);width:min(940px,100cqw,calc((100cqh - 34px) * 2.8))}
+  .unit{all:unset;position:relative;display:grid;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .unit:focus-visible{outline:2px solid var(--acc);outline-offset:10px;border-radius:12px}
+  .nm{margin-top:14px;text-align:center;font-size:13px;color:var(--t2);transition:color .3s}
+  .unit[aria-pressed=true] .nm{color:var(--text);font-weight:600}
+  .scr{position:relative;display:block;overflow:hidden;aspect-ratio:16/9;border-radius:9px;border:clamp(3px,.4vw,5px) solid #0E1017;background:linear-gradient(160deg,#C9A48A 0%,#8A6F86 45%,#3A3D5A 100%);
     box-shadow:0 0 0 1px rgb(42 47 59 / .08),0 30px 60px -20px rgb(232 185 143 / .35);transition:box-shadow 1.15s var(--drape),filter 1.15s var(--drape)}
-  .mac .scr{border-radius:8px 8px 2px 2px}
-  .neck{width:12%;height:clamp(14px,2vw,24px);margin-inline:auto;background:linear-gradient(90deg,#B9BDC9,#DDE0E7,#B9BDC9)}
-  .foot{width:36%;height:5px;margin-inline:auto;border-radius:3px 3px 1px 1px;background:#AEB2BF}
-  .deck{height:clamp(7px,1vw,10px);margin-inline:-7%;border-radius:0 0 10px 10px;background:linear-gradient(180deg,#D9DCE3,#A9AEBB)}
+  .u-lenovo .scr{aspect-ratio:9/16}
+  .mac .scr{aspect-ratio:16/10;border-width:clamp(2px,.3vw,4px);border-radius:8px 8px 2px 2px}
+  .neck{display:block;width:12%;height:clamp(14px,2vw,24px);margin-inline:auto;background:linear-gradient(90deg,#B9BDC9,#DDE0E7,#B9BDC9)}
+  .u-lenovo .neck{width:22%}
+  .foot{display:block;width:36%;height:5px;margin-inline:auto;border-radius:3px 3px 1px 1px;background:#AEB2BF;box-shadow:0 6px 10px -4px rgb(40 52 80 / .3)}
+  .u-lenovo .foot{width:70%}
+  /* The MacBook (owner, #70): thin bezel, the notch, and its base tipped toward you, so the
+     keyboard and trackpad show */
+  .nt{position:absolute;z-index:7;top:0;left:50%;translate:-50% 0;width:11%;height:4.5%;min-height:3px;border-radius:0 0 3px 3px;background:#0E1017}
+  .base{position:relative;display:block;height:0;padding-bottom:30%;margin:0 -7%;border-radius:3px 3px 16px 16px / 3px 3px 12px 12px;
+    background:linear-gradient(180deg,#DADDE3,#C3C7D0 55%,#AEB3BE);transform:perspective(600px) rotateX(50deg);transform-origin:50% 0;
+    box-shadow:inset 0 1px 0 rgb(255 255 255 / .7),0 18px 22px -12px rgb(40 52 80 / .4)}
+  .base::before{content:"";position:absolute;top:0;left:6.1%;right:6.1%;height:3%;min-height:2px;background:linear-gradient(#2B2E37,#5B606C)}
+  .kb{position:absolute;left:10%;right:10%;top:8%;height:46%;border-radius:3px;
+    background:repeating-linear-gradient(90deg,transparent 0 calc(100% / 15 - 1.2px),#C8CCD4 calc(100% / 15 - 1.2px) calc(100% / 15)),repeating-linear-gradient(180deg,transparent 0 calc(100% / 6 - 1.2px),#C8CCD4 calc(100% / 6 - 1.2px) calc(100% / 6)),#2A2D36}
+  .tp{position:absolute;left:33%;right:33%;top:60%;bottom:8%;border-radius:5px;background:linear-gradient(#CBCFD7,#BDC1CA);box-shadow:inset 0 0 0 1px rgb(0 0 0 / .07)}
+  /* What's on each screen: its wallpaper (once the desk nears), the menu bar, a window, the Dock;
+     --u is a point at that screen's scale */
+  .ui{position:absolute;inset:0;z-index:1;--u:1cqw}
+  .mac .ui{--u:1.5cqw}.u-lenovo .ui{--u:1.78cqw}
+  .desk[data-near] .scr{background:var(--wp) center/cover,#3A3D5A}
+  .ui-mb{position:absolute;left:0;right:0;top:0;height:calc(1.7 * var(--u));
+    background:linear-gradient(90deg,rgb(255 255 255 / .9) 0 calc(1.2 * var(--u)),transparent 0 calc(2.2 * var(--u)),rgb(255 255 255 / .75) 0 calc(6 * var(--u)),transparent 0 calc(7 * var(--u)),rgb(255 255 255 / .55) 0 calc(10 * var(--u)),transparent 0) calc(1.4 * var(--u)) 50% / 100% 40% no-repeat,
+      linear-gradient(270deg,rgb(255 255 255 / .75) 0 calc(4 * var(--u)),transparent 0 calc(5 * var(--u)),rgb(255 255 255 / .6) 0 calc(6.2 * var(--u)),transparent 0) calc(100% - 1.4 * var(--u)) 50% / 100% 40% no-repeat,
+      rgb(20 22 30 / .22)}
+  .ui-win{position:absolute;border-radius:calc(.9 * var(--u));overflow:hidden;box-shadow:0 calc(1 * var(--u)) calc(3 * var(--u)) rgb(0 0 0 / .35);
+    background:radial-gradient(circle,#FF5F57 0 calc(.32 * var(--u)),transparent 0) calc(.9 * var(--u)) calc(.9 * var(--u)) / calc(.8 * var(--u)) calc(.8 * var(--u)) no-repeat,
+      radial-gradient(circle,#FEBC2E 0 calc(.32 * var(--u)),transparent 0) calc(1.9 * var(--u)) calc(.9 * var(--u)) / calc(.8 * var(--u)) calc(.8 * var(--u)) no-repeat,
+      radial-gradient(circle,#28C840 0 calc(.32 * var(--u)),transparent 0) calc(2.9 * var(--u)) calc(.9 * var(--u)) / calc(.8 * var(--u)) calc(.8 * var(--u)) no-repeat,
+      repeating-linear-gradient(180deg,#DADDE4 0 calc(.6 * var(--u)),transparent 0 calc(1.6 * var(--u))) calc(2 * var(--u)) calc(4.4 * var(--u)) / 60% 55% no-repeat,
+      linear-gradient(#E9EAEE 0 calc(2.6 * var(--u)),#FBFBFC 0)}
+  .u-studio .ui-win{left:14%;top:14%;width:52%;height:60%}
+  .mac .ui-win{left:30%;top:20%;width:40%;height:46%}
+  .u-lenovo .ui-win{left:8%;top:9%;width:84%;height:62%}
+  .ui-dock{position:absolute;left:50%;bottom:calc(.8 * var(--u));translate:-50% 0;width:calc(24 * var(--u));height:calc(4 * var(--u));border-radius:calc(1.3 * var(--u));
+    --i:calc(2.9 * var(--u));
+    background:linear-gradient(#5AA9F5,#2D7BE0) calc(.8 * var(--u)) 50% / var(--i) var(--i) no-repeat,linear-gradient(#FFD15C,#F39A2B) calc(4.6 * var(--u)) 50% / var(--i) var(--i) no-repeat,
+      linear-gradient(#7AD36B,#2EA44F) calc(8.4 * var(--u)) 50% / var(--i) var(--i) no-repeat,linear-gradient(#FF7A8A,#E5484D) calc(12.2 * var(--u)) 50% / var(--i) var(--i) no-repeat,
+      linear-gradient(#C9A7FF,#7C5CFF) calc(16 * var(--u)) 50% / var(--i) var(--i) no-repeat,linear-gradient(#9AA3B5,#5A6478) calc(20.3 * var(--u)) 50% / var(--i) var(--i) no-repeat,
+      rgb(255 255 255 / .3);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .3)}
   .scr .dl,.scr .dr{position:absolute;top:0;bottom:0;width:50%;transition:transform 1.15s var(--drape);--rib:11px;--gb:5px;background:var(--gd);
     -webkit-backdrop-filter:blur(var(--gb)) saturate(1.4);backdrop-filter:blur(var(--gb)) saturate(1.4)}
   .scr .dl{left:0;transform:translateX(-102%);box-shadow:inset -1px 0 0 rgb(255 255 255 / .4)}
@@ -477,12 +529,12 @@ make run      # builds it and opens it</code></pre>
   .scr::before,.scr::after{content:"";position:absolute;inset:0;z-index:5;background:#07080C;opacity:0;pointer-events:none;transition:opacity .3s}
   .scr::before{z-index:6;transition:none}
   .scr[data-state=gone]::after{opacity:1}
-  .scr[data-state=gone]~p::after{content:" · disconnected";color:var(--t3)}
+  .scr[data-state=gone]~.nm::after{content:" · disconnected";color:var(--t3)}
   .screens.blink .scr::before{animation:blink .3s}
   @keyframes blink{50%{opacity:1}}
   /* the open menu sits over the sections below */
   .keys-sec:has(.pmenu:not([hidden])){position:relative;z-index:5}
-  .here{position:absolute;left:50%;top:50%;translate:-50% -50%;padding:.45em .85em;border-radius:999px;font:600 clamp(8px,4.6cqh,11.5px)/1 var(--sans);color:#24293A;background:rgb(255 255 255 / .85);box-shadow:0 4px 14px rgb(0 0 0 / .2);white-space:nowrap}
+  .here,.go{position:absolute;left:50%;top:50%;translate:-50% -50%;opacity:0;transition:opacity .3s;padding:.45em .85em;border-radius:999px;font:600 clamp(8px,4.6cqh,11.5px)/1 var(--sans);color:#24293A;background:rgb(255 255 255 / .85);box-shadow:0 4px 14px rgb(0 0 0 / .2);white-space:nowrap}
   .desk-ctl{display:grid;justify-items:center;gap:clamp(8px,1.6vh,14px);margin-top:clamp(16px,3vh,40px)}
   .try{display:inline-flex;align-items:center;gap:14px;padding:10px 20px 10px 12px;border-radius:999px;cursor:pointer;font:650 15px/1 var(--sans);color:#fff;background:var(--acc);border:0;
     box-shadow:0 10px 34px -8px rgb(var(--acc-rgb) / .6);transition:transform .2s var(--ease),background .2s}
@@ -495,10 +547,10 @@ make run      # builds it and opens it</code></pre>
   .try{position:relative}
   .try::after{content:"";position:absolute;inset:-4px;border-radius:inherit;border:2px solid var(--acc);opacity:0;pointer-events:none}
   .screens{cursor:pointer}
-  .screens .side .scr{transition:box-shadow 1.15s var(--drape),filter 1.15s var(--drape),transform .3s var(--ease)}
-  .screens:hover .side .scr{transform:translateY(-3px)}
-  .desk[data-off=false]:not([data-menu]) .screens:hover .side .dl{transform:translateX(-90%)}
-  .desk[data-off=false]:not([data-menu]) .screens:hover .side .dr{transform:translateX(90%)}
+  .unit .scr{transition:box-shadow 1.15s var(--drape),filter 1.15s var(--drape),transform .3s var(--ease)}
+  .unit[aria-pressed=true] .here{opacity:1}
+  .unit[aria-pressed=false]:is(:hover,:focus-visible) .go{opacity:1}
+  .unit[aria-pressed=false]:hover .scr{transform:translateY(-3px)}
   .desk[data-off=true]:not([data-menu]) .screens:hover [data-state=off] .dl{transform:translateX(-10%)}
   .desk[data-off=true]:not([data-menu]) .screens:hover [data-state=off] .dr{transform:translateX(10%)}
   @media (prefers-reduced-motion:no-preference){
@@ -520,7 +572,7 @@ make run      # builds it and opens it</code></pre>
 
   /* Below the hand-off the page is short (#70): three real pictures, the maker's note, install. */
   .sec-h.centre{justify-items:center;margin-inline:auto;text-align:center}
-  .shots{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px);max-width:1040px;margin-inline:auto}
+  .shots{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(32px,5vw,72px);max-width:1120px;margin-inline:auto}
   .shots li{display:grid;align-content:start;justify-items:center;gap:8px;text-align:center;scroll-margin-top:96px}
   /* both looks at once (owner, #70, after openship's stacked cards): night tilted behind, day in front */
   .pair{position:relative;width:min(100%,290px);margin:0 0 22px;padding:28px 26px 0 0}
@@ -532,9 +584,12 @@ make run      # builds it and opens it</code></pre>
   .src{margin-top:clamp(20px,3vw,32px);text-align:center;font-size:13px;color:var(--t3)}
   .src a,.get a,.ver a,.source a{color:var(--text);text-decoration-color:rgb(var(--acc-rgb) / .6);text-underline-offset:.2em}
 
-  .note{max-width:44rem;margin:0 auto;display:grid;justify-items:center;gap:clamp(20px,3vw,32px);text-align:center}
+  .note{max-width:64rem;margin:0 auto;display:grid;justify-items:center;gap:clamp(20px,3vw,32px);text-align:center}
   .note .sec-h{margin:0}
-  .note blockquote{margin:0;display:grid;gap:14px;text-align:left;font:italic 400 clamp(18px,1.6vw,21px)/1.55 var(--disp);color:var(--t2);text-wrap:pretty}
+  .note blockquote{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:14px;text-align:left}
+  .note blockquote p{display:grid;grid-template-columns:auto 1fr;align-items:start;gap:12px;margin:0;padding:18px 20px;border-radius:18px;background:var(--surf);border:1px solid var(--line);box-shadow:0 1px 2px rgb(40 52 80 / .04),0 12px 30px -18px rgb(40 52 80 / .25);
+    font:400 16px/1.55 var(--sans);color:var(--t2);text-wrap:pretty}
+  .note .em{font-size:22px;line-height:1.1}
   .note .sign{color:var(--acc);font-weight:650}
 
   .get{display:grid;justify-items:center;gap:16px;max-width:40rem;margin-inline:auto;text-align:center}
@@ -542,7 +597,16 @@ make run      # builds it and opens it</code></pre>
   .get p{color:var(--t2);font-size:15.5px}
   .install .ver{margin-top:24px;text-align:center;font-size:14.5px;color:var(--t3)}
   .source{max-width:40rem;margin:20px auto 0;padding:16px 24px;border-radius:18px;border:1px solid var(--line);background:color-mix(in srgb,var(--surf) 50%,transparent)}
-  .source summary{cursor:pointer;font-weight:650;font-size:14.5px;color:var(--t2)}
+  .source{interpolate-size:allow-keywords}
+  .source summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;font-weight:650;font-size:14.5px;color:var(--t2);border-radius:8px}
+  .source summary::-webkit-details-marker{display:none}
+  .source summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;rotate:-45deg;transition:rotate .3s var(--ease)}
+  .source[open] summary::before{rotate:45deg}
+  .source summary:hover{color:var(--text)}
+  /* it slides open and shut in place (owner, #70: it jumped, and a second click missed) */
+  .source::details-content{block-size:0;overflow:clip;opacity:0;transition:block-size .4s var(--ease),opacity .3s,content-visibility .4s allow-discrete}
+  .source[open]::details-content{block-size:auto;opacity:1}
+  @media (prefers-reduced-motion:reduce){.source::details-content{transition:none}}
   .source pre{margin:16px 0;padding:18px 20px;border-radius:14px;background:var(--term);color:var(--term-fg);overflow:auto;font-size:14px;line-height:1.7}
   .source p{color:var(--t2);font-size:14.5px}
 
@@ -579,8 +643,9 @@ make run      # builds it and opens it</code></pre>
     .shots li{flex:0 0 74%;scroll-snap-align:center}
   }
   @media (max-width:640px){
-    .fit{flex-basis:calc((100vw - 2 * clamp(24px,5vw,72px)) / 2.64 + 28px)}.screens{grid-template-columns:1fr 1fr;width:min(100cqw,calc((100cqh - 28px) * 2.64))}.screens .side:first-child{display:none}
+    .fit{flex-basis:calc((100vw - 2 * clamp(24px,5vw,72px)) / 1.45 + 34px)}.screens{grid-template-columns:.8fr .43fr;width:min(100cqw,calc((100cqh - 34px) * 1.45))}.u-studio{display:none}
     .try{padding:10px 16px 10px 10px;font-size:14px;gap:10px}
     .keys-in::before{inset:0}
+    .keys-in{max-height:none} /* the portrait monitor needs the height; a phone scrolls anyway */
   }
 </style>

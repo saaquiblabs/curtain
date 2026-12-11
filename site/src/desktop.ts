@@ -108,7 +108,7 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
   // the drapes themselves, never on the whole Mac, so nothing else is restyled as you scroll.
   const run = mac.parentElement?.classList.contains("mac-run") ? mac.parentElement : null;
   const byCss = CSS.supports("animation-timeline: view()");
-  const [shut, shL, shR, shName, shFloor, shRail] = [".shut", ".sh-l", ".sh-r", ".sh-name", ".sh-floor", ".sh-rail"].map((q) => $(q));
+  const [shut, shL, shR, shName, shFloor] = [".shut", ".sh-l", ".sh-r", ".sh-name", ".sh-floor"].map((q) => $(q));
   const [frL, frR] = [...mac.querySelectorAll<HTMLElement>(".sh-frost")];
   // The frost: the desktop as it is now, painted small and blurred (the wallpaper, then the window,
   // the notification, the Dock and the notch as their own soft shapes), so the glass has something
@@ -154,8 +154,7 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
     if (p > 0.4 !== wasShut) { wasShut = !wasShut; mac.toggleAttribute("data-shut", wasShut); }
     if (p > 0.001 !== wasIn) { wasIn = !wasIn; shut.toggleAttribute("data-on", wasIn); if (wasIn && !still.matches) frost(); }
     if (byCss || still.matches) return;
-    const d = inOut(clamp01((p - 0.02) / 0.38)), r0 = clamp01(p / 0.1);
-    shRail.style.opacity = r0.toFixed(3); shRail.style.transform = `translateY(${(-14 * (1 - r0)).toFixed(1)}px)`;
+    const d = inOut(clamp01((p - 0.02) / 0.38));
     for (const w of shut.querySelectorAll<HTMLElement>(".sh-wand")) w.style.height = `${(16 + 28 * d).toFixed(1)}%`;
     shL.style.transform = `translateX(${(-102 * (1 - d)).toFixed(2)}%)`;
     shR.style.transform = `translateX(${(102 * (1 - d)).toFixed(2)}%)`;
