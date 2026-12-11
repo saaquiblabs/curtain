@@ -119,7 +119,9 @@ named on the page): too much, too heavy, and none switched a screen off properly
 - **Visual:** the page ends as it began (owner: the desk again was a duplicate of ⌃⌥C): two dark
   glass drapes draw shut over a night stage as it comes into view, meeting under Curtain's icon,
   the line and "Free and open source, for every Mac with more than one screen", then See the
-  source on GitHub beside Install.
+  source on GitHub beside Install. The drapes are the Mac's own (frosted fluted glass, eyelets, a wand
+  on each), over the night snow peaks; Privacy, What's new and 404 open on the same stage, drapes
+  parted to the sides.
 - **Action:** Install Curtain (to the install beat).
 
 ---
