@@ -5,13 +5,12 @@
 // `make renders` (site/scripts/menu-pictures.sh), shown one at a time on a giant MacBook drawn in
 // CSS (src/components/Laptop.astro); under ⌃⌥C a desk of three screens and the MacBook's keys (src/components/Desk.astro). The opening drapes part in 1.9 s (owner, #70: still too fast; slower and more dramatic).
 import Base from "../layouts/Base.astro";
-import Brew from "../components/Brew.astro";
 import Glow from "../components/Glow.astro";
 import Mac from "../components/Mac.astro";
 import Laptop from "../components/Laptop.astro";
 import Desk from "../components/Desk.astro";
 import { pages } from "../seo";
-import { needs, repo } from "../site";
+import { brew, needs, repo } from "../site";
 import { readChangelog } from "../changelog.mjs";
 
 const latest = readChangelog(repo)[0];
@@ -87,47 +86,53 @@ const promises = [
     </div>
   </section>
 
+  <!-- A letter (#70 round 9, idea A): the owner's six beats read as one note, the last line lifted out. -->
   <section class="wrap screen" data-beat="care">
-    <figure class="note plane">
-      <figcaption class="sec-h centre">
-        <p class="kick">Why I built this</p>
-        <h2>Free for everyone. <em>Made with care.</em></h2>
-      </figcaption>
-      <!-- The owner's words, in short beats a glance can take in (owner, #70: one long paragraph was
-           hard to read) -->
-      <blockquote>
-        <p><span class="em" aria-hidden="true">🖥️</span>My monitor is my main screen; the MacBook’s is too small to work on.</p>
-        <p><span class="em" aria-hidden="true">💻</span>But I keep the MacBook open beside it: closing the lid takes its trackpad, its mic and Touch ID with it.</p>
-        <p><span class="em" aria-hidden="true">💡</span>Its brightness never goes low enough to disappear. So it sat there all day, lit up in my face, using power for nothing.</p>
-        <p><span class="em" aria-hidden="true">🧰</span>The apps I tried did a lot, but not this one simple thing: switch a screen off properly, and leave everything else alone. So I made Curtain.</p>
-        <p><span class="em" aria-hidden="true">🎁</span>It’s free because I doubt I’m the only one with this problem, and not everyone can pay for a pro version.</p>
-        <p><span class="em" aria-hidden="true">🙏</span>I’ve learned so much from the open-source community and from Reddit; this is my thank-you. If it helps five more people, it has done what I made it for.</p>
-      </blockquote>
-      <p class="sign">Saaquib Labs</p>
+    <figure class="letter">
+      <h2 class="kick">Why I built this</h2>
+      <div class="letter-body">
+        <p>My monitor is my main screen; the MacBook’s is too small to work on. But I keep the MacBook open beside it, because closing the lid takes its trackpad, its mic and Touch ID with it. Its brightness never goes low enough to disappear, so it sat there all day, lit up in my face, using power for nothing.</p>
+        <p>The apps I tried did a lot, but not this one simple thing: switch a screen off properly, and leave everything else alone. So I made Curtain. It’s free because I doubt I’m the only one with this problem, and not everyone can pay for a pro version. I’ve learned so much from the open-source community and from Reddit; this is my thank-you.</p>
+      </div>
+      <blockquote>If it helps five more people, it has done what I made it for.</blockquote>
+      <figcaption class="sig"><img src="/icon-64.webp" width="34" height="34" alt="" /><span>Saaquib Labs<small>Maker of Curtain</small></span></figcaption>
     </figure>
   </section>
 
+  <!-- At a glance (idea B): four facts, each true of 0.5.1 (README: half a second; /privacy: sends nothing). -->
+  <section class="wrap glance-sec screen" data-beat="glance">
+    <h2 class="vh">At a glance</h2>
+    <dl class="glance">
+      <div class="fact"><dt><b>0.5<small>s</small></b></dt><dd><strong>to go dark</strong>Every screen but yours, at one press.</dd></div>
+      <div class="fact"><dt><b>0<small>bytes</small></b></dt><dd><strong>sent anywhere</strong>No account, no analytics. <a href="/privacy">Privacy</a></dd></div>
+      <div class="fact"><dt><b>Free</b></dt><dd><strong>and open source</strong>MIT licence. No pro version.</dd></div>
+      <div class="fact"><dt><b>13<small>+</small></b></dt><dd><strong>macOS Ventura or newer</strong>One small app, in your menu bar.</dd></div>
+    </dl>
+  </section>
+
+  <!-- Install as a real Terminal (idea C). Copy copies, then types the command and what Homebrew
+       prints for it, shortened (saaquiblabs/homebrew-tap Casks/curtain.rb: the build runs here,
+       then Curtain.app moves to /Applications). -->
   <section class="wrap install screen" id="install" data-beat="install">
     <header class="sec-h centre">
       <p class="kick">Install</p>
       <h2>In your menu bar <em>in a minute.</em></h2>
     </header>
-    <div class="get plane">
-      <Brew data-action />
-      <p>Paste it in Terminal, then open Curtain from Spotlight. Needs {needs}. No Homebrew yet? <a href="https://brew.sh">brew.sh</a></p>
+    <div class="term" data-term data-brew={brew} data-src={`git clone ${repo}.git && cd curtain && make run`}>
+      <div class="t-bar"><span class="t-tl" aria-hidden="true"><i></i><i></i><i></i></span><span class="t-title">Terminal — zsh</span></div>
+      <div class="t-tabs" role="tablist" aria-label="How to install">
+        <button type="button" role="tab" aria-selected="true" data-tab="brew">Install with Homebrew</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="src">Build from source</button>
+      </div>
+      <pre class="t-body" aria-live="polite"></pre>
+      <button type="button" class="t-copy" data-action data-umami-event="copy-brew">Copy</button>
     </div>
-    <p class="ver">Free, no account, <a href="/privacy">sends nothing</a>. <a href={`/changelog?v=${latest.version}`}>Curtain {latest.version}</a>, <time datetime={latest.iso}>{latest.date}</time>.</p>
-    <!-- its room is kept, open or shut, so opening it never pushes the footer down (owner, #70 round 6) -->
-    <div class="src-room">
-    <details class="source">
-      <summary>Build from source</summary>
-      <pre><code>git clone {repo}.git
-cd curtain
-make app      # builds build/app.noindex/Curtain.app
-make run      # builds it and opens it</code></pre>
-      <p>With Apple’s command line tools installed. The first build makes a local signing certificate, so the Accessibility permission survives rebuilds. More in the <a href={repo}>README</a>.</p>
-    </details>
-    </div>
+    <ol class="steps">
+      <li class="step"><div class="pic" aria-hidden="true"><span class="pic-term"></span></div><b>Paste it in Terminal</b><p>Homebrew builds Curtain on your Mac and puts it in Applications.</p></li>
+      <li class="step"><div class="pic" aria-hidden="true"><span class="pic-spot"><i></i>Curtain<img src="/icon-64.webp" width="16" height="16" alt="" /></span></div><b>Open it from Spotlight</b><p>⌘ Space, type Curtain. Its curtain appears in your menu bar.</p></li>
+      <li class="step"><div class="pic" aria-hidden="true"><span class="pic-keys"><span>⌃</span><span>⌥</span><span>C</span></span></div><b>Press ⌃⌥C</b><p>Every screen but yours goes dark. Again, and they’re back.</p></li>
+    </ol>
+    <p class="ver">Needs {needs} and Apple’s command line tools. Free, no account, <a href="/privacy">sends nothing</a>. <a href={`/changelog?v=${latest.version}`}>Curtain {latest.version}</a>, <time datetime={latest.iso}>{latest.date}</time>. No Homebrew yet? <a href="https://brew.sh">brew.sh</a></p>
   </section>
 
   <!-- The closing scene (#70 round 9, idea D): the line, the desk with every screen but the
@@ -139,7 +144,7 @@ make run      # builds it and opens it</code></pre>
       <img src="/closing/desk-off-900.webp" srcset="/closing/desk-off-900.webp 900w, /closing/desk-off.webp 1566w" sizes="(min-width: 1000px) 900px, 92vw" width="1566" height="864" loading="lazy" decoding="async"
         alt="A desk with a monitor, a MacBook and a tall monitor: both monitors are behind Curtain's curtain, only the MacBook is lit." />
       <div class="close-cta">
-        <a class="btn" href="/#install" data-umami-event="install-close">Install Curtain</a>
+        <a class="btn" href="/#install" data-action data-umami-event="install-close">Install Curtain</a>
         <a class="btn ghost" href={repo} data-umami-event="github-close">See the source on GitHub</a>
       </div>
     </div>
@@ -340,17 +345,48 @@ make run      # builds it and opens it</code></pre>
   };
   addEventListener("keydown", taken); addEventListener("keyup", taken);
 
-  // Build from source keeps the room it needs open, measured open (no slide) at load and on resize.
-  const source = document.querySelector<HTMLDetailsElement>(".source")!, room = source.parentElement!;
-  const measure = () => {
-    const was = source.open;
-    source.classList.add("measure"); source.open = true;
-    room.style.setProperty("--room", `${Math.ceil(source.getBoundingClientRect().height + parseFloat(getComputedStyle(source).marginTop))}px`);
-    source.open = was; source.classList.remove("measure");
-  };
-  measure(); document.fonts?.ready.then(measure);
-  let rw = innerWidth;
-  addEventListener("resize", () => { if (innerWidth !== rw) { rw = innerWidth; measure(); } });
+  // The Terminal (idea C): two tabs, each a command. Copy puts it on the clipboard, then types it
+  // and what it prints, shortened; Reduce Motion shows it all at once.
+  {
+    const term = document.querySelector<HTMLElement>("[data-term]")!, body = term.querySelector<HTMLElement>(".t-body")!, copy = term.querySelector<HTMLButtonElement>(".t-copy")!;
+    const P = '<span class="p">~ %</span> ', esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    const TABS: Record<string, { cmd: string; out: string[] }> = {
+      brew: { cmd: term.dataset.brew!, out: [
+        '<span class="d">==> Downloading https://github.com/saaquiblabs/curtain/releases/…</span>',
+        '<span class="d">==> Installing Cask curtain</span>',
+        '<span class="d">    builds Curtain.app on this Mac, signed with its own certificate</span>',
+        "==> Moving App 'Curtain.app' to '/Applications/Curtain.app'",
+        '<span class="y">🍺  curtain was successfully installed!</span>'] },
+      src: { cmd: term.dataset.src!, out: [
+        "<span class=\"d\">Cloning into 'curtain'...</span>",
+        '<span class="d"># builds build/app.noindex/Curtain.app, then opens it; the first</span>',
+        '<span class="d"># build makes a local signing certificate, so the Accessibility</span>',
+        '<span class="d"># permission survives rebuilds</span>',
+        '<span class="y">Curtain is in your menu bar.</span>'] },
+    };
+    const caret = '<span class="caret"></span>', still = matchMedia("(prefers-reduced-motion: reduce)");
+    let tab = "brew", run = 0;
+    const idle = () => { body.innerHTML = P + esc(TABS[tab].cmd) + caret; };
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, still.matches ? 0 : ms));
+    const type = async () => {
+      const me = ++run, t = TABS[tab], cmd = esc(t.cmd);
+      if (!still.matches) for (let i = 0; i <= t.cmd.length; i += 2) { if (me !== run) return; body.innerHTML = P + esc(t.cmd.slice(0, i)) + caret; await wait(18); }
+      let html = P + cmd + "\n";
+      for (const l of t.out) { await wait(420); if (me !== run) return; html += l + "\n"; body.innerHTML = html + caret; }
+      body.innerHTML = html + P + caret;
+    };
+    copy.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(TABS[tab].cmd); } catch { /* still show it */ }
+      copy.dataset.done = ""; copy.textContent = "Copied"; setTimeout(() => { delete copy.dataset.done; copy.textContent = "Copy"; }, 1800);
+      type();
+    });
+    for (const b of term.querySelectorAll<HTMLButtonElement>("[data-tab]")) b.addEventListener("click", () => {
+      tab = b.dataset.tab!; run++;
+      for (const x of term.querySelectorAll("[data-tab]")) x.setAttribute("aria-selected", String(x === b));
+      copy.dataset.umamiEvent = tab === "brew" ? "copy-brew" : "copy-source"; idle();
+    });
+    idle();
+  }
 
   // The giant MacBook's run (src/components/Laptop.astro): where the browser can't drive its
   // keyframes by the scroll, the run's progress goes into --lp once a frame while it's in view,
@@ -471,22 +507,68 @@ make run      # builds it and opens it</code></pre>
 
   /* Below the hand-off the page is short (#70): the MacBook, the keys, the maker's note, install. */
   .sec-h.centre{justify-items:center;margin-inline:auto;text-align:center}
-  .get a,.ver a,.source a{color:var(--text);text-decoration-color:rgb(var(--acc-rgb) / .6);text-underline-offset:.2em}
+  .ver a{color:var(--text);text-decoration-color:rgb(var(--acc-rgb) / .6);text-underline-offset:.2em}
 
-  .note{max-width:64rem;margin:0 auto;display:grid;justify-items:center;gap:clamp(20px,3vw,32px);text-align:center}
-  .note .sec-h{margin:0}
-  .note blockquote{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:14px;text-align:left}
-  .note blockquote p{display:grid;grid-template-columns:auto 1fr;align-items:start;gap:12px;margin:0;padding:18px 20px;border-radius:18px;background:var(--surf);border:1px solid var(--line);box-shadow:0 1px 2px rgb(40 52 80 / .04),0 12px 30px -18px rgb(40 52 80 / .25);
-    font:400 16px/1.55 var(--sans);color:var(--t2);text-wrap:pretty}
-  .note .em{font-size:22px;line-height:1.1}
-  .note .sign{color:var(--acc);font-weight:650}
+  /* A letter: a note in the display face, a drop cap, its last line lifted out, signed */
+  .letter h2.kick{font-weight:400;letter-spacing:0}
+  .vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .letter{max-width:42rem;margin:0 auto;display:grid;gap:clamp(20px,3vw,28px)}
+  .letter-body{font:400 clamp(20px,1.65vw,24px)/1.55 var(--disp);color:var(--t2);text-wrap:pretty}
+  .letter-body p{margin:0 0 .9em}
+  .letter-body p:first-child::first-letter{float:left;font-size:3.4em;line-height:.86;padding:.06em .08em 0 0;color:var(--acc)}
+  .letter blockquote{margin:4px 0;padding:22px 0 22px clamp(20px,3vw,34px);border-left:2px solid rgb(var(--acc-rgb) / .5);font:italic 400 clamp(28px,3vw,42px)/1.2 var(--disp);letter-spacing:-.01em;color:var(--em);text-wrap:balance}
+  .sig{display:flex;align-items:center;gap:14px;font:italic 400 24px/1 var(--disp);color:var(--text)}
+  .sig img{width:34px;height:34px;border-radius:8px}
+  .sig small{display:block;margin-top:6px;font:400 14px/1 var(--sans);color:var(--t3)}
 
-  .get{display:grid;justify-items:center;gap:16px;max-width:40rem;margin-inline:auto;text-align:center}
-  .get .brew{width:100%}
-  .get p{color:var(--t2);font-size:15.5px}
-  .install .ver{margin-top:24px;text-align:center;font-size:14.5px;color:var(--t2)}
-  .src-room{min-height:var(--room,auto)}
+  /* At a glance: four facts between two hairlines */
+  .glance-sec.screen{padding-block:clamp(24px,5vh,56px)}
+  .glance{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line)}
+  .fact{padding:clamp(28px,4vh,44px) clamp(18px,2vw,28px);display:grid;gap:10px;align-content:start}
+  .fact+.fact{border-left:1px solid var(--line)}
+  .fact dt b{font:400 clamp(46px,5.2vw,76px)/.95 var(--disp);letter-spacing:-.03em;color:var(--text)}
+  .fact dt small{font-size:.42em;letter-spacing:0;color:var(--t3);margin-left:.15em}
+  .fact dd{margin:0;font-size:15.5px;line-height:1.45;color:var(--t2)}
+  .fact dd strong{display:block;color:var(--text);font-weight:650}
+  .fact dd a{color:var(--t2);text-underline-offset:.2em}
+  @media (max-width:800px){.glance{grid-template-columns:1fr 1fr}.fact:nth-child(3){border-left:0}.fact:nth-child(n+3){border-top:1px solid var(--line)}}
+
+  /* The Terminal: a macOS window, dark, with its traffic lights and two tabs */
+  .install{display:grid;justify-items:center}
   .install.screen{padding-bottom:clamp(28px,4vh,48px)}
+  .term{position:relative;width:min(100%,760px);margin-top:clamp(24px,4vh,36px);border-radius:12px;overflow:hidden;background:#1E1E21;
+    box-shadow:0 0 0 .5px rgb(0 0 0 / .5),inset 0 0 0 .5px rgb(255 255 255 / .14),0 40px 90px -30px rgb(20 24 40 / .55),0 14px 30px -18px rgb(20 24 40 / .45)}
+  .t-bar{position:relative;display:flex;align-items:center;height:30px;padding:0 12px;background:linear-gradient(#3A3A3E,#323236);border-bottom:1px solid #111}
+  .t-tl{display:flex;gap:8px}.t-tl i{width:12px;height:12px;border-radius:50%;background:#FF5F57;box-shadow:inset 0 0 0 .5px rgb(0 0 0 / .25)}.t-tl i:nth-child(2){background:#FEBC2E}.t-tl i:nth-child(3){background:#28C840}
+  .t-title{position:absolute;inset:0;text-align:center;font:600 13px/30px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:rgb(255 255 255 / .62);pointer-events:none}
+  .t-tabs{display:flex;background:#2A2A2D;border-bottom:1px solid #111}
+  .t-tabs button{flex:1;height:30px;border:0;border-right:1px solid #111;font:500 12.5px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:rgb(255 255 255 / .55);background:transparent;cursor:pointer}
+  .t-tabs button:last-child{border-right:0}
+  .t-tabs button:hover{color:rgb(255 255 255 / .8)}
+  .t-tabs button[aria-selected=true]{color:#fff;background:#1E1E21}
+  .t-body{margin:0;height:13.2em;padding:16px 18px;font:13.5px/1.62 ui-monospace,"SF Mono",Menlo,monospace;color:#E6E6E6;white-space:pre-wrap;overflow:hidden}
+  .t-body .p{color:#8FD18B}.t-body .d{color:#8A8F99}.t-body .y{color:#E8B98F}
+  .t-body .caret{display:inline-block;width:.6em;height:1.15em;margin-left:1px;vertical-align:-.2em;background:#E6E6E6;animation:blink 1.05s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .t-copy{position:absolute;right:12px;top:72px;padding:7px 12px;border:0;border-radius:8px;font:600 13px/1 var(--sans);color:#fff;background:rgb(255 255 255 / .12);cursor:pointer}
+  .t-copy:hover{background:rgb(255 255 255 / .2)}
+  .t-copy[data-done]{background:rgb(143 209 139 / .25)}
+  .steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:min(100%,760px);margin:22px 0 0;counter-reset:step}
+  .step{display:grid;gap:10px;align-content:start;padding:18px;border-radius:18px;background:var(--surf);border:1px solid var(--line);counter-increment:step}
+  .step::before{content:counter(step);font:italic 400 15px/1 var(--disp);color:var(--acc)}
+  .step b{font-weight:650;font-size:15.5px}
+  .step p{margin:0;font-size:14px;line-height:1.5;color:var(--t2)}
+  .pic{height:66px;border-radius:12px;background:linear-gradient(160deg,#EEF0F5,#DDE1EA);display:grid;place-items:center;overflow:hidden}
+  .pic-term{position:relative;width:92px;height:52px;border-radius:7px;background:#1E1E21;box-shadow:0 6px 14px -6px rgb(0 0 0 / .5)}
+  .pic-term::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;border-radius:7px 7px 0 0;background:#3A3A3E}
+  .pic-term::after{content:"$ brew install…";position:absolute;left:7px;top:16px;font:600 7.5px/1 ui-monospace,Menlo,monospace;color:#8FD18B}
+  .pic-spot{width:150px;height:30px;border-radius:10px;background:rgb(255 255 255 / .85);box-shadow:0 8px 18px -8px rgb(0 0 0 / .35),inset 0 0 0 .5px rgb(0 0 0 / .1);display:flex;align-items:center;gap:7px;padding:0 10px;font:500 12px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#333}
+  .pic-spot i{width:11px;height:11px;border:2px solid #777;border-radius:50%}.pic-spot img{width:16px;height:16px;border-radius:4px;margin-left:auto}
+  .pic-keys{display:flex;gap:6px}
+  .pic-keys span{display:grid;place-items:center;width:30px;height:30px;border-radius:6px;font:500 15px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#fff;background:#252629;box-shadow:0 0 0 2px #A4B0B8,0 0 10px 1px rgb(255 255 255 / .45)}
+  @media (max-width:800px){.steps{grid-template-columns:1fr}}
+  .install .ver{max-width:44rem;margin-top:22px;text-align:center;font-size:14.5px;color:var(--t2)}
+
   /* The closing scene: a night stage like the keys', a pink dawn glow behind the MacBook. */
   .close.screen{padding-block:clamp(24px,4vh,48px) clamp(56px,9vh,110px)}
   .close-in{position:relative;max-width:1400px;margin:0 auto;border-radius:40px;overflow:hidden;padding:clamp(56px,8vh,96px) clamp(20px,4vw,48px) clamp(44px,6vh,72px);text-align:center;color:#F5F5F7;
@@ -498,20 +580,6 @@ make run      # builds it and opens it</code></pre>
   .close-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:clamp(22px,3.5vh,34px)}
   .close .ghost{background:transparent;color:#E5E8F2;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .24)}
   .close .ghost:hover{background:rgb(255 255 255 / .06);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .5)}
-  .source.measure::details-content{transition:none}
-  .source{max-width:40rem;margin:20px auto 0;padding:16px 24px;border-radius:18px;border:1px solid var(--line2);background:var(--surf)}
-  .source{interpolate-size:allow-keywords}
-  .source summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;font-weight:650;font-size:14.5px;color:var(--t2);border-radius:8px}
-  .source summary::-webkit-details-marker{display:none}
-  .source summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;rotate:-45deg;transition:rotate .3s var(--ease)}
-  .source[open] summary::before{rotate:45deg}
-  .source summary:hover{color:var(--text)}
-  /* it slides open and shut in place (owner, #70: it jumped, and a second click missed) */
-  .source::details-content{block-size:0;overflow:clip;opacity:0;transition:block-size .4s var(--ease),opacity .3s,content-visibility .4s allow-discrete}
-  .source[open]::details-content{block-size:auto;opacity:1}
-  @media (prefers-reduced-motion:reduce){.source::details-content{transition:none}}
-  .source pre{margin:16px 0;padding:18px 20px;border-radius:14px;background:var(--term);color:var(--term-fg);overflow:auto;font-size:14px;line-height:1.7}
-  .source p{color:var(--t2);font-size:14.5px}
 
   /* Depth (#66). Ported from openship (Apache-2.0, apps/web: DarkSection and useGsapScroll), its
      GSAP ScrollTriggers rewritten as CSS scroll-driven animations: no script, run off the main
