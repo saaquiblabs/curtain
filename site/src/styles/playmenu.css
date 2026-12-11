@@ -74,7 +74,7 @@
   box-shadow:inset 0 0 0 1px var(--bezel-edge),0 0 calc(2px + 12px * var(--b)) color-mix(in srgb,var(--acc) calc((4% + 32% * var(--b)) * var(--on,1)),transparent);transition:opacity .2s ease-out,box-shadow .2s ease-out}
 .pm-tile[data-state=off]{--on:0}
 .pm-tile.mac .t-body{padding-bottom:4px}
-.pm-tile .t-glass{position:relative;display:block;height:100%;overflow:hidden;border-radius:2px;background:linear-gradient(160deg,var(--wp-a),var(--wp-b),var(--wp-c))}
+.pm-tile .t-glass{position:relative;display:block;height:100%;overflow:hidden;border-radius:2px;background:var(--pm-wp,none) var(--mx) var(--my) / 340px auto no-repeat,linear-gradient(160deg,var(--wp-a),var(--wp-b),var(--wp-c))}
 .pm-tile .t-glass::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:rgb(255 255 255 / .4)}
 .pm-tile .t-glass::after{content:"";position:absolute;inset:0;background:#000;opacity:calc((1 - var(--b)) * .82);transition:opacity .2s ease-out}
 .pm-tile .t-out{position:absolute;inset:0;width:100%;height:100%;overflow:visible;opacity:calc(1 - var(--shown));transition:opacity .2s ease-out}
@@ -83,15 +83,18 @@
 .pm-tile.mac .t-ring{border-radius:9px 9px 5px 5px}
 .pm-tile.lit .t-ring{opacity:1}
 /* a monitor's stand: a 6 pt neck and a 26 pt foot; the MacBook's deck reaches 7% past its lid, with the notch */
-.pm-tile .t-base{position:absolute;left:50%;top:100%;translate:-50% 0;display:grid;justify-items:center;opacity:var(--shown);transition:opacity .2s ease-out}
-.pm-tile:not(.mac) .t-base{width:26px}
-.pm-tile:not(.mac) .t-base::before{content:"";width:6px;height:6.5px;background:var(--deck)}
-.pm-tile:not(.mac) .t-base::after{content:"";width:26px;height:2.5px;border-radius:2px;background:var(--deck)}
-.pm-tile:not(.mac) .t-base i{display:none}
-.pm-tile.mac .t-base{width:114%;height:4px;border-radius:0 0 4px 4px;background:var(--deck)}
-.pm-tile.mac .t-base i{width:calc(20% / 1.14);height:1.5px;border-radius:0 0 1.5px 1.5px;background:rgb(0 0 0 / .18)}
-.pm-tile b{position:absolute;left:-3px;right:-3px;top:calc(100% + 13px);font-size:10px;line-height:1.366;font-weight:400;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text2);transition:color .15s ease-out}
-.pm-tile.mac b{top:calc(100% + 8px)}
+/* each on its own stand (src/devices.ts): Lenovo's under a monitor, behind it; the MacBook's base */
+.pm-tile .t-base{position:absolute;left:50%;top:calc(100% - .5px);translate:-50% 0;z-index:-1;display:block;opacity:var(--shown);transition:opacity .2s ease-out;pointer-events:none}
+.pm-tile.mac .t-base{z-index:1;top:100%;aspect-ratio:979/31}
+.pm-tile .t-base svg{display:block;width:100%;height:100%;overflow:visible}
+/* The stack: monitors behind, the MacBook in front, and the one chosen comes forward; the others
+   step back, a little smaller and dimmer (#70 round 8). */
+.pm-tile{z-index:1;cursor:pointer;transform-origin:50% 100%;transition:scale .35s cubic-bezier(.2,.7,.2,1),filter .35s}
+.pm-tile.mac{z-index:2}
+.pm-tile:not([data-front]){scale:.93;filter:brightness(.9) saturate(.85)}
+.pm-tile[data-front]{z-index:3}
+.pm-tile .t-body{box-shadow:0 0 0 .5px rgb(0 0 0 / .25),0 4px 10px -4px rgb(0 0 0 / .35)}
+.pm-tile b{position:absolute;left:-3px;right:-3px;top:calc(100% + var(--lb,13px));font-size:10px;line-height:1.366;font-weight:400;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text2);transition:color .15s ease-out}
 .pm-tile.lit b{color:var(--text)}
 .pm-tile[data-state=gone] b{color:var(--faint)}
 /* the line under the map: what the control under the pointer would do; its room is always kept */
