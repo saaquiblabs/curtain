@@ -1,0 +1,356 @@
+---
+// The ⌃⌥C desk (#70, owner 2026-12-11: rebuilt at the bar of Apple's own product shots, after the
+// toy-like one was turned down). Three devices drawn in CSS, grouped and overlapping on a soft grey
+// card with lots of air: a Studio Display–style monitor, a portrait monitor behind it, and a
+// MacBook Air in front, seen straight on (silver bottom case with its lip and thumb notch, thin
+// black bezel, the camera notch). Inside each screen is a Mac in use: one wallpaper across all three
+// (The Magpie, the desktop's own), the menu bar on every screen, the Dock and Curtain's menu on the
+// one you're on, a window with real words in it, and our drapes when it's off. Beside them, a close-up
+// of the MacBook's keyboard: ⌃, ⌥ and C press and light up, and they are the try-it control.
+// Every shape is our own drawing; no Apple picture is used (.references/70-desk/ is study only).
+// The page's script (src/pages/index.astro) drives it: data-state and --b on each [data-screen],
+// data-off on .desk, aria-pressed on the screen you're on.
+import { DESK } from "../playground.mjs";
+
+// Where each device stands on the stage, in hundredths of the stage's width (the stage is 100 by 55,
+// its floor at 53.5). x, y: the top-left of the device's body; w: its width; bz: the bezel; lw: the
+// screen's width in points, which sets the size of everything drawn on it (13 pt text, as macOS).
+type Geo = { x: number; y: number; w: number; ar: number; bz: number; top: number; chin: number; lw: number };
+const G: Record<string, Geo> = {
+  lenovo: { x: 72, y: 1.5, w: 22, ar: 9 / 16, bz: 0.5, top: 0.5, chin: 0.5, lw: 1440 },
+  studio: { x: 22, y: 5, w: 51, ar: 16 / 9, bz: 0.85, top: 0.85, chin: 0.85, lw: 2560 },
+  mac: { x: 3, y: 26.6, w: 37, ar: 1.538, bz: 0.5, top: 0.7, chin: 1.3, lw: 1470 },
+};
+const FLOOR = 53.5;
+const r = (n: number) => Math.round(n * 1000) / 1000;
+const geo = (id: string) => {
+  const g = G[id], sw = g.w - 2 * g.bz, sh = sw / g.ar, bh = g.top + sh + g.chin;
+  return {
+    // the device, and where its screen sits on the stage, so the one wallpaper runs across all three
+    unit: `left:${g.x}cqw;top:${g.y}cqw;width:${g.w}cqw;--bh:${r(bh)}cqw;--stand:${r(FLOOR - g.y - bh)}cqw`,
+    body: `padding:${g.top}cqw ${g.bz}cqw ${g.chin}cqw`,
+    scr: `--sx:${r(g.x + g.bz)}cqw;--sy:${r(g.y + g.top)}cqw;--lw:${g.lw}`,
+  };
+};
+const icon: Record<string, string> = { studio: "display", mac: "laptopcomputer", lenovo: "display" };
+const sf = (name: string) => `--i:url(/sf/${name}.webp)`;
+const dock = ["finder", "safari", "photos", "music", "appstore"];
+// The map in Curtain's menu, laid out from the desk's own bounds (src/playground.mjs), as the app's is.
+const xs = DESK.map((s) => [s.bounds.x, s.bounds.x + s.bounds.w]).flat(), ys = DESK.map((s) => [s.bounds.y, s.bounds.y + s.bounds.h]).flat();
+const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+const tile = (s: (typeof DESK)[number]) =>
+  `left:${r(((s.bounds.x - x0) / (x1 - x0)) * 100)}%;top:${r(((s.bounds.y - y0) / (y1 - y0)) * 100)}%;width:${r((s.bounds.w / (x1 - x0)) * 100)}%;height:${r((s.bounds.h / (y1 - y0)) * 100)}%`;
+const mapRatio = r((x1 - x0) / (y1 - y0));
+// Back to front: the portrait monitor, the Studio monitor, the MacBook.
+const order = ["lenovo", "studio", "mac"].map((id) => DESK.find((s) => s.id === id)!);
+---
+
+<div class="desk" data-off="false">
+  <div class="desk-l">
+    <header class="sec-h">
+      <p class="kick">⌃⌥C</p>
+      <h2>Every screen but yours goes dark. <em>One key.</em></h2>
+      <p class="lead">Press <span class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></span> anywhere on your Mac: every screen but the one you’re on goes dark in half a second. Press it again and they’re back, every window where it was.</p>
+    </header>
+    <!-- The try-it control: a close-up of the MacBook's keyboard. Its picture is hidden from screen
+         readers; the button is named by its caption. -->
+    <button type="button" class="try" data-action aria-pressed="false" data-umami-event="try-shortcut">
+      <span class="kbd-shot" aria-hidden="true">
+        <span class="krow r0">{["tab", "Q", "W", "E", "R", "T", "Y"].map((k) => k === "tab" ? <span class="k w15 lb"><b>⇥</b><i>tab</i></span> : <span class="k">{k}</span>)}</span>
+        <span class="krow r1"><span class="k w18 lb"><b class="led"></b><i>caps lock</i></span>{["A", "S", "D", "F", "G", "H"].map((k) => <span class="k">{k}</span>)}</span>
+        <span class="krow r2"><span class="k w235 lb"><b>⇧</b><i>shift</i></span><span class="k">Z</span><span class="k">X</span><span class="k hot" data-k="c">C</span>{["V", "B", "N"].map((k) => <span class="k">{k}</span>)}</span>
+        <span class="krow r3">
+          <span class="k rb"><b>fn</b><i class="globe">🌐︎</i></span>
+          <span class="k rb hot" data-k="ctrl"><b>⌃</b><i>control</i></span>
+          <span class="k rb hot" data-k="opt"><b>⌥</b><i>option</i></span>
+          <span class="k w125 rb"><b>⌘</b><i>command</i></span>
+          <span class="k w5"></span>
+        </span>
+      </span>
+      <span class="cap"><span class="lbl">Turn other screens off</span><span class="hint"> · tap the keys, or press <kbd>C</kbd></span></span>
+    </button>
+    <p class="said" aria-live="polite">You’re on the MacBook. Click another screen to work there instead.</p>
+  </div>
+
+  <div class="fit">
+    <div class="screens" style={`--map:${mapRatio}`}>
+      <span class="floor" aria-hidden="true"></span>
+      {order.map((s) => {
+        const g = geo(s.id), here = s.id === "mac";
+        return (
+          <button type="button" class={`unit u-${s.id} ${s.builtin ? "mac" : "mon"}`} data-unit={s.id} aria-pressed={here ? "true" : "false"} aria-label={`Work on the ${s.name}`} style={g.unit}>
+            {s.builtin ? <span class="hinge" aria-hidden="true"></span> : <span class="stand" aria-hidden="true"><i class="hole"></i><i class="ft"></i></span>}
+            <span class="body" style={g.body}>
+              {!s.builtin && <i class="cam" aria-hidden="true"></i>}
+              <span class="scr" data-screen={s.id} data-state="on" style={`${g.scr};--b:${s.brightness}`}>
+                <span class="os" aria-hidden="true">
+                  <span class="mb">
+                    <span class="mb-l"><i class="sf" style={sf("apple.logo")}></i><b>{s.id === "lenovo" ? "TextEdit" : s.id === "studio" ? "Safari" : "Notes"}</b>
+                      {(s.id === "studio" ? ["File", "Edit", "View", "History", "Bookmarks", "Window", "Help"] : ["File", "Edit", "Format", "View", "Window", "Help"]).map((m) => <span>{m}</span>)}</span>
+                    <span class="mb-r"><i class="sf ci"></i><i class="sf" style={sf("wifi")}></i><i class="sf" style={sf("switch.2")}></i><span>Fri 11 Dec&nbsp; 9:41</span></span>
+                  </span>
+                  {s.builtin && <i class="dnotch"></i>}
+                  {s.id === "studio" && (
+                    <span class="dwin w-safari">
+                      <span class="tb"><i class="tl"></i><span class="url">curtain.saaquiblabs.com</span></span>
+                      <span class="pg">
+                        <span class="pg-nav"><em>Curtain</em><span>⌃⌥C</span><span>Privacy</span><span>What’s new</span><b>Install</b></span>
+                        <span class="pg-h">Every screen but yours goes dark. <em>One key.</em></span>
+                        <span class="pg-p">Press ⌃⌥C anywhere on your Mac: every screen but the one you’re on goes dark in half a second.</span>
+                        <code>brew install saaquiblabs/tap/curtain</code>
+                      </span>
+                    </span>
+                  )}
+                  {s.id === "lenovo" && (
+                    <span class="dwin w-doc">
+                      <span class="tb"><i class="tl"></i><span class="tt">Why I built this.rtf</span></span>
+                      <span class="doc">
+                        <b>Why I built this</b>
+                        <span>My monitor is my main screen; the MacBook’s is too small to work on. But I keep the MacBook open beside it: closing the lid takes its trackpad, its mic and Touch ID with it.</span>
+                        <span>Its brightness never goes low enough to disappear. So it sat there all day, lit up in my face, using power for nothing.</span>
+                        <span>The apps I tried did a lot, but not this one simple thing: switch a screen off properly, and leave everything else alone. So I made Curtain.</span>
+                        <span>It’s free because I doubt I’m the only one with this problem, and not everyone can pay for a pro version.</span>
+                      </span>
+                    </span>
+                  )}
+                  {s.id === "mac" && (
+                    <span class="dwin w-notes">
+                      <span class="side"><i class="tl"></i><span class="n-sel"><b>Launch day</b><span>9:41 · 4 to do</span></span><span><b>Ideas</b><span>Yesterday</span></span><span><b>Groceries</b><span>Monday</span></span></span>
+                      <span class="note-b">
+                        <b>Launch day</b>
+                        <span class="done">Lighthouse 100 on every page</span>
+                        <span class="done">brew install on a clean account</span>
+                        <span>Post on r/macapps</span>
+                        <span>Thank everyone who tries it</span>
+                      </span>
+                    </span>
+                  )}
+                  <span class="ddock">{dock.map((d) => <img src={`/dock/${d}.avif`} alt="" width="64" height="64" loading="lazy" decoding="async" />)}<i class="sep"></i><img class="cur" src="/icon-64.webp" alt="" width="64" height="64" loading="lazy" decoding="async" /><i class="sep"></i><img src="/dock/trash.avif" alt="" width="64" height="64" loading="lazy" decoding="async" /></span>
+                  <span class="cm">
+                    <span class="cm-h"><b>Curtain</b><span>⌃⌥C</span></span>
+                    <span class="cm-map" style={`aspect-ratio:${mapRatio}`}>{DESK.map((t) => <span class={`cm-t t-${t.id}`} data-screen={t.id} data-state="on" style={tile(t)}><i class="dl"></i><i class="dr"></i></span>)}</span>
+                    {DESK.map((t) => <span class={`cm-row c-${t.id}`} data-screen={t.id} data-state="on"><i class="sf" style={sf(icon[t.id])}></i><span>{t.name}</span><em></em></span>)}
+                    <i class="cm-sep"></i>
+                    <span class="cm-act"><span class="a-off">Turn off other screens</span><span class="a-on">Turn every screen back on</span><kbd>⌃⌥C</kbd></span>
+                  </span>
+                </span>
+                <span class="here">You’re here</span><span class="go">Work here</span>
+                <span class="dim"></span><span class="dl"></span><span class="dr"></span>
+              </span>
+              {s.builtin && <span class="base" aria-hidden="true"><i class="lip"></i></span>}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  </div>
+
+  <p class="real">Curtain’s installed? Then <span class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></span> just turned your other screens off. That was the real one. Here, press <span class="keys"><kbd>C</kbd></span>.</p>
+</div>
+
+<style is:global>
+  /* Global, as the page's script needs them: Mac.astro already owns .win, .notch and .dk, hence
+     .dwin, .dnotch and .ddock here. */
+  /* The section: words and keyboard on the left, the devices large on the right (Apple's grouping:
+     overlapping, big, lots of air); on a phone they stack. */
+  .desk{position:relative;display:grid;grid-template-columns:minmax(280px,21rem) minmax(0,1fr);grid-template-areas:"l fit" "real real";align-items:center;column-gap:clamp(28px,4vw,64px);row-gap:clamp(16px,3vh,32px);padding-block:clamp(28px,6vh,72px)}
+  .desk-l{grid-area:l;display:grid;gap:clamp(18px,3vh,28px);justify-items:start}
+  .desk .sec-h{margin:0;gap:14px}
+  .desk .sec-h h2{font-size:clamp(32px,3vw,44px);line-height:1.06}
+  .desk .sec-h .lead{font-size:16px;line-height:1.6}
+  .fit{grid-area:fit;container-type:inline-size;min-width:0}
+  .real{grid-area:real;justify-self:center;max-width:44rem;margin:0;text-align:center;font-size:13.5px;line-height:1.6;color:var(--t3);transition:color .4s}
+  .real[data-now=true]{color:var(--text)}
+  .said{min-height:2.8em;margin:0;font-size:14px;line-height:1.4;color:var(--t2)}
+
+  /* The stage: 100 by 55, in hundredths of its width (cqw), so the devices keep their places at
+     any size; as wide as the column, and no taller than the window leaves room for. */
+  .screens{position:relative;width:min(100%,calc((100svh - 150px) * 100 / 55));margin-inline:auto;aspect-ratio:100/55;container-type:inline-size;cursor:pointer}
+  .floor{position:absolute;left:-4cqw;right:-4cqw;top:53.5cqw;height:3cqw;pointer-events:none;
+    background:radial-gradient(50% 50% at 50% 0%,rgb(30 34 44 / .1),transparent 70%)}
+  .unit{all:unset;position:absolute;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:translate .3s var(--ease)}
+  .unit:focus-visible .body{outline:2px solid var(--acc);outline-offset:.8cqw}
+  .unit[aria-pressed=false]:hover{translate:0 -.3cqw}
+  .u-lenovo{z-index:1}.u-studio{z-index:2}.u-mac{z-index:3}
+
+  /* A display's body: black glass behind a thin bezel, in a hairline of aluminium */
+  .body{position:relative;display:block;background:#0B0B0D;border-radius:1cqw;
+    box-shadow:0 0 0 .1cqw #A9ADB5,0 0 0 .2cqw #E4E6EA,0 .4cqw .8cqw rgb(20 24 32 / .12),0 2.4cqw 4cqw -1.6cqw rgb(20 24 32 / .32)}
+  .cam{position:absolute;top:calc(var(--t,.42) * 1cqw - .12cqw);left:50%;width:.24cqw;height:.24cqw;translate:-50% 0;border-radius:50%;background:radial-gradient(circle at 35% 35%,#3A4256,#0B0B0D 70%)}
+  .u-lenovo .cam{--t:.25}
+  /* The Studio monitor's stand: a flat slab of aluminium behind the screen, its cable hole, its foot */
+  .stand{position:absolute;left:50%;top:calc(var(--bh) - 1cqw);height:calc(var(--stand) + 1cqw);translate:-50% 0;width:26%;
+    background:linear-gradient(90deg,#B9BDC4,#DADDE2 8%,#E8EAED 30%,#DFE1E5 70%,#CFD2D7 92%,#AEB2B9);box-shadow:inset 0 1.2cqw 1cqw -.6cqw rgb(0 0 0 / .28)}
+  .hole{position:absolute;left:50%;top:2.6cqw;width:2.2cqw;aspect-ratio:1;translate:-50% 0;border-radius:50%;background:#EEEEF1;box-shadow:inset 0 .15cqw .3cqw rgb(0 0 0 / .35),0 .05cqw 0 rgb(255 255 255 / .8)}
+  .stand .ft{position:absolute;left:-14%;right:-14%;bottom:-.3cqw;height:.75cqw;border-radius:.2cqw .2cqw .35cqw .35cqw;background:linear-gradient(#F1F2F4,#C9CCD2 45%,#A4A8B0);box-shadow:0 .5cqw .9cqw -.2cqw rgb(20 24 32 / .3)}
+  /* the portrait monitor's: a dark neck on a round foot */
+  .u-lenovo .stand{width:13%;background:linear-gradient(90deg,#26272B,#4A4C52 40%,#3A3C41 70%,#1E1F22);box-shadow:inset 0 1cqw .8cqw -.5cqw rgb(0 0 0 / .5)}
+  .u-lenovo .hole{display:none}
+  .u-lenovo .stand .ft{left:-150%;right:-150%;height:.9cqw;border-radius:50%;background:radial-gradient(60% 80% at 50% 20%,#5A5C62,#2A2B2F 70%)}
+
+  /* The MacBook Air, seen straight on: the lid's thin bezel, the notch, a dark hinge, then the
+     silver bottom case, wider than the lid, with its front lip, the thumb notch and two feet. */
+  .mac .body{border-radius:1cqw 1cqw .25cqw .25cqw}
+  .hinge{position:absolute;left:4%;right:4%;top:calc(var(--bh) - .1cqw);height:.4cqw;background:linear-gradient(#050506,#2C2D31)}
+  .base{position:absolute;left:-6%;right:-6%;top:calc(100% + .25cqw);height:1.25cqw;border-radius:.12cqw .12cqw 1.1cqw 1.1cqw / .12cqw .12cqw .8cqw .8cqw;
+    background:linear-gradient(#FAFBFC 0 .1cqw,#E3E5E9 .18cqw,#D4D7DC 55%,#B4B8BF 90%,#9DA1A9);
+    box-shadow:0 1cqw 1.4cqw -.5cqw rgb(20 24 32 / .4)}
+  .base::before,.base::after{content:"";position:absolute;bottom:-.14cqw;width:4%;height:.2cqw;border-radius:0 0 .2cqw .2cqw;background:#2A2C31}
+  .base::before{left:9%}.base::after{right:9%}
+  .lip{position:absolute;left:50%;top:0;width:15%;height:.55cqw;translate:-50% 0;border-radius:0 0 .7cqw .7cqw / 0 0 .5cqw .5cqw;
+    background:linear-gradient(#C3C6CC,#D6D9DE 60%,#E2E4E8);box-shadow:inset 0 .1cqw .15cqw rgb(0 0 0 / .18),0 .06cqw 0 rgb(255 255 255 / .7)}
+
+  /* The screen: one wallpaper across all three, each showing its own part of it */
+  .scr{position:relative;display:block;overflow:hidden;container-type:inline-size;border-radius:.15cqw;background:#D9DCE2}
+  .mac .scr{border-radius:.5cqw .5cqw 0 0}
+  .desk[data-near] .scr{background:url(/wallpapers/magpie-1440.avif) calc(-1 * var(--sx)) calc(-1 * var(--sy) - 5.8cqw) / 100cqw auto no-repeat,#D9DCE2}
+  .u-lenovo .scr{aspect-ratio:9/16}.u-studio .scr{aspect-ratio:16/9}.mac .scr{aspect-ratio:1.538}
+
+  /* What macOS draws on it, at the screen's own scale: 1em is 13 pt */
+  .os{position:absolute;inset:0;font:400 calc(100cqw * 13 / var(--lw))/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",var(--sans);color:#1D1D1F;letter-spacing:0;-webkit-font-smoothing:antialiased}
+  .os .sf{display:inline-block;width:1.15em;height:1.15em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+  .mb{position:absolute;inset:0 0 auto;height:1.85em;display:flex;justify-content:space-between;align-items:center;padding:0 1em;background:rgb(255 255 255 / .28)}
+  .mac .mb{height:2.85em}
+  .mb-l,.mb-r{display:flex;align-items:center;gap:1.55em;white-space:nowrap}
+  .mb-l .sf{width:1.05em}
+  .mb-r{gap:1.25em}
+  .mb-l b{font-weight:700}
+  .mb .ci{--i:url(/sf/curtains.open.webp);width:1.4em}
+  .desk[data-off=true] .mb .ci{--i:url(/sf/curtains.closed.webp)}
+  /* the menu bar of a screen you're not on is dimmed, as macOS does */
+  .unit[aria-pressed=false] .mb>*{opacity:.5}
+  .dnotch{position:absolute;top:0;left:50%;translate:-50% 0;width:14.5em;height:2.6em;border-radius:0 0 .75em .75em;background:#0B0B0D}
+
+  .dwin{position:absolute;display:flex;flex-direction:column;overflow:hidden;border-radius:.8em;background:#FBFBFD;
+    box-shadow:0 0 0 .08em rgb(0 0 0 / .18),0 1.6em 4.5em rgb(0 0 0 / .32),0 .3em .8em rgb(0 0 0 / .12)}
+  .tl{display:block;flex:none;width:.95em;height:.95em;border-radius:50%;background:#FF5F57;box-shadow:1.55em 0 0 #FEBC2E,3.1em 0 0 #28C840}
+  .unit[aria-pressed=false] .tl{background:#CFCFD3;box-shadow:1.55em 0 0 #CFCFD3,3.1em 0 0 #CFCFD3}
+  .tb{position:relative;flex:none;display:flex;align-items:center;gap:1em;height:3.9em;padding:0 1.5em;background:#F3F3F5;border-bottom:.08em solid #DCDCE0}
+  .tt{position:absolute;left:0;right:0;text-align:center;font-weight:600;color:#4A4A4F}
+  /* Safari, on the Studio monitor: this page */
+  .w-safari{left:9%;top:11%;width:56%;height:66%}
+  .url{margin:auto;width:42%;padding:.5em 0;border-radius:.6em;background:#E6E6EA;text-align:center;color:#3A3A3F}
+  .pg{flex:1;display:flex;flex-direction:column;align-items:center;gap:1.6em;padding:2em 4em;background:#fff;color:#2A2F3B}
+  .pg-nav{align-self:stretch;display:flex;align-items:center;gap:2.2em;font-size:1.05em;color:#5A6070}
+  .pg-nav em{margin-right:auto;font:italic 400 1.9em/1 var(--disp);color:#2A2F3B}
+  .pg-nav b{padding:.5em 1.2em;border-radius:99em;background:#5D6FA6;color:#fff;font-weight:600}
+  .pg-h{margin-top:3.5em;max-width:16em;text-align:center;font:400 4.6em/1.04 var(--disp);letter-spacing:-.02em}
+  .pg-h em{color:#5D6FA6}
+  .pg-p{max-width:34em;text-align:center;font-size:1.35em;line-height:1.5;color:#5A6070}
+  .pg code{margin-top:1em;padding:1em 1.6em;border-radius:.8em;background:#1F2330;color:#E9ECF4;font:1.2em/1 var(--mono)}
+  /* TextEdit, on the portrait monitor: the maker's note */
+  .w-doc{left:6%;top:5%;width:88%;height:50%}
+  .doc{flex:1;display:flex;flex-direction:column;gap:1em;padding:2.6em 3em;background:#fff;font-size:1.25em;line-height:1.5;color:#2A2A2E}
+  .doc b{font-size:1.5em;font-weight:700}
+  /* Notes, on the MacBook */
+  .w-notes{left:8%;top:12%;width:56%;height:54%;flex-direction:row}
+  .side{flex:none;width:34%;display:flex;flex-direction:column;gap:.3em;padding:1.4em .9em;background:#EEEEF1;border-right:.08em solid #DCDCE0}
+  .side .tl{margin:0 0 1.6em .5em}
+  .side>span{display:grid;gap:.25em;padding:.7em .8em;border-radius:.6em}
+  .side>span span{color:#7A7A80;font-size:.9em}
+  .side .n-sel{background:#F7D774}
+  .note-b{flex:1;display:flex;flex-direction:column;gap:.9em;padding:3em 2.4em}
+  .note-b b{font-size:1.75em;font-weight:700;margin-bottom:.3em}
+  .note-b span{display:flex;align-items:center;gap:.7em}
+  .note-b span::before{content:"";flex:none;width:1.1em;height:1.1em;border-radius:50%;box-shadow:inset 0 0 0 .1em #B9B9BF}
+  .note-b .done{color:#8A8A90}
+  .note-b .done::before{content:"✓";display:grid;place-items:center;font-size:.8em;width:1.375em;height:1.375em;font-weight:700;color:#fff;background:#E6B422;box-shadow:none}
+
+  /* The Dock and Curtain's menu are on the screen you're on */
+  .ddock{position:absolute;left:50%;bottom:.55em;translate:-50% 0;display:flex;align-items:center;gap:.35em;padding:.4em;border-radius:1.5em;
+    background:rgb(255 255 255 / .42);box-shadow:inset 0 0 0 .08em rgb(255 255 255 / .6),0 .6em 2em rgb(0 0 0 / .12)}
+  .ddock img{display:block;width:3.9em;height:3.9em}
+  .ddock .cur{width:3.3em;height:3.3em;margin:.3em;border-radius:.75em}
+  .ddock .sep{align-self:stretch;width:.08em;margin:.4em .3em;background:rgb(0 0 0 / .18)}
+  .cm{position:absolute;right:9.5em;top:calc(var(--mbh,1.85em) + .4em);width:22em;display:flex;flex-direction:column;gap:.2em;padding:.6em;border-radius:1em;
+    background:rgb(246 246 248 / .94);box-shadow:0 0 0 .08em rgb(0 0 0 / .14),0 1.4em 3.6em rgb(0 0 0 / .26)}
+  .mac .cm{--mbh:2.85em}
+  .unit[aria-pressed=false] .ddock,.unit[aria-pressed=false] .cm{display:none}
+  .cm-h{display:flex;justify-content:space-between;padding:.4em .6em .6em;color:#6A6A70}
+  .cm-h b{color:#1D1D1F}
+  .cm-map{position:relative;margin:0 .6em .6em;border-radius:.6em;background:#E4E6EB;box-shadow:inset 0 0 0 .7em #E4E6EB}
+  .cm-t{position:absolute;overflow:hidden;border-radius:.3em;background:linear-gradient(#DADDE6,#B9BFCE);box-shadow:inset 0 0 0 .1em rgb(255 255 255 / .7);scale:.9}
+  .desk[data-near] .cm-t{background:url(/wallpapers/magpie-1440.avif) 50% 50%/cover}
+  .cm-row{display:flex;align-items:center;gap:.7em;padding:.55em .6em;border-radius:.5em}
+  .cm-row .sf{width:1.3em;height:1.3em;color:#3A3A3F}
+  .cm-row em{margin-left:auto;padding:.2em .7em;border-radius:99em;font-size:.9em;font-weight:600;line-height:1.3;font-style:normal;color:#1E7B34;background:#DDF3E2}
+  .cm-row em::before{content:"On"}
+  .cm-row[data-state=off] em{color:#4A4F66;background:#E3E6F0}.cm-row[data-state=off] em::before{content:"Off"}
+  .cm-row[data-state=gone] em{color:#7A7A80;background:#EBEBEE}.cm-row[data-state=gone] em::before{content:"Disconnected"}
+  .cm-sep{height:.08em;margin:.3em .6em;background:rgb(0 0 0 / .1)}
+  .cm-act{display:flex;align-items:center;gap:.6em;padding:.55em .6em;border-radius:.5em;background:#5D6FA6;color:#fff;font-weight:600}
+  .cm-act kbd{margin-left:auto;font:inherit;opacity:.8}
+  .cm-act .a-on,.desk[data-off=true] .cm-act .a-off{display:none}
+  .desk[data-off=true] .cm-act .a-on{display:inline}
+
+  /* You're here, and Work here on the others as the pointer comes */
+  .here,.go{position:absolute;left:50%;translate:-50% 0;z-index:2;opacity:0;transition:opacity .3s;padding:.45em .9em;border-radius:999px;pointer-events:none;
+    font:600 clamp(8px,2.6cqw,12px)/1 var(--sans);color:#24293A;background:rgb(255 255 255 / .9);box-shadow:0 4px 14px rgb(0 0 0 / .2);white-space:nowrap}
+  .here{bottom:17%}.go{top:50%;translate:-50% -50%}
+  .u-lenovo .here{bottom:12%}
+  .unit[aria-pressed=true] .here{opacity:1}
+  .unit[aria-pressed=false]:is(:hover,:focus-visible) .go{opacity:1}
+
+  /* Brightness, the drapes, disconnect (as the desktop's: src/components/Mac.astro): each screen
+     dimmed by its brightness (Theme.screenDim: black, up to 82% at 0%), drapes when off, black
+     glass when disconnected, and every screen blinking once while macOS rearranges them. */
+  .dim{position:absolute;inset:0;z-index:3;background:#000;opacity:calc((1 - var(--b,1)) * .82);pointer-events:none;transition:opacity .2s}
+  .scr .dl,.scr .dr,.cm-t .dl,.cm-t .dr{position:absolute;top:0;bottom:0;z-index:4;width:50%;transition:transform 1.15s var(--drape);background:var(--gd)}
+  /* frostier than the menu's: a screen behind them must read as covered, its windows only a blur */
+  .scr .dl,.scr .dr{--rib:2.4cqw;--gb:1.4cqw;background:var(--gd),color-mix(in srgb,var(--drape-b) 45%,transparent);-webkit-backdrop-filter:blur(var(--gb)) saturate(1.2);backdrop-filter:blur(var(--gb)) saturate(1.2)}
+  .cm-t .dl,.cm-t .dr{--rib:.5em;background:var(--gd),var(--drape-b)}
+  .dl{left:0;transform:translateX(-102%);box-shadow:inset -1px 0 0 rgb(255 255 255 / .4)}
+  .dr{right:0;transform:translateX(102%);box-shadow:inset 1px 0 0 rgb(255 255 255 / .4)}
+  [data-state=off]>.dl,[data-state=off]>.dr{transform:none}
+  .cm-t[data-state=gone]{background:none;box-shadow:inset 0 0 0 .1em #A0A4B0}
+  .scr::before,.scr::after{content:"";position:absolute;inset:0;z-index:5;background:#07080C;opacity:0;pointer-events:none;transition:opacity .3s}
+  .scr::before{z-index:6;transition:none}
+  .scr[data-state=gone]::after{opacity:1}
+  .screens.blink .scr::before{animation:blink .3s}
+  @keyframes blink{50%{opacity:1}}
+  .desk[data-off=true]:not([data-menu]) .screens:hover [data-state=off]>.dl{transform:translateX(-10%)}
+  .desk[data-off=true]:not([data-menu]) .screens:hover [data-state=off]>.dr{transform:translateX(10%)}
+
+  /* The keyboard, close up: the MacBook's black keys on its silver deck, cropped as a product shot
+     crops it. ⌃, ⌥ and C glow softly until the first try; pressed, they go down and light up. */
+  .try{all:unset;box-sizing:border-box;width:100%;container-type:inline-size;display:grid;gap:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .try:focus-visible .kbd-shot{outline:2px solid var(--acc);outline-offset:4px}
+  .kbd-shot{--u:calc(100cqw / 8.6);position:relative;display:grid;gap:calc(var(--u) * .16);overflow:hidden;padding:0 0 calc(var(--u) * .5) calc(var(--u) * .55);height:calc(var(--u) * 4.5);border-radius:22px;
+    background:linear-gradient(180deg,#E7E9EC,#D6D9DE);box-shadow:inset 0 0 0 1px rgb(0 0 0 / .06),inset 0 1px 0 rgb(255 255 255 / .9),0 18px 40px -22px rgb(20 24 32 / .45);align-content:end;
+    -webkit-mask:linear-gradient(90deg,#000 78%,transparent);mask:linear-gradient(90deg,#000 78%,transparent)}
+  .krow{display:flex;gap:calc(var(--u) * .16)}
+  .k{position:relative;flex:none;box-sizing:border-box;width:var(--u);height:var(--u);display:grid;place-items:center;border-radius:calc(var(--u) * .14);
+    font:400 calc(var(--u) * .3)/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",var(--sans);color:rgb(245 245 247 / .92);
+    background:linear-gradient(#2B2C30,#1C1D20);box-shadow:0 0 0 1px rgb(0 0 0 / .45),inset 0 1px 0 rgb(255 255 255 / .09),0 calc(var(--u) * .04) calc(var(--u) * .05) rgb(0 0 0 / .25);
+    transition:translate .09s,box-shadow .2s,background .2s,color .2s}
+  .w125{width:calc(var(--u) * 1.27)}.w15{width:calc(var(--u) * 1.5)}.w18{width:calc(var(--u) * 1.82)}.w235{width:calc(var(--u) * 2.37)}.w5{width:calc(var(--u) * 5.5)}
+  .k b,.k i{position:absolute;font-style:normal;font-weight:400;font-size:calc(var(--u) * .2);line-height:1}
+  .lb b{left:16%;top:16%;font-size:calc(var(--u) * .24)}.lb i{left:16%;bottom:16%}
+  .rb b{right:16%;top:16%;font-size:calc(var(--u) * .24)}.rb i{right:16%;bottom:16%}
+  .rb .globe{right:auto;left:16%;filter:grayscale(1) brightness(3)}
+  .led{width:calc(var(--u) * .08);height:calc(var(--u) * .08);border-radius:50%;background:#3A3B3F}
+  .r0{margin-top:calc(var(--u) * -.5)}
+  .hot{color:#fff;text-shadow:0 0 calc(var(--u) * .12) rgb(var(--acc-rgb) / .9);box-shadow:0 0 0 1px rgb(0 0 0 / .45),0 0 0 calc(var(--u) * .04) rgb(var(--acc-rgb) / .55),0 0 calc(var(--u) * .3) rgb(var(--acc-rgb) / .35),inset 0 1px 0 rgb(255 255 255 / .12)}
+  .hot[data-down]{translate:0 calc(var(--u) * .045);background:linear-gradient(#3A4570,#2C3456);
+    box-shadow:0 0 0 1px rgb(0 0 0 / .5),0 0 0 calc(var(--u) * .05) rgb(var(--acc-rgb)),0 0 calc(var(--u) * .5) rgb(var(--acc-rgb) / .7),inset 0 1px 2px rgb(0 0 0 / .3)}
+  .k:not(.hot)[data-down]{translate:0 calc(var(--u) * .045)}
+  .cap{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 6px;font-size:14.5px;color:var(--t2)}
+  .cap .lbl{font-weight:650;color:var(--acc)}
+  .cap kbd{padding:1px 6px;border:1px solid var(--line);border-radius:5px;background:var(--surf)}
+  @media (prefers-reduced-motion:no-preference){
+    .desk:not([data-tried]) .hot{animation:key-glow 2.4s var(--ease) 1s infinite}
+  }
+  @keyframes key-glow{50%{box-shadow:0 0 0 1px rgb(0 0 0 / .45),0 0 0 calc(var(--u) * .05) rgb(var(--acc-rgb) / .9),0 0 calc(var(--u) * .55) rgb(var(--acc-rgb) / .6),inset 0 1px 0 rgb(255 255 255 / .12)}}
+  @media (hover:none) and (pointer:coarse){.cap .hint,.real{display:none}}
+
+  /* narrow windows: words, the devices, the keys, one under another */
+  @media (max-width:900px){
+    .desk{grid-template-columns:minmax(0,1fr);grid-template-areas:none;justify-items:center}
+    .desk-l{display:contents}
+    .desk .sec-h{justify-self:stretch;order:-2}.fit{order:-1}
+    .fit,.real{grid-area:auto;justify-self:stretch}
+    .try{max-width:25rem}
+    @media (max-width:640px){.try{max-width:19rem}}
+    .said{text-align:center}
+  }
+</style>
