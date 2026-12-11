@@ -94,15 +94,16 @@
 .pm-line{width:100%;min-height:1.366em;margin:0;font-size:10px;line-height:1.366;color:var(--text2);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .2s ease-out}
 .pm-line.on{opacity:1}
 
-/* the drapes: pleated cloth from both edges, gathered (scaled) to how far closed, meeting in the
-   middle in 720 ms; a preview takes 0.2 s; with Reduce Motion they fade */
-.pmenu .dl,.pmenu .dr{position:absolute;top:0;bottom:0;z-index:2;width:50.5%;pointer-events:none;background:var(--pleat);
+/* the drapes: fluted glass from both edges (site.css), gathered (scaled) to how far closed, meeting
+   in the middle in 720 ms; a preview takes 0.2 s; with Reduce Motion they fade */
+.pmenu .dl,.pmenu .dr{position:absolute;top:0;bottom:0;z-index:2;width:50%;pointer-events:none;background:var(--gd);--rib:12px;--gb:5px;
+  -webkit-backdrop-filter:blur(var(--gb)) saturate(1.4);backdrop-filter:blur(var(--gb)) saturate(1.4);
   transform:scaleX(max(.001,var(--closed)));transition:transform .72s var(--drapes),visibility .72s}
 .pmenu [data-drapes=false] :is(.dl,.dr){visibility:hidden}
 .pmenu .dl{left:0;transform-origin:left;box-shadow:4px 0 10px var(--drape-shadow)}
-.pmenu .dr{right:0;transform-origin:right;background-position:right;box-shadow:-4px 0 10px var(--drape-shadow)}
-.pm-tile .dl,.pm-tile .dr{background:var(--pleat-tile);box-shadow:2px 0 4px var(--drape-shadow)}
-.pm-tile .dr{background-position:right;box-shadow:-2px 0 4px var(--drape-shadow)}
+.pmenu .dr{right:0;transform-origin:right;box-shadow:-4px 0 10px var(--drape-shadow)}
+.pm-tile .dl,.pm-tile .dr{--rib:6px;--gb:3px;box-shadow:2px 0 4px var(--drape-shadow)}
+.pm-tile .dr{box-shadow:-2px 0 4px var(--drape-shadow)}
 .pm-tile[data-real=false] :is(.dl,.dr){transition:transform .2s ease-out,visibility .2s}
 @media (prefers-reduced-motion:reduce){
   .pmenu .dl,.pmenu .dr,.pm-tile[data-real=false] :is(.dl,.dr){transform:none;opacity:var(--closed);transition:opacity .12s ease-out,visibility .12s}

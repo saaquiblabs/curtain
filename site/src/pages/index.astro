@@ -387,7 +387,7 @@ make run      # builds it and opens it</code></pre>
   const openers = [...mac.querySelectorAll<HTMLButtonElement>("[data-opens-menu]")];
   for (const o of openers) {
     for (const ev of ["pointerenter", "focus", "touchstart"]) o.addEventListener(ev, load, { once: true, passive: true });
-    o.addEventListener("click", (e) => { e.stopPropagation(); mac.dataset.opened = ""; load().then(() => (o === icon ? menu!.toggle(icon) : menu!.open(icon))); });
+    o.addEventListener("click", (e) => { e.stopPropagation(); mac.dataset.opened = ""; load().then(() => menu!.toggle(icon)); });
   }
   draw();
   // The notch plays Quran recitation (src/notch.ts): fetched the first time it's pointed at,
@@ -396,17 +396,25 @@ make run      # builds it and opens it</code></pre>
   const notch = mac.querySelector<HTMLElement>(".notch")!, notchHit = notch.querySelector<HTMLButtonElement>(".n-hit")!;
   // the closed notch names the surah the visitor last chose (src/notch.ts keeps its name for this)
   try { const n = JSON.parse(localStorage.getItem("curtain-recitation") ?? "{}").name; if (typeof n === "string" && n) notch.querySelector(".n-now")!.textContent = n.slice(0, 40); } catch { /* Al-Fatihah */ }
-  let player: { open(focus?: boolean): void } | null = null, playerLoading: Promise<{ open(focus?: boolean): void }> | null = null;
+  type Player = { open(focus?: boolean): void; close(refocus?: boolean): void };
+  let player: Player | null = null, playerLoading: Promise<Player> | null = null;
   const loadPlayer = () => (playerLoading ??= import("../notch").then((m) => (player = m.mount(mac, notch))));
   notch.addEventListener("pointerenter", loadPlayer, { once: true, passive: true });
   for (const ev of ["focus", "touchstart"]) notchHit.addEventListener(ev, loadPlayer, { once: true, passive: true });
   notchHit.addEventListener("click", () => { if (!player) loadPlayer().then((p) => p.open(true)); });
   // The rest of the Mac: menus, window, Dock, wallpapers, look, clock (src/desktop.ts).
-  // the Dock's Music opens the player (on a phone, where the notch is hidden, it does nothing)
-  const openNotch = () => { if (notch.offsetParent === null) return; (player ? Promise.resolve(player) : loadPlayer()).then((p) => p.open(true)); };
-  // Apple › Sleep (and Shut Down, Lock Screen): the MacBook's screen goes off, as Curtain does it
-  const sleep = () => tell(P.act(state, P.YOU, "turnOff"), "Your MacBook’s screen is off. Its windows are still there.");
-  desktop(mac, { repo, brew, openMenu: () => icon.click(), openNotch, sleep });
+  // the Dock's Music opens the player, and closes it if it's open, as clicking an open app's menu
+  // extra does on a Mac. A press anywhere else closes the player before the click lands, so whether
+  // it was open is read as the press begins. (On a phone, where the notch is hidden, it does nothing.)
+  let notchWasOpen = false;
+  mac.querySelector("[data-dock=music]")!.addEventListener("pointerdown", () => { notchWasOpen = "open" in notch.dataset; });
+  const openNotch = () => {
+    const was = notchWasOpen || "open" in notch.dataset; notchWasOpen = false;
+    if (notch.offsetParent === null) return;
+    if (was) { player?.close(); return; }
+    (player ? Promise.resolve(player) : loadPlayer()).then((p) => p.open(true));
+  };
+  desktop(mac, { repo, brew, openMenu: () => icon.click(), openNotch });
   // The site's header slides in once the Mac has scrolled up out of the window (styles below).
   new IntersectionObserver(([e]) => document.documentElement.toggleAttribute("data-past", !e.isIntersecting), { rootMargin: "-80px 0px 0px 0px" }).observe(mac);
 
@@ -449,8 +457,7 @@ make run      # builds it and opens it</code></pre>
 <style is:global>
   /* the opening drapes */
   .stage-drapes{position:fixed;inset:0;z-index:90;pointer-events:none;display:grid;place-items:center;overflow:hidden}
-  .stage-drapes .sd{position:absolute;top:0;bottom:0;width:50.5%;
-    background:linear-gradient(90deg,rgb(0 0 0 / .0),rgb(0 0 0 / .12)),repeating-linear-gradient(90deg,var(--drape-a) 0 14px,var(--drape-b) 22px,var(--drape-a) 30px);
+  .stage-drapes .sd{position:absolute;top:0;bottom:0;width:50%;background:var(--gd),var(--bg);
     animation:part 1.15s var(--drape) .35s forwards}
   .stage-drapes .l{left:0;box-shadow:12px 0 30px rgb(0 0 0 / .18)}
   .stage-drapes .r{right:0;--to:100%;box-shadow:-12px 0 30px rgb(0 0 0 / .18)}
@@ -498,7 +505,7 @@ make run      # builds it and opens it</code></pre>
      into the page (--run drives them: src/components/Mac.astro); with Reduce Motion it simply
      scrolls away */
   @media (prefers-reduced-motion:no-preference){
-    .mac-run{height:calc(max(100svh,600px) + 100svh);view-timeline:--run block}
+    .mac-run{height:calc(max(100svh,600px) + 60svh);view-timeline:--run block}
     .mac-run>.mac-desk{position:sticky;top:0}
   }
 
@@ -550,10 +557,10 @@ make run      # builds it and opens it</code></pre>
   .neck{width:12%;height:clamp(14px,2vw,24px);margin-inline:auto;background:linear-gradient(90deg,#3A3F52,#535A70,#3A3F52)}
   .foot{width:36%;height:5px;margin-inline:auto;border-radius:3px 3px 1px 1px;background:#535A70}
   .deck{height:clamp(7px,1vw,10px);margin-inline:-7%;border-radius:0 0 10px 10px;background:linear-gradient(180deg,#6A7088,#40455A)}
-  .scr .dl,.scr .dr{position:absolute;top:0;bottom:0;width:51%;transition:transform .72s var(--drape);
-    background:linear-gradient(90deg,rgb(0 0 0 / .05),rgb(0 0 0 / .25)),repeating-linear-gradient(90deg,#3C4463 0 5px,#2A3049 8px,#3C4463 11px)}
-  .scr .dl{left:0;transform:translateX(-101%)}
-  .scr .dr{right:0;transform:translateX(101%);background:linear-gradient(270deg,rgb(0 0 0 / .05),rgb(0 0 0 / .25)),repeating-linear-gradient(90deg,#3C4463 0 5px,#2A3049 8px,#3C4463 11px)}
+  .scr .dl,.scr .dr{position:absolute;top:0;bottom:0;width:50%;transition:transform .72s var(--drape);--rib:11px;--gb:5px;background:var(--gd);
+    -webkit-backdrop-filter:blur(var(--gb)) saturate(1.4);backdrop-filter:blur(var(--gb)) saturate(1.4)}
+  .scr .dl{left:0;transform:translateX(-102%);box-shadow:inset -1px 0 0 rgb(255 255 255 / .4)}
+  .scr .dr{right:0;transform:translateX(102%);box-shadow:inset 1px 0 0 rgb(255 255 255 / .4)}
   .scr:not([data-state=on]){box-shadow:0 0 0 1px rgb(255 255 255 / .06);filter:saturate(.8)}
   .scr[data-state=off] .dl,.scr[data-state=off] .dr{transform:none}
   /* The desk shares the desktop's three screens (#69): each dimmed by its brightness

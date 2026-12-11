@@ -14,23 +14,20 @@ their words, tidied, signed Saaquib Labs). Change the copy here first, then the 
 
 ## 1. problem: the screen you aren't using
 
-- **Kicker:** For every screen on your Mac
 - **Headline:** You're working on one screen. *The other one is still glowing.*
-- **Line:** At night it lights up the room. In a meeting it shows your inbox to everyone. On a
-  call it's the bright thing at the edge of your eye. Turned all the way down, it still glows.
-  Close the lid and you lose the trackpad, the mic and Touch ID; pull the cable and every window
-  moves.
+- **Line:** Curtain turns off every screen but yours, and keeps every window just where it was.
 - **Visual:** the page is your MacBook (#69, owner's pick, 2026-12-11: "exactly like" a live-demo
-  desktop, in our own wallpapers, colours and themes, with Apple's own icons). The whole window is the
-  Mac, and the site's header waits until you scroll past it. A wallpaper of drifting light and
-  ribbons in four looks (Dusk, Afterglow, Linen, Midnight); a menu bar whose menus work, with
-  Curtain's icon, which opens the real menu, rebuilt in HTML; a Curtain window carrying the headline,
-  the line and the brew command, which you can drag, close and bring back from the Dock; desktop
-  icons and a Dock that magnifies. Turning the MacBook off closes the curtain over the whole
-  desktop, with the Turn back on banner. The two monitors are on the desk under ⌃⌥C and in the menu.
+  desktop, with Apple's own icons). The whole window is the Mac, and the site's header waits until
+  you scroll past it. Wallpapers the owner picked (photographs and public-domain paintings), each
+  coming in its own way every 10–30 s; a menu bar whose menus and Control Center work, with
+  Curtain's icon, which opens the real menu, rebuilt in HTML; a small Curtain window to the right,
+  quiet (owner: love the product first, then look for how to get it), which you can drag, zoom,
+  minimise, close and bring back from the Dock; desktop icons and a Dock that magnifies. Turning
+  the MacBook off closes the glass curtain over the whole desktop, with the Turn back on banner.
+  Scrolling on, the glass drapes close from a rail and the Mac settles into the page.
 - **Notification:** **Curtain is running.** This Mac is a live demo. Click the curtain in the menu
   bar, or press ⌃⌥C. (Button: Open menu.)
-- **Action:** Install (to the install beat).
+- **Action:** Try it here (opens Curtain's menu).
 - **Strip (#65):** under the label "Made with care" (owner, 2026-12-11), at the foot
   of the first screen, a slow line of promises with solid marks, all words agreed
   in the beats below: Free, all of it · No pro tier, no trial · Open source, MIT · Sends nothing ·

@@ -38,17 +38,6 @@ const sw = (label: string, on: boolean, detail = "", key = "") =>
 
 // Theme.Size: the map's box, the gap between tiles, the room under them for a stand and a name.
 const MAP_W = 340, MAP_H = 90, GAP = 6, FOOT = 28;
-// The drapes' pleats (Theme.Size.folds), each lit in its middle and shaded at both edges: one
-// repeating stripe, so cloth isn't even. A tile's are 0.36 as wide.
-const FOLDS = [15, 19, 13, 17, 14, 20, 16];
-const pleats = (k: number) => {
-  let at = 0;
-  const stops = FOLDS.flatMap((f) => {
-    const w = f * k, s = [`var(--pb) ${at}px`, `var(--pa) ${at + w / 3}px`, `var(--pa) ${at + (2 * w) / 3}px`, `var(--pb) ${at + w}px`];
-    at += w; return s;
-  });
-  return `linear-gradient(90deg,${stops.join(",")}) 0 0/${at}px 100%`;
-};
 
 function markup(desk: P.Desk) {
   const frames = P.tiles(desk.map((s) => s.bounds), MAP_W, MAP_H, GAP);
@@ -80,7 +69,6 @@ export function mount(host: Host) {
   const menu = document.createElement("div");
   Object.assign(menu, { className: "pmenu", id: "pg-menu", tabIndex: -1, hidden: true });
   menu.setAttribute("role", "dialog"); menu.setAttribute("aria-label", "Curtain’s menu");
-  menu.style.setProperty("--pleat", pleats(1)); menu.style.setProperty("--pleat-tile", pleats(0.36));
   menu.innerHTML = markup(host.get());
   into.append(menu);
   icon.setAttribute("aria-controls", menu.id);
@@ -216,7 +204,7 @@ export function mount(host: Host) {
   addEventListener("resize", place);
   document.addEventListener("pointerdown", (e) => { const t = e.target as Element; if (!menu.contains(t) && !t.closest(".cicon,[data-opens-menu]")) close(); });
   addEventListener("keydown", (e) => { if (e.key === "Escape") close(menu.contains(document.activeElement) || !!(e.target as Element).closest?.(".cicon")); });
-  into.addEventListener("focusout", (e) => { const t = e.relatedTarget as Element | null; if (t && !menu.contains(t) && t !== icon) close(); });
+  into.addEventListener("focusout", (e) => { const t = e.relatedTarget as Element | null; if (t && !menu.contains(t) && t !== icon && !t.closest("[data-opens-menu]")) close(); });
 
   draw();
   return { draw, open, toggle: () => (menu.hidden ? open() : close()) };

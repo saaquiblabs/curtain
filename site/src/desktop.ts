@@ -38,32 +38,52 @@ export interface Desktop {
   showWindow(): void;
 }
 
-export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; openMenu: () => void; openNotch?: () => void; sleep?: () => void }): Desktop {
+export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; openMenu: () => void; openNotch?: () => void }): Desktop {
   const $ = <T extends HTMLElement = HTMLElement>(sel: string) => mac.querySelector<T>(sel)!;
   const win = $(".win"), dock = $(".dock"), notif = $(".notif");
 
-  // --- the wallpaper (src/wallpapers.mjs). It changes by itself every 30 s (owner, 2026-12-11),
-  // crossfading, so a visitor sees at once that this Mac is a demo (owner, after theboring.name).
-  // Not with Reduce Motion, not while the Mac is off screen, the tab hidden or a menu open. Only the
-  // first is loaded with the page; the next is fetched when its turn comes and shown once it has
-  // decoded. A wallpaper the visitor picks (View › Wallpaper, or the Dock) stays: it's kept between
-  // visits and ends the cycle.
+  // --- the wallpaper (src/wallpapers.mjs). It changes by itself at random, every 10 to 30 s, to
+  // another at random, each time with a different transition (owner, 2026-12-11), so a visitor sees
+  // at once that this Mac is alive. Not with Reduce Motion, not while the Mac is off screen, the tab
+  // hidden, a menu or the player open. Only the first is loaded with the page; the next is fetched
+  // when its turn comes and shown once it has decoded. A wallpaper the visitor picks (View ›
+  // Wallpaper, or the Dock) stays: it's kept between visits and ends the cycle.
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const wps = [...mac.querySelectorAll<HTMLImageElement>(".wallpaper .wp")];
-  let picked = false, seen = true, turn = 0;
+  let picked = false, seen = true, turn = 0, lastKind = -1;
+  // The transitions: the new picture over the old, by opacity, transform, a clip or a mask only (the
+  // compositor's work, or one cheap layer's), 1.4–1.9 s, eased as macOS eases.
+  const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+  const KINDS: (() => [Keyframe[], number])[] = [
+    () => [[{ opacity: 0 }, { opacity: 1 }], 1700], // dissolve
+    () => [[{ opacity: 0, transform: "scale(1.08)" }, { opacity: 1, transform: "scale(1)" }], 1900], // bloom: settles in
+    () => { const x = rnd(15, 85).toFixed(0), y = rnd(20, 80).toFixed(0); // iris, from anywhere
+      return [[{ clipPath: `circle(0% at ${x}% ${y}%)` }, { clipPath: `circle(150% at ${x}% ${y}%)` }], 1500]; },
+    () => { const d = [["90deg", "100% 0", "0% 0"], ["270deg", "0% 0", "100% 0"], ["180deg", "0 100%", "0 0%"]][Math.floor(rnd(0, 3))]; // soft wipe
+      const m = `linear-gradient(${d[0]},#000 40%,transparent 60%)`;
+      const f = (pos: string) => ({ maskImage: m, webkitMaskImage: m, maskSize: "300% 300%", webkitMaskSize: "300% 300%", maskPosition: pos, webkitMaskPosition: pos }) as Keyframe;
+      return [[f(d[1]), f(d[2])], 1600]; },
+    () => { const from = Math.random() < 0.5 ? -4 : 4; // drift in from one side
+      return [[{ opacity: 0, transform: `translateX(${from}%) scale(1.04)` }, { opacity: 1, transform: "translateX(0) scale(1.04)", offset: 0.7 }, { opacity: 1, transform: "none" }], 1900]; },
+  ];
   const show = (id: string) => {
     const w = wpOf(id);
     if (!w || mac.dataset.wp === id) { turn++; return; } // also drops one still loading
     const n = ++turn, has = (c: string) => wps.find((l) => l.classList.contains(c));
     const front = has("top") ?? has("on")!, back = wps.find((l) => l !== front)!;
+    back.getAnimations().forEach((x) => x.cancel());
     back.classList.remove("on", "top");
     back.sizes = "100vw"; back.srcset = srcset(w.id); back.src = `/wallpapers/${w.id}-1440.avif`; back.style.objectPosition = w.at;
     back.decode().catch(() => {}).then(() => {
       if (n !== turn) return; // a later pick won
-      // the new one fades in on top; the old one goes only once it's covered
-      front.classList.remove("top"); back.classList.add("top"); void back.offsetWidth; back.classList.add("on");
-      setTimeout(() => { if (n === turn) front.classList.remove("on"); }, 1700);
+      // the new one comes in on top; the old one goes only once it's covered
+      front.classList.remove("top"); back.classList.add("top", "on");
       mac.dataset.wp = w.id; mac.dataset.ink = w.ink; mac.style.setProperty("--shade", String(w.shade));
+      if (still.matches) { front.classList.remove("on"); return; }
+      let k = Math.floor(rnd(0, KINDS.length)); if (k === lastKind) k = (k + 1) % KINDS.length; lastKind = k;
+      const [frames, ms] = KINDS[k]();
+      back.animate(frames, { duration: ms, easing: "cubic-bezier(.45,0,.2,1)" }).finished
+        .then(() => { if (n === turn) front.classList.remove("on"); }, () => {});
     });
   };
   const wallpaper = (id: string) => {
@@ -73,10 +93,13 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
   const nextWallpaper = () => wallpaper(after(mac.dataset.wp!));
   try { const kept = localStorage.getItem(WP_KEY); if (wpOf(kept ?? undefined) && kept !== mac.dataset.wp) { picked = true; show(kept!); } } catch { /* default */ }
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(mac);
-  setInterval(() => {
-    if (picked || still.matches || !seen || "shut" in mac.dataset || document.hidden || mac.dataset.menu || mac.querySelector(".mmenu,.notch[data-open]")) return;
-    show(after(mac.dataset.wp!));
-  }, 30_000);
+  const cycle = () => {
+    const busy = still.matches || !seen || "shut" in mac.dataset || "asleep" in mac.dataset || document.hidden || mac.dataset.menu || mac.querySelector(".mmenu,.notch[data-open]");
+    if (picked) return;
+    if (!busy) show(after(mac.dataset.wp!));
+    setTimeout(cycle, busy ? 5000 : rnd(10_000, 30_000));
+  };
+  setTimeout(cycle, rnd(10_000, 30_000));
 
   // --- scrolling on: the glass drapes close over the Mac as its run scrolls by (index.astro holds
   // the Mac still while they do), so the desktop is put away before the page carries on. Where the
@@ -86,7 +109,7 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
   // the drapes themselves, never on the whole Mac, so nothing else is restyled as you scroll.
   const run = mac.parentElement?.classList.contains("mac-run") ? mac.parentElement : null;
   const byCss = CSS.supports("animation-timeline: view()");
-  const [shut, shL, shR, shName, shFloor] = [".shut", ".sh-l", ".sh-r", ".sh-name", ".sh-floor"].map((q) => $(q));
+  const [shut, shL, shR, shName, shFloor, shRail] = [".shut", ".sh-l", ".sh-r", ".sh-name", ".sh-floor", ".sh-rail"].map((q) => $(q));
   const [frL, frR] = [...mac.querySelectorAll<HTMLElement>(".sh-frost")];
   // The frost: the desktop as it is now, painted small and blurred (the wallpaper, then the window,
   // the notification, the Dock and the notch as their own soft shapes), so the glass has something
@@ -117,27 +140,30 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
     out.toBlob((blob) => {
       if (!blob) return;
       if (frostUrl) URL.revokeObjectURL(frostUrl);
-      frostUrl = URL.createObjectURL(blob); shut.style.setProperty("--frost", `url(${frostUrl})`);
+      frostUrl = URL.createObjectURL(blob); mac.style.setProperty("--frost", `url(${frostUrl})`);
     });
   };
   const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
   const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  // Curtain's menu turning the MacBook off closes the big glass drapes over it: paint the frost first
+  new MutationObserver(() => { if (mac.dataset.state === "off") frost(); }).observe(mac, { attributes: true, attributeFilter: ["data-state"] });
   let shutRaf = 0, wasShut = false, wasIn = false;
   const shutTo = () => {
     shutRaf = 0;
     const r = run!.getBoundingClientRect(), span = r.height - mac.offsetHeight;
     const p = span > 0 ? clamp01(-r.top / span) : 0;
     if (p > 0.6 !== wasShut) { wasShut = !wasShut; mac.toggleAttribute("data-shut", wasShut); }
-    if (p > 0 !== wasIn) { wasIn = !wasIn; if (wasIn && !still.matches) frost(); }
+    if (p > 0.001 !== wasIn) { wasIn = !wasIn; shut.toggleAttribute("data-on", wasIn); if (wasIn && !still.matches) frost(); }
     if (byCss || still.matches) return;
-    const d = inOut(clamp01(p / 0.64));
-    shL.style.transform = `translateX(${(-101 * (1 - d)).toFixed(2)}%)`;
-    shR.style.transform = `translateX(${(101 * (1 - d)).toFixed(2)}%)`;
-    frL.style.transform = `translateX(${(51.005 * (1 - d)).toFixed(3)}%)`;
-    frR.style.transform = `translateX(${(-51.005 * (1 - d)).toFixed(3)}%)`;
-    const n = clamp01((p - 0.56) / 0.22);
+    const d = inOut(clamp01((p - 0.04) / 0.66)), r0 = clamp01(p / 0.14);
+    shRail.style.opacity = r0.toFixed(3); shRail.style.transform = `translateY(${(-14 * (1 - r0)).toFixed(1)}px)`;
+    shL.style.transform = `translateX(${(-102 * (1 - d)).toFixed(2)}%)`;
+    shR.style.transform = `translateX(${(102 * (1 - d)).toFixed(2)}%)`;
+    frL.style.transform = `translateX(${(51 * (1 - d)).toFixed(3)}%)`;
+    frR.style.transform = `translateX(${(-51 * (1 - d)).toFixed(3)}%)`;
+    const n = clamp01((p - 0.62) / 0.22);
     shName.style.opacity = n.toFixed(3); shName.style.transform = `translateY(${(16 * (1 - n)).toFixed(1)}px)`;
-    shFloor.style.opacity = clamp01((p - 0.64) / 0.36).toFixed(3);
+    shFloor.style.opacity = clamp01((p - 0.76) / 0.24).toFixed(3);
   };
   if (run) {
     addEventListener("scroll", () => { if (!shutRaf) shutRaf = requestAnimationFrame(shutTo); }, { passive: true });
@@ -151,7 +177,7 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
   const syncLook = () => {
     const dark = !!theme()?.dark;
     mac.toggleAttribute("data-dark", dark);
-    look.setAttribute("aria-label", dark ? "Day" : "Night");
+    look.setAttribute("aria-pressed", String(dark)); look.title = dark ? "Dark Mode is on: click for light" : "Dark Mode is off: click for dark";
   };
   const setLook = (dark: boolean) => { if (!!theme()?.dark !== dark) lamp()?.click(); setTimeout(syncLook, 30); };
   look.addEventListener("click", () => setLook(!theme()?.dark));
@@ -237,6 +263,11 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
   });
   $(".l-close").addEventListener("click", hideWindow);
   $(".l-min").addEventListener("click", minimise);
+  // Zoom: larger, in the middle of the desktop; again, back where it was.
+  const zoomBtn = $<HTMLButtonElement>(".l-zoom");
+  const zoom = () => { const on = !("zoom" in win.dataset); win.toggleAttribute("data-zoom", on); zoomBtn.setAttribute("aria-pressed", String(on)); };
+  zoomBtn.addEventListener("click", zoom);
+  bar.addEventListener("dblclick", (e) => { if (!(e.target as Element).closest("button")) zoom(); });
   curtainDock.addEventListener("click", showWindow);
   $(".nt-x").addEventListener("click", () => { notif.dataset.gone = ""; });
 
@@ -446,11 +477,14 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
   for (const ev of ["online", "offline"]) addEventListener(ev, drawNet);
   nav.connection?.addEventListener("change", drawNet);
 
-  // Restart: the screen blinks, the next wallpaper, the window back where it was
-  const restart = () => {
-    if (!still.matches) { mac.classList.remove("blink"); void mac.offsetWidth; mac.classList.add("blink"); }
-    setTimeout(() => { show(after(mac.dataset.wp!)); x = y = 0; win.style.removeProperty("--x"); win.style.removeProperty("--y"); delete win.dataset.min; win.hidden = false; }, 150);
-  };
+  // Restart puts the desktop back as it was when the page opened, with a new wallpaper; the Apple
+  // menu's system items are src/system.ts.
+  const reset = () => { show(after(mac.dataset.wp!)); x = y = 0; win.style.removeProperty("--x"); win.style.removeProperty("--y"); delete win.dataset.min; delete win.dataset.zoom; win.hidden = false; };
+  // Loaded on first use, so the page doesn't carry it until someone picks one.
+  let sysP: Promise<ReturnType<typeof import("./system").system>> | undefined;
+  const sysRun = (k: "about" | "lock" | "sleep" | "shutDown" | "restart") => () =>
+    void (sysP ??= import("./system").then((m) => m.system(mac, { restarted: reset }))).then((s) => s[k]());
+  const sys = { about: sysRun("about"), lock: sysRun("lock"), sleep: sysRun("sleep"), shutDown: sysRun("shutDown"), restart: sysRun("restart") };
 
   // --- the menus ---
   const go = (id: string) => () => document.getElementById(id)?.scrollIntoView({ block: "start" });
@@ -458,9 +492,9 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
   const MENUS: Record<string, () => Item[]> = {
     // the real Apple menu (Tahoe), its items doing what they can on this Mac
     apple: () => [
-      { label: "About This Mac", icon: "laptopcomputer", run: showWindow },
+      { label: "About This Mac", icon: "laptopcomputer", run: sys.about },
       "-",
-      { label: "System Settings…", icon: "gearshape", run: opts.openMenu },
+      { label: "System Settings…", icon: "gearshape", off: true },
       { label: "App Store…", icon: "arrow.down.circle", badge: "1 update", run: go("install") },
       "-",
       { label: "Recent Items", sub: () => [
@@ -471,11 +505,11 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
       "-",
       { label: "Force Quit Finder…", key: "⌥⇧⌘⎋", off: true },
       "-",
-      { label: "Sleep", run: () => opts.sleep?.() },
-      { label: "Restart…", run: restart },
-      { label: "Shut Down…", run: () => opts.sleep?.() },
+      { label: "Sleep", run: sys.sleep },
+      { label: "Restart…", run: sys.restart },
+      { label: "Shut Down…", run: sys.shutDown },
       "-",
-      { label: "Lock Screen", key: "⌃⌘Q", run: () => opts.sleep?.() },
+      { label: "Lock Screen", key: "⌃⌘Q", run: sys.lock },
       { label: "Log Out Guest…", key: "⇧⌘Q", off: true },
     ],
     finder: () => [
@@ -504,7 +538,7 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
     ],
     view: () => [
       { label: "Wallpaper", icon: "photo", sub: () => WALLPAPERS.map((w) => ({ label: w.name, checked: () => mac.dataset.wp === w.id, run: () => wallpaper(w.id) })) },
-      { label: "About This Wallpaper", sub: () => { const w = wpOf(mac.dataset.wp)!; return [{ label: `${w.name}: ${w.place}`, off: true }, { label: `Photo by ${w.by} on Unsplash`, href: w.page, away: true }]; } },
+      { label: "About This Wallpaper", sub: () => { const w = wpOf(mac.dataset.wp)!; return [{ label: `${w.name}: ${w.place}`, off: true }, { label: w.credit, href: w.page, away: true }]; } },
       { label: "Appearance", sub: () => [
         { label: "Light", checked: () => !theme()?.dark, run: () => setLook(false) },
         { label: "Dark", checked: () => !!theme()?.dark, run: () => setLook(true) },
@@ -523,6 +557,7 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
     ],
     window: () => [
       { label: "Minimise", icon: "minus.square", key: "⌘M", run: minimise, off: !!win.hidden },
+      { label: "Zoom", run: () => zoomBtn.click(), off: !!win.hidden },
       { label: "Bring All to Front", run: showWindow },
       "-",
       { label: "Curtain", checked: () => !win.hidden, run: showWindow },
@@ -652,6 +687,13 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
   }, true);
   // Curtain's menu and these never show together
   for (const b of mac.querySelectorAll("[data-opens-menu]")) b.addEventListener("pointerdown", () => closeAll(false));
+
+  // --- Control Center (src/cc.ts), loaded on its first click ---
+  const ccBtn = $<HTMLButtonElement>(".mb-cc");
+  ccBtn.addEventListener("click", () => void import("./cc").then((m) => m.mount(mac, ccBtn, {
+    dark: () => !!theme()?.dark, setLook, wired: () => nav.connection?.type === "ethernet",
+    wallpaperName: () => wpOf(mac.dataset.wp)?.name ?? "", nextWallpaper, openNotch: () => opts.openNotch?.(),
+  }).open(true)), { once: true });
 
   return { wallpaper, nextWallpaper, showWindow };
 }
