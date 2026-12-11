@@ -34,8 +34,10 @@ for (const w of WALLPAPERS) {
   const sizes = [];
   for (const width of WIDTHS) {
     const file = `${out}${w.id}-${width}.avif`;
-    // paintings are all brushwork, which costs bytes: a little lower quality at the biggest size
-    await sharp(buf).resize(width).avif({ quality: width > 1500 ? (w.from.commons ? 38 : 50) : 55, effort: 7 }).toFile(file);
+    // paintings are all brushwork, which costs bytes: a little lower quality than photos at the
+    // laptop and big sizes (the first wallpaper is a painting and loads with the page)
+    const q = w.from.commons ? (width > 1500 ? 38 : width > 1000 ? 44 : 55) : (width > 1500 ? 50 : 55);
+    await sharp(buf).resize(width).avif({ quality: q, effort: 7 }).toFile(file);
     sizes.push(((await stat(file)).size / 1000).toFixed(0));
   }
   console.log(`${w.id.padEnd(14)} top strip ${top.channels[0].mean.toFixed(0).padStart(3)}/255 (ink now ${w.ink})  KB ${sizes.join(" / ")}`);

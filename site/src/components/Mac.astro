@@ -198,25 +198,27 @@ const DESKTOP = [
 
   /* The notch: black, the menu bar's height, about a tenth of the screen wide, with small rounded
      corners below and the little inward curves where it meets the top edge. Something is playing,
-     so it's widened into a live activity: the surah's name left of the camera, bars right of it.
+     so it shows a live activity at nearly the real notch's size (owner: "make it look original";
+     10.8% of the screen wide, 85% of the menu bar tall, on Apple's own photo), widened only a
+     little: the surah's name left of the camera, bars right of it.
      Pointed at, it grows into the player as the same black shape (springing open, a touch past
      and back), and its content fades in once it's there. With Reduce Motion it simply appears. */
-  .notch{--nw:clamp(150px,10.8vw,205px);--wing:100px;position:absolute;z-index:33;left:50%;top:0;translate:-50% 0;width:calc(var(--nw) + var(--wing) * 2);height:var(--mb);
+  .notch{--nw:clamp(150px,10.8vw,205px);--wing:14px;--nh:calc(var(--mb) - 5px);position:absolute;z-index:33;left:50%;top:0;translate:-50% 0;width:calc(var(--nw) + var(--wing) * 2);height:var(--nh);
     border-radius:0 0 10px 10px;background:#000;color:#fff;font:400 13px/1.3 var(--mac);
     transition:width .34s cubic-bezier(.4,0,.2,1),height .34s cubic-bezier(.4,0,.2,1),border-radius .34s cubic-bezier(.4,0,.2,1),box-shadow .3s}
   .notch::before,.notch::after{content:"";position:absolute;top:0;width:6px;height:6px;background:radial-gradient(circle at var(--at) 100%,transparent 5.5px,#000 6px)}
   .notch::before{left:-6px;--at:0}.notch::after{right:-6px;--at:100%}
   .notch[data-open]{width:min(500px,calc(100% - 24px));height:184px;border-radius:0 0 30px 30px;box-shadow:0 24px 56px -14px rgb(0 0 0 / .6);
     transition:width .5s var(--spring),height .5s var(--spring),border-radius .5s var(--spring),box-shadow .4s}
-  .n-hit{position:absolute;inset:0 0 auto;height:var(--mb);z-index:1;padding:0;border:0;border-radius:0 0 10px 10px;background:none;cursor:default}
+  .n-hit{position:absolute;inset:0 0 auto;height:var(--nh);z-index:1;padding:0;border:0;border-radius:0 0 10px 10px;background:none;cursor:default}
   .notch[data-open] .n-hit{left:auto;width:0;overflow:hidden}
   .n-hit:focus-visible{outline-offset:-3px}
-  .n-now{position:absolute;left:14px;top:0;height:var(--mb);max-width:calc(var(--wing) - 18px);overflow:hidden;line-height:var(--mb);
-    font:600 12px/var(--mb) var(--mac);letter-spacing:-.005em;color:#F3D9BF;white-space:nowrap;text-overflow:ellipsis;-webkit-font-smoothing:antialiased}
-  .n-cam{position:absolute;left:50%;top:calc(var(--mb) / 2 - 3.5px);width:7px;height:7px;margin-left:-3.5px;border-radius:50%;
+  .n-now{position:absolute;left:12px;top:0;height:var(--nh);max-width:calc(var(--nw) / 2 + var(--wing) - 24px);overflow:hidden;
+    font:600 11px/var(--nh) var(--mac);letter-spacing:-.005em;color:#F3D9BF;white-space:nowrap;text-overflow:ellipsis;-webkit-font-smoothing:antialiased}
+  .n-cam{position:absolute;left:50%;top:calc(var(--nh) / 2 - 3.5px);width:7px;height:7px;margin-left:-3.5px;border-radius:50%;
     background:radial-gradient(circle at 40% 35%,#26283a 0 30%,#0b0b10 60%);box-shadow:0 0 0 1px #050506}
-  .n-eq{position:absolute;right:12px;top:calc((var(--mb) - 14px) / 2);display:flex;align-items:center;gap:2px;height:14px;color:#E8B98F}
-  .n-eq i{width:3px;height:30%;border-radius:2px;background:currentColor}
+  .n-eq{position:absolute;right:12px;top:calc((var(--nh) - 12px) / 2);display:flex;align-items:center;gap:2px;height:12px;color:#E8B98F}
+  .n-eq i{width:2.5px;height:30%;border-radius:2px;background:currentColor}
   .n-eq i:nth-child(2){height:75%}.n-eq i:nth-child(3){height:50%}.n-eq i:nth-child(4){height:90%}
   @media (prefers-reduced-motion:no-preference){
     .notch:is([data-play=preview],[data-play=playing]) .n-eq i{animation:n-eq .9s ease-in-out infinite alternate}
@@ -314,16 +316,17 @@ const DESKTOP = [
   /* The Curtain window, Tahoe's: 16 px corners, a 32 px title bar, traffic lights 12 px across,
      the first 20 px in (24 px apart, not macOS's 20, so each is a full 24 px target), and the deep,
      soft shadow of the window in front. Drag it by its title bar; close it and the Dock brings it
-     back; minimise it and it pours into the Dock (the genie). */
-  .win{position:absolute;z-index:10;left:calc(100% - 420px - clamp(250px,19vw,300px));top:calc(var(--mb) + clamp(120px,24%,260px));translate:var(--x,0px) var(--y,0px);
+     back; minimise it and it pours into the Dock (the genie). It opens on the left (owner,
+     2026-12-11): Curtain's menu drops down on the right, and would cover it there. */
+  .win{position:absolute;z-index:10;left:clamp(24px,7%,120px);top:calc(var(--mb) + clamp(100px,20%,220px));translate:var(--x,0px) var(--y,0px);
     width:420px;border-radius:16px;overflow:hidden;color:var(--ink);
     background:light-dark(rgb(250 250 252 / .88),rgb(34 34 40 / .84));-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);
     box-shadow:inset 0 0 0 1px var(--glass-edge),0 0 0 .5px rgb(0 0 0 / .32),0 22px 70px -6px rgb(0 0 0 / .5),0 8px 22px -6px rgb(0 0 0 / .3)}
   .win[hidden]{display:block;visibility:hidden;opacity:0;scale:.6;translate:var(--x,0px) calc(var(--y,0px) + 40vh)}
-  /* zoomed (the green light): larger, in the middle of the desktop, and back again */
-  .win[data-zoom]{left:calc(50% - min(380px,50% - 24px));top:calc(var(--mb) + 56px);width:min(760px,calc(100% - 48px));translate:none}
+  /* zoomed (the green light): larger, in the middle of the desktop, and back again; it grows out
+     of its own corners (src/desktop.ts) and can be dragged like this too */
+  .win[data-zoom]{left:calc(50% - min(380px,50% - 24px));top:calc(var(--mb) + 56px);width:min(760px,calc(100% - 48px))}
   .win[data-zoom] .win-body{padding:18px 48px 40px;gap:16px}.win[data-zoom] h1{font-size:clamp(28px,3vw,40px)}.win[data-zoom] .win-lead{font-size:16px}
-  @media (prefers-reduced-motion:no-preference){.win:not([data-drag]){transition-property:opacity,scale,translate,visibility,left,top,width}}
   @media (prefers-reduced-motion:no-preference){.win{transition:opacity .35s,scale .35s var(--ease),translate .35s var(--ease),visibility 0s}.win[hidden]{transition:opacity .3s,scale .35s var(--ease),translate .35s var(--ease),visibility 0s .35s}.win[data-drag]{transition:none}}
   /* while the genie plays, the window itself waits in place, unseen (src/desktop.ts) */
   .win[data-genie]{transition:none !important;visibility:hidden !important}
@@ -340,6 +343,7 @@ const DESKTOP = [
   .l-close::before{background:#FF5F57}.l-min::before{background:#FEBC2E}.l-zoom::before{background:#28C840}
   .lights button::after{position:absolute;inset:0;display:grid;place-items:center;font:700 9px/1 var(--mac);color:rgb(0 0 0 / .55)}
   .lights:hover .l-close::after{content:"×";font-size:11px}.lights:hover .l-min::after{content:"−"}.lights:hover .l-zoom::after{content:"+";font-size:10px}
+  .lights:hover .l-zoom[aria-pressed=true]::after{content:"−";font-size:9px}
   .win-body{display:grid;gap:10px;justify-items:start;padding:6px 28px 26px}
   .win-icon{width:52px;height:52px}
   .win-kick{font:600 12px/1 var(--mac);letter-spacing:.06em;text-transform:uppercase;opacity:.55}
@@ -442,18 +446,20 @@ const DESKTOP = [
   .sh-l{left:0;transform:translateX(-102%);box-shadow:inset -1px 0 0 rgb(255 255 255 / .45),18px 0 40px -6px rgb(0 0 0 / .32)}
   .sh-r{right:0;transform:translateX(102%);box-shadow:inset 1px 0 0 rgb(255 255 255 / .45),-18px 0 40px -6px rgb(0 0 0 / .32)}
   .sh-name{position:relative;z-index:4;font:italic 400 clamp(54px,9vw,120px)/1 var(--disp);color:#fff;text-shadow:0 2px 24px rgb(0 0 0 / .25);opacity:0}
-  .sh-floor{left:0;right:0;z-index:5;top:auto !important;height:26%;background:linear-gradient(transparent,var(--bg) 96%);opacity:0}
+  /* then the page's own colour rises from below and covers them, so the next screen (the promises,
+     index.astro) starts on the same ground, no edge (owner: "seamlessly into the product") */
+  .sh-floor{left:0;right:0;z-index:5;top:auto !important;bottom:0;height:200%;background:repeating-linear-gradient(0deg,var(--thread) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,var(--thread) 0 1px,transparent 1px 3px),linear-gradient(transparent,color-mix(in srgb,var(--bg) 75%,transparent) 18%,var(--bg) 30%);-webkit-mask:linear-gradient(transparent,#000 22%);mask:linear-gradient(transparent,#000 22%);transform:translateY(100%)}
   @media (prefers-reduced-motion:no-preference){
     @supports (animation-timeline:view()){
       .sh-rail{animation:sh-in both cubic-bezier(.2,.7,.3,1);animation-timeline:--run;animation-range:contain 0% contain 14%}
       .sh-l,.sh-r,.sh-frost{animation:sh-in both cubic-bezier(.5,0,.2,1);animation-timeline:--run;animation-range:contain 4% contain 70%}
       .sh-name{animation:sh-name both cubic-bezier(.2,.7,.3,1);animation-timeline:--run;animation-range:contain 62% contain 84%}
-      .sh-floor{animation:sh-floor both linear;animation-timeline:--run;animation-range:contain 76% contain 100%}
+      .sh-floor{animation:sh-floor both linear;animation-timeline:--run;animation-range:contain 72% contain 100%}
     }
   }
   @keyframes sh-in{to{transform:none;opacity:1}}
   @keyframes sh-name{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
-  @keyframes sh-floor{to{opacity:1}}
+  @keyframes sh-floor{to{transform:none}}
   .mac-desk[data-shut] .shut{pointer-events:auto}
 
   /* Control Center (src/desktop.ts): Tahoe's, cut to what works here: the connection, Dark Mode,
@@ -477,13 +483,13 @@ const DESKTOP = [
 
   /* About This Mac (src/system.ts): a small window, as Tahoe's: the computer, its system, and the
      rows the visitor's browser can fill */
-  .about{position:absolute;z-index:60;left:50%;top:calc(var(--mb) + 70px);translate:-50% 0;width:290px;border-radius:16px;overflow:hidden;color:var(--ink);font:400 12px/1.4 var(--mac);
+  .about{position:absolute;z-index:60;left:50%;top:calc(var(--mb) + 70px);translate:calc(-50% + var(--ax,0px)) var(--ay,0px);width:290px;border-radius:16px;overflow:hidden;color:var(--ink);font:400 12px/1.4 var(--mac);
     background:light-dark(rgb(246 246 248 / .92),rgb(40 40 46 / .9));-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);
     box-shadow:inset 0 0 0 1px var(--glass-edge),0 0 0 .5px rgb(0 0 0 / .32),0 22px 70px -6px rgb(0 0 0 / .5)}
   .about[hidden]{display:none}
   @media (prefers-reduced-motion:no-preference){.about:not([hidden]){animation:ab-in .25s var(--ease)}}
   @keyframes ab-in{from{opacity:0;scale:.96}}
-  .ab-bar{display:flex;align-items:center;height:30px;padding:0 8px}
+  .ab-bar{display:flex;align-items:center;height:30px;padding:0 8px;touch-action:none}
   .lights .l-off::before{background:light-dark(#D3D3D7,#5A5A60)}
   .ab-body{display:grid;justify-items:center;gap:3px;padding:4px 22px 20px;text-align:center}
   .ab-pic .sf{width:118px;height:80px;background:linear-gradient(180deg,#7FA2F0,#3157C8)}
@@ -497,30 +503,23 @@ const DESKTOP = [
   .sys{position:absolute;inset:0;z-index:95;overflow:hidden;background:#000;color:#fff;font-family:var(--mac);transition:opacity .45s}
   .sys[hidden]{display:none}
   .sys.gone{opacity:0}
-  .sys .sr,.lk-pw .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .sys .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   @media (prefers-reduced-motion:no-preference){.sys:not(.gone){animation:sys-in .6s ease}}
   @keyframes sys-in{from{opacity:0}}
-  .sys-sleep,.sys-off{cursor:none}
   .sys-boot{display:grid;place-items:center}
   .bt-logo .sf{width:66px;height:80px;margin-top:-40px}
   .bt-bar{position:absolute;top:calc(50% + 60px);left:50%;width:170px;height:5px;margin-left:-85px;border-radius:3px;overflow:hidden;background:rgb(255 255 255 / .22)}
   .bt-bar i{display:block;height:100%;width:0;border-radius:inherit;background:#fff;animation:bt 2.4s cubic-bezier(.4,0,.6,1) forwards}
   @keyframes bt{30%{width:22%}60%{width:58%}to{width:100%}}
-  .lk-wp{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(26px) brightness(.82)}
+  .lk-wp{position:absolute;inset:-40px;width:calc(100% + 80px);max-width:none;height:calc(100% + 80px);object-fit:cover;filter:blur(26px) brightness(.82)}
   .lk-top{position:absolute;top:8%;left:0;right:0;display:grid;justify-items:center;gap:2px;text-shadow:0 1px 18px rgb(0 0 0 / .2)}
   .lk-day{font-size:clamp(15px,1.6vw,21px);font-weight:600;opacity:.92}
   .lk-time{font:700 clamp(72px,10vw,132px)/1 ui-rounded,"SF Pro Rounded",var(--mac);letter-spacing:-.01em;opacity:.9}
-  .lk-user{position:absolute;left:50%;bottom:11%;translate:-50% 0;display:grid;justify-items:center;gap:9px}
+  .lk-user{position:absolute;left:50%;bottom:11%;translate:-50% 0;display:grid;justify-items:center;gap:9px;padding:10px 18px;border:0;border-radius:14px;background:none;color:inherit;font:inherit;cursor:default}
+  .lk-user small{font-size:12px;opacity:.75}
   .lk-user img{width:64px;height:64px;border-radius:50%;box-shadow:0 0 0 1px rgb(255 255 255 / .35),0 6px 20px rgb(0 0 0 / .3)}
   .lk-user b{font-size:15px;font-weight:600}
-  .lk-pw{position:relative;display:block}
-  .lk-pw input{width:190px;height:30px;padding:0 34px 0 14px;border:0;border-radius:15px;color:#fff;font:400 13px/1 var(--mac);outline:none;
-    background:rgb(255 255 255 / .2);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .3)}
-  .lk-pw input::placeholder{color:rgb(255 255 255 / .65)}
-  .lk-pw input:focus-visible{box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .3),0 0 0 3px rgb(255 255 255 / .35)}
-  .lk-pw button{position:absolute;right:4px;top:4px;display:grid;place-items:center;width:22px;height:22px;padding:0;border:0;border-radius:50%;color:#fff;background:rgb(255 255 255 / .25);cursor:default}
-  .lk-pw button .sf{width:8px;height:10px}
-  .lk-user small{font-size:11px;opacity:.6}
+  .lk-user:hover,.lk-user:focus-visible{outline:none;background:rgb(255 255 255 / .12)}
 
   /* the Turn back on banner (Sources/Banner.swift): over the curtain, at the foot of the screen */
   .tbo{position:absolute;z-index:50;left:50%;bottom:110px;translate:-50% 0;display:flex;align-items:center;gap:12px;padding:7px 8px 7px 16px;border-radius:999px;white-space:nowrap;
