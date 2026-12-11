@@ -136,76 +136,10 @@ if (!(await access(chromePath).then(() => true, () => false))) {
     s = await look();
     if (s.theme !== "dark" || s.bg !== "rgb(250, 250, 247)" || s.mac?.toLowerCase() !== "#1c1c1e" || s.night !== "true")
       fail(`first click: want night; got ${JSON.stringify(s)}`);
-    // The cord itself hangs under the header on every other page: its pulls are checked there.
+    // The cord is out of sight on every page (#70 round 9, owner: "Pull for night … get rid of"):
+    // the switch stays in the page only for the moon to pull.
     await page.goto(base + "/privacy");
-    await page.mouse.move(200, 300); await page.mouse.move(220, 320);
-    await page.waitForFunction(() => document.querySelector("[data-lamp]").hasAttribute("data-live"));
-    // Count every switch from here on, and follow the acorn.
-    await page.evaluate(() => {
-      window.switches = 0;
-      new MutationObserver(() => window.switches++).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-      const acorn = document.querySelector("[data-lamp] .acorn");
-      window.acornY = () => +/translate\(\S+ ([-\d.]+)\)/.exec(acorn.getAttribute("transform"))[1];
-    });
-    const acornAt = async () => {
-      const b = await page.locator("[data-lamp] .acorn .body").boundingBox();
-      return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
-    };
-    // A press, how a hand or a trackpad makes it, then the pull and the change of look run their course.
-    const press = async (how, { hold = 60, dx = 0, dy = 0 } = {}) => {
-      const a = await acornAt();
-      await page.evaluate(() => { window.switches = 0; window.lowest = 0; window.highest = 0;
-        const rest = window.acornY(); const f = () => { const y = window.acornY() - rest; window.lowest = Math.max(window.lowest, y); window.highest = Math.min(window.highest, y); if (performance.now() - t0 < 1500) requestAnimationFrame(f); }; const t0 = performance.now(); f(); });
-      await page.mouse.move(a.x, a.y);
-      await page.mouse.down();
-      await page.waitForTimeout(hold);
-      if (dx || dy) await page.mouse.move(a.x + dx, a.y + dy, { steps: Math.max(3, Math.round(Math.abs(dy) / 3)) });
-      await page.mouse.up();
-      await page.waitForTimeout(800); // the pull, and the change from its click
-      await settled();
-      await page.waitForTimeout(1200);
-      return page.evaluate(() => ({ switches: window.switches, down: window.lowest, up: -window.highest }));
-    };
-    // A click is a whole pull: the cord goes visibly down, clicks once, and is thrown back up past rest.
-    for (const [how, o] of [["tap", {}], ["held click", { hold: 400 }], ["click drifting sideways", { hold: 150, dx: 3 }], ["click drifting up", { hold: 150, dy: -3 }]]) {
-      const r = await press(how, o);
-      if (r.switches !== 1) fail(`a ${how} on the acorn switched ${r.switches} times, want once`);
-      if (r.down < 20 || r.up < 2) fail(`a ${how}: the acorn went ${r.down.toFixed(1)} px down and ${r.up.toFixed(1)} px back up past rest; want ≥ 20 and ≥ 2`);
-    }
-    // A real pull, by dragging, clicks once; a short tug that stops before the click doesn't.
-    let r = await press("drag", { hold: 80, dy: 60 });
-    if (r.switches !== 1) fail(`dragging the acorn 60 px down switched ${r.switches} times, want once`);
-    r = await press("short tug", { hold: 80, dy: 10 });
-    if (r.switches !== 0) fail(`a 10 px tug switched ${r.switches} times, want none`);
-    // Let go where the release never reaches the switch (owner, 2026-11-26: it stayed held, taut, up
-    // and to the left): it must still let go, and never be taken up above its box.
-    await page.evaluate(() => document.querySelector("[data-lamp]").addEventListener("pointerup", (e) => e.stopImmediatePropagation(), true));
-    {
-      const a = await acornAt();
-      await page.mouse.move(a.x, a.y);
-      await page.mouse.down();
-      await page.mouse.move(a.x - 90, a.y - 80, { steps: 12 });
-      const top = await page.evaluate(() => window.acornY());
-      if (top < 11) fail(`the acorn was taken up to ${top.toFixed(1)}, above the box`);
-      await page.mouse.up();
-      await page.waitForTimeout(400);
-      await settled();
-      await page.waitForTimeout(1500);
-      const t = await page.evaluate(() => document.querySelector("[data-lamp] .acorn").getAttribute("transform"));
-      const [, x, y] = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(t);
-      if (Math.abs(x - 24) > 0.5 || Math.abs(y - 65.5) > 1.5) fail(`after a release that missed the switch, the acorn is at ${x}, ${y}, not hanging at rest`);
-    }
-    await page.reload();
-    await page.mouse.move(5, 790);
-    await page.waitForFunction(() => document.querySelector("[data-lamp]").hasAttribute("data-live"));
-    await page.evaluate(() => (window.acornY = () => 0));
-    // Space, from the keyboard: the same pull.
-    await page.locator("[data-lamp]").focus();
-    await page.evaluate(() => { window.switches = 0; new MutationObserver(() => window.switches++).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] }); });
-    await page.keyboard.press("Space");
-    await page.waitForTimeout(800); // the pull, and the change from its click
-    await settled();
-    if ((await page.evaluate(() => window.switches)) !== 1) fail("Space didn't switch exactly once");
+    if (await page.locator(".pull").isVisible()) fail("the pull cord shows on /privacy; it should be out of sight");
     // Whatever was chosen last is kept on the next page, on a light Mac, with no flash.
     const chosen = (await look()).theme;
     await page.goto(base + "/changelog");
@@ -224,7 +158,7 @@ if (!(await access(chromePath).then(() => true, () => false))) {
   } finally {
     await browser.close();
   }
-  console.log("verify: pull switch checked (the menu bar's moon; the cord's clicks, drags, keys; kept across pages)");
+  console.log("verify: look checked (the menu bar's moon; the cord out of sight; kept across pages)");
 }
 
 // --- The header's frosted glass (#65): blurred in the built page, solid with reduced transparency.
