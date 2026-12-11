@@ -303,22 +303,22 @@ const order = ["lenovo", "studio", "mac"].map((id) => DESK.find((s) => s.id === 
   .desk[data-off=true]:not([data-menu]) .screens:hover [data-state=off]>.dl{transform:translateX(-10%)}
   .desk[data-off=true]:not([data-menu]) .screens:hover [data-state=off]>.dr{transform:translateX(10%)}
 
-  /* The keyboard, close up (round 9, owner's photo of a MacBook Air's keyboard: "so clean"): the
-     Sky Blue deck, the keyboard set into it with a rounded corner, flat black keys with thin gaps
-     and small crisp legends, nothing glowing but the three to press. */
+  /* The keyboard, close up (round 9, owner's photo of a Sky Blue MacBook Air's keyboard, sampled):
+     the aluminium deck (#A4B0B8, #929EA6 in shade) showing between the keys; each key a flat black
+     cap (#252629) in a hole cut into the deck: a thin dark edge round the cap, the deck's lip lit
+     above it and in shade just over the cap. Nothing glows but the three to press. */
   .desk .try{all:unset;box-sizing:border-box;width:100%;container-type:inline-size;display:grid;gap:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .desk .try:focus-visible .kbd-shot{outline:2px solid rgb(var(--acc-rgb) / .6);outline-offset:4px}
-  .desk .kbd-shot{--u:calc(100cqw / 8.6);position:relative;display:grid;gap:calc(var(--u) * .15);overflow:hidden;padding:0 0 calc(var(--u) * .36) calc(var(--u) * .36);height:calc(var(--u) * 4.5);border-radius:22px;align-content:end;
-    background:linear-gradient(180deg,#CFDAE2,#C2CED7 60%,#B6C3CC);box-shadow:inset 0 1px 0 rgb(255 255 255 / .7),0 0 0 1px rgb(0 0 0 / .2),0 30px 60px -28px rgb(0 0 0 / .7);
+  .desk .kbd-shot{--u:calc(100cqw / 8.6);position:relative;display:grid;gap:calc(var(--u) * .16);overflow:hidden;padding:0 0 calc(var(--u) * .45) calc(var(--u) * .45);height:calc(var(--u) * 4.55);border-radius:22px;align-content:end;
+    background:linear-gradient(180deg,#A9B5BD,#A0ACB4 55%,#93A0A8);box-shadow:inset 0 1px 0 rgb(255 255 255 / .55),inset 0 0 0 1px rgb(0 0 0 / .08),0 0 0 1px rgb(0 0 0 / .2),0 30px 60px -28px rgb(0 0 0 / .7);
     -webkit-mask:linear-gradient(90deg,#000 80%,transparent);mask:linear-gradient(90deg,#000 80%,transparent)}
-  /* the opening the keys sit in: a hair darker than the deck, its corner rounded */
-  .desk .kbd-shot::before{content:"";position:absolute;left:calc(var(--u) * .2);top:-20px;right:-20px;bottom:calc(var(--u) * .2);border-radius:calc(var(--u) * .34);
-    background:#2A2E35;box-shadow:inset 0 0 0 1px rgb(0 0 0 / .35),0 1px 0 rgb(255 255 255 / .5)}
-  .desk .krow{position:relative;display:flex;gap:calc(var(--u) * .15)}
-  .desk .k{position:relative;flex:none;box-sizing:border-box;width:var(--u);height:var(--u)}
+  .desk .krow{position:relative;display:flex;gap:calc(var(--u) * .16)}
+  /* the hole: its dark edge, the lip lit above it, the shade it throws onto the cap's top */
+  .desk .k{position:relative;flex:none;box-sizing:border-box;width:var(--u);height:var(--u);border-radius:calc(var(--u) * .11);
+    box-shadow:0 0 0 calc(var(--u) * .018) #0E1114,0 calc(var(--u) * -.03) 0 calc(var(--u) * .02) rgb(208 218 225 / .75),0 calc(var(--u) * .025) 0 calc(var(--u) * .018) rgb(110 122 130 / .55)}
   .desk .kc{position:absolute;inset:0;display:grid;place-items:center;border-radius:calc(var(--u) * .1);
-    font:400 calc(var(--u) * .27)/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",var(--sans);color:rgb(240 240 242 / .9);
-    background:linear-gradient(180deg,#2B2C30,#232427);box-shadow:inset 0 0 0 calc(var(--u) * .012) rgb(255 255 255 / .07),0 calc(var(--u) * .012) 0 rgb(0 0 0 / .55);
+    font:400 calc(var(--u) * .27)/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",var(--sans);color:rgb(242 242 244 / .92);
+    background:linear-gradient(180deg,#2A2B2E,#252629 30%,#242528);box-shadow:inset 0 calc(var(--u) * .035) calc(var(--u) * .025) rgb(0 0 0 / .35),inset 0 0 0 calc(var(--u) * .01) rgb(255 255 255 / .04);
     transition:translate .09s,box-shadow .2s,color .2s,text-shadow .2s}
   .desk .w125{width:calc(var(--u) * 1.27)}.desk .w15{width:calc(var(--u) * 1.5)}.desk .w18{width:calc(var(--u) * 1.82)}.desk .w235{width:calc(var(--u) * 2.37)}.desk .w5{width:calc(var(--u) * 5.5)}
   .desk .kc b,.desk .kc i{position:absolute;font-style:normal;font-weight:400;font-size:calc(var(--u) * .17);line-height:1}
@@ -330,13 +330,13 @@ const order = ["lenovo", "studio", "mac"].map((id) => DESK.find((s) => s.id === 
   /* ⌃, ⌥ and C: lit as a backlit key is, the legend white and softly glowing, a little light
      escaping round the cap's edge; pressed, the cap goes down and its light comes up */
   .desk .hot .kc{color:#fff;text-shadow:0 0 calc(var(--u) * .05) rgb(255 255 255 / .9),0 0 calc(var(--u) * .2) rgb(255 255 255 / .55);
-    box-shadow:inset 0 0 0 calc(var(--u) * .012) rgb(255 255 255 / .16),0 calc(var(--u) * .012) 0 rgb(0 0 0 / .55),0 0 calc(var(--u) * .14) rgb(255 255 255 / .28)}
+    box-shadow:inset 0 calc(var(--u) * .035) calc(var(--u) * .025) rgb(0 0 0 / .35),0 0 calc(var(--u) * .14) rgb(255 255 255 / .3)}
   .desk .hot b.big{position:static;font-size:calc(var(--u) * .38);font-weight:500}
   .desk .rb.hot b.big{position:absolute;right:auto;left:50%;top:17%;translate:-50% 0;font-size:calc(var(--u) * .36)}
   .desk .rb.hot i{right:auto;left:50%;translate:-50% 0;bottom:13%;font-size:calc(var(--u) * .17);font-weight:600}
-  .desk .k[data-down] .kc{translate:0 calc(var(--u) * .03);box-shadow:inset 0 0 0 calc(var(--u) * .012) rgb(255 255 255 / .1),0 calc(var(--u) * .004) 0 rgb(0 0 0 / .55)}
+  .desk .k[data-down] .kc{translate:0 calc(var(--u) * .025);box-shadow:inset 0 calc(var(--u) * .05) calc(var(--u) * .03) rgb(0 0 0 / .45)}
   .desk .hot[data-down] .kc{text-shadow:0 0 calc(var(--u) * .07) #fff,0 0 calc(var(--u) * .3) rgb(255 255 255 / .85);
-    box-shadow:inset 0 0 0 calc(var(--u) * .012) rgb(255 255 255 / .22),0 0 calc(var(--u) * .28) rgb(255 255 255 / .45)}
+    box-shadow:inset 0 calc(var(--u) * .05) calc(var(--u) * .03) rgb(0 0 0 / .45),0 0 calc(var(--u) * .28) rgb(255 255 255 / .45)}
   .desk .cap{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 6px;font-size:14.5px;color:var(--t2)}
   .desk .cap .lbl{font-weight:650;color:var(--acc)}
   .desk .cap kbd,.desk .real kbd,.desk .keys kbd{padding:1px 6px;border:1px solid var(--line2);border-radius:5px;background:var(--surf);font:inherit;font-size:.92em}
@@ -347,7 +347,7 @@ const order = ["lenovo", "studio", "mac"].map((id) => DESK.find((s) => s.id === 
     .desk:not([data-tried]) .hot[data-k=opt] .kc{animation-delay:1.33s}
     .desk:not([data-tried]) .hot[data-k=c] .kc{animation-delay:1.46s}
   }
-  .desk .try:hover .hot:not([data-down]) .kc{box-shadow:inset 0 0 0 calc(var(--u) * .012) rgb(255 255 255 / .2),0 calc(var(--u) * .012) 0 rgb(0 0 0 / .55),0 0 calc(var(--u) * .24) rgb(255 255 255 / .4)}
+  .desk .try:hover .hot:not([data-down]) .kc{box-shadow:inset 0 calc(var(--u) * .035) calc(var(--u) * .025) rgb(0 0 0 / .35),0 0 calc(var(--u) * .24) rgb(255 255 255 / .42)}
   @keyframes key-hint{0%,18%,100%{translate:0 0}6%,10%{translate:0 calc(var(--u) * .04)}}
   @media (hover:none) and (pointer:coarse){.desk .cap .hint,.desk .real{display:none}}
 
