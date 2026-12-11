@@ -503,7 +503,10 @@ make run      # builds it and opens it</code></pre>
      hover and off screen; still and wrapped under reduced motion. */
   .promises{width:100%;max-width:880px;margin-top:clamp(72px,13vh,140px);text-align:center}
   /* openship's: the light sits at the foot, under the strip, not behind the words */
-  .bridge .glow{height:62%;bottom:-18%;filter:saturate(2.1) hue-rotate(-8deg)}
+  .bridge .glow{height:62%;bottom:-18%;filter:saturate(2.1) hue-rotate(-8deg);
+    -webkit-mask:linear-gradient(transparent,#000 35%);mask:linear-gradient(transparent,#000 35%)}
+  @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bridge .glow{filter:saturate(1.7) brightness(1.9);opacity:.55}}
+  :root[data-theme=dark] .bridge .glow{filter:saturate(1.7) brightness(1.9);opacity:.55}
   /* the hand-off screen: on the page's own ground, centred, the aurora rising behind the strip */
   .bridge{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;min-height:min(86svh,760px);padding:clamp(40px,8vh,96px) 24px;text-align:center}
   .br-line{max-width:min(20ch,100%);margin:0;font:400 clamp(34px,5vw,64px)/1.08 var(--disp);letter-spacing:-.015em;color:var(--text);text-wrap:balance}
@@ -542,11 +545,11 @@ make run      # builds it and opens it</code></pre>
      into the page (--run drives them: src/components/Mac.astro); with Reduce Motion it simply
      scrolls away */
   @media (prefers-reduced-motion:no-preference){
-    .mac-run{height:calc(max(100svh,600px) + 60svh);view-timeline:--run block}
+    .mac-run{height:calc(max(100svh,600px) + 90svh);view-timeline:--run block}
     .mac-run>.mac-desk{position:sticky;top:0}
     /* the hand-off rises into the last part of the run, as the page's colour covers the drapes,
        so there's no stretch of empty page between them */
-    .bridge{margin-top:-66svh;z-index:1}
+    .bridge{margin-top:-82svh;z-index:1;pointer-events:none}.bridge .promises{pointer-events:auto}
   }
 
   .sec-h{display:grid;gap:16px;max-width:44rem;margin-bottom:clamp(40px,5vw,64px)}
