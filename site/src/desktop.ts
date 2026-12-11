@@ -78,17 +78,66 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
     show(after(mac.dataset.wp!));
   }, 30_000);
 
-  // --- scrolling on: the drapes close over the Mac as its run scrolls by (index.astro holds the Mac
-  // still for 70% of a window), so the desktop is put away before the page carries on ---
+  // --- scrolling on: the glass drapes close over the Mac as its run scrolls by (index.astro holds
+  // the Mac still while they do), so the desktop is put away before the page carries on. Where the
+  // browser has scroll-driven animations the page's CSS moves them (src/components/Mac.astro), off
+  // the main thread; here we only note when they've closed (data-shut: they catch clicks, and the
+  // wallpaper stops changing). Elsewhere (Firefox) this sets the same eased values each frame, on
+  // the drapes themselves, never on the whole Mac, so nothing else is restyled as you scroll.
   const run = mac.parentElement?.classList.contains("mac-run") ? mac.parentElement : null;
-  let shutRaf = 0;
+  const byCss = CSS.supports("animation-timeline: view()");
+  const [shut, shL, shR, shName, shFloor] = [".shut", ".sh-l", ".sh-r", ".sh-name", ".sh-floor"].map((q) => $(q));
+  const [frL, frR] = [...mac.querySelectorAll<HTMLElement>(".sh-frost")];
+  // The frost: the desktop as it is now, painted small and blurred (the wallpaper, then the window,
+  // the notification, the Dock and the notch as their own soft shapes), so the glass has something
+  // to blur without blurring live. Painted as the run starts, so it's today's wallpaper.
+  let frostUrl = "";
+  const frost = () => {
+    const W = 360, m = mac.getBoundingClientRect(), H = Math.round((W * m.height) / m.width), k = W / m.width;
+    const c = Object.assign(document.createElement("canvas"), { width: W, height: H }), g = c.getContext("2d");
+    if (!g || !m.width) return;
+    g.fillStyle = "#2A3049"; g.fillRect(0, 0, W, H);
+    const wp = $<HTMLImageElement>(".wp.on");
+    if (wp.complete && wp.naturalWidth) {
+      const s = Math.max(W / wp.naturalWidth, H / wp.naturalHeight), w = wp.naturalWidth * s, h = wp.naturalHeight * s;
+      const [px, py] = getComputedStyle(wp).objectPosition.split(" ").map((v) => parseFloat(v) / 100);
+      try { g.drawImage(wp, (W - w) * (px || 0.5), (H - h) * (Number.isFinite(py) ? py : 0.5), w, h); } catch { /* the plain dusk */ }
+    }
+    for (const q of [".win", ".notif", ".dock", ".notch"]) {
+      const e = mac.querySelector<HTMLElement>(q);
+      if (!e || e.offsetParent === null) continue;
+      const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+      if (cs.visibility === "hidden" || +cs.opacity === 0) continue;
+      g.fillStyle = cs.backgroundColor; g.beginPath();
+      g.roundRect((r.left - m.left) * k, (r.top - m.top) * k, r.width * k, r.height * k, (parseFloat(cs.borderBottomLeftRadius) || 0) * k); g.fill();
+    }
+    // blur last, over the whole picture (a canvas filter on drawImage would blur each piece apart)
+    const out = Object.assign(document.createElement("canvas"), { width: W, height: H }), o = out.getContext("2d")!;
+    o.filter = "blur(10px) saturate(1.5) brightness(.86)"; o.drawImage(c, 0, 0);
+    out.toBlob((blob) => {
+      if (!blob) return;
+      if (frostUrl) URL.revokeObjectURL(frostUrl);
+      frostUrl = URL.createObjectURL(blob); shut.style.setProperty("--frost", `url(${frostUrl})`);
+    });
+  };
+  const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+  const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  let shutRaf = 0, wasShut = false, wasIn = false;
   const shutTo = () => {
     shutRaf = 0;
     const r = run!.getBoundingClientRect(), span = r.height - mac.offsetHeight;
-    const p = span > 0 ? Math.max(0, Math.min(1, -r.top / span)) : 0;
-    mac.style.setProperty("--shut", p.toFixed(4));
-    mac.toggleAttribute("data-shutting", p > 0);
-    mac.toggleAttribute("data-shut", p > 0.6);
+    const p = span > 0 ? clamp01(-r.top / span) : 0;
+    if (p > 0.6 !== wasShut) { wasShut = !wasShut; mac.toggleAttribute("data-shut", wasShut); }
+    if (p > 0 !== wasIn) { wasIn = !wasIn; if (wasIn && !still.matches) frost(); }
+    if (byCss || still.matches) return;
+    const d = inOut(clamp01(p / 0.64));
+    shL.style.transform = `translateX(${(-101 * (1 - d)).toFixed(2)}%)`;
+    shR.style.transform = `translateX(${(101 * (1 - d)).toFixed(2)}%)`;
+    frL.style.transform = `translateX(${(51.005 * (1 - d)).toFixed(3)}%)`;
+    frR.style.transform = `translateX(${(-51.005 * (1 - d)).toFixed(3)}%)`;
+    const n = clamp01((p - 0.56) / 0.22);
+    shName.style.opacity = n.toFixed(3); shName.style.transform = `translateY(${(16 * (1 - n)).toFixed(1)}px)`;
+    shFloor.style.opacity = clamp01((p - 0.64) / 0.36).toFixed(3);
   };
   if (run) {
     addEventListener("scroll", () => { if (!shutRaf) shutRaf = requestAnimationFrame(shutTo); }, { passive: true });
@@ -224,7 +273,6 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
   const DOES: Record<string, () => void> = {
     photos: nextWallpaper,
     music: () => opts.openNotch?.(),
-    settings: opts.openMenu,
   };
   for (const el of dock.querySelectorAll<HTMLElement>(".dk")) {
     const id = el.dataset.dock!;
@@ -370,22 +418,25 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
 
   // --- the battery and the connection: the visitor's own, where their browser says (owner,
   // 2026-12-11). Chrome and Edge give the battery (Battery Status API); Safari and Firefox don't,
-  // so there it's a full battery with no number. Only Chrome says how it's connected (Network
-  // Information API: Wi-Fi, cellular or a cable; never signal strength), so elsewhere it's Wi-Fi,
-  // crossed out when the browser is offline. Bluetooth isn't shown: a page can't read it without
-  // asking.
+  // so there it's a full battery with no number. Browsers that guard against fingerprinting (Brave,
+  // Helium) answer "full and charging" on every laptop, which is also what a Mac with no battery
+  // says; that answer is no answer, so it gets the plain battery too. Only Chrome says how it's
+  // connected (Network Information API: Wi-Fi, cellular or a cable; never signal strength), so
+  // elsewhere it's Wi-Fi, crossed out when the browser is offline. Bluetooth isn't shown: a page
+  // can't read it without asking.
   const batt = $(".mb-batt .batt"), pct = $(".batt-pct"), net = $(".mb-net");
   const sfUrl = (n: string) => `url(/sf/${n}.webp)`;
-  type Battery = EventTarget & { level: number; charging: boolean };
+  type Battery = EventTarget & { level: number; charging: boolean; chargingTime: number; dischargingTime: number };
   const nav = navigator as Navigator & { getBattery?: () => Promise<Battery>; connection?: EventTarget & { type?: string } };
   nav.getBattery?.().then((b) => {
     const draw = () => {
-      const p = Math.round(b.level * 100), step = [0, 25, 50, 75, 100].reduce((a, v) => (Math.abs(v - p) < Math.abs(a - p) ? v : a));
-      pct.textContent = `${p}%`;
-      batt.style.setProperty("--i", sfUrl(b.charging ? "battery.100percent.bolt" : `battery.${step}percent`));
+      const unknown = b.level === 1 && b.charging && b.chargingTime === 0 && b.dischargingTime === Infinity;
+      pct.textContent = unknown ? "" : `${Math.round(b.level * 100)}%`;
+      batt.style.setProperty("--lv", unknown ? "1" : b.level.toFixed(2));
+      batt.toggleAttribute("data-charging", !unknown && b.charging);
     };
     draw();
-    for (const ev of ["levelchange", "chargingchange"]) b.addEventListener(ev, draw);
+    for (const ev of ["levelchange", "chargingchange", "chargingtimechange", "dischargingtimechange"]) b.addEventListener(ev, draw);
   }).catch(() => { /* a plain battery */ });
   const drawNet = () => {
     const type = nav.connection?.type;

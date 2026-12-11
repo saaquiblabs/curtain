@@ -9,7 +9,7 @@ import AppKit
 let symbols: [(String, NSFont.Weight)] = [
   // the menu bar
   ("apple.logo", .medium), ("curtains.open", .regular), ("curtains.closed", .regular), ("switch.2", .medium),
-  ("wifi", .medium), ("battery.100percent", .regular), ("magnifyingglass", .medium),
+  ("wifi", .medium), ("magnifyingglass", .medium),
   ("moon.fill", .medium), ("sun.max.fill", .medium),
   // the desktop, the Dock and the banner
   ("arrow.down", .semibold), ("hand.raised.fill", .medium), ("sparkles", .medium), ("keyboard.fill", .medium),
@@ -18,8 +18,7 @@ let symbols: [(String, NSFont.Weight)] = [
   ("laptopcomputer", .regular), ("display", .regular), ("cable.connector", .medium), ("cable.connector.slash", .medium),
   ("sun.min.fill", .medium),
   // the menu bar's status items, from the visitor's own laptop where the browser says (#69)
-  ("battery.0percent", .regular), ("battery.25percent", .regular), ("battery.50percent", .regular), ("battery.75percent", .regular),
-  ("battery.100percent.bolt", .regular), ("wifi.slash", .medium), ("network", .medium), ("antenna.radiowaves.left.and.right", .medium),
+  ("battery.0percent", .regular), ("wifi.slash", .medium), ("network", .medium), ("antenna.radiowaves.left.and.right", .medium),
   // icons beside menu items, as Tahoe puts them there
   ("gearshape", .regular), ("arrow.down.circle", .regular), ("info.circle", .regular), ("macwindow", .regular), ("macwindow.badge.plus", .regular),
   ("xmark.square", .regular), ("minus.square", .regular), ("arrow.uturn.backward", .regular), ("document.on.document", .regular),
@@ -28,6 +27,9 @@ let symbols: [(String, NSFont.Weight)] = [
   // the notch's recitation player
   ("play.fill", .medium), ("pause.fill", .medium), ("backward.fill", .medium), ("forward.fill", .medium), ("book.closed.fill", .medium),
   ("speaker.fill", .medium), ("speaker.wave.3.fill", .medium), ("speaker.slash.fill", .medium),
+  ("chevron.up.chevron.down", .semibold),
+  // the battery's charging bolt, drawn over the level as macOS does (#69)
+  ("bolt.fill", .heavy),
 ]
 
 let out = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../public/sf")
