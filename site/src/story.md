@@ -33,8 +33,7 @@ their words, tidied, signed Saaquib Labs). Change the copy here first, then the 
   is.* Then: Curtain is a small Mac app that turns off every screen you aren't using, and brings
   them all back with one key. The strip sits under it, in the middle.
 - **Strip (#65):** under the label "Made with care" (owner, 2026-12-11), at the foot
-  of the first screen, a slow line of promises with solid marks, all words agreed
-  in the beats below: Free, all of it · No pro tier, no trial · Open source, MIT · Sends nothing ·
+  of the first screen, a slow line of promises with solid marks: Free, all of it · No pro tier, no trial · Open source, MIT · Sends nothing ·
   No account · Everything comes back · macOS 13+. With the glow, the only flair on this screen.
 
 ## 2. key: one key
@@ -51,52 +50,19 @@ their words, tidied, signed Saaquib Labs). Change the copy here first, then the 
 
 - **Kicker:** In your menu bar
 - **Headline:** Your screens, *as they sit on your desk.*
-- **Line:** Click the curtain in your menu bar and you see every screen, placed as it really is
-  and as bright as it really is. Point at a button and the picture shows what it will do before
-  you click. Every picture here is the real menu, drawn by Curtain itself. (The slider step adds
-  brightness for every monitor, and F1 and F2.)
-- **Visual:** the real menu (the six renders).
+- **Visual (#70):** three real pictures of the menu, side by side (a row you swipe on a phone),
+  each with a word or two and one line:
+  - **Turn off:** Black in half a second. Every window stays where it was.
+  - **Point first:** The map shows what a button will do before you click.
+  - **Disconnect:** As if unplugged: the monitor sleeps, from 21.7 W to under 0.5 W. (Lenovo's
+    sheet for the L27h-4A, linked under the row.)
 - **Action:** none.
 
-## 4. ways: turn off or disconnect
+## 4. care: free, made with care
 
-- **Kicker:** Two ways to switch off
-- **Headline:** Turn off or Disconnect? *It depends how long.*
-- **Line:** Turn off is for a break, a call, a dark room: the screen goes black and its windows
-  stay. Disconnect is for the rest of the day: macOS treats the monitor as unplugged and lets
-  it sleep.
-- **Visual:** the two side by side (today's table), with Lenovo's figures.
-- **Action:** none.
-
-## 5. safe: it always comes back
-
-- **Kicker:** Safe by design
-- **Headline:** You can't lose a screen. *Everything comes back.*
-- **Line:** Curtain never switches off your last screen, and every screen it switches off comes
-  back: with a click, with ⌃⌥C, or by quitting.
-- **Visual:** four cards: never your last screen; Turn back on, right where you are (the
-  banner); remembers through sleep; Quit puts everything back.
-- **Action:** none.
-
-## 6. private: private and open
-
-- **Kicker:** Privacy
-- **Headline:** Sends *nothing.*
-- **Line:** Curtain has no network code at all. No account, no analytics, nothing to sign up
-  for, and nothing it could send. Every line is on GitHub under the MIT licence, for anyone to read.
-- **Visual:** the four promises (today's list).
-- **Action:** Read the privacy page.
-
-## 7. care: free, made with care
-
-- **Kicker:** Free, all of it
+- **Kicker:** Why I built this
 - **Headline:** Free for everyone. *Made with care.*
-- **Line:** No pro tier, no trial, no limit. Use it at home or at work, on as many Macs as you
-  like.
-- **Beside the note:** Made for everyone (VoiceOver, Reduce Motion, Increase Contrast); Light by
-  day, dusk at night.
-- **Maker's note** (owner's words, see below).
-- **Visual:** the note, signed.
+- **Visual:** the maker's note (below), signed, on its own.
 - **Action:** none.
 
 ### Why I built this (maker's note)
@@ -116,12 +82,14 @@ their words, tidied, signed Saaquib Labs). Change the copy here first, then the 
 From the owner's own account (2026-12-11, on #64). They tried other display apps first (not
 named on the page): too much, too heavy, and none switched a screen off properly.
 
-## 8. install: in your menu bar in a minute
+## 5. install: in your menu bar in a minute
 
 - **Kicker:** Install
 - **Headline:** In your menu bar *in a minute.*
-- **Line:** One line in Terminal. Needs macOS 13 Ventura or newer.
-- **Visual:** the brew command, copyable; build from source beside it.
+- **Visual:** the brew command, copyable, then one line: Paste it in Terminal, then open Curtain
+  from Spotlight. Needs macOS 13 Ventura or newer. No Homebrew yet? brew.sh
+- **Under it:** Free, no account, sends nothing (to /privacy). The latest version. Build from
+  source, folded away.
 - **Action:** Copy.
 
 ---
@@ -132,3 +100,17 @@ named on the page): too much, too heavy, and none switched a screen off properly
 - "Why Curtain" (three reasons): the problem beat says it first; the reasons fold into beats 1–3.
 - "The small things" grid: the banner, sleep and last screen go to beat 5; brightness keys to
   beat 3; accessibility and light/dusk to beat 7.
+
+## What left the page (#70, owner 2026-12-11)
+
+The Mac on the first screen is now the demo, so the page below it is short: much less text,
+pictures used quietly, and it ends soon.
+
+- The six-step menu story became three pictures with one line each.
+- "Turn off or Disconnect" (the table): its gist is the first and third pictures' lines; Lenovo's
+  figures moved to the third.
+- "Safe by design" (four cards) and "Privacy" (four promises): already in the strip (Everything
+  comes back, Sends nothing, No account), and on /privacy.
+- The two cards beside the maker's note (accessibility, light and dusk).
+- Install's three steps: one line under the command. Accessibility for F1/F2 is asked for in the
+  menu itself; the Intel note stays in the README.

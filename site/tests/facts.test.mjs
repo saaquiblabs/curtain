@@ -32,7 +32,7 @@ test("the pages name no other apps (owner's rule on #42)", () => {
 
 test("the page explains Turn off against Disconnect, with Lenovo's published figures", () => {
   const page = read("../src/pages/index.astro");
-  assert.match(page, /id="which"/, "a Turn off or Disconnect section");
+  assert.match(page, /\bid[=:] ?"which"/, "Disconnect is on the page, where the Go menu points");
   assert.match(page, /21\.7 W/, "Lenovo's typical figure");
   assert.match(page, /0\.5 W/, "Lenovo's sleep figure");
   assert.match(page, /psref\.lenovo\.com/, "the source is linked");
