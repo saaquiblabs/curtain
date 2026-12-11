@@ -281,3 +281,7 @@ main{display:block;overflow-x:clip}
 }
 /* A fine grain for frosted surfaces (openship's): glass is for drapes; a panel gets this instead */
 :root{--grain:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* the page's ground only: the slightest grain behind everything, so it isn't fully polished (owner,
+   2026-12-11); windows, menus and pictures sit above it, clean */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--grain) 0 0/200px;opacity:.035}
+:root[data-theme=dark] body::before{opacity:.05}

@@ -435,7 +435,12 @@ make run      # builds it and opens it</code></pre>
   };
   desktop(mac, { repo, brew, openMenu: () => icon.click(), openNotch });
   // The site's header slides in once the Mac has scrolled up out of the window (styles below).
-  new IntersectionObserver(([e]) => document.documentElement.toggleAttribute("data-past", !e.isIntersecting), { rootMargin: "-80px 0px 0px 0px" }).observe(mac);
+  // The site's header comes back once the Mac is gone, or as soon as the hand-off's words have
+  // risen over the drapes (owner: that screen had no header, and felt empty).
+  let macGone = false, wordsIn = false;
+  const past = () => document.documentElement.toggleAttribute("data-past", macGone || wordsIn);
+  new IntersectionObserver(([e]) => { macGone = !e.isIntersecting; past(); }, { rootMargin: "-80px 0px 0px 0px" }).observe(mac);
+  new IntersectionObserver(([e]) => { wordsIn = e.isIntersecting || e.boundingClientRect.top < 0; past(); }, { rootMargin: "0px 0px -35% 0px" }).observe(document.querySelector(".br-line")!);
 
   // The stage centred under the header when it's shorter than the window, else its top under the
   // header. Measured from the section, past its padding: the stage itself may be mid-rise (#66).
@@ -541,7 +546,7 @@ make run      # builds it and opens it</code></pre>
     .mac-run>.mac-desk{position:sticky;top:0}
     /* the hand-off rises into the last part of the run, as the page's colour covers the drapes,
        so there's no stretch of empty page between them */
-    .bridge{margin-top:-45svh;z-index:1}
+    .bridge{margin-top:-66svh;z-index:1}
   }
 
   .sec-h{display:grid;gap:16px;max-width:44rem;margin-bottom:clamp(40px,5vw,64px)}
