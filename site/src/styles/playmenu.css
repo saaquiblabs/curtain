@@ -6,9 +6,9 @@
 .pmenu{
   --text:light-dark(#2A2F3B,#E9EAF0);--text2:light-dark(#687084,#A9AEC2);--faint:light-dark(#9AA0AE,#767C93);
   --acc:light-dark(#5D6FA6,#E8B98F);--acc-hover:light-dark(#4E5F93,#F0C9A6);--on-acc:light-dark(#fff,#24293A);
-  --panel:light-dark(rgb(250 250 247 / .74),rgb(36 41 58 / .8));--panel-edge:light-dark(rgb(255 255 255 / .9),rgb(255 255 255 / .1));
-  --row:light-dark(rgb(255 255 255 / .66),rgb(255 255 255 / .05));--row-hover:light-dark(rgb(255 255 255 / .9),rgb(255 255 255 / .08));
-  --row-edge:light-dark(rgb(42 47 59 / .08),rgb(255 255 255 / .08));--row-edge-lit:light-dark(rgb(93 111 166 / .45),rgb(232 185 143 / .45));
+  --panel:light-dark(rgb(248 248 246 / .9),rgb(27 30 38 / .92));--panel-edge:light-dark(rgb(255 255 255 / .9),rgb(255 255 255 / .1));
+  --row:light-dark(rgb(255 255 255 / .94),rgb(255 255 255 / .065));--row-hover:light-dark(#fff,rgb(255 255 255 / .1));
+  --row-edge:light-dark(rgb(42 47 59 / .1),rgb(255 255 255 / .1));--row-edge-lit:light-dark(rgb(93 111 166 / .45),rgb(232 185 143 / .45));
   --row-shadow:light-dark(rgb(40 52 80 / .1),rgb(0 0 0 / .35));--row-shadow-hover:light-dark(rgb(40 52 80 / .16),rgb(0 0 0 / .45));
   --badge:light-dark(rgb(93 111 166 / .12),rgb(232 185 143 / .14));--badge-off:light-dark(rgb(42 47 59 / .06),rgb(255 255 255 / .06));
   --pill:light-dark(rgb(255 255 255 / .7),rgb(255 255 255 / .04));--pill-edge:light-dark(rgb(42 47 59 / .16),rgb(255 255 255 / .2));
@@ -32,15 +32,13 @@
   --drapes:cubic-bezier(.45,.05,.25,1);
   position:absolute;z-index:20;width:372px;max-width:calc(100% - 16px);border-radius:18px;text-align:left;
   font:400 13px/normal Manrope,var(--sans);color:var(--text);cursor:default;-webkit-font-smoothing:auto;-webkit-user-select:none;user-select:none;
-  /* the popover's frosted, fluted glass (owner, 2026-12-11: the glass of the drapes on the app
-     itself): the tint, ribs 14 px apart each lit on its left and shaded on its right, a sheen
-     from the top, a light edge. The ribs are faint, so the rows on them stay easy to read. */
-  --flute-hi:light-dark(rgb(255 255 255 / .5),rgb(255 255 255 / .06));--flute-lo:light-dark(rgb(42 47 59 / .05),rgb(0 0 0 / .16));
-  background:repeating-linear-gradient(90deg,var(--flute-hi) 0,transparent 1.5px,transparent 6px,var(--flute-lo) 12.5px,var(--flute-hi) 14px),
-    linear-gradient(180deg,light-dark(rgb(255 255 255 / .35),rgb(255 255 255 / .05)),transparent 40%),var(--panel);
+  /* the popover's frosted glass (fluted glass is for the drapes alone, owner 2026-12-11): the tint,
+     a sheen from the top and a light edge, with a fine grain over it (::after) */
+  background:linear-gradient(180deg,light-dark(rgb(255 255 255 / .4),rgb(255 255 255 / .04)),transparent 40%),var(--panel);
   -webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);
   box-shadow:inset 0 0 0 1px var(--panel-edge),0 0 0 .5px rgb(0 0 0 / .3),0 18px 50px -8px rgb(0 0 0 / .45)}
 .pmenu[hidden]{display:none}
+.pmenu::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;background:var(--grain);opacity:light-dark(.05,.07);mix-blend-mode:overlay;pointer-events:none}
 .pmenu i{font-style:normal}
 .pmenu:focus{outline:none}
 .pmenu :focus-visible{outline:2px solid var(--acc);outline-offset:2px}

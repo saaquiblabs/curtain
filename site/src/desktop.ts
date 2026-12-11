@@ -265,22 +265,29 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
   });
   $(".l-close").addEventListener("click", hideWindow);
   $(".l-min").addEventListener("click", minimise);
-  // Zoom: larger, in the middle of the desktop; again, back where it was (and where it had been
-  // dragged to). It grows out of its own corners: the new frame is drawn at once and then eased
-  // out from the old one, with a transform only (owner: "stretched from all the corners").
+  // Zoom: larger where it is (owner, 2026-12-11: it jumped away, and the lights with it). Its
+  // top-left corner stays, so the green light stays under the pointer to zoom back; it moves only
+  // as far as it must to fit on the desktop and above the Dock. Again, back to where it was. The
+  // new frame is drawn at once and eased out of the old one, with a transform only.
   const zoomBtn = $<HTMLButtonElement>(".l-zoom");
   let unzoomed = { x: 0, y: 0 };
   const moveTo = (nx: number, ny: number) => { x = nx; y = ny; win.style.setProperty("--x", `${x}px`); win.style.setProperty("--y", `${y}px`); };
   const zoom = () => {
     const on = !("zoom" in win.dataset), a = win.getBoundingClientRect();
-    if (on) { unzoomed = { x, y }; moveTo(0, 0); } else moveTo(unzoomed.x, unzoomed.y);
+    win.dataset.drag = ""; requestAnimationFrame(() => requestAnimationFrame(() => delete win.dataset.drag)); // moves at once
     win.toggleAttribute("data-zoom", on); zoomBtn.setAttribute("aria-pressed", String(on));
+    if (on) {
+      unzoomed = { x, y };
+      const d = mac.getBoundingClientRect(), b = win.getBoundingClientRect(), dock = $(".dock").getBoundingClientRect();
+      const over = Math.max(0, b.right - (d.right - 16)), under = Math.max(0, b.bottom - (dock.top - 12));
+      moveTo(x - Math.min(over, b.left - d.left - 16), y - Math.min(under, b.top - d.top - 50));
+    } else moveTo(unzoomed.x, unzoomed.y);
     if (still.matches) return;
     const b = win.getBoundingClientRect();
     win.animate([
       { transformOrigin: "0 0", transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})` },
       { transformOrigin: "0 0", transform: "none" },
-    ], { duration: 380, easing: "cubic-bezier(.2,.8,.2,1)" });
+    ], { duration: 340, easing: "cubic-bezier(.2,.8,.2,1)" });
   };
   zoomBtn.addEventListener("click", zoom);
   bar.addEventListener("dblclick", (e) => { if (!(e.target as Element).closest("button")) zoom(); });

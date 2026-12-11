@@ -5,7 +5,25 @@ Curtain 0.5.1 is on GitHub (saaquiblabs/curtain, public, tags v0.1.0 → v0.5.1,
 owner's Mac (M2 MacBook Air, macOS 27.2, Lenovo L27h-4A over a USB-C/HDMI cable). Read
 `CHANGELOG.md` for what each version did and `README.md` for the features.
 
-## Handoff (2026-12-11, late morning round 4): start here
+## Handoff (2026-12-11, noon round 5, last for #69): start here
+
+Branch `69-mac-playground`, committed, not pushed. Round 5 built; the owner said #69 closes after it:
+- Phone: the hand-off text no longer runs off the right (`.bridge` is one full-width column).
+- Glass only where drapes are: the menu panel lost its flutes for a fine grain (`--grain`, site.css);
+  window, About, Control Center get the same grain. Light surfaces are more solid (window .95,
+  panel .9, rows .94) so they read apart; night is neutral graphite, the desktop's wallpaper dimmed.
+- ⌃⌥C / Turn off: a HUD in the middle of the desktop, the three screens with drapes closing over
+  the ones turned off (Mac.astro `.hud`, index.astro `flash`).
+- Hand-off: more room above the strip, each promise on a coloured app-style tile, a stronger glow,
+  faint glass drapes tied back at both edges (desktop only).
+- Zoom grows from the window's top-left, so the green light stays under the pointer; it moves only
+  to fit on the desktop.
+- Day/night: a View Transition, the new look opening in a circle from the click, out of a blur
+  (theme.mjs `swap`, site.css), for the header lamp too.
+- Section planes zoom in (.9 to 1) coming in and back (.94) going out; on their own layer.
+Next: owner's OK, then push, PR, rebase-merge, close #69.
+
+## Handoff (2026-12-11, late morning round 4)
 - **#69 still in progress, branch `69-mac-playground`, committed locally (3858d59), not pushed.**
   Owner's round 4 (~11:15), all built, owner hasn't judged:
   - Window **on the left** (the menu drops down on the right); zoom grows from its corners (a
