@@ -157,6 +157,7 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
     if (byCss || still.matches) return;
     const d = inOut(clamp01((p - 0.04) / 0.66)), r0 = clamp01(p / 0.14);
     shRail.style.opacity = r0.toFixed(3); shRail.style.transform = `translateY(${(-14 * (1 - r0)).toFixed(1)}px)`;
+    for (const w of shut.querySelectorAll<HTMLElement>(".sh-wand")) w.style.height = `${(16 + 28 * d).toFixed(1)}%`;
     shL.style.transform = `translateX(${(-102 * (1 - d)).toFixed(2)}%)`;
     shR.style.transform = `translateX(${(102 * (1 - d)).toFixed(2)}%)`;
     frL.style.transform = `translateX(${(51 * (1 - d)).toFixed(3)}%)`;
