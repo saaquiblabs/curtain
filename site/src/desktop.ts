@@ -155,7 +155,7 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
     if (p > 0.001 !== wasIn) { wasIn = !wasIn; shut.toggleAttribute("data-on", wasIn); if (wasIn && !still.matches) frost(); }
     if (byCss || still.matches) return;
     const d = inOut(clamp01((p - 0.02) / 0.38));
-    for (const w of shut.querySelectorAll<HTMLElement>(".sh-wand")) w.style.height = `${(16 + 28 * d).toFixed(1)}%`;
+    for (const w of shut.querySelectorAll<HTMLElement>(".sh-wand")) w.style.height = `${(16 + 42 * d).toFixed(1)}%`;
     shL.style.transform = `translateX(${(-102 * (1 - d)).toFixed(2)}%)`;
     shR.style.transform = `translateX(${(102 * (1 - d)).toFixed(2)}%)`;
     frL.style.transform = `translateX(${(51 * (1 - d)).toFixed(3)}%)`;
