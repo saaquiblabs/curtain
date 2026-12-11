@@ -40,11 +40,12 @@ their words, tidied, signed Saaquib Labs). Change the copy here first, then the 
 
 - **Kicker:** ⌃⌥C
 - **Headline:** Every screen but yours goes dark. *One key.*
-- **Line:** Press ⌃⌥C anywhere on your Mac and every screen except the one you're working on
-  goes dark in half a second. Press it again and they all come back, with every window where
-  you left it.
-- **Visual:** the try-it desk (#63): the same three screens as the first screen's Mac (#69).
-- **Action:** Try it (C, or the button).
+- **Line:** Press ⌃⌥C anywhere on your Mac: every screen but the one you're on goes dark in
+  half a second. Press it again and they're back, every window where it was.
+- **Visual:** the try-it desk (#63), rebuilt at Apple's product-shot bar (#70): a MacBook Air, a
+  Studio Display–style monitor and a portrait monitor, grouped and overlapping, one wallpaper
+  across all three, and a close-up of the keyboard.
+- **Action:** Try it (C, or tap ⌃⌥C on the keyboard close-up).
 
 ## 3. menu: see your desk
 
