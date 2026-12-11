@@ -56,7 +56,9 @@
 @media (prefers-reduced-motion:no-preference){.hd-wand{rotate:1.2deg;animation:sw-sway 5.5s ease-in-out infinite alternate}.hd.r .hd-wand{animation-delay:-2.7s}}
 @keyframes sw-sway{to{rotate:-1.2deg}}
 @keyframes head-in{from{opacity:0;transform:translateY(10px)}}
-@media (max-width:640px){.hd-wand{display:none}.head{padding-inline:clamp(56px,16%,88px)}.head .hd{width:clamp(34px,10%,60px)}}
+/* phone: narrower drapes, one whole eyelet centred on each, clear of the rounded corners */
+@media (max-width:640px){.hd-wand{display:none}.head{padding-inline:62px}.head .hd{width:46px}
+  .head .hd.l::before,.head .hd.r::before{--eo:50%}}
 .prose{max-width:46rem;width:100%;margin-inline:auto;display:grid;gap:14px;color:var(--t2)}
 .prose h2{color:var(--text);font-size:clamp(30px,3.2vw,42px);margin-bottom:4px}
 .prose b,.prose strong{color:var(--text);font-weight:650}
