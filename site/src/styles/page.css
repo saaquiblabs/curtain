@@ -30,37 +30,33 @@
     linear-gradient(180deg,rgb(255 255 255 / .06),transparent 32%,rgb(0 0 0 / .18)),
     linear-gradient(color-mix(in srgb,var(--drape-a) 18%,transparent),color-mix(in srgb,var(--drape-b) 32%,transparent))}
 .head .hd.l{left:0}.head .hd.r{right:0}
-/* the frost: the peaks painted blurred inside each drape, cut to its shape (a backdrop blur isn't
-   cut by the drape's gathered outline) */
-.head .hd::after{content:"";position:absolute;inset:0;z-index:-1;clip-path:var(--cut);
+/* the frost: the peaks painted blurred inside each drape */
+.head .hd::after{content:"";position:absolute;inset:0;z-index:-1;
   background:linear-gradient(rgb(10 12 22 / .45),rgb(10 12 22 / .62)),url(/wallpapers/snowpeaks-800.avif) var(--fx) center/auto 115% no-repeat;filter:blur(14px) saturate(1.3)}
-.head .hd.l{--fx:left;--cut:polygon(0 0,100% 0,97% 30%,64% 61%,86% 84%,96% 100%,0 100%)}
-.head .hd.r{--fx:right;--cut:polygon(0 0,100% 0,100% 100%,4% 100%,14% 84%,36% 61%,3% 30%)}
+.head .hd.l{--fx:left}
+.head .hd.r{--fx:right}
 .head .hd{isolation:isolate}
-.head .hd.l::before{--eo:100%;clip-path:var(--cut);box-shadow:inset -1px 0 0 rgb(255 255 255 / .3),18px 0 40px -6px rgb(0 0 0 / .4)}
-.head .hd.r::before{--eo:0;clip-path:var(--cut);box-shadow:inset 1px 0 0 rgb(255 255 255 / .3),-18px 0 40px -6px rgb(0 0 0 / .4)}
+.head .hd.l::before{--eo:100%;box-shadow:inset -1px 0 0 rgb(255 255 255 / .3),18px 0 40px -6px rgb(0 0 0 / .4)}
+.head .hd.r::before{--eo:0;box-shadow:inset 1px 0 0 rgb(255 255 255 / .3),-18px 0 40px -6px rgb(0 0 0 / .4)}
 @media (prefers-reduced-motion:no-preference){
   .head .hd{animation:head-part 1.6s cubic-bezier(.65,0,.35,1) .25s both}
-  .head .hd-tie{animation:head-in .6s ease 1.7s both}
   .head>*{animation:head-in .8s cubic-bezier(.22,.8,.24,1) 1s both}
 }
 @keyframes head-part{from{width:50.5%}}
-/* the tie-back: a twisted pale cord round the gathered drape at its waist, its knot on the inner
-   side, a tassel hanging from it */
-.hd-tie{position:absolute;top:calc(61% - 5px);height:10px;width:calc(64% + 10px);border-radius:5px;z-index:3;
-  background:repeating-linear-gradient(118deg,#F4F1EA 0 2.4px,#C9C3B6 2.4px 4.2px,#8E887C 4.2px 5px,#F4F1EA 5px 6px),#E2DDD2;
-  box-shadow:0 2px 3px rgb(0 0 0 / .45),inset 0 1px 0 rgb(255 255 255 / .6),inset 0 -2px 2px rgb(0 0 0 / .25)}
-.hd.l .hd-tie{left:-6px;rotate:-2deg}.hd.r .hd-tie{right:-6px;rotate:2deg}
-.hd-tie::before{content:"";position:absolute;top:-3px;width:16px;height:16px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#FFFFFF,#D9D3C6 45%,#8E887C);box-shadow:0 2px 4px rgb(0 0 0 / .45)}
-.hd-tie::after{content:"";position:absolute;top:12px;width:20px;height:58px;clip-path:polygon(30% 0,70% 0,100% 100%,0 100%);
-  background:radial-gradient(circle at 50% 5px,#FFFFFF 0 4px,#B8B2A5 5px,transparent 5.5px) 0 0/100% 11px no-repeat,
-    repeating-linear-gradient(90deg,rgb(250 248 242 / .95) 0 1.3px,rgb(190 184 172 / .7) 1.3px 2.4px,transparent 2.4px 3.2px) 0 9px/100% calc(100% - 9px) no-repeat;
-  filter:drop-shadow(0 2px 2px rgb(0 0 0 / .4))}
-.hd.l .hd-tie::before{right:-6px}.hd.l .hd-tie::after{right:-8px}
-.hd.r .hd-tie::before{left:-6px}.hd.r .hd-tie::after{left:-8px}
+/* the wand on each drape's leading eyelet (index.astro .cd-wand, smaller) */
+.hd-wand{position:absolute;z-index:3;top:21px;width:6px;height:clamp(56px,24%,96px);border-radius:3px;transform-origin:50% -4px;
+  background:linear-gradient(90deg,rgb(255 255 255 / .95),rgb(220 226 238 / .45) 35%,rgb(255 255 255 / .75) 70%,rgb(150 158 178 / .5));
+  box-shadow:0 0 0 .5px rgb(120 128 150 / .5);filter:drop-shadow(6px 5px 4px rgb(0 0 0 / .45))}
+.hd-wand::before{content:"";position:absolute;left:50%;top:-12px;width:10px;height:10px;translate:-50% 0;border-radius:50%;border:2.2px solid #C9CDD8;border-bottom-color:#7D8396;box-shadow:0 1px 1px rgb(0 0 0 / .3)}
+.hd-wand::after{content:"";position:absolute;left:50%;top:calc(100% - 3px);width:20px;height:36px;translate:-50% 0;clip-path:polygon(28% 0,72% 0,100% 100%,0 100%);
+  background:radial-gradient(circle at 50% 5px,#F4F6FA 0 3.4px,#9AA0B0 4.6px,transparent 5px) 0 0/100% 10px no-repeat,
+    repeating-linear-gradient(90deg,rgb(255 255 255 / .95) 0 1.2px,rgb(200 206 220 / .5) 1.2px 2.2px,transparent 2.2px 3px) 0 8px/100% calc(100% - 8px) no-repeat;filter:drop-shadow(0 1px 1px rgb(0 0 0 / .25))}
+/* hung from the leading eyelet: the eyelets repeat every 66px from the leading edge, centred 33px in */
+.hd.l .hd-wand{right:30px}.hd.r .hd-wand{left:30px}
+@media (prefers-reduced-motion:no-preference){.hd-wand{rotate:1.2deg;animation:sw-sway 5.5s ease-in-out infinite alternate}.hd.r .hd-wand{animation-delay:-2.7s}}
+@keyframes sw-sway{to{rotate:-1.2deg}}
 @keyframes head-in{from{opacity:0;transform:translateY(10px)}}
-@media (max-width:640px){.head{padding-inline:clamp(56px,16%,88px)}.head .hd{width:clamp(34px,10%,60px)}}
+@media (max-width:640px){.hd-wand{display:none}.head{padding-inline:clamp(56px,16%,88px)}.head .hd{width:clamp(34px,10%,60px)}}
 .prose{max-width:46rem;width:100%;margin-inline:auto;display:grid;gap:14px;color:var(--t2)}
 .prose h2{color:var(--text);font-size:clamp(30px,3.2vw,42px);margin-bottom:4px}
 .prose b,.prose strong{color:var(--text);font-weight:650}
