@@ -127,10 +127,36 @@ const promises = [
       </div>
       <pre class="t-body" aria-live="polite"></pre>
     </div>
+    <!-- The three steps, each a corner of a real Mac: the Terminal done, Spotlight finding Curtain,
+         its menu open under the curtain in the menu bar with ⌃⌥C beneath. -->
     <ol class="steps">
-      <li class="step"><div class="pic" aria-hidden="true"><span class="pic-term"></span></div><b>Paste it in Terminal</b><p>Homebrew builds Curtain on your Mac and puts it in Applications.</p></li>
-      <li class="step"><div class="pic" aria-hidden="true"><span class="pic-spot"><i></i>Curtain<img src="/icon-64.webp" width="16" height="16" alt="" /></span></div><b>Open it from Spotlight</b><p>⌘ Space, type Curtain. Its curtain appears in your menu bar.</p></li>
-      <li class="step"><div class="pic" aria-hidden="true"><span class="pic-keys"><span>⌃</span><span>⌥</span><span>C</span></span></div><b>Press ⌃⌥C</b><p>Every screen but yours goes dark. Again, and they’re back.</p></li>
+      <li class="step">
+        <div class="scene sc-term" aria-hidden="true">
+          <div class="mini-term"><div class="mt-bar"><i></i><i></i><i></i></div>
+            <pre><span class="p">~ %</span> brew install saaquiblabs/tap/curtain
+<span class="d">==> Installing Cask curtain</span>
+<span class="d">==> Moving App 'Curtain.app'</span>
+<span class="y">🍺  curtain was successfully installed!</span></pre></div>
+        </div>
+        <div class="st-txt"><span class="st-n">1</span><b>Paste it in Terminal</b><p>Homebrew builds Curtain on your Mac, signs it for you and puts it in Applications.</p></div>
+      </li>
+      <li class="step">
+        <div class="scene sc-spot" aria-hidden="true">
+          <div class="spot">
+            <div class="spot-q"><i class="sf" style="--i:url(/sf/magnifyingglass.svg)"></i>Curtain<span class="spot-c"></span></div>
+            <div class="spot-r"><img src="/icon-64.webp" width="28" height="28" alt="" /><span><b>Curtain</b><small>Application</small></span><kbd>↩</kbd></div>
+          </div>
+        </div>
+        <div class="st-txt"><span class="st-n">2</span><b>Open it from Spotlight</b><p>⌘ Space, type Curtain, Return. Its curtain appears in your menu bar.</p></div>
+      </li>
+      <li class="step">
+        <div class="scene sc-menu" aria-hidden="true">
+          <div class="mini-bar"><i class="sf" style="--i:url(/sf/apple.logo.svg)"></i><b>Finder</b><span class="mb-sp"></span><span class="mb-on"><i class="sf" style="--i:url(/sf/curtains.open.svg)"></i></span><i class="sf" style="--i:url(/sf/wifi.svg)"></i><span>9:41</span></div>
+          <img class="mini-menu" src="/menu/off-light-640.webp" width="640" height="994" loading="lazy" decoding="async" alt="" />
+          <div class="mini-keys"><span>⌃</span><span>⌥</span><span>C</span></div>
+        </div>
+        <div class="st-txt"><span class="st-n">3</span><b>Press ⌃⌥C</b><p>Every screen but yours goes dark. Press it again and they’re back. Or use the menu.</p></div>
+      </li>
     </ol>
     <p class="ver">Needs {needs} and Apple’s command line tools. Free, no account, <a href="/privacy">sends nothing</a>. <a href={`/changelog?v=${latest.version}`}>Curtain {latest.version}</a>, <time datetime={latest.iso}>{latest.date}</time>. No Homebrew yet? <a href="https://brew.sh">brew.sh</a></p>
   </section>
@@ -350,32 +376,40 @@ const promises = [
   {
     const term = document.querySelector<HTMLElement>("[data-term]")!, body = term.querySelector<HTMLElement>(".t-body")!, copy = term.querySelector<HTMLButtonElement>(".t-copy")!;
     const P = '<span class="p">~ %</span> ', label = copy.querySelector("span")!, esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-    const TABS: Record<string, { cmd: string; out: string[] }> = {
-      brew: { cmd: term.dataset.brew!, out: [
+    // each tab: its command (what Copy copies) and how it plays, a prompt line ($) or what it prints
+    const TABS: Record<string, { cmd: string; play: string[] }> = {
+      brew: { cmd: term.dataset.brew!, play: ["$" + term.dataset.brew,
         '<span class="d">==> Downloading https://github.com/saaquiblabs/curtain/releases/…</span>',
         '<span class="d">==> Installing Cask curtain</span>',
         '<span class="d">    builds Curtain.app on this Mac, signed with its own certificate</span>',
         "==> Moving App 'Curtain.app' to '/Applications/Curtain.app'",
         '<span class="y">🍺  curtain was successfully installed!</span>'] },
-      src: { cmd: term.dataset.src!, out: [
-        "<span class=\"d\">Cloning into 'curtain'...</span>",
-        '<span class="d"># builds build/app.noindex/Curtain.app, then opens it; the first</span>',
-        '<span class="d"># build makes a local signing certificate, so the Accessibility</span>',
-        '<span class="d"># permission survives rebuilds</span>',
+      src: { cmd: term.dataset.src!, play: [
+        "$" + term.dataset.src!.split("\n")[0], "<span class=\"d\">Cloning into 'curtain'...</span>",
+        "$" + term.dataset.src!.split("\n")[1],
+        "~$" + term.dataset.src!.split("\n")[2],
+        '<span class="d"># builds Curtain.app, signed with a local certificate, and opens it</span>',
         '<span class="y">Curtain is in your menu bar.</span>'] },
     };
     const caret = '<span class="caret"></span>', still = matchMedia("(prefers-reduced-motion: reduce)");
+    const prompt = (l: string) => l.startsWith("~$") ? P.replace("~", "~/curtain") : P;
+    const cmdOf = (l: string) => l.replace(/^~?\$/, "");
     let tab = "brew", run = 0;
-    // a command of several lines is typed as several prompts, as you'd paste it
-    const lines = (cmd: string) => cmd.split("\n").map((l, i) => (i ? "\n" : "") + (i > 1 ? P.replace("~", "~/curtain") : P) + esc(l)).join("");
-    const idle = () => { body.innerHTML = lines(TABS[tab].cmd) + caret; };
+    // like a real Terminal, the newest line stays in view
+    const show = (html: string) => { body.innerHTML = html; body.scrollTop = body.scrollHeight; };
+    const idle = () => { const l = TABS[tab].play[0]; show(prompt(l) + esc(cmdOf(l)) + caret); };
     const wait = (ms: number) => new Promise((r) => setTimeout(r, still.matches ? 0 : ms));
     const type = async () => {
-      const me = ++run, t = TABS[tab];
-      if (!still.matches) for (let i = 0; i <= t.cmd.length; i += 2) { if (me !== run) return; body.innerHTML = lines(t.cmd.slice(0, i)) + caret; await wait(18); }
-      let html = lines(t.cmd) + "\n";
-      for (const l of t.out) { await wait(420); if (me !== run) return; html += l + "\n"; body.innerHTML = html + caret; }
-      body.innerHTML = html + P + caret;
+      const me = ++run; let html = "";
+      for (const l of TABS[tab].play) {
+        if (me !== run) return;
+        if (/^~?\$/.test(l)) {
+          const c = cmdOf(l), pr = prompt(l);
+          if (!still.matches) for (let i = 0; i <= c.length; i += 2) { if (me !== run) return; show(html + pr + esc(c.slice(0, i)) + caret); await wait(18); }
+          html += pr + esc(c) + "\n"; show(html + caret); await wait(260);
+        } else { await wait(380); if (me !== run) return; html += l + "\n"; show(html + caret); }
+      }
+      show(html + (tab === "src" ? P.replace("~", "~/curtain") : P) + caret);
     };
     copy.addEventListener("click", async () => {
       try { await navigator.clipboard.writeText(TABS[tab].cmd); } catch { /* still show it */ }
@@ -551,7 +585,7 @@ const promises = [
   .t-tabs button:last-child{border-right:0}
   .t-tabs button:hover{color:rgb(255 255 255 / .8)}
   .t-tabs button[aria-selected=true]{color:#fff;background:#1E1E21}
-  .t-body{margin:0;height:14.8em;padding:16px 18px;font:13.5px/1.62 ui-monospace,"SF Mono",Menlo,monospace;color:#E6E6E6;white-space:pre-wrap;overflow:hidden}
+  .t-body{margin:0;height:14.8em;padding:16px 18px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgb(255 255 255 / .2) transparent;font:13.5px/1.62 ui-monospace,"SF Mono",Menlo,monospace;color:#E6E6E6;white-space:pre-wrap}
   .t-body .p{color:#8FD18B}.t-body .d{color:#8A8F99}.t-body .y{color:#E8B98F}
   .t-body .caret{display:inline-block;width:.6em;height:1.15em;margin-left:1px;vertical-align:-.2em;background:#E6E6E6;animation:blink 1.05s steps(1) infinite}
   @keyframes blink{50%{opacity:0}}
@@ -559,20 +593,40 @@ const promises = [
   .t-copy svg{width:12px;height:12px}
   .t-copy:hover{background:rgb(255 255 255 / .18);color:#fff}
   .t-copy[data-done]{background:rgb(143 209 139 / .28);color:#fff}
-  .steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:min(100%,760px);margin:22px 0 0;counter-reset:step}
-  .step{display:grid;gap:10px;align-content:start;padding:18px;border-radius:18px;background:var(--surf);border:1px solid var(--line);counter-increment:step}
-  .step::before{content:counter(step);font:italic 400 15px/1 var(--disp);color:var(--acc)}
-  .step b{font-weight:650;font-size:15.5px}
-  .step p{margin:0;font-size:14px;line-height:1.5;color:var(--t2)}
-  .pic{height:66px;border-radius:12px;background:linear-gradient(160deg,#EEF0F5,#DDE1EA);display:grid;place-items:center;overflow:hidden}
-  .pic-term{position:relative;width:92px;height:52px;border-radius:7px;background:#1E1E21;box-shadow:0 6px 14px -6px rgb(0 0 0 / .5)}
-  .pic-term::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;border-radius:7px 7px 0 0;background:#3A3A3E}
-  .pic-term::after{content:"$ brew install…";position:absolute;left:7px;top:16px;font:600 7.5px/1 ui-monospace,Menlo,monospace;color:#8FD18B}
-  .pic-spot{width:150px;height:30px;border-radius:10px;background:rgb(255 255 255 / .85);box-shadow:0 8px 18px -8px rgb(0 0 0 / .35),inset 0 0 0 .5px rgb(0 0 0 / .1);display:flex;align-items:center;gap:7px;padding:0 10px;font:500 12px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#333}
-  .pic-spot i{width:11px;height:11px;border:2px solid #777;border-radius:50%}.pic-spot img{width:16px;height:16px;border-radius:4px;margin-left:auto}
-  .pic-keys{display:flex;gap:6px}
-  .pic-keys span{display:grid;place-items:center;width:30px;height:30px;border-radius:6px;font:500 15px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#fff;background:#252629;box-shadow:0 0 0 2px #A4B0B8,0 0 10px 1px rgb(255 255 255 / .45)}
-  @media (max-width:800px){.steps{grid-template-columns:1fr}}
+  .steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,1.6vw,22px);width:min(100%,1100px);margin:clamp(28px,4vh,40px) 0 0}
+  .step{display:grid;grid-template-rows:auto 1fr;overflow:hidden;border-radius:24px;background:var(--surf);border:1px solid var(--line);box-shadow:0 1px 2px rgb(40 52 80 / .04),0 20px 44px -26px rgb(40 52 80 / .35)}
+  .st-txt{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:6px;align-content:start;padding:20px 22px 24px}
+  .st-n{grid-row:span 2;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font:italic 400 16px/1 var(--disp);color:var(--acc);background:rgb(var(--acc-rgb) / .1);box-shadow:inset 0 0 0 1px rgb(var(--acc-rgb) / .25)}
+  .st-txt b{font-weight:650;font-size:16.5px;line-height:28px;color:var(--text)}
+  .st-txt p{margin:0;font-size:14.5px;line-height:1.5;color:var(--t2)}
+  /* each scene: a corner of a Mac's screen, on one of the page's wallpapers */
+  .scene{position:relative;aspect-ratio:16/10;overflow:hidden;display:grid;place-items:center;background:#2A2E3A center/cover no-repeat;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+  .scene .sf{display:inline-block;width:1em;height:1em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+  .sc-term{background-image:url(/wallpapers/ranges-800.avif)}
+  .sc-spot{background-image:url(/wallpapers/tatra-800.avif)}
+  .sc-menu{background-image:url(/wallpapers/snowpeaks-800.avif);place-items:start stretch}
+  .mini-term{width:88%;border-radius:10px;overflow:hidden;background:rgb(30 30 33 / .96);box-shadow:0 0 0 .5px rgb(0 0 0 / .6),inset 0 0 0 .5px rgb(255 255 255 / .14),0 22px 40px -14px rgb(0 0 0 / .65)}
+  .mt-bar{display:flex;gap:6px;height:20px;align-items:center;padding:0 9px;background:linear-gradient(#3A3A3E,#323236)}
+  .mt-bar i{width:8px;height:8px;border-radius:50%;background:#FF5F57}.mt-bar i:nth-child(2){background:#FEBC2E}.mt-bar i:nth-child(3){background:#28C840}
+  .mini-term pre{margin:0;padding:10px 12px 12px;font:clamp(8.5px,.72vw,10.5px)/1.6 ui-monospace,"SF Mono",Menlo,monospace;color:#E6E6E6;white-space:pre;overflow:hidden}
+  .mini-term .p{color:#8FD18B}.mini-term .d{color:#8A8F99}.mini-term .y{color:#E8B98F}
+  .spot{width:84%;border-radius:18px;overflow:hidden;color:#1D1D1F;background:rgb(246 246 248 / .78);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 0 0 .5px rgb(0 0 0 / .18),inset 0 1px 0 rgb(255 255 255 / .7),0 24px 50px -16px rgb(0 0 0 / .55)}
+  .spot-q{display:flex;align-items:center;gap:10px;padding:12px 16px;font-size:clamp(16px,1.5vw,21px);font-weight:400;border-bottom:.5px solid rgb(0 0 0 / .12)}
+  .spot-q .sf{width:.95em;height:.95em;color:#6E6E73}
+  .spot-c{width:1.5px;height:1.05em;margin-left:-8px;background:#0A84FF;animation:blink 1.05s steps(1) infinite}
+  .spot-r{display:flex;align-items:center;gap:10px;margin:6px;padding:7px 10px;border-radius:10px;color:#fff;background:#0A84FF}
+  .spot-r img{width:28px;height:28px;border-radius:6px}
+  .spot-r span{display:grid;gap:2px;flex:1}.spot-r b{font-size:13.5px;font-weight:600}.spot-r small{font-size:11px;opacity:.8}
+  .spot-r kbd{font:500 12px/1 inherit;opacity:.85}
+  .mini-bar{display:flex;align-items:center;gap:12px;height:24px;padding:0 12px;font-size:12px;color:#fff;background:rgb(0 0 0 / .18);text-shadow:0 .5px 1px rgb(0 0 0 / .3)}
+  .mini-bar b{font-weight:700}.mini-bar .mb-sp{flex:1}
+  .mini-bar .sf{width:14px;height:14px;filter:drop-shadow(0 .5px .5px rgb(0 0 0 / .3))}
+  .mini-bar .mb-on{display:grid;place-items:center;height:18px;padding:0 6px;margin:0 -6px;border-radius:5px;background:rgb(255 255 255 / .28)}
+  .mini-menu{position:absolute;right:9%;top:28px;width:44%;height:auto;border-radius:12px;box-shadow:0 18px 40px -12px rgb(0 0 0 / .55)}
+  .mini-keys{position:absolute;left:6%;bottom:9%;display:flex;gap:6px;padding:7px;border-radius:12px;background:#A4B0B8;box-shadow:inset 0 1px 0 rgb(255 255 255 / .55),0 12px 28px -10px rgb(0 0 0 / .55)}
+  .mini-keys span{display:grid;place-items:center;width:clamp(26px,2.4vw,34px);aspect-ratio:1;border-radius:5px;font-size:clamp(13px,1.2vw,17px);font-weight:500;color:#fff;background:#252629;
+    box-shadow:0 0 0 1px #0E1114,0 -1px 0 1px rgb(208 218 225 / .75),0 0 10px rgb(255 255 255 / .35);text-shadow:0 0 6px rgb(255 255 255 / .8)}
+  @media (max-width:900px){.steps{grid-template-columns:1fr;max-width:30rem}}
   .install .ver{max-width:44rem;margin-top:22px;text-align:center;font-size:14.5px;color:var(--t2)}
 
   /* The closing scene: a night stage like the keys', a pink dawn glow behind the MacBook. */
