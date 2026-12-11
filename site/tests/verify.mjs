@@ -134,7 +134,7 @@ if (!(await access(chromePath).then(() => true, () => false))) {
     await page.waitForFunction(() => document.querySelector("[data-lamp]").hasAttribute("data-live"));
     await settled();
     s = await look();
-    if (s.theme !== "dark" || s.bg !== "rgb(250, 250, 247)" || s.mac?.toLowerCase() !== "#191c27" || s.night !== "true")
+    if (s.theme !== "dark" || s.bg !== "rgb(250, 250, 247)" || s.mac?.toLowerCase() !== "#1c1c1e" || s.night !== "true")
       fail(`first click: want night; got ${JSON.stringify(s)}`);
     // The cord itself hangs under the header on every other page: its pulls are checked there.
     await page.goto(base + "/privacy");

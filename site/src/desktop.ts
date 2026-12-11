@@ -34,12 +34,11 @@ const theme = () => (window as unknown as { curtainTheme?: Theme }).curtainTheme
 export interface Desktop {
   wallpaper(id: string): void;
   nextWallpaper(): void;
-  showWindow(): void;
 }
 
 export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; openMenu: () => void; openNotch?: () => void }): Desktop {
   const $ = <T extends HTMLElement = HTMLElement>(sel: string) => mac.querySelector<T>(sel)!;
-  const win = $(".win"), dock = $(".dock"), notif = $(".notif");
+  const dock = $(".dock");
 
   // --- the wallpaper (src/wallpapers.mjs). It changes by itself at random, every 10 to 30 s, to
   // another at random, each time with a different transition (owner, 2026-12-11), so a visitor sees
@@ -125,7 +124,7 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
       const [px, py] = getComputedStyle(wp).objectPosition.split(" ").map((v) => parseFloat(v) / 100);
       try { g.drawImage(wp, (W - w) * (px || 0.5), (H - h) * (Number.isFinite(py) ? py : 0.5), w, h); } catch { /* the plain dusk */ }
     }
-    for (const q of [".win", ".notif", ".dock", ".notch"]) {
+    for (const q of [".dock", ".notch"]) {
       const e = mac.querySelector<HTMLElement>(q);
       if (!e || e.offsetParent === null) continue;
       const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
@@ -185,121 +184,12 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
   new MutationObserver(syncLook).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   syncLook();
 
-  // --- the Curtain window: drag by its title bar; close or minimise, and the Dock brings it back ---
-  const bar = $(".win-bar");
-  let x = 0, y = 0;
-  bar.addEventListener("pointerdown", (e) => {
-    if ((e.target as Element).closest("button") || matchMedia("(max-width:1000px)").matches) return;
-    const sx = e.clientX - x, sy = e.clientY - y, d = mac.getBoundingClientRect(), w = win.getBoundingClientRect();
-    // keep the title bar on the desktop, under the menu bar
-    const lim = { l: d.left - w.left + x - w.width + 80, r: d.right - w.right + x + w.width - 80, t: d.top - w.top + y + 30, b: d.bottom - w.top + y - 120 };
-    bar.setPointerCapture(e.pointerId); win.dataset.drag = "";
-    const move = (ev: PointerEvent) => {
-      x = Math.max(lim.l, Math.min(lim.r, ev.clientX - sx)); y = Math.max(lim.t, Math.min(lim.b, ev.clientY - sy));
-      win.style.setProperty("--x", `${x}px`); win.style.setProperty("--y", `${y}px`);
-    };
-    const up = () => { delete win.dataset.drag; bar.removeEventListener("pointermove", move); };
-    bar.addEventListener("pointermove", move);
-    bar.addEventListener("pointerup", up, { once: true }); bar.addEventListener("pointercancel", up, { once: true });
-  });
+  // --- the Dock's Curtain opens Curtain's menu, as clicking a menu bar app's Dock icon would
+  // (owner, #70: no welcome window, no notification; the screen is the wallpaper, the menu bar,
+  // the Dock and Curtain's menu).
   const curtainDock = $<HTMLButtonElement>("[data-dock=curtain]");
   const bounce = () => { curtainDock.classList.remove("bounce"); void curtainDock.offsetWidth; curtainDock.classList.add("bounce"); };
-  // Close: the window goes; the Dock's icon opens it again.
-  const hideWindow = () => { if (win.hidden) return; win.hidden = true; curtainDock.focus({ preventScroll: true }); };
-  // Minimise: the genie pours it into the Dock's icon, and the icon pours it back out.
-  let pouring = false;
-  const minimise = async () => {
-    if (win.hidden || pouring) return;
-    curtainDock.focus({ preventScroll: true });
-    if (still.matches) { win.hidden = true; win.dataset.min = ""; return; }
-    pouring = true; win.dataset.genie = "";
-    await genie(false);
-    win.hidden = true; win.dataset.min = ""; delete win.dataset.genie; pouring = false;
-  };
-  const showWindow = async () => {
-    if (!win.hidden || pouring) return;
-    if ("min" in win.dataset && !still.matches) {
-      pouring = true; win.dataset.genie = ""; win.hidden = false;
-      await genie(true);
-      delete win.dataset.genie; delete win.dataset.min; pouring = false;
-      return;
-    }
-    delete win.dataset.min; win.hidden = false; bounce();
-  };
-  // The genie (src/genie.mjs): the window, cloned into horizontal slices, each slice moved and
-  // squeezed to where the genie puts it, frame by frame; the window itself waits unseen.
-  // Its maths is fetched the first time the window is minimised, or as the pointer nears a way to
-  // do it, so the page doesn't carry it until then (#70: the page's 50 KB of JS).
-  const SLICES = 48, POUR = 560;
-  let maths: Promise<typeof import("./genie.mjs")> | undefined;
-  const warm = () => (maths ??= import("./genie.mjs"));
-  const genie = async (back: boolean) => { const { frame } = await warm(); return new Promise<void>((done) => {
-    const d = mac.getBoundingClientRect(), wr = win.getBoundingClientRect(), ir = curtainDock.getBoundingClientRect();
-    const W = { x: wr.left - d.left, y: wr.top - d.top, w: wr.width, h: wr.height };
-    // Into the icon's middle, at its resting size: the Dock may be magnified under the pointer.
-    const rest = curtainDock.querySelector("img")!.width * 0.8, cx = ir.left + ir.width / 2 - d.left, cy = ir.top + ir.height / 2 - d.top;
-    const T = { x: cx - rest / 2, y: cy - rest / 2, w: rest, h: rest };
-    const layer = document.createElement("div");
-    layer.className = "genie"; layer.setAttribute("aria-hidden", "true"); layer.inert = true;
-    const h = W.h / SLICES, slices: HTMLElement[] = [];
-    for (let i = 0; i < SLICES; i++) {
-      const s = document.createElement("div");
-      Object.assign(s.style, { left: `${W.x}px`, top: `${W.y + i * h}px`, width: `${W.w}px`, height: `${h + 2}px` });
-      const c = win.cloneNode(true) as HTMLElement;
-      c.removeAttribute("hidden"); c.removeAttribute("data-genie"); c.removeAttribute("aria-labelledby");
-      for (const el of [c, ...c.querySelectorAll("[id]")]) el.removeAttribute("id");
-      Object.assign(c.style, { top: `${-i * h}px`, width: `${W.w}px`, height: `${W.h}px` });
-      s.append(c); layer.append(s); slices.push(s);
-    }
-    mac.append(layer);
-    const t0 = performance.now();
-    const step = (now: number) => {
-      const t = Math.min(1, (now - t0) / POUR), p = back ? 1 - t : t;
-      frame(p, W, T, SLICES).forEach((r, i) => {
-        // The slice's rectangle onto the parallelogram that follows its left edge and is as wide as
-        // its wider end, then clipped to its true right edge: the trapezoid, exactly.
-        const [l0, r0, l1, r1] = r.edges, wide = Math.max(r0 - l0, r1 - l1, 0.01), sx = wide / W.w;
-        slices[i].style.transform = `matrix(${sx},0,${(l1 - l0) / h},${r.h / h},${l0 - W.x},${r.y - (W.y + i * h)})`;
-        slices[i].style.clipPath = `polygon(0 0,${(r0 - l0) / sx}px 0,${(r1 - l1) / sx}px 100%,0 100%)`;
-      });
-      layer.style.opacity = String(p > 0.9 ? (1 - p) * 10 : 1);
-      if (t < 1) requestAnimationFrame(step); else { layer.remove(); done(); }
-    };
-    requestAnimationFrame(step);
-  }); };
-  for (const el of [$(".l-min"), curtainDock]) el.addEventListener("pointerenter", warm, { once: true, passive: true });
-  $(".l-close").addEventListener("click", hideWindow);
-  $(".l-min").addEventListener("click", minimise);
-  // Zoom: larger where it is (owner, 2026-12-11: it jumped away, and the lights with it). Its
-  // top-left corner stays, so the green light stays under the pointer to zoom back; it moves only
-  // as far as it must to fit on the desktop and above the Dock. Again, back to where it was. The
-  // new frame is drawn at once and eased out of the old one, with a transform only.
-  const zoomBtn = $<HTMLButtonElement>(".l-zoom");
-  let unzoomed = { x: 0, y: 0 };
-  const moveTo = (nx: number, ny: number) => { x = nx; y = ny; win.style.setProperty("--x", `${x}px`); win.style.setProperty("--y", `${y}px`); };
-  const zoom = () => {
-    const on = !("zoom" in win.dataset), a = win.getBoundingClientRect();
-    win.dataset.drag = ""; requestAnimationFrame(() => requestAnimationFrame(() => delete win.dataset.drag)); // moves at once
-    win.toggleAttribute("data-zoom", on); zoomBtn.setAttribute("aria-pressed", String(on));
-    if (on) {
-      unzoomed = { x, y };
-      const d = mac.getBoundingClientRect(), b = win.getBoundingClientRect(), dock = $(".dock").getBoundingClientRect();
-      const over = Math.max(0, b.right - (d.right - 16)), under = Math.max(0, b.bottom - (dock.top - 12));
-      moveTo(x - Math.min(over, b.left - d.left - 16), y - Math.min(under, b.top - d.top - 50));
-    } else moveTo(unzoomed.x, unzoomed.y);
-    if (still.matches) return;
-    const b = win.getBoundingClientRect();
-    win.animate([
-      { transformOrigin: "0 0", transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})` },
-      { transformOrigin: "0 0", transform: "none" },
-    ], { duration: 340, easing: "cubic-bezier(.2,.8,.2,1)" });
-  };
-  zoomBtn.addEventListener("click", zoom);
-  bar.addEventListener("dblclick", (e) => { if (!(e.target as Element).closest("button")) zoom(); });
-  // The Dock's icon: open, it minimises the window into itself; again, it pours it back out
-  // (owner: one click each way, as Music opens and closes the player).
-  curtainDock.addEventListener("click", () => (win.hidden ? showWindow() : minimise()));
-  $(".nt-x").addEventListener("click", () => { notif.dataset.gone = ""; });
+  curtainDock.addEventListener("click", (e) => { e.stopPropagation(); bounce(); opts.openMenu(); });
 
   // --- the Dock swells toward the pointer, as macOS's does (src/dock.mjs): every frame, each slot
   // takes the width it's given and the Dock moves so the icon under the pointer stays under it. It
@@ -509,7 +399,7 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
 
   // Restart puts the desktop back as it was when the page opened, with a new wallpaper; the Apple
   // menu's system items are src/system.ts.
-  const reset = () => { show(after(mac.dataset.wp!)); x = y = 0; win.style.removeProperty("--x"); win.style.removeProperty("--y"); delete win.dataset.min; delete win.dataset.zoom; zoomBtn.setAttribute("aria-pressed", "false"); win.hidden = false; };
+  const reset = () => show(after(mac.dataset.wp!));
   // Loaded on first use, so the page doesn't carry it until someone picks one.
   let sysP: Promise<ReturnType<typeof import("./system").system>> | undefined;
   const sysRun = (k: "about" | "lock" | "restart") => () =>
@@ -545,8 +435,7 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
       { label: "Hide Finder", key: "⌘H", off: true },
     ],
     file: () => [
-      { label: "New Curtain Window", icon: "macwindow.badge.plus", key: "⌘N", run: showWindow },
-      { label: "Close Window", icon: "xmark.square", key: "⌘W", run: hideWindow, off: !!win.hidden },
+      { label: "Open Curtain’s Menu", icon: "macwindow.badge.plus", run: opts.openMenu },
       "-",
       { label: "Get Info", icon: "info.circle", key: "⌘I", run: go("see") },
       "-",
@@ -568,9 +457,8 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
       ] },
     ],
     go: () => [
-      { label: "One Key: ⌃⌥C", run: go("keys") },
       { label: "See the Menu", run: go("see") },
-      { label: "Turn Off or Disconnect", run: go("which") },
+      { label: "One Key: ⌃⌥C", run: go("keys") },
       "-",
       { label: "Privacy", href: "/privacy" },
       { label: "What’s New", href: "/changelog" },
@@ -579,11 +467,10 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
       { label: "GitHub", href: opts.repo },
     ],
     window: () => [
-      { label: "Minimise", icon: "minus.square", key: "⌘M", run: minimise, off: !!win.hidden },
-      { label: "Zoom", run: () => zoomBtn.click(), off: !!win.hidden },
-      { label: "Bring All to Front", run: showWindow },
+      { label: "Minimise", icon: "minus.square", key: "⌘M", off: true },
+      { label: "Zoom", off: true },
       "-",
-      { label: "Curtain", checked: () => !win.hidden, run: showWindow },
+      { label: "Curtain’s Menu", run: opts.openMenu },
     ],
     help: () => [
       { label: "Curtain Help", icon: "questionmark.circle", href: `${opts.repo}#readme` },
@@ -718,5 +605,5 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
     wallpaperName: () => wpOf(mac.dataset.wp)?.name ?? "", nextWallpaper, openNotch: () => opts.openNotch?.(),
   }).open(true)), { once: true });
 
-  return { wallpaper, nextWallpaper, showWindow };
+  return { wallpaper, nextWallpaper };
 }

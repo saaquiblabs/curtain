@@ -37,7 +37,7 @@ const over = (glass, behind) => glass.c.map((v, i) => v * glass.a + behind[i] * 
 // What can sit under the header: the extremes, and the page's own darkest and lightest fills
 // (the desk, the terminal, the wall and the afterglow button; src/pages/index.astro, site.css).
 const behindByDay = ["#000000", "#1C2030", "#24293A", "#3F4C7C"];
-const behindByNight = ["#FFFFFF", "#F0C9A6", "#E8B98F", "#C9A48A", "#FAFAF7"];
+const behindByNight = ["#FFFFFF", "#409CFF", "#0A84FF", "#7F8EA8", "#FAFAF7"];
 
 // The header is always day (the page is white at night too; only the Mac darkens, #70).
 void behindByNight;

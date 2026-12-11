@@ -30,9 +30,10 @@ test("the pages name no other apps (owner's rule on #42)", () => {
   }
 });
 
+// On the giant MacBook (#70): Disconnect is the menu's third move there.
 test("the page explains Turn off against Disconnect, with Lenovo's published figures", () => {
-  const page = read("../src/pages/index.astro");
-  assert.match(page, /\bid[=:] ?"which"/, "Disconnect is on the page, where the Go menu points");
+  const page = read("../src/components/Laptop.astro");
+  assert.match(page, /h: "Disconnect"/, "Disconnect is on the page");
   assert.match(page, /21\.7 W/, "Lenovo's typical figure");
   assert.match(page, /0\.5 W/, "Lenovo's sleep figure");
   assert.match(page, /psref\.lenovo\.com/, "the source is linked");
