@@ -15,18 +15,10 @@ try FileManager.default.createDirectory(at: out, withIntermediateDirectories: tr
 // name on the page ← where macOS keeps it
 let apps: [(String, String)] = [
   ("finder", "/System/Library/CoreServices/Finder.app"),
-  ("apps", "/System/Applications/Apps.app"),
   ("safari", "/System/Cryptexes/App/System/Applications/Safari.app"),
-  ("messages", "/System/Applications/Messages.app"),
-  ("mail", "/System/Applications/Mail.app"),
-  ("maps", "/System/Applications/Maps.app"),
   ("photos", "/System/Applications/Photos.app"),
-  ("facetime", "/System/Applications/FaceTime.app"),
-  ("calendar", "/System/Applications/Calendar.app"),
-  ("notes", "/System/Applications/Notes.app"),
   ("music", "/System/Applications/Music.app"),
   ("appstore", "/System/Applications/App Store.app"),
-  ("settings", "/System/Applications/System Settings.app"),
   ("downloads", "/System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/DownloadsFolder.icns"),
 ]
 var icons: [(String, NSImage)] = apps.map { name, path in
