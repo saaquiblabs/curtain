@@ -5,6 +5,30 @@ Curtain 0.5.1 is on GitHub (saaquiblabs/curtain, public, tags v0.1.0 → v0.5.1,
 owner's Mac (M2 MacBook Air, macOS 27.2, Lenovo L27h-4A over a USB-C/HDMI cable). Read
 `CHANGELOG.md` for what each version did and `README.md` for the features.
 
+## Handoff (2026-12-11, morning round 2): start here
+- **#69 still in progress, branch `69-mac-playground`, committed locally (bf3d74c), not pushed.**
+  Owner looked at the midday round (09:05) and asked for these, now built (owner hasn't judged):
+  - **Dock: six apps at most.** Finder, Safari (GitHub), Photos (next wallpaper), Music (Quran),
+    App Store (install) | Curtain | Trash. Notes/Settings dropped (What's new is on the desktop,
+    the menu in the menu bar); the unused icons are deleted from `public/dock` and `app-icons.swift`.
+  - **Notch names the surah** when closed (`.n-now`), not an icon; `notch.ts` keeps `name` in
+    localStorage so index.astro can show it before the player loads.
+  - **Our own surah picker** (`notch.ts` + `styles/notch.css`): frosted list under the notch,
+    search (number, name, meaning, Arabic), keyboard, combobox semantics. Native `<select>` gone.
+  - **Battery:** drawn at the real level, bolt beside it while charging (it used to show full when
+    charging). The owner saw 100% because **Helium** (like Brave) reports "1, charging, 0, Infinity"
+    on every laptop against fingerprinting; that reading now shows a plain battery, no number. No
+    page can get the true value in those browsers.
+  - **Scroll drapes rebuilt** (owner: "crunky and chunky", abrupt hand-off, wants frosted +
+    fluted/"fractal" glass): glass drapes; the frost is a blurred canvas snapshot of the desktop
+    painted once as the run starts (a live `backdrop-filter` on moving panes cost 57 slow frames in
+    ~200; now 1–4); scroll-driven CSS (`view-timeline:--run` on `.mac-run`) moves them on the
+    compositor, JS fallback for Firefox; the foot of the Mac fades into `--bg` so the page carries
+    on with no hard edge. Run is now 100svh.
+  - `npm run verify` passes (Lighthouse 100; `/` desktop 332.5 KB of 400, JS 44.8 KB). The pull
+    switch check flaked once (background mid-fade), passed on rerun.
+- **Still waiting on the owner: wallpaper picks** (see below), then push + PR.
+
 ## Handoff (2026-12-11, midday): start here
 - **#69 still in progress, branch `69-mac-playground`, committed locally (a0ffc33), not pushed.**
   Owner's decisions (on #69): **real app icons** (owner accepts the risk; NOTICE says so),
