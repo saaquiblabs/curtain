@@ -389,7 +389,10 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
     genie = window.setTimeout(() => { fw.hidden = true; fw.classList.remove("going"); }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 150 : 520);
     finderDock.focus({ preventScroll: true });
   };
-  DOES.finder = () => (fw.hidden ? openFinder() : closeFinder());
+  // the Finder in the Dock does nothing now (owner, #70 round 9: "we do not want Finder, let it do
+  // nothing"); its window stays closed
+  DOES.finder = () => {};
+  void openFinder;
   fw.querySelector(".l-close")!.addEventListener("click", closeFinder);
   fw.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); closeFinder(); } });
   for (const b of fw.querySelectorAll<HTMLButtonElement>(".fw-list button")) {
