@@ -8,9 +8,10 @@
 .head h1{font-size:clamp(44px,6vw,80px)}
 .head .lead{max-width:38rem}
 .head .lead a{color:var(--text);text-decoration-color:rgb(var(--acc-rgb) / .6);text-underline-offset:.2em}
-/* drapes tied back at the panel's sides, as on the menu's icon */
+/* glass drapes tied back at the panel's sides, as on the menu's icon (fluted, as everywhere: site.css) */
 .head::before,.head::after{content:"";position:absolute;top:0;bottom:0;width:clamp(40px,7vw,96px);z-index:-1;opacity:.75;
-  background:linear-gradient(90deg,transparent,rgb(0 0 0 / .06)),repeating-linear-gradient(90deg,var(--drape-a) 0 9px,var(--drape-b) 14px,var(--drape-a) 19px);
+  background:repeating-linear-gradient(90deg,rgb(255 255 255 / .22) 0,rgb(255 255 255 / .05) 1px,transparent 4px,rgb(0 0 0 / .06) 8px,rgb(0 0 0 / .2) 11.5px,rgb(255 255 255 / .22) 12px),
+    linear-gradient(color-mix(in srgb,var(--drape-a) 60%,transparent),color-mix(in srgb,var(--drape-b) 72%,transparent));
   -webkit-mask:linear-gradient(180deg,#000 30%,transparent 95%);mask:linear-gradient(180deg,#000 30%,transparent 95%)}
 .head::before{right:0;clip-path:polygon(0 0,100% 0,100% 100%,70% 100%,40% 55%)}
 .head::after{right:clamp(40px,7vw,96px);width:clamp(20px,3vw,40px);opacity:.4;clip-path:polygon(0 0,100% 0,100% 60%)}

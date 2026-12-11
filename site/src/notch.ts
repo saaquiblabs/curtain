@@ -209,5 +209,5 @@ export function mount(mac: HTMLElement, notch: HTMLElement) {
   draw();
   // Fetched because the pointer arrived: open now if it's still there.
   if (notch.matches(":hover")) open();
-  return { open };
+  return { open, close };
 }
