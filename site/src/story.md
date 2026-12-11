@@ -25,7 +25,6 @@ their words, tidied, signed Saaquib Labs). Change the copy here first, then the 
   minimise, close and bring back from the Dock; desktop icons and a Dock that magnifies. Turning
   the MacBook off closes the glass curtain over the whole desktop, with the Turn back on banner.
   Scrolling on, the glass drapes (hung by eyelets, no rod) close and fade into the light of the page.
-  Bottom left, two widgets: Curtain's screens (live with the demo) and a note.
 - **Notification:** **Curtain is running.** This Mac is a live demo. Click the curtain in the menu
   bar, or press ⌃⌥C. (Button: Open menu.)
 - **Action:** Try it here (opens Curtain's menu).
