@@ -71,6 +71,6 @@ test("scroll-driven rules use longhands, so the minifier can't fold the timeline
 
 test("the story is agreed, and the maker's note is the owner's", () => {
   assert.doesNotMatch(story, /DRAFT|TO WRITE/, "story.md still says it's a draft");
-  assert.match(page, /class="note\b/, "the page shows the maker's note");
-  assert.match(page, /Saaquib Labs<\/p>/, "the note is signed");
+  assert.match(page, /class="letter\b/, "the page shows the maker's letter");
+  assert.match(page, /Saaquib Labs<small>/, "the letter is signed");
 });
