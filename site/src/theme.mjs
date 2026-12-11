@@ -45,6 +45,15 @@ export function boot(key, mediaFor, choiceOf) {
     addEventListener("DOMContentLoaded", () => { mo.disconnect(); apply(); }, { once: true });
   }
   const system = matchMedia("(prefers-color-scheme: dark)");
+  // Day turns to night (and back) out of the place that was clicked: a circle that opens from it,
+  // the new look coming out of a frost (owner, 2026-12-11; site.css ::view-transition-new).
+  let at = [innerWidth / 2, 0];
+  addEventListener("pointerdown", (e) => { at = [e.clientX, e.clientY]; }, true);
+  const swap = () => {
+    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return apply();
+    root.style.setProperty("--vt-x", `${at[0]}px`); root.style.setProperty("--vt-y", `${at[1]}px`);
+    document.startViewTransition(apply);
+  };
   window.curtainTheme = {
     /** Whether the visitor has chosen (pulled the lamp), rather than following their Mac. */
     get chosen() { return choice !== null; },
@@ -54,7 +63,7 @@ export function boot(key, mediaFor, choiceOf) {
     choose(theme) {
       choice = choiceOf(theme);
       try { localStorage.setItem(key, choice); } catch { /* kept for this page only */ }
-      apply();
+      swap();
     },
     system,
   };

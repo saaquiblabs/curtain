@@ -267,3 +267,17 @@ main{display:block;overflow-x:clip}
     linear-gradient(color-mix(in srgb,var(--drape-a) 52%,transparent),color-mix(in srgb,var(--drape-b) 66%,transparent))}
 .gd-blur{-webkit-backdrop-filter:blur(var(--gb)) saturate(1.4);backdrop-filter:blur(var(--gb)) saturate(1.4)}
 @media (prefers-reduced-transparency:reduce){.dl,.dr,.sd{--gd:linear-gradient(var(--drape-b),var(--drape-b))}}
+
+/* Day to night (src/theme.mjs): the new look opens in a circle from where it was asked for, out of
+   a frost. The old look stays still underneath. */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+@media (prefers-reduced-motion:no-preference){
+  ::view-transition-new(root){animation:vt-open .75s cubic-bezier(.4,0,.2,1)}
+}
+@keyframes vt-open{
+  from{clip-path:circle(0 at var(--vt-x,50%) var(--vt-y,0));filter:blur(14px) saturate(1.3)}
+  60%{filter:blur(2px)}
+  to{clip-path:circle(150vmax at var(--vt-x,50%) var(--vt-y,0));filter:none}
+}
+/* A fine grain for frosted surfaces (openship's): glass is for drapes; a panel gets this instead */
+:root{--grain:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}

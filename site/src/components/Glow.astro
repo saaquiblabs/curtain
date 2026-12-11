@@ -26,8 +26,8 @@
   .core { left: 50%; width: 110.5%; height: 150%; bottom: -25%; transform: translateX(-50%); background-image: url(/glow/core.webp); }
   .wl { left: -11.25%; width: 71.5%; height: 142.5%; bottom: -23.75%; background-image: url(/glow/wl.webp); }
   .wr { right: -11.25%; width: 71.5%; height: 142.5%; bottom: -23.75%; background-image: url(/glow/wr.webp); }
-  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme=light])) .glow { opacity: .55; } }
-  :global(:root[data-theme=dark]) .glow { opacity: .55; }
+  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme=light])) .glow { opacity: .75; } }
+  :global(:root[data-theme=dark]) .glow { opacity: .75; }
   @media (prefers-reduced-motion: no-preference) {
     .core { animation: g-breathe 16s steps(80) infinite; }
     .wl { animation: g-sway-l 20s steps(67) infinite; }
