@@ -455,10 +455,10 @@ const DESKTOP = [
   @media (prefers-reduced-motion:no-preference){
     @supports (animation-timeline:view()){
       .sh-rail{animation:sh-in both cubic-bezier(.2,.7,.3,1);animation-timeline:--run;animation-range:contain 0% contain 14%}
-      .sh-l,.sh-r,.sh-frost{animation:sh-in both cubic-bezier(.5,0,.2,1);animation-timeline:--run;animation-range:contain 4% contain 70%}
-      .sh-wand{animation:sh-wand both cubic-bezier(.5,0,.2,1);animation-timeline:--run;animation-range:contain 4% contain 70%}
-      .sh-name{animation:sh-name both cubic-bezier(.2,.7,.3,1);animation-timeline:--run;animation-range:contain 62% contain 84%}
-      .sh-floor{animation:sh-floor both linear;animation-timeline:--run;animation-range:contain 72% contain 100%}
+      .sh-l,.sh-r,.sh-frost{animation:sh-in both cubic-bezier(.45,0,.25,1);animation-timeline:--run;animation-range:contain 2% contain 58%}
+      .sh-wand{animation:sh-wand both cubic-bezier(.45,0,.25,1);animation-timeline:--run;animation-range:contain 2% contain 58%}
+      .sh-name{animation:sh-name both cubic-bezier(.2,.7,.3,1);animation-timeline:--run;animation-range:contain 34% contain 56%}
+      .sh-floor{animation:sh-floor both cubic-bezier(.4,0,.3,1);animation-timeline:--run;animation-range:contain 40% contain 100%}
     }
   }
   @keyframes sh-in{to{transform:none;opacity:1}}
@@ -566,8 +566,6 @@ const DESKTOP = [
   @media (max-width:760px){.notch{display:none}}
   @media (max-width:520px){.clock-d{display:none}.win-lead{font-size:13.5px}.dock [data-dock=finder]{display:none}}
   @media (max-height:760px) and (min-width:1001px){.win-icon{display:none}.win-lead{font-size:13px}}
-  /* a fine grain over the window's frosted surfaces (site.css --grain) */
-  .win::after,.about::after,.cc::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--grain);opacity:.06;mix-blend-mode:overlay;pointer-events:none}
   /* night: the desktop dims a little, as a Mac's dark wallpapers do, so its glass and windows read */
   @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mac-desk .wp{filter:brightness(.8) saturate(.92)}}
   :root[data-theme=dark] .mac-desk .wp{filter:brightness(.8) saturate(.92)}

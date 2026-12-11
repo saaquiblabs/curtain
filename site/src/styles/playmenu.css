@@ -33,12 +33,11 @@
   position:absolute;z-index:20;width:372px;max-width:calc(100% - 16px);border-radius:18px;text-align:left;
   font:400 13px/normal Manrope,var(--sans);color:var(--text);cursor:default;-webkit-font-smoothing:auto;-webkit-user-select:none;user-select:none;
   /* the popover's frosted glass (fluted glass is for the drapes alone, owner 2026-12-11): the tint,
-     a sheen from the top and a light edge, with a fine grain over it (::after) */
+     a sheen from the top and a light edge; no grain on windows and panels (owner) */
   background:linear-gradient(180deg,light-dark(rgb(255 255 255 / .4),rgb(255 255 255 / .04)),transparent 40%),var(--panel);
   -webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);
   box-shadow:inset 0 0 0 1px var(--panel-edge),0 0 0 .5px rgb(0 0 0 / .3),0 18px 50px -8px rgb(0 0 0 / .45)}
 .pmenu[hidden]{display:none}
-.pmenu::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;background:var(--grain);opacity:light-dark(.05,.07);mix-blend-mode:overlay;pointer-events:none}
 .pmenu i{font-style:normal}
 .pmenu:focus{outline:none}
 .pmenu :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -141,7 +140,7 @@
 .pm-bar{position:relative;height:26px;border-radius:13px;
   background:linear-gradient(var(--track-shade),transparent 50%),var(--track);transition:background-color .12s}
 .pm-bar:hover{background:linear-gradient(var(--track-shade),transparent 50%),var(--track-hover)}
-.pm-bar:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:2px}
+.pm-bar:has(input:focus-visible){outline:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acc) 70%,transparent)} /* inside the bar: a ring outside it crowded the row's edge (owner) */
 .b-fill{position:absolute;left:0;top:0;bottom:0;width:var(--fill,50%);border-radius:13px;overflow:hidden;
   background:linear-gradient(var(--fill-hi),transparent 50%),linear-gradient(90deg,var(--fill-a),var(--fill-b)),linear-gradient(90deg,var(--fill-weave) 2px,transparent 2px) 0 0/9px 100%;
   box-shadow:0 1px 8px var(--fill-glow)}
