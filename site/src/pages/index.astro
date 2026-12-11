@@ -106,7 +106,7 @@ const promises = [
       <div class="fact"><dt><b>0.5<small>s</small></b></dt><dd><strong>to go dark</strong>Every screen but yours, at one press.</dd></div>
       <div class="fact"><dt><b>0<small>bytes</small></b></dt><dd><strong>sent anywhere</strong>No account, no analytics. <a href="/privacy">Privacy</a></dd></div>
       <div class="fact"><dt><b>Free</b></dt><dd><strong>and open source</strong>MIT licence. No pro version.</dd></div>
-      <div class="fact"><dt><b>13<small>+</small></b></dt><dd><strong>macOS Ventura or newer</strong>One small app, in your menu bar.</dd></div>
+      <div class="fact"><dt><b>13<small class="plus">+</small></b></dt><dd><strong>macOS Ventura or newer</strong>One small app, in your menu bar.</dd></div>
     </dl>
   </section>
 
@@ -118,14 +118,14 @@ const promises = [
       <p class="kick">Install</p>
       <h2>In your menu bar <em>in a minute.</em></h2>
     </header>
-    <div class="term" data-term data-brew={brew} data-src={`git clone ${repo}.git && cd curtain && make run`}>
-      <div class="t-bar"><span class="t-tl" aria-hidden="true"><i></i><i></i><i></i></span><span class="t-title">Terminal — zsh</span></div>
+    <div class="term" data-term data-brew={brew} data-src={`git clone ${repo}.git\ncd curtain\nmake run`}>
+      <div class="t-bar"><span class="t-tl" aria-hidden="true"><i></i><i></i><i></i></span><span class="t-title">Terminal — zsh</span>
+        <button type="button" class="t-copy" data-action data-umami-event="copy-brew"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button></div>
       <div class="t-tabs" role="tablist" aria-label="How to install">
         <button type="button" role="tab" aria-selected="true" data-tab="brew">Install with Homebrew</button>
         <button type="button" role="tab" aria-selected="false" data-tab="src">Build from source</button>
       </div>
       <pre class="t-body" aria-live="polite"></pre>
-      <button type="button" class="t-copy" data-action data-umami-event="copy-brew">Copy</button>
     </div>
     <ol class="steps">
       <li class="step"><div class="pic" aria-hidden="true"><span class="pic-term"></span></div><b>Paste it in Terminal</b><p>Homebrew builds Curtain on your Mac and puts it in Applications.</p></li>
@@ -349,7 +349,7 @@ const promises = [
   // and what it prints, shortened; Reduce Motion shows it all at once.
   {
     const term = document.querySelector<HTMLElement>("[data-term]")!, body = term.querySelector<HTMLElement>(".t-body")!, copy = term.querySelector<HTMLButtonElement>(".t-copy")!;
-    const P = '<span class="p">~ %</span> ', esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    const P = '<span class="p">~ %</span> ', label = copy.querySelector("span")!, esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
     const TABS: Record<string, { cmd: string; out: string[] }> = {
       brew: { cmd: term.dataset.brew!, out: [
         '<span class="d">==> Downloading https://github.com/saaquiblabs/curtain/releases/…</span>',
@@ -366,26 +366,30 @@ const promises = [
     };
     const caret = '<span class="caret"></span>', still = matchMedia("(prefers-reduced-motion: reduce)");
     let tab = "brew", run = 0;
-    const idle = () => { body.innerHTML = P + esc(TABS[tab].cmd) + caret; };
+    // a command of several lines is typed as several prompts, as you'd paste it
+    const lines = (cmd: string) => cmd.split("\n").map((l, i) => (i ? "\n" : "") + (i > 1 ? P.replace("~", "~/curtain") : P) + esc(l)).join("");
+    const idle = () => { body.innerHTML = lines(TABS[tab].cmd) + caret; };
     const wait = (ms: number) => new Promise((r) => setTimeout(r, still.matches ? 0 : ms));
     const type = async () => {
-      const me = ++run, t = TABS[tab], cmd = esc(t.cmd);
-      if (!still.matches) for (let i = 0; i <= t.cmd.length; i += 2) { if (me !== run) return; body.innerHTML = P + esc(t.cmd.slice(0, i)) + caret; await wait(18); }
-      let html = P + cmd + "\n";
+      const me = ++run, t = TABS[tab];
+      if (!still.matches) for (let i = 0; i <= t.cmd.length; i += 2) { if (me !== run) return; body.innerHTML = lines(t.cmd.slice(0, i)) + caret; await wait(18); }
+      let html = lines(t.cmd) + "\n";
       for (const l of t.out) { await wait(420); if (me !== run) return; html += l + "\n"; body.innerHTML = html + caret; }
       body.innerHTML = html + P + caret;
     };
     copy.addEventListener("click", async () => {
       try { await navigator.clipboard.writeText(TABS[tab].cmd); } catch { /* still show it */ }
-      copy.dataset.done = ""; copy.textContent = "Copied"; setTimeout(() => { delete copy.dataset.done; copy.textContent = "Copy"; }, 1800);
+      copy.dataset.done = ""; label.textContent = "Copied"; setTimeout(() => { delete copy.dataset.done; label.textContent = "Copy"; }, 1800);
       type();
     });
     for (const b of term.querySelectorAll<HTMLButtonElement>("[data-tab]")) b.addEventListener("click", () => {
       tab = b.dataset.tab!; run++;
       for (const x of term.querySelectorAll("[data-tab]")) x.setAttribute("aria-selected", String(x === b));
-      copy.dataset.umamiEvent = tab === "brew" ? "copy-brew" : "copy-source"; idle();
+      copy.dataset.umamiEvent = tab === "brew" ? "copy-brew" : "copy-source"; type();
     });
     idle();
+    // the first time it comes into view it installs itself once, so it's never an empty window
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); type(); } }, { threshold: .6 }).observe(term);
   }
 
   // The giant MacBook's run (src/components/Laptop.astro): where the browser can't drive its
@@ -528,6 +532,7 @@ const promises = [
   .fact+.fact{border-left:1px solid var(--line)}
   .fact dt b{font:400 clamp(46px,5.2vw,76px)/.95 var(--disp);letter-spacing:-.03em;color:var(--text)}
   .fact dt small{font-size:.42em;letter-spacing:0;color:var(--t3);margin-left:.15em}
+  .fact dt small.plus{margin-left:.02em;vertical-align:.9em;font-size:.5em}
   .fact dd{margin:0;font-size:15.5px;line-height:1.45;color:var(--t2)}
   .fact dd strong{display:block;color:var(--text);font-weight:650}
   .fact dd a{color:var(--t2);text-underline-offset:.2em}
@@ -535,10 +540,10 @@ const promises = [
 
   /* The Terminal: a macOS window, dark, with its traffic lights and two tabs */
   .install{display:grid;justify-items:center}
-  .install.screen{padding-bottom:clamp(28px,4vh,48px)}
+  .install.screen{padding-top:clamp(40px,7vh,80px);padding-bottom:clamp(28px,4vh,48px)}
   .term{position:relative;width:min(100%,760px);margin-top:clamp(24px,4vh,36px);border-radius:12px;overflow:hidden;background:#1E1E21;
     box-shadow:0 0 0 .5px rgb(0 0 0 / .5),inset 0 0 0 .5px rgb(255 255 255 / .14),0 40px 90px -30px rgb(20 24 40 / .55),0 14px 30px -18px rgb(20 24 40 / .45)}
-  .t-bar{position:relative;display:flex;align-items:center;height:30px;padding:0 12px;background:linear-gradient(#3A3A3E,#323236);border-bottom:1px solid #111}
+  .t-bar{position:relative;display:flex;align-items:center;justify-content:space-between;height:30px;padding:0 6px 0 12px;background:linear-gradient(#3A3A3E,#323236);border-bottom:1px solid #111}
   .t-tl{display:flex;gap:8px}.t-tl i{width:12px;height:12px;border-radius:50%;background:#FF5F57;box-shadow:inset 0 0 0 .5px rgb(0 0 0 / .25)}.t-tl i:nth-child(2){background:#FEBC2E}.t-tl i:nth-child(3){background:#28C840}
   .t-title{position:absolute;inset:0;text-align:center;font:600 13px/30px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:rgb(255 255 255 / .62);pointer-events:none}
   .t-tabs{display:flex;background:#2A2A2D;border-bottom:1px solid #111}
@@ -546,13 +551,14 @@ const promises = [
   .t-tabs button:last-child{border-right:0}
   .t-tabs button:hover{color:rgb(255 255 255 / .8)}
   .t-tabs button[aria-selected=true]{color:#fff;background:#1E1E21}
-  .t-body{margin:0;height:13.2em;padding:16px 18px;font:13.5px/1.62 ui-monospace,"SF Mono",Menlo,monospace;color:#E6E6E6;white-space:pre-wrap;overflow:hidden}
+  .t-body{margin:0;height:14.8em;padding:16px 18px;font:13.5px/1.62 ui-monospace,"SF Mono",Menlo,monospace;color:#E6E6E6;white-space:pre-wrap;overflow:hidden}
   .t-body .p{color:#8FD18B}.t-body .d{color:#8A8F99}.t-body .y{color:#E8B98F}
   .t-body .caret{display:inline-block;width:.6em;height:1.15em;margin-left:1px;vertical-align:-.2em;background:#E6E6E6;animation:blink 1.05s steps(1) infinite}
   @keyframes blink{50%{opacity:0}}
-  .t-copy{position:absolute;right:12px;top:72px;padding:7px 12px;border:0;border-radius:8px;font:600 13px/1 var(--sans);color:#fff;background:rgb(255 255 255 / .12);cursor:pointer}
-  .t-copy:hover{background:rgb(255 255 255 / .2)}
-  .t-copy[data-done]{background:rgb(143 209 139 / .25)}
+  .t-copy{position:relative;display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 10px;border:0;border-radius:6px;font:600 12px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:rgb(255 255 255 / .85);background:rgb(255 255 255 / .1);box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .12);cursor:pointer;transition:background .2s}
+  .t-copy svg{width:12px;height:12px}
+  .t-copy:hover{background:rgb(255 255 255 / .18);color:#fff}
+  .t-copy[data-done]{background:rgb(143 209 139 / .28);color:#fff}
   .steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:min(100%,760px);margin:22px 0 0;counter-reset:step}
   .step{display:grid;gap:10px;align-content:start;padding:18px;border-radius:18px;background:var(--surf);border:1px solid var(--line);counter-increment:step}
   .step::before{content:counter(step);font:italic 400 15px/1 var(--disp);color:var(--acc)}
