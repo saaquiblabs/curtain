@@ -15,7 +15,7 @@ import * as R from "./recitation.mjs";
 import { SURAHS } from "./surahs.mjs";
 
 const KEY = "curtain-recitation";
-const sf = (name: string, cls = "") => `<i class="sf${cls && ` ${cls}`}" style="--i:url(/sf/${name}.webp)" aria-hidden="true"></i>`;
+const sf = (name: string, cls = "") => `<i class="sf${cls && ` ${cls}`}" style="--i:url(/sf/${name}.svg)" aria-hidden="true"></i>`;
 
 export function mount(mac: HTMLElement, notch: HTMLElement) {
   document.head.append(Object.assign(document.createElement("style"), { textContent: css }));
@@ -112,7 +112,7 @@ export function mount(mac: HTMLElement, notch: HTMLElement) {
     for (const b of panel.querySelectorAll<HTMLElement>("[data-r]")) b.setAttribute("aria-checked", String(b.dataset.r === reciter));
     const on = playing();
     pp.setAttribute("aria-label", on ? "Pause" : "Play");
-    $(".np-pp .sf").style.setProperty("--i", `url(/sf/${on ? "pause" : "play"}.fill.webp)`);
+    $(".np-pp .sf").style.setProperty("--i", `url(/sf/${on ? "pause" : "play"}.fill.svg)`);
     // Until the visitor plays, the activity shows what's ready to play; once they pause, it rests.
     notch.dataset.play = on ? "playing" : audio ? "paused" : "preview";
     mac.toggleAttribute("data-reciting", on);
@@ -129,7 +129,7 @@ export function mount(mac: HTMLElement, notch: HTMLElement) {
     const quiet = muted || volume === 0;
     vol.value = String(Math.round(volume * 100)); vol.style.setProperty("--p", String(quiet ? 0 : volume));
     mute.setAttribute("aria-label", muted ? "Unmute" : "Mute"); mute.setAttribute("aria-pressed", String(muted));
-    mute.querySelector<HTMLElement>(".sf")!.style.setProperty("--i", `url(/sf/${quiet ? "speaker.slash.fill" : volume < 0.4 ? "speaker.fill" : "speaker.wave.3.fill"}.webp)`);
+    mute.querySelector<HTMLElement>(".sf")!.style.setProperty("--i", `url(/sf/${quiet ? "speaker.slash.fill" : volume < 0.4 ? "speaker.fill" : "speaker.wave.3.fill"}.svg)`);
   };
   vol.addEventListener("input", () => { volume = +vol.value / 100; muted = false; sound(); });
   vol.addEventListener("change", keep);

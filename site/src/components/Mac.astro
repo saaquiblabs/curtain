@@ -24,10 +24,17 @@ import { DESK, iconLabel } from "../playground.mjs";
 import { WALLPAPERS, srcset } from "../wallpapers.mjs";
 import { SURAHS } from "../surahs.mjs";
 import { repo } from "../site";
-import { lenovoStandSVG, macBaseSVG } from "../devices";
+import { lenovoStandSVG, macbookSVG, macScreenBox } from "../devices";
 
 const wp = WALLPAPERS[0];
-const sf = (name: string) => `--i:url(/sf/${name}.webp)`;
+// The HUD's three, left to right as they sit on the desk; drop: how far a monitor's stand reaches
+// below its face (src/devices.ts), so their feet share the floor.
+const HUD = [
+  { id: "studio", k: "wide", name: "Studio", drop: 175 },
+  { id: "mac", k: "mbp", name: "MacBook", drop: 0 },
+  { id: "lenovo", k: "tall", name: "L27h-4A", drop: 64 },
+];
+const sf = (name: string) => `--i:url(/sf/${name}.svg)`;
 
 // The Dock, left to right: six apps at most (owner, 2026-12-11), each doing something here, then
 // the Trash. tip: the name over it; run: a dot under it (it's open). What's New and Curtain's menu
@@ -112,14 +119,16 @@ const DESKTOP = [
        src/desktop.ts where the browser can't), then the Mac settles into the page under them -->
   <div class="shut" aria-hidden="true"><i class="sh-l"><b class="sh-frost"></b><b class="sh-wand"></b></i><i class="sh-r"><b class="sh-frost"></b><b class="sh-wand"></b></i><span class="sh-name">Curtain</span><i class="sh-floor"></i></div>
   <!-- What ⌃⌥C (or Turn off) just did, shown as macOS shows a volume change: the desk's three
-       screens in a HUD, drapes closing over the ones turned off and opening as they come back -->
-  <!-- The HUD after Turn off or Disconnect (#70 round 8: real devices, with the wallpaper): the
-       three as they sit on the desk, each on its stand (src/devices.ts), each showing its part of
-       the desktop's wallpaper; drapes close over the ones that go off. -->
-  <div class="hud" aria-hidden="true"><span class="hud-desk">{([["studio", "wide", 174, 0, 4], ["mac", "mbp", 0, 70, 22], ["lenovo", "tall", 54, 148, 0]] as const).map(([id, k, drop, mx, my]) =>
-    <span class={`hud-d ${k}`}><span class="hud-s" data-screen={id} data-state="on" style={`--mx:${mx}px;--my:${my}px`}><i class="dl"></i><i class="dr"></i></span>{id === "mac"
-      ? <i class="hud-base" set:html={macBaseSVG("hudb")}></i>
-      : <i class="hud-st" style={`height:${((drop + 14) * 0.092).toFixed(1)}px`} set:html={lenovoStandSVG(`huds-${id}`, drop)}></i>}</span>)}</span><b class="hud-t"></b></div>
+       screens in a HUD, drapes closing over the ones turned off and opening as they come back.
+       Round 9 (owner: bigger and richer, properly aligned): the three at true proportions on one
+       floor, each on its stand (src/devices.ts) with the desktop's wallpaper on its screen, its
+       name and what it's doing under it, then the line, and what Curtain kept. -->
+  <div class="hud" aria-hidden="true"><span class="hud-desk">{HUD.map((d) => <span class={`hud-d ${d.k}`}>
+    <span class="hud-dev">{d.id === "mac"
+      ? <span class="hud-mac"><span class="hud-s" data-screen="mac" data-state="on" style={`left:${macScreenBox.left};top:${macScreenBox.top};width:${macScreenBox.width};height:${macScreenBox.height}`}><i class="dl"></i><i class="dr"></i></span><i class="hud-frame" set:html={macbookSVG("hudm")}></i></span>
+      : <><span class="hud-s" data-screen={d.id} data-state="on"><i class="dl"></i><i class="dr"></i></span><i class="hud-st" style={`--drop:${d.drop}`} set:html={lenovoStandSVG(`huds-${d.id}`, d.drop)}></i></>}</span>
+    <span class="hud-cap"><b>{d.name}</b><em data-screen={d.id} data-state="on"></em></span>
+  </span>)}</span><span class="hud-line"><i class="sf" style={sf("curtains.closed")}></i><b class="hud-t"></b></span><span class="hud-sub"></span></div>
   <div class="tbo" hidden><i class="sf tbo-mark" style={sf("curtains.closed")} aria-hidden="true"></i><b></b><button type="button" class="tbo-on"><i class="sf" style={sf("power")} aria-hidden="true"></i>Turn back on</button><span class="keys" aria-hidden="true"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></span><button type="button" class="tbo-x" aria-label="Close"><i class="sf" style={sf("xmark")} aria-hidden="true"></i></button></div>
 </div>
 
@@ -157,13 +166,14 @@ const DESKTOP = [
   /* the system's own text rendering (CoreText's, with its stem darkening), not the page's thinner
      antialiased one: that's what made our menu bar read lighter than the real one */
   .mbar{-webkit-font-smoothing:auto}
-  /* readable on any wallpaper (owner, #70 round 7: on Hunters in the Snow it couldn't be read): the
-     bar softens what's behind it, and on a light wallpaper, where its text is black, a light wash
-     comes up under it so dark branches or rooftops never sit behind a letter */
-  .mbar{-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
-  .mac-desk[data-ink=dark] .mbar{background:linear-gradient(rgb(255 255 255 / .5),rgb(255 255 255 / .36))}
+  /* No band, no blur (owner, #70 round 9: round 8's frosted bar ended out of line with the notch;
+     back to the original). On a light wallpaper, where the text is black, a soft light fade that
+     has no edge keeps dark branches from sitting behind a letter. */
+  .mac-desk[data-ink=dark] .mbar{background:linear-gradient(rgb(255 255 255 / .34),rgb(255 255 255 / .12) 70%,transparent)}
   .mbar>*{text-shadow:var(--bar-shadow)}
-  .mbar .sf{filter:drop-shadow(0 0 1.5px rgb(0 0 0 / calc(var(--shade) + .1)))}
+  /* the symbols are vectors (public/sf/*.svg), drawn at the screen's own resolution; their shadow
+     is a tight one, as macOS's, not a glow that would blur their edges */
+  .mbar .sf{filter:drop-shadow(0 .5px .5px rgb(0 0 0 / calc(var(--shade) + .12)))}
   .mac-desk[data-ink=dark] .mbar .sf{filter:none}
   .mb-menus{display:flex;align-items:center;height:100%}
   .mbar button{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border:0;border-radius:8px;font:inherit;color:inherit;background:none;cursor:default;white-space:nowrap}
@@ -249,14 +259,14 @@ const DESKTOP = [
   .mmenu.mm-check [role^=menuitem]{padding-left:24px}
   .mmenu [role^=menuitem]:is(:hover,:focus):not([aria-disabled=true]){background:var(--hl);color:#fff;outline:none}
   .mmenu [aria-disabled=true]{color:light-dark(rgb(0 0 0 / .3),rgb(255 255 255 / .3))}
-  .mmenu [aria-checked=true]::before{content:"";position:absolute;left:8px;width:10px;height:10px;background:currentColor;-webkit-mask:url(/sf/checkmark.webp) center/contain no-repeat;mask:url(/sf/checkmark.webp) center/contain no-repeat}
+  .mmenu [aria-checked=true]::before{content:"";position:absolute;left:8px;width:10px;height:10px;background:currentColor;-webkit-mask:url(/sf/checkmark.svg) center/contain no-repeat;mask:url(/sf/checkmark.svg) center/contain no-repeat}
   .mi-ic{width:16px;height:15px;margin-right:9px;opacity:.9}
   .mi-t{flex:1}
   .mi-badge{margin-left:24px;padding:3px 8px;border-radius:999px;font:500 11.5px/1 var(--mac);color:light-dark(rgb(0 0 0 / .62),rgb(255 255 255 / .7));background:light-dark(rgb(0 0 0 / .08),rgb(255 255 255 / .12))}
   .mmenu [role^=menuitem]:is(:hover,:focus) .mi-badge{color:#fff;background:rgb(255 255 255 / .22)}
   .mmenu kbd{margin-left:28px;font:400 13px/1 var(--mac);letter-spacing:.06em;color:light-dark(rgb(0 0 0 / .4),rgb(255 255 255 / .42))}
   .mmenu [role^=menuitem]:is(:hover,:focus) kbd{color:rgb(255 255 255 / .75)}
-  .mmenu [aria-haspopup]::after{content:"";margin-left:24px;width:8px;height:11px;background:currentColor;opacity:.75;-webkit-mask:url(/sf/chevron.right.webp) center/contain no-repeat;mask:url(/sf/chevron.right.webp) center/contain no-repeat}
+  .mmenu [aria-haspopup]::after{content:"";margin-left:24px;width:8px;height:11px;background:currentColor;opacity:.75;-webkit-mask:url(/sf/chevron.right.svg) center/contain no-repeat;mask:url(/sf/chevron.right.svg) center/contain no-repeat}
   .mmenu hr{margin:5px 10px;border:0;border-top:1px solid light-dark(rgb(0 0 0 / .1),rgb(255 255 255 / .12))}
 
 
@@ -462,6 +472,10 @@ const DESKTOP = [
   @keyframes sh-floor{to{transform:none}}
   @keyframes sh-wand{to{height:58%}}
   .mac-desk[data-shut] .shut{pointer-events:auto}
+  /* One curtain at a time (owner, #70 round 9: with the MacBook off, the scroll's drapes, eyelets
+     and wands closed over its drapes, two layers). Turned off, its own drapes already cover the
+     screen, so the scroll's stay away; the name and the page's floor still come. */
+  .mac-desk[data-state=off] :is(.sh-l,.sh-r){visibility:hidden}
 
   /* Control Center (src/desktop.ts): Tahoe's, cut to what works here: the connection, Dark Mode,
      what's playing and the wallpaper, as tiles of frosted glass */
@@ -606,27 +620,45 @@ const DESKTOP = [
   /* night: the desktop dims a little, as a Mac's dark wallpapers do, so its glass and windows read */
   @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mac-desk .wp{filter:brightness(.8) saturate(.92)}}
   :root[data-theme=dark] .mac-desk .wp{filter:brightness(.8) saturate(.92)}
-  .hud{position:absolute;z-index:48;left:50%;top:44%;translate:-50% -50%;display:grid;justify-items:center;gap:14px;padding:22px 26px 16px;border-radius:22px;pointer-events:none;
-    background:light-dark(rgb(246 246 248 / .82),rgb(30 31 35 / .82));-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
-    box-shadow:inset 0 0 0 .5px light-dark(rgb(0 0 0 / .1),rgb(255 255 255 / .14)),0 20px 50px -12px rgb(0 0 0 / .35);
-    color:light-dark(rgb(0 0 0 / .8),rgb(255 255 255 / .9));opacity:0;scale:.96;filter:blur(6px);transition:opacity .6s ease,scale .6s ease,filter .6s ease}
-  .hud.on{opacity:1;scale:1;filter:none;transition:opacity .25s,scale .35s cubic-bezier(.2,.8,.2,1),filter .25s}
-  .hud-desk{display:flex;align-items:flex-end}
-  .hud-d{position:relative;display:grid;justify-items:center}
-  .hud-d.mbp{z-index:2;margin:0 -12px -3px}
-  /* a screen: black glass in a hairline rim, the wallpaper across all three */
-  .hud-s{position:relative;overflow:hidden;border-radius:3px;box-shadow:0 0 0 2.5px #0B0B0D,0 0 0 3px #9EA2AA,0 6px 12px -6px rgb(0 0 0 / .45);
-    background:var(--hud-wp,none) calc(-1 * var(--mx)) calc(-1 * var(--my)) / 230px auto no-repeat,linear-gradient(160deg,#cfe0ff,#8fa8e8 55%,#e8c7b8);transition:filter 1.1s .3s}
-  .hud-d.wide .hud-s{width:92px;height:52px}.hud-d.tall .hud-s{width:40px;height:71px}
-  .hud-d.mbp .hud-s{width:62px;height:40px;border-radius:4px 4px 0 0;box-shadow:0 0 0 2.5px #0B0B0D,0 3.5px 0 2.5px #141416,0 0 0 3px #9EA2AA}
-  .hud-st{display:block;width:43px;margin-top:2px}
-  .hud-base{display:block;width:85px;aspect-ratio:979/31;margin-top:5px}
-  .hud-st svg,.hud-base svg{display:block;width:100%;height:100%;overflow:visible}
-  .hud-s .dl,.hud-s .dr{position:absolute;top:0;bottom:0;width:51%;--rib:6px;background:var(--gd),var(--drape-b);transition:transform 1.1s var(--drape) .3s}
+  /* The HUD (round 9): Tahoe's glass, large. --s: pixels per stand unit, where a landscape 27-inch
+     monitor is 1000 wide, so every device keeps its true size beside the others. */
+  .hud{--s:.135px;position:absolute;z-index:48;left:50%;top:46%;translate:-50% -50%;display:grid;justify-items:center;gap:6px;padding:30px 38px 24px;border-radius:34px;pointer-events:none;
+    background:light-dark(rgb(248 248 250 / .78),rgb(30 31 35 / .8));-webkit-backdrop-filter:blur(36px) saturate(190%);backdrop-filter:blur(36px) saturate(190%);
+    box-shadow:inset 0 0 0 .5px light-dark(rgb(255 255 255 / .9),rgb(255 255 255 / .16)),inset 0 1px 0 light-dark(rgb(255 255 255 / .9),rgb(255 255 255 / .12)),0 0 0 .5px rgb(0 0 0 / .16),0 30px 80px -20px rgb(0 0 0 / .45),0 10px 24px -12px rgb(0 0 0 / .25);
+    color:light-dark(rgb(0 0 0 / .84),rgb(255 255 255 / .92));font-family:var(--mac);opacity:0;scale:.94;filter:blur(8px);transition:opacity .6s ease,scale .6s ease,filter .6s ease}
+  .hud.on{opacity:1;scale:1;filter:none;transition:opacity .25s,scale .4s cubic-bezier(.2,.8,.2,1),filter .25s}
+  /* devices on one floor, captions on one line under them, each centred on its device */
+  .hud-desk{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;column-gap:30px;row-gap:14px;align-items:end;justify-items:center;margin-bottom:16px}
+  .hud-d{display:contents}
+  .hud-dev{position:relative;display:grid;justify-items:center;align-self:end;filter:drop-shadow(0 10px 12px rgb(0 0 0 / .16))}
+  /* a monitor's screen: black glass in a hairline of aluminium, the wallpaper on it */
+  .hud-s{position:relative;display:block;overflow:hidden;border-radius:4px;box-shadow:0 0 0 3px #0B0B0D,0 0 0 3.6px #A3A7AF;
+    background:var(--hud-wp,none) 50% 50%/cover no-repeat,linear-gradient(160deg,#cfe0ff,#8fa8e8 55%,#e8c7b8);transition:filter 1.1s .3s}
+  .hud-d.wide .hud-s{width:calc(var(--s) * 1000);aspect-ratio:16/9}
+  .hud-d.tall .hud-s{width:calc(var(--s) * 562.5);aspect-ratio:9/16}
+  .hud-st{display:block;width:calc(var(--s) * 470);height:calc(var(--s) * (var(--drop) + 14));margin-top:calc(var(--s) * 4)}
+  /* the MacBook: its own frame (bezel, notch, hinge, base, feet) over its screen; its base 85% of a
+     landscape monitor's width, as on the desk */
+  .hud-mac{position:relative;display:block;width:calc(var(--s) * 850);aspect-ratio:979/600}
+  .hud-mac .hud-s{position:absolute;border-radius:3px 3px 0 0;box-shadow:none}
+  .hud-frame{position:absolute;inset:0;display:block}
+  .hud-st svg,.hud-frame svg{display:block;width:100%;height:100%;overflow:visible}
+  .hud-cap{display:grid;justify-items:center;gap:3px;white-space:nowrap}
+  .hud-cap b{font:600 12.5px/1.2 var(--mac)}
+  .hud-cap em{font:500 11.5px/1.2 var(--mac);font-style:normal;color:light-dark(rgb(0 0 0 / .5),rgb(255 255 255 / .55))}
+  .hud-cap em::before{content:"On"}
+  .hud-cap em[data-state=off]{color:light-dark(#4E5F93,#9DB2F0)}.hud-cap em[data-state=off]::before{content:"Off · windows kept"}
+  .hud-cap em[data-state=gone]::before{content:"Disconnected"}
+  .hud-line{display:flex;align-items:center;gap:9px}
+  .hud-line .sf{width:22px;height:18px;color:light-dark(#5D6FA6,#9DB2F0)}
+  .hud-t{font:600 17px/1.2 var(--disp-mac);letter-spacing:-.01em}
+  .hud-sub{font:400 12.5px/1.3 var(--mac);color:light-dark(rgb(0 0 0 / .55),rgb(255 255 255 / .6))}
+  .hud-sub:empty{display:none}
+  .hud-s .dl,.hud-s .dr{position:absolute;top:0;bottom:0;width:51%;--rib:7px;background:var(--gd),var(--drape-b);transition:transform 1.1s var(--drape) .3s}
   .hud-s .dl{left:0;transform:translateX(-102%)}.hud-s .dr{right:0;transform:translateX(102%)}
   .hud-s[data-state=off] .dl,.hud-s[data-state=off] .dr{transform:none}
-  .hud-s[data-state=off]{filter:brightness(.35)}
+  .hud-s[data-state=off]{filter:brightness(.4)}
   .hud-s[data-state=gone]{opacity:.25}
-  .hud-t{font:600 13px/1.2 var(--mac)}
+  @media (max-width:640px){.hud{--s:.09px;padding:22px 22px 18px;border-radius:26px}.hud-desk{column-gap:16px}.hud-cap em{display:none}}
   @media (prefers-reduced-motion:reduce){.hud,.hud-s .dl,.hud-s .dr{transition:opacity .2s}}
 </style>
