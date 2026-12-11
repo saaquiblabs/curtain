@@ -200,3 +200,14 @@
     --row-edge:light-dark(rgb(42 47 59 / .35),rgb(255 255 255 / .35));--pill-edge:light-dark(rgb(42 47 59 / .6),rgb(255 255 255 / .6));
     --track:light-dark(rgb(42 47 59 / .16),rgb(255 255 255 / .16));--outline:light-dark(rgb(42 47 59 / .75),rgb(255 255 255 / .7))}
 }
+
+/* On a phone (owner, #70 round 9: "keep things a little small and only two monitors, nothing
+   else"): the map and rows show the two monitors, side by side where the MacBook stood, and the
+   switches step out. */
+@media (max-width:520px){
+  .pm-tile.mac,.pm-row[data-id=mac],.pm-sws,.pm-sws+.pm-thread,.pm-sum{display:none}
+  .pm-tile:not([data-front]){scale:1;filter:none}
+  .pm-tile[data-id=studio]{translate:34px 0}
+  .pm-tile[data-id=lenovo]{translate:-34px 0}
+  .pm-map{margin-block:-10px -14px;scale:.9}
+}
