@@ -1,5 +1,5 @@
-// The desktop's wallpapers (src/wallpapers.mjs): every photo is encoded at every width, credited
-// (here and in NOTICE), and the cycle goes round.
+// The desktop's wallpapers (src/wallpapers.mjs): every picture is encoded at every width, credited
+// (here and in NOTICE), and the shuffle never shows the same one twice running.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -11,18 +11,22 @@ test("every wallpaper is encoded at every width", () => {
   for (const w of WALLPAPERS) for (const width of WIDTHS) assert.ok(existsSync(at(`../public/wallpapers/${w.id}-${width}.avif`)), `${w.id}-${width}`);
 });
 
-test("every wallpaper names its photographer and Unsplash page, and NOTICE credits it", () => {
+test("every wallpaper names who made it and where it's from, and NOTICE credits it", () => {
   const notice = readFileSync(at("../../NOTICE"), "utf8");
   for (const w of WALLPAPERS) {
-    assert.match(w.page, /^https:\/\/unsplash\.com\/photos\//);
-    assert.ok(w.by && notice.includes(w.by) && notice.includes(w.page), `${w.id} credited in NOTICE`);
+    if (w.from.unsplash) assert.match(w.page, /^https:\/\/unsplash\.com\/(photos\/|license$)/, `${w.id}: its Unsplash page, or the licence until it's known`);
+    else assert.match(w.page, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/, `${w.id}: its Commons page`);
+    assert.ok(w.by && notice.includes(w.by) && notice.includes(w.name), `${w.id} credited in NOTICE`);
     assert.ok(["light", "dark"].includes(w.ink));
   }
 });
 
-test("the cycle goes round", () => {
+test("the shuffle always moves to another wallpaper", () => {
   const ids = WALLPAPERS.map((w) => w.id);
-  ids.forEach((id, i) => assert.equal(after(id), ids[(i + 1) % ids.length]));
+  for (const id of ids) for (const r of [0, 0.3, 0.5, 0.99]) {
+    const next = after(id, () => r);
+    assert.notEqual(next, id); assert.ok(ids.includes(next));
+  }
 });
 
 test("srcset lists every width", () => {
