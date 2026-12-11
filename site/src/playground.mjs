@@ -14,11 +14,11 @@ export const MIN = 0.05;
 
 /** Left to right as they sit on the desk; you're working on the MacBook. Bounds are macOS's
  * (CGDisplayBounds, points): two 27-inch monitors either side of a MacBook Air, which sits lower,
- * as on the owner's desk (Tools/render-menu). @type {readonly Screen[]} */
+ * the right one turned on its side (owner, #70: one landscape, one portrait, so the desk reads). @type {readonly Screen[]} */
 export const DESK = Object.freeze([
   { id: "studio", name: "Studio monitor", builtin: false, brightness: 0.6, state: "on", bounds: { x: -2560, y: 0, w: 2560, h: 1440 } },
   { id: "mac", name: "MacBook", builtin: true, brightness: 0.9, state: "on", bounds: { x: 0, y: 198, w: 1710, h: 1112 } },
-  { id: "lenovo", name: "L27h-4A", builtin: false, brightness: 0.45, state: "on", bounds: { x: 1710, y: 0, w: 2560, h: 1440 } },
+  { id: "lenovo", name: "L27h-4A", builtin: false, brightness: 0.45, state: "on", bounds: { x: 1710, y: -560, w: 1440, h: 2560 } },
 ]);
 
 /** Where each screen's tile goes on the desk map (Sources/DeskLayout.swift tiles): one scale for
