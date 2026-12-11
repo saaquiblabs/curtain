@@ -3,13 +3,13 @@
 // other apps. Built on D-Tox's product page: a serif headline with an italic accent, a sticky
 // story that swaps the product as you scroll, a lit footer. Pictures are the real menu from
 // `make renders` (site/scripts/menu-pictures.sh), shown one at a time on a giant MacBook drawn in
-// CSS (src/components/Laptop.astro); the keys under ⌃⌥C close the menu's drapes on a map of the desk. The opening drapes part in 1.9 s (owner, #70: still too fast; slower and more dramatic).
+// CSS (src/components/Laptop.astro); under ⌃⌥C a desk of three screens and the MacBook's keys (src/components/Desk.astro). The opening drapes part in 1.9 s (owner, #70: still too fast; slower and more dramatic).
 import Base from "../layouts/Base.astro";
 import Brew from "../components/Brew.astro";
 import Glow from "../components/Glow.astro";
 import Mac from "../components/Mac.astro";
 import Laptop from "../components/Laptop.astro";
-import Keys from "../components/Keys.astro";
+import Desk from "../components/Desk.astro";
 import { pages } from "../seo";
 import { needs, repo } from "../site";
 import { readChangelog } from "../changelog.mjs";
@@ -82,8 +82,8 @@ const promises = [
   </section>
 
   <section class="keys-sec screen" id="keys" data-beat="key">
-    <div class="wrap keys-in">
-      <Keys />
+    <div class="wrap keys-in plane">
+      <Desk />
     </div>
   </section>
 
@@ -117,6 +117,8 @@ const promises = [
       <p>Paste it in Terminal, then open Curtain from Spotlight. Needs {needs}. No Homebrew yet? <a href="https://brew.sh">brew.sh</a></p>
     </div>
     <p class="ver">Free, no account, <a href="/privacy">sends nothing</a>. <a href={`/changelog?v=${latest.version}`}>Curtain {latest.version}</a>, <time datetime={latest.iso}>{latest.date}</time>.</p>
+    <!-- its room is kept, open or shut, so opening it never pushes the footer down (owner, #70 round 6) -->
+    <div class="src-room">
     <details class="source">
       <summary>Build from source</summary>
       <pre><code>git clone {repo}.git
@@ -125,14 +127,15 @@ make app      # builds build/app.noindex/Curtain.app
 make run      # builds it and opens it</code></pre>
       <p>With Apple’s command line tools installed. The first build makes a local signing certificate, so the Accessibility permission survives rebuilds. More in the <a href={repo}>README</a>.</p>
     </details>
+    </div>
   </section>
 </Base>
 
 <script is:inline>
-  // The MacBook's wallpaper, Dock and menu pictures, and the map's wallpaper, are fetched as their
+  // The MacBook's wallpaper, Dock and menu pictures, and the desk's wallpaper, are fetched as their
   // section nears, not with the page (tests/verify.mjs's budget): data-near applies the CSS
   // backgrounds, data-src and data-srcset become the real ones.
-  for (const el of document.querySelectorAll('.lap-run,.tk')) new IntersectionObserver(([e], o) => {
+  for (const el of document.querySelectorAll('.lap-run,.desk')) new IntersectionObserver(([e], o) => {
     if (!e.isIntersecting) return; o.disconnect(); el.setAttribute('data-near', '');
     for (const i of el.querySelectorAll('[data-srcset]')) { i.srcset = i.dataset.srcset; i.removeAttribute('data-srcset'); }
     for (const i of el.querySelectorAll('[data-src]')) { i.src = i.dataset.src; i.removeAttribute('data-src'); }
@@ -140,21 +143,21 @@ make run      # builds it and opens it</code></pre>
 </script>
 
 <script>
-  // One Mac, two views (#69): the first screen is the MacBook you're on; the map under ⌃⌥C
+  // One Mac, two views (#69): the first screen is the MacBook you're on; the desk under ⌃⌥C
   // (#63) shows it with its two monitors. Curtain's icon in the menu bar (and the window's and the
   // notification's buttons) opens Curtain's menu (src/playmenu.ts, fetched the first time a visitor
   // points at, focuses or taps one). The menu, the Try button, C and ⌃⌥C all go through src/playground.mjs, the app's own rules.
   // ⌃⌥C plays it when Curtain isn't running. When it is, Curtain takes the C, but the page still sees
   // ⌃⌥ come and go (chordWatcher): it plays along and, unless the desktop is on screen, brings the
-  // keys into view.
+  // desk into view.
   import { keyFor, chordWatcher } from "../demo.mjs";
   import * as P from "../playground.mjs";
   import { desktop } from "../desktop";
   import { repo, brew } from "../site";
   type Desk = P.Desk;
   const $ = (root: ParentNode, sel: string) => root.querySelector<HTMLElement>(sel)!;
-  const mac = $(document, ".mac-desk"), desk = $(document, ".tk"), sec = document.getElementById("keys")!;
-  const btn = $(desk, ".try"), lbl = $(btn, ".lbl"), said = $(desk, ".said"), real = $(desk, ".real"), screens = $(desk, ".kmap");
+  const mac = $(document, ".mac-desk"), desk = $(document, ".desk"), sec = document.getElementById("keys")!;
+  const btn = $(desk, ".try"), lbl = $(btn, ".lbl"), said = $(desk, ".said"), real = $(desk, ".real"), screens = $(desk, ".screens");
   const icon = mac.querySelector<HTMLButtonElement>(".cicon")!, banner = $(mac, ".tbo");
   let state: Desk = P.DESK, you: string = P.YOU; // you: the screen you're working on, the one ⌃⌥C keeps on
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
@@ -278,7 +281,7 @@ make run      # builds it and opens it</code></pre>
   new IntersectionObserver(([e]) => { onDesktop = e.isIntersecting; }, { threshold: 0.4 }).observe(mac);
   // the desktop isn't on show once the drapes have closed over it
   new MutationObserver(() => { if ("shut" in mac.dataset) onDesktop = false; }).observe(mac, { attributes: true, attributeFilter: ["data-shut"] });
-  // The keyboard close-up (src/components/Keys.astro): a tap presses ⌃, ⌥ and C one after another,
+  // The keyboard close-up (src/components/Desk.astro): a tap presses ⌃, ⌥ and C one after another,
   // as fingers do, and the screens answer as C goes down; the visitor's own keys press them too.
   const key = (k: string, down: boolean) => desk.querySelector<HTMLElement>(`[data-k=${k}]`)!.toggleAttribute("data-down", down);
   const press = () => {
@@ -292,11 +295,11 @@ make run      # builds it and opens it</code></pre>
   addEventListener("blur", () => { for (const k of ["ctrl", "opt", "c"]) key(k, false); });
   // Click a screen to work on it (owner, #70: "you are here" shouldn't always be the MacBook);
   // click the one you're on to try ⌃⌥C.
-  for (const u of screens.querySelectorAll<HTMLButtonElement>(".ks")) u.addEventListener("click", () => {
+  for (const u of screens.querySelectorAll<HTMLButtonElement>(".unit")) u.addEventListener("click", () => {
     const id = u.dataset.unit!, name = state.find((s) => s.id === id)!.name;
     if (id === you) return flip();
     you = id;
-    for (const x of screens.querySelectorAll(".ks")) x.setAttribute("aria-pressed", String(x === u));
+    for (const x of screens.querySelectorAll(".unit")) x.setAttribute("aria-pressed", String(x === u));
     if (state.some((s) => s.state !== "on")) tell(P.quit(state), `You’re on the ${name} now, and every screen is back on.`);
     else said.textContent = `You’re on the ${name} now. Press C: the others go dark.`;
   });
@@ -317,6 +320,18 @@ make run      # builds it and opens it</code></pre>
     land();
   };
   addEventListener("keydown", taken); addEventListener("keyup", taken);
+
+  // Build from source keeps the room it needs open, measured open (no slide) at load and on resize.
+  const source = document.querySelector<HTMLDetailsElement>(".source")!, room = source.parentElement!;
+  const measure = () => {
+    const was = source.open;
+    source.classList.add("measure"); source.open = true;
+    room.style.setProperty("--room", `${Math.ceil(source.getBoundingClientRect().height + parseFloat(getComputedStyle(source).marginTop))}px`);
+    source.open = was; source.classList.remove("measure");
+  };
+  measure(); document.fonts?.ready.then(measure);
+  let rw = innerWidth;
+  addEventListener("resize", () => { if (innerWidth !== rw) { rw = innerWidth; measure(); } });
 
   // The giant MacBook's run (src/components/Laptop.astro): where the browser can't drive its
   // keyframes by the scroll, the run's progress goes into --lp once a frame while it's in view,
@@ -376,10 +391,10 @@ make run      # builds it and opens it</code></pre>
   .pr-label{margin:0 0 28px;font:500 13px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--t2)}
   .pr-mask{list-style:none;margin:0;padding:0;display:flex;width:100%;overflow:hidden;gap:48px;
     -webkit-mask:linear-gradient(90deg,transparent 0%,#000 8%,#000 92%,transparent 100%);mask:linear-gradient(90deg,transparent 0%,#000 8%,#000 92%,transparent 100%)}
-  .pr-set{display:flex;flex-shrink:0;align-items:center;gap:56px;font-size:16px;font-weight:500;color:var(--t2);opacity:.75;white-space:nowrap}
+  .pr-set{display:flex;flex-shrink:0;align-items:center;gap:56px;font-size:16px;font-weight:500;color:var(--t2);white-space:nowrap}
   .pr-set span{display:inline-flex;align-items:center;gap:10px}
   .pr-sprite{position:absolute;width:0;height:0}
-  .pr-set svg{width:26px;height:26px;flex:none;fill:currentColor;opacity:.8}
+  .pr-set svg{width:26px;height:26px;flex:none;fill:currentColor;color:var(--acc)}
   @media (prefers-reduced-motion:no-preference){
     .pr-set{animation:pr-ticker 40s linear infinite}
     .pr-mask:hover .pr-set,.pr-mask[data-off] .pr-set{animation-play-state:paused}
@@ -409,10 +424,13 @@ make run      # builds it and opens it</code></pre>
 
   .sec-h{display:grid;gap:16px;max-width:44rem;margin-bottom:clamp(40px,5vw,64px)}
 
-  /* ⌃⌥C: its own soft grey card (src/components/Keys.astro); tall windows give it more air, so
-     its neighbours stay out of view when it lands (#63) */
-  .keys-sec.screen{padding-block:max(clamp(56px,9vh,112px),calc(50svh - 420px))}
-  .keys-in{position:relative}
+  /* ⌃⌥C: the desk on a soft grey stage, as Apple groups its devices (src/components/Desk.astro);
+     tall windows give it more air, so its neighbours stay out of view when it lands (#63) */
+  .keys-sec.screen{padding-block:max(clamp(56px,9vh,112px),calc(50svh - 380px))}
+  .keys-in{position:relative;max-width:calc(var(--wrap) + 200px)} /* wider than the page's measure: the devices are the picture */
+  .keys-in::before{content:"";position:absolute;inset:0 calc(var(--gut) - 0px);z-index:-1;border-radius:clamp(24px,3vw,40px);
+    background:#F2F2F4;box-shadow:inset 0 0 0 1px rgb(0 0 0 / .07)}
+  .keys-in>*{padding-inline:clamp(24px,5vw,72px)}
   /* the open menu sits over the sections below */
   .keys-sec:has(.pmenu:not([hidden])){position:relative;z-index:5}
   /* the giant MacBook: its own run, no padding of the page's (src/components/Laptop.astro) */
@@ -433,8 +451,11 @@ make run      # builds it and opens it</code></pre>
   .get{display:grid;justify-items:center;gap:16px;max-width:40rem;margin-inline:auto;text-align:center}
   .get .brew{width:100%}
   .get p{color:var(--t2);font-size:15.5px}
-  .install .ver{margin-top:24px;text-align:center;font-size:14.5px;color:var(--t3)}
-  .source{max-width:40rem;margin:20px auto 0;padding:16px 24px;border-radius:18px;border:1px solid var(--line);background:color-mix(in srgb,var(--surf) 50%,transparent)}
+  .install .ver{margin-top:24px;text-align:center;font-size:14.5px;color:var(--t2)}
+  .src-room{min-height:var(--room,auto)}
+  .install.screen{padding-bottom:clamp(28px,4vh,48px)}
+  .source.measure::details-content{transition:none}
+  .source{max-width:40rem;margin:20px auto 0;padding:16px 24px;border-radius:18px;border:1px solid var(--line2);background:var(--surf)}
   .source{interpolate-size:allow-keywords}
   .source summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;font-weight:650;font-size:14.5px;color:var(--t2);border-radius:8px}
   .source summary::-webkit-details-marker{display:none}
@@ -464,6 +485,7 @@ make run      # builds it and opens it</code></pre>
       .plane{view-timeline:--plane;animation-name:plane-in;animation-timeline:view();animation-range:cover 0% cover 100%;will-change:transform}
       .screen .sec-h{animation-name:head-in;animation-timeline:view();animation-range:cover 8vh cover 40vh}
       .plane>*{animation-name:card-in;animation-timeline:--plane;animation-range:cover calc(5vh + var(--i,0) * 3vh) cover calc(30vh + var(--i,0) * 3vh)}
+      .keys-in>*{animation-name:none} /* the stage's own parts arrive with it */
       .plane>:nth-child(2){--i:1}.plane>:nth-child(3){--i:2}.plane>:nth-child(4){--i:3}.plane>:nth-child(5){--i:4}
     }
   }

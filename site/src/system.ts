@@ -4,8 +4,9 @@
 //   computer (its system and version, Apple silicon or Intel, how many cores, the display). A row
 //   the browser can't fill isn't shown; nothing is guessed, and nothing leaves the page. It can be
 //   dragged by its top, as a window is.
-// - Lock Screen: the wallpaper softened, the date and a large clock, the Guest account; a click
-//   or any key opens it again.
+// - Lock Screen: the wallpaper under a heavy blur and nothing else of the desktop (owner, #70 round
+//   6: windows bled through), the date and a large clock, the Guest account drawn as Curtain's own
+//   curtain, drawing shut and open again like an animated emoji; a click or any key opens it.
 // - Restart: the Apple logo and a progress bar, then back to the desktop as it first was.
 // Written for this page, after how macOS looks; no other site's or app's code.
 
@@ -99,7 +100,7 @@ export function system(mac: HTMLElement, opts: { restarted?: () => void }) {
       sys.setAttribute("role", "dialog"); sys.setAttribute("aria-label", "Lock Screen");
       sys.innerHTML = `${wp ? `<img class="lk-wp" src="${esc(wp.currentSrc || wp.src)}" alt="" style="object-position:${esc(wp.style.objectPosition || "50% 50%")}">` : ""}
 <div class="lk-top"><p class="lk-day"></p><p class="lk-time"></p></div>
-<button type="button" class="lk-user"><img src="/icon-64.webp" alt="" width="64" height="64"><b>Guest</b>
+<button type="button" class="lk-user"><span class="lk-cur" aria-hidden="true"><i class="lk-win"></i><i class="lk-rod"></i><i class="lk-d l"></i><i class="lk-d r"></i></span><b>Guest</b>
 <small>Click or press any key to open</small></button>`;
       time(); clock = window.setInterval(time, 10_000);
       const btn = sys.querySelector<HTMLButtonElement>(".lk-user")!;

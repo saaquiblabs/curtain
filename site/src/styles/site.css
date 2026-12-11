@@ -15,8 +15,10 @@
   color-scheme:light;
   /* Linen by day */
   --bg:#FAFAF7;--bg2:#F3F2EC;--surf:#FFFFFF;--surf2:#F6F5F0;
-  --line:rgb(42 47 59 / .09);--line2:rgb(42 47 59 / .16);
-  --text:#2A2F3B;--t2:#5B6375;--t3:#7D8496;
+  /* darker text and clearer lines than before (owner, #70 round 6: the page is light, so thin faint
+     lines and faded text everywhere read as washed out) */
+  --line:rgb(42 47 59 / .15);--line2:rgb(42 47 59 / .26);
+  --text:#20242E;--t2:#454C5C;--t3:#5D6475;
   --acc:#5D6FA6;--acc-rgb:93 111 166;--acc-deep:#4E5F93;--acc-ink:#FFFFFF;--sheer:#C9D3EA;
   --em:#4E5F93;
   --thread:rgb(60 70 90 / .018);
@@ -101,7 +103,12 @@ code,kbd{font-family:var(--mono);font-size:.88em}
 main:focus{outline:none}
 main{display:block;overflow-x:clip}
 .wrap{max-width:var(--wrap);margin-inline:auto;padding-inline:var(--gut)}
-:focus-visible{outline:2px solid var(--acc);outline-offset:4px;border-radius:6px}
+:focus-visible{outline:2px solid rgb(var(--acc-rgb) / .5);outline-offset:3px;border-radius:6px}
+/* a ring only after the keyboard moved focus (Base.astro sets data-kbd): none after a click, and
+   none where the page moved focus for the pointer's sake (owner, #70 round 6) */
+html:not([data-kbd]) :is(:focus-visible,:focus-visible *){outline:none !important}
+html:not([data-kbd]) .pm-bar:has(input:focus-visible){box-shadow:none !important}
+html:not([data-kbd]) .sw:focus-visible .body{stroke:none !important}
 .skip{position:absolute;left:16px;top:-100px;z-index:100;padding:8px 14px;border-radius:999px;background:var(--text);color:var(--bg);text-decoration:none}
 .skip:focus{top:16px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
