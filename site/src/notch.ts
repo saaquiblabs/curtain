@@ -1,6 +1,6 @@
 // The notch plays Quran recitation (#69, owner 2026-12-11). Closed, it's a live activity: the
-// notch widened a little, the surah's art left of the camera and bars right of it, so it shows
-// something is playing. Pointed at (or focused, or tapped) it grows into the player as the same
+// notch widened a little, the surah's name left of the camera and bars right of it, so it shows
+// what is playing. Pointed at (or focused, or tapped) it grows into the player as the same
 // black shape: the surah, the reciter, where it is, play and pause. Written for this page, after
 // how notch apps on the Mac behave; no other app's or site's code.
 //
@@ -28,7 +28,8 @@ export function mount(mac: HTMLElement, notch: HTMLElement) {
     if (typeof k.volume === "number" && k.volume >= 0 && k.volume <= 1) volume = k.volume;
     muted = k.muted === true;
   } catch { /* first visit */ }
-  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ surah, reciter, volume, muted })); } catch { /* this visit only */ } };
+  // (name too, so the closed notch can say which surah before this file is fetched: index.astro)
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ surah, name: SURAHS[surah - 1][0], reciter, volume, muted })); } catch { /* this visit only */ } };
 
   const hit = notch.querySelector<HTMLButtonElement>(".n-hit")!, panel = notch.querySelector<HTMLElement>(".n-panel")!;
   panel.innerHTML = `<div class="np-top"><span class="np-tab">${sf("book.closed.fill")}Quran</span><span class="np-right"><span class="np-vol"><button type="button" class="np-mute" aria-label="Mute">${sf("speaker.wave.3.fill")}</button><input type="range" min="0" max="100" aria-label="Volume"></span><a class="np-src" href="https://quranicaudio.com" target="_blank" rel="noopener">QuranicAudio</a></span></div>
@@ -38,11 +39,63 @@ export function mount(mac: HTMLElement, notch: HTMLElement) {
 <div class="np-ctl">
 <span class="np-rec" role="radiogroup" aria-label="Reciter">${R.RECITERS.map((r) => `<button type="button" role="radio" data-r="${r.id}">${r.short}</button>`).join("")}</span>
 <span class="np-play"><button type="button" class="np-prev" aria-label="Previous surah">${sf("backward.fill")}</button><button type="button" class="np-pp" aria-label="Play">${sf("play.fill")}</button><button type="button" class="np-next" aria-label="Next surah">${sf("forward.fill")}</button></span>
-<label class="np-pick"><span class="sr">Surah</span><select>${SURAHS.map(([name], i) => `<option value="${i + 1}">${i + 1}. ${name}</option>`).join("")}</select></label>
+<span class="np-pick"><button type="button" class="np-pick-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="np-list"><span class="np-pick-n"></span><span class="np-pick-t"></span>${sf("chevron.up.chevron.down", "np-chev")}</button>
+<div class="np-list" id="np-list" hidden><label class="np-find">${sf("magnifyingglass")}<input type="text" role="combobox" aria-expanded="true" aria-controls="np-opts" aria-autocomplete="list" aria-label="Find a surah" placeholder="Find a surah" spellcheck="false" autocomplete="off"></label>
+<ul role="listbox" id="np-opts" aria-label="Surahs">${SURAHS.map(([name, english, arabic], i) => `<li role="option" id="np-o${i + 1}" data-n="${i + 1}" aria-selected="false"><span class="o-n">${i + 1}</span><span class="o-t"><b>${name}</b><small>${english}</small></span><span class="o-ar" lang="ar">${arabic}</span></li>`).join("")}</ul>
+<p class="np-none" hidden>No surah by that name.</p></div></span>
 </div>`;
   const $ = <T extends HTMLElement = HTMLElement>(sel: string) => panel.querySelector<T>(sel)!;
-  const pp = $<HTMLButtonElement>(".np-pp"), seek = $<HTMLInputElement>(".np-time input"), pick = $<HTMLSelectElement>("select");
+  const pp = $<HTMLButtonElement>(".np-pp"), seek = $<HTMLInputElement>(".np-time input");
   const vol = $<HTMLInputElement>(".np-vol input"), mute = $<HTMLButtonElement>(".np-mute");
+
+  // Which surah: our own list, not the browser's (owner, 2026-12-11). A button names the surah; it
+  // opens a frosted list under the notch with a search field (number, name, meaning or Arabic), each
+  // surah's number, name, meaning and Arabic name, and the one playing ticked. Arrow keys move,
+  // Return picks, Escape closes it; it's a combobox to screen readers.
+  const pickBtn = $<HTMLButtonElement>(".np-pick-btn"), list = $(".np-list"), find = $<HTMLInputElement>(".np-find input");
+  const opts = [...panel.querySelectorAll<HTMLLIElement>("[role=option]")], none = $(".np-none");
+  const fold = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f\u064B-\u0652'’ʿʾ\-\s]/g, "").toLowerCase();
+  const hay = SURAHS.map(([name, english, arabic], i) => [String(i + 1), fold(name), fold(english), fold(arabic)]);
+  let active: HTMLLIElement | null = null;
+  const listOpen = () => !list.hidden;
+  const shown = () => opts.filter((o) => !o.hidden);
+  const point = (o: HTMLLIElement | null, scroll = true) => {
+    active?.removeAttribute("data-active"); active = o;
+    if (o) { o.dataset.active = ""; find.setAttribute("aria-activedescendant", o.id); if (scroll) o.scrollIntoView({ block: "nearest" }); }
+    else find.removeAttribute("aria-activedescendant");
+  };
+  const filter = () => {
+    const q = fold(find.value);
+    opts.forEach((o, i) => { o.hidden = !!q && !(hay[i][0] === q || hay[i].slice(1).some((h) => h.includes(q))); });
+    const vis = shown(); none.hidden = vis.length > 0;
+    point(vis.find((o) => +o.dataset.n! === surah) ?? vis[0] ?? null);
+  };
+  const openList = () => {
+    list.hidden = false; pickBtn.setAttribute("aria-expanded", "true"); find.value = ""; filter();
+    active?.scrollIntoView({ block: "center" }); find.focus({ preventScroll: true });
+  };
+  const closeList = (refocus = false) => {
+    if (!listOpen()) return;
+    list.hidden = true; pickBtn.setAttribute("aria-expanded", "false"); point(null);
+    if (refocus) pickBtn.focus({ preventScroll: true });
+  };
+  const choose = (o: HTMLLIElement) => { closeList(true); go(+o.dataset.n!); };
+  pickBtn.addEventListener("click", () => (listOpen() ? closeList(true) : openList()));
+  find.addEventListener("input", filter);
+  find.addEventListener("keydown", (e) => {
+    const vis = shown(), at = active ? vis.indexOf(active) : -1;
+    const to = e.key === "ArrowDown" ? Math.min(vis.length - 1, at + 1) : e.key === "ArrowUp" ? Math.max(0, at - 1)
+      : e.key === "PageDown" ? Math.min(vis.length - 1, at + 8) : e.key === "PageUp" ? Math.max(0, at - 8) : null;
+    if (to !== null) { e.preventDefault(); point(vis[to] ?? null); }
+    else if (e.key === "Enter" && active) { e.preventDefault(); choose(active); }
+    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeList(true); }
+    else if (e.key === "Tab") closeList();
+  });
+  const ul = $("ul");
+  ul.addEventListener("pointermove", (e) => { const o = (e.target as Element).closest<HTMLLIElement>("[role=option]"); if (o && o !== active) point(o, false); });
+  ul.addEventListener("click", (e) => { const o = (e.target as Element).closest<HTMLLIElement>("[role=option]"); if (o) choose(o); });
+  ul.addEventListener("mousedown", (e) => e.preventDefault()); // keep focus in the search field
+  panel.addEventListener("pointerdown", (e) => { if (listOpen() && !list.contains(e.target as Node) && !pickBtn.contains(e.target as Node)) closeList(); });
 
   // The audio exists only once the visitor presses play.
   let audio: HTMLAudioElement | null = null, failed = false;
@@ -50,9 +103,12 @@ export function mount(mac: HTMLElement, notch: HTMLElement) {
   const draw = () => {
     const [name, english, arabic] = SURAHS[surah - 1], r = R.RECITERS.find((x) => x.id === reciter)!;
     $(".np-name").textContent = name;
+    notch.querySelector(".n-now")!.textContent = name;
     $(".np-sub").textContent = failed ? "Couldn’t load it. Check your connection and press play." : `${english} · ${r.name}`;
     $(".np-art b").textContent = arabic;
-    pick.value = String(surah);
+    $(".np-pick-n").textContent = String(surah); $(".np-pick-t").textContent = name;
+    pickBtn.setAttribute("aria-label", `Surah ${surah}, ${name}: choose another`);
+    for (const o of opts) o.setAttribute("aria-selected", String(+o.dataset.n! === surah));
     for (const b of panel.querySelectorAll<HTMLElement>("[data-r]")) b.setAttribute("aria-checked", String(b.dataset.r === reciter));
     const on = playing();
     pp.setAttribute("aria-label", on ? "Pause" : "Play");
@@ -112,7 +168,6 @@ export function mount(mac: HTMLElement, notch: HTMLElement) {
   pp.addEventListener("click", () => (playing() ? pause() : play()));
   $(".np-prev").addEventListener("click", () => go(R.step(surah, -1)));
   $(".np-next").addEventListener("click", () => go(R.step(surah, 1)));
-  pick.addEventListener("change", () => { go(+pick.value); if (!notch.matches(":hover")) later(); });
   for (const b of panel.querySelectorAll<HTMLButtonElement>("[data-r]")) b.addEventListener("click", () => {
     if (b.dataset.r === reciter) return;
     reciter = b.dataset.r!; keep(); go(surah);
@@ -138,12 +193,12 @@ export function mount(mac: HTMLElement, notch: HTMLElement) {
   const close = (refocus = false) => {
     clearTimeout(soon);
     if (!isOpen()) return;
-    delete notch.dataset.open; hit.setAttribute("aria-expanded", "false");
+    closeList(); delete notch.dataset.open; hit.setAttribute("aria-expanded", "false");
     clearTimeout(shut); shut = window.setTimeout(() => { if (!isOpen()) panel.hidden = true; }, 400);
     if (refocus || panel.contains(document.activeElement)) hit.focus({ preventScroll: true });
   };
-  // Leaving closes it after a moment, unless the visitor is choosing a surah (its list is open).
-  const later = () => { clearTimeout(soon); soon = window.setTimeout(() => { if (document.activeElement !== pick) close(); }, 280); };
+  // Leaving closes it after a moment, unless the visitor is choosing a surah (our list is open).
+  const later = () => { clearTimeout(soon); soon = window.setTimeout(() => { if (!listOpen()) close(); }, 280); };
   const mouse = (e: PointerEvent) => e.pointerType === "mouse";
   notch.addEventListener("pointerenter", (e) => { if (mouse(e)) { clearTimeout(soon); soon = window.setTimeout(() => open(), 70); } });
   notch.addEventListener("pointerleave", (e) => { if (mouse(e)) later(); });

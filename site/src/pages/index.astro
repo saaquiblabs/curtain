@@ -394,6 +394,8 @@ make run      # builds it and opens it</code></pre>
   // focused or tapped, so a page load stays inside the budget; its audio only on play. Once it's
   // here it opens and closes itself; a press that came before it arrived opens it when it does.
   const notch = mac.querySelector<HTMLElement>(".notch")!, notchHit = notch.querySelector<HTMLButtonElement>(".n-hit")!;
+  // the closed notch names the surah the visitor last chose (src/notch.ts keeps its name for this)
+  try { const n = JSON.parse(localStorage.getItem("curtain-recitation") ?? "{}").name; if (typeof n === "string" && n) notch.querySelector(".n-now")!.textContent = n.slice(0, 40); } catch { /* Al-Fatihah */ }
   let player: { open(focus?: boolean): void } | null = null, playerLoading: Promise<{ open(focus?: boolean): void }> | null = null;
   const loadPlayer = () => (playerLoading ??= import("../notch").then((m) => (player = m.mount(mac, notch))));
   notch.addEventListener("pointerenter", loadPlayer, { once: true, passive: true });
@@ -492,10 +494,11 @@ make run      # builds it and opens it</code></pre>
 
   /* The first screen is a Mac (#69): src/components/Mac.astro. */
   .hero.screen{position:relative;isolation:isolate;padding:0 0 clamp(28px,5vh,56px)}
-  /* the Mac holds still for 70% of a window's scroll while the drapes close over it; with Reduce
-     Motion it simply scrolls away */
+  /* the Mac holds still for a window's scroll while the glass drapes close over it and it settles
+     into the page (--run drives them: src/components/Mac.astro); with Reduce Motion it simply
+     scrolls away */
   @media (prefers-reduced-motion:no-preference){
-    .mac-run{height:calc(max(100svh,600px) + 70svh)}
+    .mac-run{height:calc(max(100svh,600px) + 100svh);view-timeline:--run block}
     .mac-run>.mac-desk{position:sticky;top:0}
   }
 
