@@ -34,13 +34,24 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
   const $ = <T extends HTMLElement = HTMLElement>(sel: string) => mac.querySelector<T>(sel)!;
   const win = $(".win"), dock = $(".dock"), notif = $(".notif");
 
-  // --- the wallpaper: kept between visits ---
+  // --- the wallpaper: it changes by itself about every 10 s, crossfading (the page's CSS), so a
+  // visitor sees at once that this Mac is a demo (owner, after theboring.name). Not with Reduce
+  // Motion, not while the Mac is off screen, the tab hidden or a menu open. A wallpaper the visitor
+  // picks (View › Change Wallpaper, or the Dock) stays: it's kept between visits and ends the cycle.
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const after = (name: Wallpaper) => WALLPAPERS[(WALLPAPERS.indexOf(name) + 1) % WALLPAPERS.length];
+  let picked = false, seen = true;
   const wallpaper = (name: Wallpaper) => {
-    mac.dataset.wp = name;
+    mac.dataset.wp = name; picked = true;
     try { localStorage.setItem(WP_KEY, name); } catch { /* this visit only */ }
   };
-  const nextWallpaper = () => wallpaper(WALLPAPERS[(WALLPAPERS.indexOf(mac.dataset.wp as Wallpaper) + 1) % WALLPAPERS.length]);
+  const nextWallpaper = () => wallpaper(after(mac.dataset.wp as Wallpaper));
   try { const kept = localStorage.getItem(WP_KEY); if (WALLPAPERS.includes(kept as Wallpaper)) mac.dataset.wp = kept!; } catch { /* default */ }
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(mac);
+  setInterval(() => {
+    if (picked || still.matches || !seen || document.hidden || mac.dataset.menu || mac.querySelector(".mmenu")) return;
+    mac.dataset.wp = after(mac.dataset.wp as Wallpaper);
+  }, 10_000);
 
   // --- the look: the menu bar's moon (or sun) pulls the header's lamp, so it ripples from up there ---
   const lamp = () => document.querySelector<HTMLButtonElement>("[data-lamp]");
@@ -88,12 +99,14 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
 
   // --- the Dock swells toward the pointer, as macOS's does (with Reduce Motion it stays still) ---
   const icons = [...dock.querySelectorAll<HTMLElement>(".dk")];
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const tile = () => parseFloat(getComputedStyle(mac).getPropertyValue("--tile")) || 57;
   dock.addEventListener("pointermove", (e) => {
     if (still.matches || e.pointerType !== "mouse") return;
+    const t = tile();
     for (const el of icons) {
       const r = el.getBoundingClientRect(), d = Math.abs(e.clientX - (r.left + r.width / 2));
-      el.style.setProperty("--s", String(1 + 0.45 * Math.max(0, Math.cos(Math.min(d / 150, 1) * Math.PI / 2))));
+      // up to 76 pt from 57 (the owner's Dock), fading out over two and a half icons either side
+      el.style.setProperty("--s", String(1 + (76 / 57 - 1) * Math.max(0, Math.cos(Math.min(d / (t * 2.5), 1) * Math.PI / 2))));
     }
   });
   dock.addEventListener("pointerleave", () => icons.forEach((el) => el.style.removeProperty("--s")));
@@ -127,7 +140,7 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
     ],
     file: () => [
       { label: "New Curtain Window", key: "⌘N", run: showWindow },
-      { label: "Close Window", key: "⌘W", run: hideWindow, off: win.hidden === true },
+      { label: "Close Window", key: "⌘W", run: hideWindow, off: win.hidden !== false },
       "-",
       { label: "Get Info", key: "⌘I", run: go("see") },
     ],
@@ -157,7 +170,7 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
       { label: "GitHub", href: opts.repo },
     ],
     window: () => [
-      { label: "Minimise", key: "⌘M", run: hideWindow, off: win.hidden === true },
+      { label: "Minimise", key: "⌘M", run: hideWindow, off: win.hidden !== false },
       { label: "Bring All to Front", run: showWindow },
       "-",
       { label: "Curtain", checked: () => !win.hidden, run: showWindow },

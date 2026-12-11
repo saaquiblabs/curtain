@@ -1,89 +1,194 @@
-/* The menu: Theme.swift's colours, light by day and twilight at night (light-dark() follows the
-   page's color-scheme, which the lamp sets). Sizes are the app's points, a touch larger to read. */
-.pmenu{--ink:light-dark(#2A2F3B,#E9EAF0);--ink2:light-dark(#687084,#A9AEC2);--faint:light-dark(#9AA0AE,#767C93);--acc:light-dark(#5D6FA6,#E8B98F);--acc2:light-dark(#4E5F93,#F0C9A6);
-  --row:light-dark(rgb(255 255 255 / .7),rgb(255 255 255 / .05));--edge:light-dark(rgb(42 47 59 / .08),rgb(255 255 255 / .08));--pill:light-dark(rgb(255 255 255 / .75),rgb(255 255 255 / .04));
-  --pedge:light-dark(rgb(42 47 59 / .16),rgb(255 255 255 / .2));--pa:light-dark(#EEF1F8,#40476A);--pb:light-dark(#C9D3EA,#232840);--onacc:light-dark(#fff,#24293A);
-  position:absolute;z-index:20;width:min(372px,100% - 16px);display:grid;gap:12px;padding:16px;border-radius:18px;text-align:left;
-  font:400 13px/1.35 var(--sans);color:var(--ink);cursor:default;
-  background:light-dark(rgb(250 250 247 / .9),rgb(36 41 58 / .92)) repeating-linear-gradient(0deg,light-dark(rgb(60 70 90 / .03),rgb(255 255 255 / .02)) 0 1px,transparent 1px 3px);
-  -webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);
-  box-shadow:inset 0 0 0 1px light-dark(rgb(255 255 255 / .9),rgb(255 255 255 / .1)),0 0 0 .5px rgb(0 0 0 / .25),0 24px 60px -12px rgb(0 0 0 / .55)}
+/* Curtain's menu (src/playmenu.ts), point for point from the app: one CSS px is one of its points.
+   Every value is Theme.swift's, named after it; layout is UI.swift's and DeskMap.swift's. Light by
+   day and twilight at night (light-dark() follows the page's color-scheme, which the lamp sets);
+   Increase Contrast takes Theme's contrast colours. SwiftUI's shadow radius is drawn here as a blur
+   of twice it, as Core Animation does. */
+.pmenu{
+  --text:light-dark(#2A2F3B,#E9EAF0);--text2:light-dark(#687084,#A9AEC2);--faint:light-dark(#9AA0AE,#767C93);
+  --acc:light-dark(#5D6FA6,#E8B98F);--acc-hover:light-dark(#4E5F93,#F0C9A6);--on-acc:light-dark(#fff,#24293A);
+  --panel:light-dark(rgb(250 250 247 / .74),rgb(36 41 58 / .8));--panel-edge:light-dark(rgb(255 255 255 / .9),rgb(255 255 255 / .1));
+  --weave-a:light-dark(rgb(60 70 90 / .028),rgb(255 255 255 / .022));--weave-d:light-dark(rgb(60 70 90 / .022),rgb(255 255 255 / .016));
+  --row:light-dark(rgb(255 255 255 / .66),rgb(255 255 255 / .05));--row-hover:light-dark(rgb(255 255 255 / .9),rgb(255 255 255 / .08));
+  --row-edge:light-dark(rgb(42 47 59 / .08),rgb(255 255 255 / .08));--row-edge-lit:light-dark(rgb(93 111 166 / .45),rgb(232 185 143 / .45));
+  --row-shadow:light-dark(rgb(40 52 80 / .1),rgb(0 0 0 / .35));--row-shadow-hover:light-dark(rgb(40 52 80 / .16),rgb(0 0 0 / .45));
+  --badge:light-dark(rgb(93 111 166 / .12),rgb(232 185 143 / .14));--badge-off:light-dark(rgb(42 47 59 / .06),rgb(255 255 255 / .06));
+  --pill:light-dark(rgb(255 255 255 / .7),rgb(255 255 255 / .04));--pill-edge:light-dark(rgb(42 47 59 / .16),rgb(255 255 255 / .2));
+  --pill-hover:light-dark(#E2E7F4,rgb(232 185 143 / .2));--pill-edge-hover:light-dark(rgb(93 111 166 / .6),rgb(232 185 143 / .6));--pill-text-hover:light-dark(#4E5F93,#F0C9A6);
+  --pill-shadow:light-dark(rgb(40 52 80 / .1),rgb(0 0 0 / .3));
+  --glow:light-dark(rgb(93 111 166 / .45),rgb(232 185 143 / .4));--glow-hover:light-dark(rgb(93 111 166 / .7),rgb(232 185 143 / .65));
+  --track:light-dark(rgb(42 47 59 / .07),rgb(255 255 255 / .07));--track-hover:light-dark(rgb(42 47 59 / .12),rgb(255 255 255 / .12));
+  --track-shade:light-dark(rgb(42 47 59 / .07),rgb(0 0 0 / .25));
+  --fill-a:light-dark(rgb(93 111 166 / .32),rgb(232 185 143 / .3));--fill-b:light-dark(rgb(93 111 166 / .58),rgb(232 185 143 / .62));
+  --fill-weave:light-dark(rgb(255 255 255 / .18),rgb(255 255 255 / .12));--fill-hi:light-dark(rgb(255 255 255 / .45),rgb(255 255 255 / .22));
+  --fill-glow:light-dark(rgb(93 111 166 / .3),rgb(232 185 143 / .25));
+  --knob-mark:light-dark(#5D6FA6,#C48A57);--pct-on:light-dark(#2F3C66,#FFF3E6);
+  --sw-off:light-dark(rgb(42 47 59 / .14),rgb(255 255 255 / .16));--sw-off-hover:light-dark(rgb(42 47 59 / .24),rgb(255 255 255 / .26));
+  --sw-glow:light-dark(rgb(93 111 166 / .4),rgb(232 185 143 / .35));--sw-glow-hover:light-dark(rgb(93 111 166 / .6),rgb(232 185 143 / .55));
+  --pa:light-dark(rgb(238 241 248 / .97),rgb(64 71 106 / .96));--pb:light-dark(rgb(201 211 234 / .97),rgb(35 40 64 / .96));
+  --drape-shadow:light-dark(rgb(40 52 80 / .25),rgb(0 0 0 / .5));
+  --bezel:light-dark(#2A2F3B,#10131C);--bezel-edge:light-dark(transparent,rgb(255 255 255 / .14));--deck:light-dark(#C3C8D4,#4A5068);
+  --wp-a:light-dark(#E6EBF6,#F6D8B8);--wp-b:light-dark(#A9B6DA,#C79A92);--wp-c:light-dark(#5D6FA6,#4B4F78);
+  --outline:light-dark(rgb(42 47 59 / .38),rgb(233 234 240 / .34));--ring:light-dark(rgb(93 111 166 / .75),rgb(232 185 143 / .8));
+  --quit-hover:light-dark(rgb(42 47 59 / .08),rgb(255 255 255 / .1));
+  --drapes:cubic-bezier(.45,.05,.25,1);
+  position:absolute;z-index:20;width:372px;max-width:calc(100% - 16px);border-radius:18px;text-align:left;
+  font:400 13px/normal Manrope,var(--sans);color:var(--text);cursor:default;-webkit-font-smoothing:auto;-webkit-user-select:none;user-select:none;
+  /* the popover's frosted glass, and the cloth over it: the tint, a 1 pt weave every 3 pt both ways, a light edge */
+  background:linear-gradient(var(--weave-a) 1px,transparent 1px) 0 0/3px 3px,linear-gradient(90deg,var(--weave-d) 1px,transparent 1px) 0 0/3px 3px,var(--panel);
+  -webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);
+  box-shadow:inset 0 0 0 1px var(--panel-edge),0 0 0 .5px rgb(0 0 0 / .3),0 18px 50px -8px rgb(0 0 0 / .45)}
 .pmenu[hidden]{display:none}
+.pmenu i{font-style:normal}
 .pmenu:focus{outline:none}
-.pmenu .sf{width:1em;height:1em;flex:none}
-.pmenu button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
-@media (prefers-reduced-motion:no-preference){.pmenu:not([hidden]){animation:pm-in .2s ease-out}}
-@keyframes pm-in{from{opacity:0;translate:0 -6px;filter:blur(4px)}}
+.pmenu :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pmenu .sf{display:inline-block;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.pmenu button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.pmenu .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* opens fading in, drifting down 6 pt, its content coming into focus from a 4 pt blur at 98% (Motion.open) */
+@media (prefers-reduced-motion:no-preference){
+  .pmenu:not([hidden]){animation:pm-in .2s ease-out}
+  .pmenu:not([hidden]) .pm-in{animation:pm-focus .2s ease-out;transform-origin:top}
+}
+@media (prefers-reduced-motion:reduce){.pmenu:not([hidden]){animation:pm-fade .12s ease-out}}
+@keyframes pm-in{from{opacity:0;translate:0 -6px}}
+@keyframes pm-focus{from{filter:blur(4px);scale:.98}}
+@keyframes pm-fade{from{opacity:0}}
+
+/* PopoverView: 16 pt in, 14 pt between parts */
+.pm-in{display:flex;flex-direction:column;gap:14px;padding:16px}
 .pm-head{display:flex;align-items:center;gap:8px}
-.pm-head .sf{width:21px;height:18px;color:var(--acc)}
-.pm-word{font:italic 400 20px/1 var(--disp)}
-.pm-sum{margin-left:auto;font-size:11px;color:var(--ink2);font-variant-numeric:tabular-nums}
-/* the desk map (DeskMap.swift): bezelled screens, drapes from both sides, a dashed outline once disconnected */
-.pm-map{display:grid;grid-template-columns:1fr .78fr 1fr;gap:8px;align-items:end;padding:4px 6px 0}
-.pm-tile{display:grid;justify-items:center;gap:3px;transition:opacity .2s}
-.pm-tile .g{position:relative;display:block;width:100%;aspect-ratio:16/10;overflow:hidden;border:3px solid light-dark(#2A2F3B,#10131C);border-radius:5px;
-  background:linear-gradient(160deg,light-dark(#E6EBF6,#F6D8B8),light-dark(#A9B6DA,#C79A92),light-dark(#5D6FA6,#4B4F78));box-shadow:0 0 calc(2px + 8px * var(--b)) color-mix(in srgb,var(--acc) calc((.05 + .35 * var(--b)) * 100%),transparent)}
-.pm-tile .g::after{content:"";position:absolute;inset:0;background:#000;opacity:calc((1 - var(--b)) * .82)}
-.pm-tile.mac .g{border-radius:6px 6px 2px 2px}
-.pm-tile .ft{display:block;width:30%;height:4px;border-radius:0 0 2px 2px;background:light-dark(#C3C8D4,#4A5068)}
-.pm-tile.mac .ft{width:114%;height:4px;border-radius:0 0 4px 4px}
-.pm-tile b{font-size:10.5px;font-weight:500;color:var(--ink2)}
-.pm-tile[data-state=gone] .g{background:none;border:1.5px dashed var(--ink2);box-shadow:none;opacity:.6}
-.pm-tile[data-state=gone] .g::after,.pm-tile[data-state=gone] .ft{opacity:0}
+.pm-mark{width:18px;height:16px;color:var(--acc)}
+/* Newsreader Italic at 18 pt; the app draws it at optical size 18, tighter than our static face */
+.pm-word{font:italic 400 18px/1 Newsreader,var(--disp);letter-spacing:-.04em;padding-top:1px}
+.pm-sum{margin-left:auto;font-size:10px;color:var(--text2);font-variant-numeric:tabular-nums}
+.pm-top{display:flex;flex-direction:column;align-items:center;gap:6px}
+
+/* the desk map (DeskTile): a bezelled monitor on its stand, the MacBook on its deck, its name below */
+.pm-map{position:relative}
+.pm-tile{position:absolute;--closed:0;--shown:1;--b:1}
+.pm-tile .t-body{position:absolute;inset:0;padding:3px;border-radius:var(--r);background:var(--bezel);opacity:var(--shown);
+  box-shadow:inset 0 0 0 1px var(--bezel-edge),0 0 calc(2px + 12px * var(--b)) color-mix(in srgb,var(--acc) calc((4% + 32% * var(--b)) * var(--on,1)),transparent);transition:opacity .2s ease-out,box-shadow .2s ease-out}
+.pm-tile[data-state=off]{--on:0}
+.pm-tile.mac .t-body{padding-bottom:4px}
+.pm-tile .t-glass{position:relative;display:block;height:100%;overflow:hidden;border-radius:2px;background:linear-gradient(160deg,var(--wp-a),var(--wp-b),var(--wp-c))}
+.pm-tile .t-glass::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:rgb(255 255 255 / .4)}
+.pm-tile .t-glass::after{content:"";position:absolute;inset:0;background:#000;opacity:calc((1 - var(--b)) * .82);transition:opacity .2s ease-out}
+.pm-tile .t-out{position:absolute;inset:0;width:100%;height:100%;overflow:visible;opacity:calc(1 - var(--shown));transition:opacity .2s ease-out}
+.pm-tile .t-out rect{fill:none;stroke:var(--outline);stroke-width:1.5;stroke-dasharray:4 3}
+.pm-tile .t-ring{position:absolute;inset:-3px;border:1.5px solid var(--ring);border-radius:calc(var(--r) + 3px);opacity:0;transition:opacity .15s ease-out}
+.pm-tile.mac .t-ring{border-radius:9px 9px 5px 5px}
+.pm-tile.lit .t-ring{opacity:1}
+/* a monitor's stand: a 6 pt neck and a 26 pt foot; the MacBook's deck reaches 7% past its lid, with the notch */
+.pm-tile .t-base{position:absolute;left:50%;top:100%;translate:-50% 0;display:grid;justify-items:center;opacity:var(--shown);transition:opacity .2s ease-out}
+.pm-tile:not(.mac) .t-base{width:26px}
+.pm-tile:not(.mac) .t-base::before{content:"";width:6px;height:6.5px;background:var(--deck)}
+.pm-tile:not(.mac) .t-base::after{content:"";width:26px;height:2.5px;border-radius:2px;background:var(--deck)}
+.pm-tile:not(.mac) .t-base i{display:none}
+.pm-tile.mac .t-base{width:114%;height:4px;border-radius:0 0 4px 4px;background:var(--deck)}
+.pm-tile.mac .t-base i{width:calc(20% / 1.14);height:1.5px;border-radius:0 0 1.5px 1.5px;background:rgb(0 0 0 / .18)}
+.pm-tile b{position:absolute;left:-3px;right:-3px;top:calc(100% + 13px);font-size:10px;line-height:1.366;font-weight:400;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text2);transition:color .15s ease-out}
+.pm-tile.mac b{top:calc(100% + 8px)}
+.pm-tile.lit b{color:var(--text)}
 .pm-tile[data-state=gone] b{color:var(--faint)}
-.pm-tile.lit .g{outline:1.5px solid var(--acc);outline-offset:3px}
-.pm-line{min-height:1.35em;font-size:11px;color:var(--ink2);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* drapes, on a tile and a row: pleated linen in two panels that meet in the middle, 720 ms */
-.pmenu .dl,.pmenu .dr{position:absolute;top:0;bottom:0;width:50.5%;z-index:2;pointer-events:none;transition:transform .72s cubic-bezier(.45,.05,.25,1);
-  background:repeating-linear-gradient(90deg,var(--pa) 0 6px,var(--pb) 11px,var(--pa) 16px)}
-.pmenu .dl{left:0;transform:translateX(-101%);box-shadow:3px 0 6px rgb(0 0 0 / .2)}
-.pmenu .dr{right:0;transform:translateX(101%);box-shadow:-3px 0 6px rgb(0 0 0 / .2)}
-.pm-tile .dl,.pm-tile .dr{background:repeating-linear-gradient(90deg,var(--pa) 0 2px,var(--pb) 4px,var(--pa) 6px)}
-.pmenu [data-state=off] .dl,.pmenu [data-state=off] .dr{transform:none}
-.pm-tile[data-preview=turnOff] .dl,.pm-tile[data-preview=turnOn] .dl{transform:translateX(-50%)}
-.pm-tile[data-preview=turnOff] .dr,.pm-tile[data-preview=turnOn] .dr{transform:translateX(50%)}
-.pm-tile[data-preview=disconnect],.pm-tile[data-preview=reconnect]{opacity:.55}
-/* a screen's row */
-.pm-rows{display:grid;gap:10px}
-.pm-row{position:relative;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px 6px;padding:12px;border-radius:14px;background:var(--row);
-  box-shadow:inset 0 0 0 1px var(--edge),0 2px 6px light-dark(rgb(40 52 80 / .1),rgb(0 0 0 / .35));transition:box-shadow .15s}
-.pm-row.lit{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 45%,transparent),0 5px 12px light-dark(rgb(40 52 80 / .16),rgb(0 0 0 / .45))}
+/* the line under the map: what the control under the pointer would do; its room is always kept */
+.pm-line{width:100%;min-height:1.366em;margin:0;font-size:10px;line-height:1.366;color:var(--text2);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .2s ease-out}
+.pm-line.on{opacity:1}
+
+/* the drapes: pleated cloth from both edges, gathered (scaled) to how far closed, meeting in the
+   middle in 720 ms; a preview takes 0.2 s; with Reduce Motion they fade */
+.pmenu .dl,.pmenu .dr{position:absolute;top:0;bottom:0;z-index:2;width:50.5%;pointer-events:none;background:var(--pleat);
+  transform:scaleX(max(.001,var(--closed)));transition:transform .72s var(--drapes),visibility .72s}
+.pmenu [data-drapes=false] :is(.dl,.dr){visibility:hidden}
+.pmenu .dl{left:0;transform-origin:left;box-shadow:4px 0 10px var(--drape-shadow)}
+.pmenu .dr{right:0;transform-origin:right;background-position:right;box-shadow:-4px 0 10px var(--drape-shadow)}
+.pm-tile .dl,.pm-tile .dr{background:var(--pleat-tile);box-shadow:2px 0 4px var(--drape-shadow)}
+.pm-tile .dr{background-position:right;box-shadow:-2px 0 4px var(--drape-shadow)}
+.pm-tile[data-real=false] :is(.dl,.dr){transition:transform .2s ease-out,visibility .2s}
+@media (prefers-reduced-motion:reduce){
+  .pmenu .dl,.pmenu .dr,.pm-tile[data-real=false] :is(.dl,.dr){transform:none;opacity:var(--closed);transition:opacity .12s ease-out,visibility .12s}
+}
+
+/* ScreenRow: a raised card, 12 pt in, lighter and lifted under the pointer */
+.pm-rows{display:flex;flex-direction:column;gap:10px}
+.pm-row{position:relative;--closed:0;display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:14px;overflow:hidden;background:var(--row);
+  box-shadow:inset 0 0 0 1px var(--row-edge),0 2px 12px var(--row-shadow);transition:background .15s ease-out,box-shadow .15s ease-out}
+.pm-row.lit{background:var(--row-hover);box-shadow:inset 0 0 0 1px var(--row-edge-lit),0 5px 24px var(--row-shadow-hover)}
 .pm-row>:not(i){position:relative;z-index:3}
-.pm-badge{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:14px;color:var(--acc);background:color-mix(in srgb,var(--acc) 13%,transparent)}
-.pm-row[data-state=off] .pm-badge,.pm-row[data-state=gone] .pm-badge{color:var(--ink2);background:color-mix(in srgb,var(--ink) 7%,transparent)}
-.pm-name{font-weight:650;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pm-btns{display:flex;gap:5px}
-.pm-btns button{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;font-size:11.5px;font-weight:650;white-space:nowrap;
-  background:var(--pill);box-shadow:inset 0 0 0 1px var(--pedge),0 1px 2px rgb(0 0 0 / .12);transition:background .12s,box-shadow .12s,color .12s,scale .12s}
-.pm-btns button:hover{color:var(--acc2);background:light-dark(#E2E7F4,rgb(232 185 143 / .2));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 60%,transparent)}
-.pm-btns button.solid{color:var(--onacc);background:var(--acc);box-shadow:0 2px 8px color-mix(in srgb,var(--acc) 45%,transparent)}
-.pm-btns button.solid:hover{background:var(--acc2);color:var(--onacc)}
-.pm-btns button[aria-disabled=true]{opacity:.4;cursor:default;color:inherit;background:var(--pill);box-shadow:inset 0 0 0 1px var(--pedge)}
-.pm-btns button:active:not([aria-disabled=true]){scale:.94}
-/* the brightness bar: a sheer fill to the knob, the percent at its end */
-.pm-bar{grid-column:1/-1;position:relative;display:block;height:26px}
-.pm-bar input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:26px;margin:0;border-radius:999px;cursor:pointer;
-  background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 32%,transparent),color-mix(in srgb,var(--acc) 60%,transparent)) 0 0/calc(13px + (100% - 26px) * var(--v,.5) + 13px) 100% no-repeat,color-mix(in srgb,var(--ink) 8%,transparent)}
-.pm-bar input::-webkit-slider-thumb{-webkit-appearance:none;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1.5px 2.5px rgb(0 0 0 / .28);border:0;margin-right:2.5px}
-.pm-bar input::-moz-range-thumb{width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1.5px 2.5px rgb(0 0 0 / .28);border:0}
-.pm-bar input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.pm-pct{position:absolute;right:12px;top:50%;translate:0 -50%;font-size:12px;font-weight:650;color:var(--ink2);pointer-events:none;font-variant-numeric:tabular-nums}
-.pm-pct.on{color:light-dark(#2F3C66,#FFF3E6)}
-.pm-off{grid-column:1/-1;display:none;min-height:26px;align-content:center;font-size:11.5px;color:var(--ink2)}
+.pm-rh{display:flex;align-items:center;gap:8px;min-height:24px}
+.pm-badge{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;color:var(--acc);background:var(--badge);transition:color .16s,background .16s}
+
+.pm-row:not([data-state=on]) .pm-badge{color:var(--text2);background:var(--badge-off)}
+.pm-name{flex:1 1 auto;min-width:0;margin-right:-4px;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm-btns{display:flex;gap:8px;margin-left:4px}
+/* PillButton: a ghost pill with a thin outline that takes the accent under the pointer, or a solid
+   pill that glows (Turn on, Reconnect); shrinks a touch while pressed */
+.pm-btns button{display:inline-flex;align-items:center;gap:7px;padding:4px 9px;border-radius:999px;font-size:11px;line-height:14px;font-weight:600;white-space:nowrap;color:var(--text);
+  background:var(--pill);box-shadow:inset 0 0 0 1px var(--pill-edge),0 1px 4px var(--pill-shadow);transition:background .12s ease-out,box-shadow .12s ease-out,color .12s ease-out,scale .12s ease-out,opacity .12s ease-out}
+/* Label's gap after its symbol, fitted to the render per symbol */
+.pm-btns button{gap:8px}.pm-btns [data-k=disconnect]{gap:2.5px}
+.pm-btns button:hover:not([aria-disabled=true]){color:var(--pill-text-hover);background:var(--pill-hover);box-shadow:inset 0 0 0 1px var(--pill-edge-hover),0 1px 4px var(--pill-shadow)}
+.pm-btns button.solid{color:var(--on-acc);background:var(--acc);box-shadow:0 2px 12px var(--glow)}
+.pm-btns button.solid:hover{color:var(--on-acc);background:var(--acc-hover);box-shadow:0 3px 20px var(--glow-hover)}
+.pm-btns button[aria-disabled=true]{cursor:default}
+.pm-btns button[aria-disabled=true]>*{opacity:.4}
+.pm-btns button:active:not([aria-disabled=true]){opacity:.8}
+@media (prefers-reduced-motion:no-preference){.pm-btns button:active:not([aria-disabled=true]){scale:.94}}
+
+/* BrightnessSlider: a 26 pt track pressed into the row; a sheer woven fill to the knob, lit along
+   its top; the knob carries the sun; the percent beside the fill, or on it near the end */
+.pm-bar{position:relative;height:26px;border-radius:13px;
+  background:linear-gradient(var(--track-shade),transparent 50%),var(--track);transition:background-color .12s}
+.pm-bar:hover{background:linear-gradient(var(--track-shade),transparent 50%),var(--track-hover)}
+.pm-bar:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:2px}
+.b-fill{position:absolute;left:0;top:0;bottom:0;width:var(--fill,50%);border-radius:13px;overflow:hidden;
+  background:linear-gradient(var(--fill-hi),transparent 50%),linear-gradient(90deg,var(--fill-a),var(--fill-b)),linear-gradient(90deg,var(--fill-weave) 2px,transparent 2px) 0 0/9px 100%;
+  box-shadow:0 1px 8px var(--fill-glow)}
+.b-pct{position:absolute;top:0;bottom:0;display:flex;align-items:center;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
+.b-pct.out{right:10px;color:var(--text2)}
+.b-fill .b-pct{right:36px;color:var(--pct-on)}
+.pm-bar[data-inside=true] .b-pct.out,.pm-bar[data-inside=false] .b-fill .b-pct{display:none}
+.b-knob{position:absolute;top:2.5px;left:calc(var(--fill,50%) - 23.5px);display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#fff;color:var(--knob-mark);
+  box-shadow:0 1.5px 5px rgb(0 0 0 / .28);pointer-events:none;transition:scale .12s ease-out,box-shadow .12s ease-out}
+.b-knob .sf{width:12px;height:12px;scale:var(--sun,1)}
+.pm-bar:hover .b-knob{box-shadow:0 2px 8px rgb(0 0 0 / .4)}
+@media (prefers-reduced-motion:no-preference){.pm-bar:hover .b-knob{scale:1.08}}
+.pm-bar input{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pm-bar input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px}
+.pm-bar input::-moz-range-thumb{width:26px;height:26px;border:0}
+.pm-off{display:none;min-height:26px;margin:0;align-items:center;font-size:10px;color:var(--text2)}
 .pm-row:not([data-state=on]) .pm-bar{display:none}
-.pm-row:not([data-state=on]) .pm-off{display:grid}
-/* the switches, a stitched thread above and below */
-.pm-sws{display:grid;gap:10px;padding-block:12px;border-block:1px dashed color-mix(in srgb,var(--faint) 55%,transparent)}
-.pm-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;width:100%}
-.pm-sw span{display:grid}
-.pm-sw small{font-size:11px;color:var(--ink2)}
-.pm-sw i{position:relative;flex:none;width:38px;height:22px;border-radius:999px;background:color-mix(in srgb,var(--ink) 15%,transparent);box-shadow:inset 0 0 0 1px var(--edge);transition:background .2s}
-.pm-sw i::after{content:"";position:absolute;left:2.5px;top:2.5px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1.5px 2.5px rgb(0 0 0 / .28);transition:translate .2s cubic-bezier(.3,.7,.4,1)}
-.pm-sw[aria-checked=true] i{background:var(--acc);box-shadow:0 1px 5px color-mix(in srgb,var(--acc) 40%,transparent)}
-.pm-sw[aria-checked=true] i::after{translate:16px 0}
-.pm-foot{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink2)}
-.pm-foot .keys kbd{font-size:10px;color:var(--ink)}
-.pm-quit{margin-left:auto;padding:2px 8px !important;border-radius:999px}
-.pm-quit:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 9%,transparent)}
-/* narrow phones: a row's buttons go under its name */
-@media (max-width:400px){.pm-btns{grid-column:1/-1}}
+.pm-row:not([data-state=on]) .pm-off{display:flex}
+
+/* StitchedThread: a 1 pt thread, 3 pt stitches 4 pt apart */
+.pm-thread{display:block;height:1px;opacity:.55;background:linear-gradient(90deg,var(--faint) 3px,transparent 3px) 0 0/7px 1px repeat-x}
+
+/* SwitchRow and OutlinedSwitch: a 38 × 22 outlined track, a 17 pt white knob, a glow when on */
+.pm-sws{display:flex;flex-direction:column;gap:10px}
+.pm-sw{display:flex;align-items:center;gap:12px}
+.pm-sw>span{flex:1;display:grid;gap:1px}
+.pm-sw small{font-size:10px;color:var(--text2)}
+.pm-sw button{position:relative;flex:none;width:38px;height:22px;border-radius:11px;background:var(--sw-off);box-shadow:inset 0 0 0 1px var(--row-edge);transition:background .12s ease-out,box-shadow .12s ease-out}
+.pm-sw button:hover{background:var(--sw-off-hover)}
+.pm-sw button i{position:absolute;left:2.5px;top:2.5px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1.5px 5px rgb(0 0 0 / .28);transition:translate .2s cubic-bezier(.3,.7,.4,1),box-shadow .12s ease-out}
+.pm-sw button:hover i{box-shadow:0 2px 8px rgb(0 0 0 / .4)}
+.pm-sw button[aria-checked=true]{background:var(--acc);box-shadow:inset 0 0 0 1px var(--row-edge),0 1px 10px var(--sw-glow)}
+.pm-sw button[aria-checked=true]:hover{background:var(--acc-hover);box-shadow:inset 0 0 0 1px var(--row-edge),0 2px 16px var(--sw-glow-hover)}
+.pm-sw button[aria-checked=true] i{translate:16px 0}
+@media (prefers-reduced-motion:reduce){.pm-sw button i{transition:none}}
+
+/* the footer: ⌃⌥C as keycaps, and Quit */
+.pm-foot{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--text2)}
+.pm-keys{display:flex;align-items:center;gap:6px}
+.pm-caps{display:flex;gap:2px}
+.pm-caps kbd{display:grid;place-items:center;min-width:15px;height:15px;padding:0 2px;border-radius:4px;font:500 9.5px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:inherit;
+  background:var(--pill);box-shadow:inset 0 0 0 1px var(--row-edge),0 1px 4px var(--pill-shadow)}
+.pm-quit{margin-left:auto;padding:2px 6px !important;border-radius:999px;color:var(--text2) !important;font-size:10px;transition:background .12s ease-out,color .12s ease-out}
+.pm-quit:hover{color:var(--text) !important;background:var(--quit-hover) !important}
+
+/* Increase Contrast: Theme's contrast colours */
+@media (prefers-contrast:more){
+  .pmenu{--panel:light-dark(rgb(250 250 247 / .97),rgb(36 41 58 / .97));--panel-edge:light-dark(rgb(42 47 59 / .4),rgb(255 255 255 / .4));
+    --text:light-dark(#14171E,#fff);--text2:light-dark(#3E4454,#D4D7E2);--faint:light-dark(#555B6B,#B4B9CA);--acc:light-dark(#4E5F93,#E8B98F);
+    --row-edge:light-dark(rgb(42 47 59 / .35),rgb(255 255 255 / .35));--pill-edge:light-dark(rgb(42 47 59 / .6),rgb(255 255 255 / .6));
+    --track:light-dark(rgb(42 47 59 / .16),rgb(255 255 255 / .16));--outline:light-dark(rgb(42 47 59 / .75),rgb(255 255 255 / .7))}
+}

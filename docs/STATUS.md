@@ -5,6 +5,61 @@ Curtain 0.5.1 is on GitHub (saaquiblabs/curtain, public, tags v0.1.0 → v0.5.1,
 owner's Mac (M2 MacBook Air, macOS 27.2, Lenovo L27h-4A over a USB-C/HDMI cable). Read
 `CHANGELOG.md` for what each version did and `README.md` for the features.
 
+## Handoff (2026-12-11, mid-morning): start here
+- **#69 still in progress, branch `69-mac-playground`, committed locally, not pushed.** This round
+  (commit after ead960c) did:
+  - **Curtain's menu rebuilt point for point** from UI.swift / DeskMap.swift / Theme.swift
+    (`site/src/playmenu.ts`, `styles/playmenu.css`): app sizes in px, DeskLayout.tiles and
+    TilePreview.look ported to `playground.mjs` (tested), the real stands, deck, pleats, woven
+    slider with the sun knob, keycaps, stitched threads. Compared at 2x against `make renders`
+    (on/off/disconnected, light/dark): matches to a couple of px. Owner hasn't judged it yet.
+  - Wallpaper cycles every 10 s with a crossfade (registered colours); a pick ends the cycle; off
+    under Reduce Motion. **Owner: the wallpapers themselves must go** (see below).
+  - Notch player (`src/notch.ts`, `styles/notch.css`, `recitation.mjs`, `surahs.mjs`, tested):
+    QuranicAudio (owner's pick), reciters Maher Al-Muaiqly + Mishary Alafasy, audio only on play,
+    Media Session, privacy page updated. **Owner: the notch looks "slapped on"; redo it.**
+  - Menu bar glass and a baseline Dock (57 pt, magnify to 76): **owner rejected both.**
+  - `npm run verify` passed before the Dock baseline: Lighthouse 100 everywhere, desktop `/`
+    213.7 KB of 400, JS 29 KB.
+- **Owner's references are local, not in git** (they show private browser tabs; never commit or
+  upload them): `.references/69/` at the repo root (ignored through `.git/info/exclude`). Open them
+  with Read before starting:
+  - `dock-owner-dark.png`, `dock-owner-over-wallpaper.png`, `dock-owner-magnified-tooltip.png`:
+    the owner's real Dock (Tahoe, tilesize 57, largesize 76, autohide on). Light frosted glass, the
+    wallpaper's colour through it, a thin light rim, corner radius about a quarter of its height,
+    icons spaced by their own margins, a small black running dot under each, one hairline separator
+    before the Trash. Magnified: icons rise above the glass, which keeps its height; the name shows
+    in a frosted grey pill with a small tail above the icon.
+  - `menubar-owner-flush.png`, `desktop-owner-flush-menubar.png`, `menubar-real-vs-ours.png`: the
+    real menu bar is **flush, with no visible background**: white SF Pro text (bold app name) with
+    a faint shadow straight on the wallpaper, at most a soft darkening at the top. Ours (bottom of
+    `menubar-real-vs-ours.png`) has a beige band, wrong font size and weight, and a notch that's too
+    big and pasted on.
+  - `notch-apple-macbook-pro.png`: the real notch: black, exactly the menu bar's height, small
+    rounded bottom corners, about 10% of the width, a faint camera dot; the menu bar runs flush
+    either side.
+  - `notch-notchnook-expanded.png`, `notch-notchnook-in-situ.png`, `notchnook-site-reference.png`
+    (NotchNook by lo.cafe, a paid app: learn from it, copy nothing): the expanded notch is one black
+    shape flowing out of the notch, rounded bottom corners, album art, title/artist, small
+    transport controls, tabs on top; premium and seamless.
+- **Owner's next round (2026-12-11), all on #69:**
+  1. **Menu bar:** flush like the real one (no band); the glass comes from things on top of it
+     (menus, notch). Real macOS font sizes and weights, icons and spacing; compare against the
+     references until indistinguishable.
+  2. **Notch:** real proportions (Apple's reference), not pasted on. By default it shows that
+     something is playing (a live activity: small art left, moving bars right, NotchNook-style);
+     on hover it expands into the player (play/pause, reciter, surah) as one seamless black shape.
+  3. **Dock:** match the owner's Dock in the references exactly (glass, frost, size, padding,
+     corners, separator, dots, magnification, tooltip). Add the **genie effect** when the Curtain
+     window is minimised (and back from the Dock). Keep Finder-like system items plus our own
+     (GitHub, Install, Privacy, What's new). Owner mentioned Dock size / frost / glass as settings.
+  4. **Wallpapers: real, good photographs** instead of the abstract gradients, with more contrast;
+     licence must allow it (e.g. Unsplash licence, credit in NOTICE) and they must stay inside the
+     page budget (AVIF/WebP, sized per viewport, later ones loaded lazily). Keep the 10 s crossfade.
+  5. Icons, fonts, widths and depth must match macOS; learn from the best notch/desktop sites, write
+     our own code (theboring.name has no licence: don't copy it).
+  Then: start the dev server, open it for the owner, and only after their OK push + PR.
+
 ## Handoff (2026-12-11, morning): start here
 - **#69 in progress, branch `69-mac-playground`, committed locally (1956abf), not pushed.** The first
   screen is now a full-window Mac (owner: "exactly like" vorssaint.com, our wallpapers and colours,
