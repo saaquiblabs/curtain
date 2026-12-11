@@ -303,63 +303,51 @@ const order = ["lenovo", "studio", "mac"].map((id) => DESK.find((s) => s.id === 
   .desk[data-off=true]:not([data-menu]) .screens:hover [data-state=off]>.dl{transform:translateX(-10%)}
   .desk[data-off=true]:not([data-menu]) .screens:hover [data-state=off]>.dr{transform:translateX(10%)}
 
-  /* The keyboard, close up (round 9, target-keyboard-depth.png): the silver deck, each key's well
-     cut into it (shadowed under its top lip, lit along its lower one), and in it the black cap with
-     soft sides, its top catching the light and its foot in shade. ⌃, ⌥ and C are lit from under
-     their caps; until the first try they press themselves now and then, one after another. */
+  /* The keyboard, close up (round 9, owner's photo of a MacBook Air's keyboard: "so clean"): the
+     Sky Blue deck, the keyboard set into it with a rounded corner, flat black keys with thin gaps
+     and small crisp legends, nothing glowing but the three to press. */
   .desk .try{all:unset;box-sizing:border-box;width:100%;container-type:inline-size;display:grid;gap:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .desk .try:focus-visible .kbd-shot{outline:2px solid rgb(var(--acc-rgb) / .6);outline-offset:4px}
-  .desk .kbd-shot{--u:calc(100cqw / 8.6);position:relative;display:grid;gap:calc(var(--u) * .19);overflow:hidden;padding:0 0 calc(var(--u) * .5) calc(var(--u) * .55);height:calc(var(--u) * 4.6);border-radius:22px;align-content:end;
-    background:radial-gradient(120% 90% at 30% 0%,rgb(255 255 255 / .55),transparent 60%),repeating-linear-gradient(90deg,rgb(255 255 255 / .05) 0 1px,transparent 1px 3px),linear-gradient(180deg,#DCDFE3,#C2C6CC 70%,#B4B8BF);
-    box-shadow:inset 0 1px 0 rgb(255 255 255 / .95),inset 0 -1px 0 rgb(0 0 0 / .12),0 0 0 1px rgb(0 0 0 / .18),0 30px 60px -28px rgb(0 0 0 / .7),0 10px 22px -14px rgb(0 0 0 / .5);
-    -webkit-mask:linear-gradient(90deg,#000 78%,transparent);mask:linear-gradient(90deg,#000 78%,transparent)}
-  .desk .krow{display:flex;gap:calc(var(--u) * .19)}
-  /* the well */
-  .desk .k{position:relative;flex:none;box-sizing:border-box;width:var(--u);height:var(--u);border-radius:calc(var(--u) * .17);
-    background:linear-gradient(180deg,#6F747C,#9CA1A8 30%,#BCC0C6 75%,#CDD0D5);
-    box-shadow:inset 0 calc(var(--u) * .025) calc(var(--u) * .04) rgb(0 0 0 / .45),0 calc(var(--u) * .014) 0 rgb(255 255 255 / .75);transition:box-shadow .25s,background .25s}
-  /* the cap: soft sides, lit top, shaded foot */
-  .desk .kc{position:absolute;inset:calc(var(--u) * .05) calc(var(--u) * .05) calc(var(--u) * .065);display:grid;place-items:center;border-radius:calc(var(--u) * .13);
-    font:400 calc(var(--u) * .3)/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",var(--sans);color:rgb(245 245 247 / .6);
-    background:radial-gradient(120% 90% at 50% 40%,#25262A 55%,#18191C),#1E1F22;
-    box-shadow:inset 0 calc(var(--u) * .03) calc(var(--u) * .02) rgb(255 255 255 / .1),inset 0 calc(var(--u) * -.05) calc(var(--u) * .04) rgb(0 0 0 / .5),inset 0 0 0 calc(var(--u) * .012) rgb(255 255 255 / .06),
-      0 calc(var(--u) * .03) calc(var(--u) * .04) rgb(0 0 0 / .55);
-    transition:translate .09s,box-shadow .2s,background .2s,color .2s,text-shadow .2s}
+  .desk .kbd-shot{--u:calc(100cqw / 8.6);position:relative;display:grid;gap:calc(var(--u) * .15);overflow:hidden;padding:0 0 calc(var(--u) * .36) calc(var(--u) * .36);height:calc(var(--u) * 4.5);border-radius:22px;align-content:end;
+    background:linear-gradient(180deg,#CFDAE2,#C2CED7 60%,#B6C3CC);box-shadow:inset 0 1px 0 rgb(255 255 255 / .7),0 0 0 1px rgb(0 0 0 / .2),0 30px 60px -28px rgb(0 0 0 / .7);
+    -webkit-mask:linear-gradient(90deg,#000 80%,transparent);mask:linear-gradient(90deg,#000 80%,transparent)}
+  /* the opening the keys sit in: a hair darker than the deck, its corner rounded */
+  .desk .kbd-shot::before{content:"";position:absolute;left:calc(var(--u) * .2);top:-20px;right:-20px;bottom:calc(var(--u) * .2);border-radius:calc(var(--u) * .34);
+    background:#2A2E35;box-shadow:inset 0 0 0 1px rgb(0 0 0 / .35),0 1px 0 rgb(255 255 255 / .5)}
+  .desk .krow{position:relative;display:flex;gap:calc(var(--u) * .15)}
+  .desk .k{position:relative;flex:none;box-sizing:border-box;width:var(--u);height:var(--u)}
+  .desk .kc{position:absolute;inset:0;display:grid;place-items:center;border-radius:calc(var(--u) * .1);
+    font:400 calc(var(--u) * .27)/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",var(--sans);color:rgb(240 240 242 / .9);
+    background:linear-gradient(180deg,#2B2C30,#232427);box-shadow:inset 0 0 0 calc(var(--u) * .012) rgb(255 255 255 / .07),0 calc(var(--u) * .012) 0 rgb(0 0 0 / .55);
+    transition:translate .09s,box-shadow .2s,color .2s,text-shadow .2s}
   .desk .w125{width:calc(var(--u) * 1.27)}.desk .w15{width:calc(var(--u) * 1.5)}.desk .w18{width:calc(var(--u) * 1.82)}.desk .w235{width:calc(var(--u) * 2.37)}.desk .w5{width:calc(var(--u) * 5.5)}
-  .desk .kc b,.desk .kc i{position:absolute;font-style:normal;font-weight:400;font-size:calc(var(--u) * .2);line-height:1}
-  .desk .lb b{left:16%;top:16%;font-size:calc(var(--u) * .24)}.desk .lb i{left:16%;bottom:16%}
-  .desk .rb b{right:16%;top:16%;font-size:calc(var(--u) * .24)}.desk .rb i{right:16%;bottom:16%}
-  .desk .rb .globe{right:auto;left:16%;filter:grayscale(1) brightness(3)}
-  .desk .led{width:calc(var(--u) * .08);height:calc(var(--u) * .08);border-radius:50%;background:#3A3B3F}
+  .desk .kc b,.desk .kc i{position:absolute;font-style:normal;font-weight:400;font-size:calc(var(--u) * .17);line-height:1}
+  .desk .lb b{left:13%;top:15%;font-size:calc(var(--u) * .21)}.desk .lb i{left:13%;bottom:14%}
+  .desk .rb b{right:13%;top:15%;font-size:calc(var(--u) * .21)}.desk .rb i{right:13%;bottom:14%}
+  .desk .rb .globe{right:auto;left:13%;filter:grayscale(1) brightness(3)}
+  .desk .led{width:calc(var(--u) * .07);height:calc(var(--u) * .07);border-radius:50%;background:#45474D}
   .desk .r0{margin-top:calc(var(--u) * -.5)}
-  /* The three to press, lit as a Mac's backlit keyboard lights them: legends large and glowing
-     white, light spilling from under each cap into its well and onto the deck. Pressed, the cap
-     goes down into the well and its light comes up full. */
-  .desk .hot .kc{color:#fff;background:radial-gradient(120% 90% at 50% 40%,#2C2D32 55%,#1C1D20),#222327;
-    text-shadow:0 0 calc(var(--u) * .06) rgb(255 255 255 / .95),0 0 calc(var(--u) * .28) rgb(255 240 215 / .75)}
-  .desk .hot{background:linear-gradient(180deg,#8E8576,#D9CDB6 45%,#F3E9D6);
-    box-shadow:inset 0 calc(var(--u) * .025) calc(var(--u) * .04) rgb(0 0 0 / .4),0 calc(var(--u) * .014) 0 rgb(255 255 255 / .75),0 0 calc(var(--u) * .35) calc(var(--u) * .02) rgb(255 236 200 / .55)}
-  .desk .hot b.big{position:static;font-size:calc(var(--u) * .46);font-weight:500}
-  .desk .rb.hot b.big{position:absolute;right:auto;left:50%;top:18%;translate:-50% 0;font-size:calc(var(--u) * .42)}
-  .desk .rb.hot i{right:auto;left:50%;translate:-50% 0;bottom:13%;font-size:calc(var(--u) * .19);font-weight:600}
-  .desk .k[data-down] .kc{translate:0 calc(var(--u) * .04);box-shadow:inset 0 calc(var(--u) * .02) calc(var(--u) * .02) rgb(255 255 255 / .08),inset 0 calc(var(--u) * -.03) calc(var(--u) * .03) rgb(0 0 0 / .45),0 calc(var(--u) * .01) calc(var(--u) * .015) rgb(0 0 0 / .6)}
-  .desk .hot[data-down]{background:linear-gradient(180deg,#B3A68E,#F1E3C8 45%,#FFF6E6);
-    box-shadow:inset 0 calc(var(--u) * .02) calc(var(--u) * .03) rgb(0 0 0 / .3),0 calc(var(--u) * .014) 0 rgb(255 255 255 / .8),0 0 calc(var(--u) * .6) calc(var(--u) * .06) rgb(255 236 200 / .85)}
-  .desk .hot[data-down] .kc{text-shadow:0 0 calc(var(--u) * .08) #fff,0 0 calc(var(--u) * .45) rgb(255 240 215 / .95)}
+  /* ⌃, ⌥ and C: lit as a backlit key is, the legend white and softly glowing, a little light
+     escaping round the cap's edge; pressed, the cap goes down and its light comes up */
+  .desk .hot .kc{color:#fff;text-shadow:0 0 calc(var(--u) * .05) rgb(255 255 255 / .9),0 0 calc(var(--u) * .2) rgb(255 255 255 / .55);
+    box-shadow:inset 0 0 0 calc(var(--u) * .012) rgb(255 255 255 / .16),0 calc(var(--u) * .012) 0 rgb(0 0 0 / .55),0 0 calc(var(--u) * .14) rgb(255 255 255 / .28)}
+  .desk .hot b.big{position:static;font-size:calc(var(--u) * .38);font-weight:500}
+  .desk .rb.hot b.big{position:absolute;right:auto;left:50%;top:17%;translate:-50% 0;font-size:calc(var(--u) * .36)}
+  .desk .rb.hot i{right:auto;left:50%;translate:-50% 0;bottom:13%;font-size:calc(var(--u) * .17);font-weight:600}
+  .desk .k[data-down] .kc{translate:0 calc(var(--u) * .03);box-shadow:inset 0 0 0 calc(var(--u) * .012) rgb(255 255 255 / .1),0 calc(var(--u) * .004) 0 rgb(0 0 0 / .55)}
+  .desk .hot[data-down] .kc{text-shadow:0 0 calc(var(--u) * .07) #fff,0 0 calc(var(--u) * .3) rgb(255 255 255 / .85);
+    box-shadow:inset 0 0 0 calc(var(--u) * .012) rgb(255 255 255 / .22),0 0 calc(var(--u) * .28) rgb(255 255 255 / .45)}
   .desk .cap{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 6px;font-size:14.5px;color:var(--t2)}
   .desk .cap .lbl{font-weight:650;color:var(--acc)}
   .desk .cap kbd,.desk .real kbd,.desk .keys kbd{padding:1px 6px;border:1px solid var(--line2);border-radius:5px;background:var(--surf);font:inherit;font-size:.92em}
-  /* Until the first try, the backlight breathes and the three press themselves every few seconds,
-     ⌃, then ⌥, then C, as a hand would (a hint to tap them); pointed at, they wake up. */
+  /* Until the first try, the three press themselves every few seconds, ⌃, then ⌥, then C, as a
+     hand would (a hint to tap them); pointed at, their light comes up. */
   @media (prefers-reduced-motion:no-preference){
-    .desk:not([data-tried]) .hot{animation:key-glow 4.2s ease-in-out 1.2s infinite}
     .desk:not([data-tried]) .hot .kc{animation:key-hint 4.2s cubic-bezier(.3,0,.3,1) 1.2s infinite}
-    .desk:not([data-tried]) .hot[data-k=opt],.desk:not([data-tried]) .hot[data-k=opt] .kc{animation-delay:1.33s}
-    .desk:not([data-tried]) .hot[data-k=c],.desk:not([data-tried]) .hot[data-k=c] .kc{animation-delay:1.46s}
+    .desk:not([data-tried]) .hot[data-k=opt] .kc{animation-delay:1.33s}
+    .desk:not([data-tried]) .hot[data-k=c] .kc{animation-delay:1.46s}
   }
-  .desk .try:hover .hot:not([data-down]){box-shadow:inset 0 calc(var(--u) * .025) calc(var(--u) * .04) rgb(0 0 0 / .4),0 calc(var(--u) * .014) 0 rgb(255 255 255 / .75),0 0 calc(var(--u) * .5) calc(var(--u) * .05) rgb(255 236 200 / .8)}
-  @keyframes key-glow{6%,12%{box-shadow:inset 0 calc(var(--u) * .02) calc(var(--u) * .03) rgb(0 0 0 / .3),0 calc(var(--u) * .014) 0 rgb(255 255 255 / .8),0 0 calc(var(--u) * .6) calc(var(--u) * .06) rgb(255 236 200 / .85)}
-    30%{box-shadow:inset 0 calc(var(--u) * .025) calc(var(--u) * .04) rgb(0 0 0 / .4),0 calc(var(--u) * .014) 0 rgb(255 255 255 / .75),0 0 calc(var(--u) * .35) calc(var(--u) * .02) rgb(255 236 200 / .55)}}
+  .desk .try:hover .hot:not([data-down]) .kc{box-shadow:inset 0 0 0 calc(var(--u) * .012) rgb(255 255 255 / .2),0 calc(var(--u) * .012) 0 rgb(0 0 0 / .55),0 0 calc(var(--u) * .24) rgb(255 255 255 / .4)}
   @keyframes key-hint{0%,18%,100%{translate:0 0}6%,10%{translate:0 calc(var(--u) * .04)}}
   @media (hover:none) and (pointer:coarse){.desk .cap .hint,.desk .real{display:none}}
 
