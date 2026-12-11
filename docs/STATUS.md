@@ -5,7 +5,27 @@ Curtain 0.5.1 is on GitHub (saaquiblabs/curtain, public, tags v0.1.0 → v0.5.1,
 owner's Mac (M2 MacBook Air, macOS 27.2, Lenovo L27h-4A over a USB-C/HDMI cable). Read
 `CHANGELOG.md` for what each version did and `README.md` for the features.
 
-## Handoff (2026-12-11, mid-morning): start here
+## Handoff (2026-12-11, late morning): start here
+- **#69 still in progress, branch `69-mac-playground`, committed locally (6cf2e45), not pushed.**
+  Owner's round of the mid-morning handoff below is built; **owner hasn't judged it yet**:
+  - The Mac is now `site/src/components/Mac.astro` (markup + styles), measured against
+    `.references/69/` at 1×. Menu bar flush, 37 px, 13 px system font with
+    `-webkit-font-smoothing:auto` (antialiased was why ours read thin), 23 px between titles; ink
+    white on dark photos, black on light (`data-ink`), soft top shade per photo (`--shade`).
+  - Notch: one black element (`.notch`): live activity by default (art + bars), hover/focus/tap
+    grows it into the player; `src/notch.ts` fills `.n-panel`, `src/styles/notch.css` lays it out.
+  - Dock: 77 px glass at tile 57, 4 px gaps, dots, hairline + glass Trash, frosted tooltip pill.
+    Genie on minimise and back: geometry `src/genie.mjs` (tests/genie.test.mjs), driven in
+    `src/desktop.ts` with 48 cloned slices, each clipped to its exact trapezoid. Close still fades.
+  - Wallpapers: four Unsplash photos (`src/wallpapers.mjs`, `scripts/wallpapers.mjs` fetches and
+    encodes AVIF 800/1440/2560; credits in NOTICE and View › About This Wallpaper).
+  - Traffic lights stay 24 px apart (target-size; macOS uses 20).
+  - `npm run verify`: Lighthouse 100 everywhere; desktop `/` 297.2 KB of 400, phone 313.0, JS 33 KB.
+  - Not done: third-party app icons from the owner's Dock (Zed, WhatsApp, …) are others'
+    trademarks, so the Dock keeps our own items + a Trash; Dock size/frost as settings not built.
+- **Next:** owner looks at the dev server; their changes, or their OK, then push + PR.
+
+## Handoff (2026-12-11, mid-morning)
 - **#69 still in progress, branch `69-mac-playground`, committed locally, not pushed.** This round
   (commit after ead960c) did:
   - **Curtain's menu rebuilt point for point** from UI.swift / DeskMap.swift / Theme.swift
