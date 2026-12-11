@@ -8,6 +8,7 @@
 
 import { WALLPAPERS, after, srcset } from "./wallpapers.mjs";
 import { frame } from "./genie.mjs";
+import { magnify } from "./dock.mjs";
 
 export type Item = "-" | {
   label: string;
@@ -19,6 +20,10 @@ export type Item = "-" | {
   off?: boolean;
   checked?: () => boolean;
   sub?: () => Item[];
+  /** an SF Symbol beside it, as Tahoe draws some */
+  icon?: string;
+  /** a grey pill at the end, as App Store's "1 update" */
+  badge?: string;
 };
 
 const WP_KEY = "curtain-wallpaper";
@@ -33,11 +38,11 @@ export interface Desktop {
   showWindow(): void;
 }
 
-export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; openMenu: () => void }): Desktop {
+export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; openMenu: () => void; openNotch?: () => void; sleep?: () => void }): Desktop {
   const $ = <T extends HTMLElement = HTMLElement>(sel: string) => mac.querySelector<T>(sel)!;
   const win = $(".win"), dock = $(".dock"), notif = $(".notif");
 
-  // --- the wallpaper: a photograph (src/wallpapers.mjs). It changes by itself about every 10 s,
+  // --- the wallpaper (src/wallpapers.mjs). It changes by itself every 30 s (owner, 2026-12-11),
   // crossfading, so a visitor sees at once that this Mac is a demo (owner, after theboring.name).
   // Not with Reduce Motion, not while the Mac is off screen, the tab hidden or a menu open. Only the
   // first is loaded with the page; the next is fetched when its turn comes and shown once it has
@@ -49,11 +54,15 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
   const show = (id: string) => {
     const w = wpOf(id);
     if (!w || mac.dataset.wp === id) { turn++; return; } // also drops one still loading
-    const n = ++turn, front = wps.find((l) => l.classList.contains("on"))!, back = wps.find((l) => l !== front)!;
+    const n = ++turn, has = (c: string) => wps.find((l) => l.classList.contains(c));
+    const front = has("top") ?? has("on")!, back = wps.find((l) => l !== front)!;
+    back.classList.remove("on", "top");
     back.sizes = "100vw"; back.srcset = srcset(w.id); back.src = `/wallpapers/${w.id}-1440.avif`; back.style.objectPosition = w.at;
     back.decode().catch(() => {}).then(() => {
       if (n !== turn) return; // a later pick won
-      back.classList.add("on"); front.classList.remove("on");
+      // the new one fades in on top; the old one goes only once it's covered
+      front.classList.remove("top"); back.classList.add("top"); void back.offsetWidth; back.classList.add("on");
+      setTimeout(() => { if (n === turn) front.classList.remove("on"); }, 1700);
       mac.dataset.wp = w.id; mac.dataset.ink = w.ink; mac.style.setProperty("--shade", String(w.shade));
     });
   };
@@ -65,9 +74,27 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
   try { const kept = localStorage.getItem(WP_KEY); if (wpOf(kept ?? undefined) && kept !== mac.dataset.wp) { picked = true; show(kept!); } } catch { /* default */ }
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(mac);
   setInterval(() => {
-    if (picked || still.matches || !seen || document.hidden || mac.dataset.menu || mac.querySelector(".mmenu,.notch[data-open]")) return;
+    if (picked || still.matches || !seen || "shut" in mac.dataset || document.hidden || mac.dataset.menu || mac.querySelector(".mmenu,.notch[data-open]")) return;
     show(after(mac.dataset.wp!));
-  }, 10_000);
+  }, 30_000);
+
+  // --- scrolling on: the drapes close over the Mac as its run scrolls by (index.astro holds the Mac
+  // still for 70% of a window), so the desktop is put away before the page carries on ---
+  const run = mac.parentElement?.classList.contains("mac-run") ? mac.parentElement : null;
+  let shutRaf = 0;
+  const shutTo = () => {
+    shutRaf = 0;
+    const r = run!.getBoundingClientRect(), span = r.height - mac.offsetHeight;
+    const p = span > 0 ? Math.max(0, Math.min(1, -r.top / span)) : 0;
+    mac.style.setProperty("--shut", p.toFixed(4));
+    mac.toggleAttribute("data-shutting", p > 0);
+    mac.toggleAttribute("data-shut", p > 0.6);
+  };
+  if (run) {
+    addEventListener("scroll", () => { if (!shutRaf) shutRaf = requestAnimationFrame(shutTo); }, { passive: true });
+    addEventListener("resize", shutTo);
+    shutTo();
+  }
 
   // --- the look: the menu bar's moon (or sun) pulls the header's lamp, so it ripples from up there ---
   const lamp = () => document.querySelector<HTMLButtonElement>("[data-lamp]");
@@ -162,22 +189,176 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
   $(".l-close").addEventListener("click", hideWindow);
   $(".l-min").addEventListener("click", minimise);
   curtainDock.addEventListener("click", showWindow);
-  $("[data-dock=wallpaper]").addEventListener("click", nextWallpaper);
   $(".nt-x").addEventListener("click", () => { notif.dataset.gone = ""; });
 
-  // --- the Dock swells toward the pointer, as macOS's does (with Reduce Motion it stays still) ---
-  const icons = [...dock.querySelectorAll<HTMLElement>(".dk")];
+  // --- the Dock swells toward the pointer, as macOS's does (src/dock.mjs): every frame, each slot
+  // takes the width it's given and the Dock moves so the icon under the pointer stays under it. It
+  // eases in as the pointer arrives and out as it leaves (about a tenth of a second, as macOS);
+  // the pointer is followed at once. With Reduce Motion, or a finger, it stays still.
+  const slots = [...dock.children].filter((el): el is HTMLElement => el instanceof HTMLElement);
   const tile = () => parseFloat(getComputedStyle(mac).getPropertyValue("--tile")) || 57;
+  let px = 0, amount = 0, want = 0, raf = 0;
+  const swell = () => {
+    raf = 0;
+    amount += (want - amount) * 0.3;
+    if (Math.abs(want - amount) < 0.004) amount = want;
+    const shown = slots.filter((el) => el.offsetParent !== null), t = tile();
+    const d = mac.getBoundingClientRect();
+    const sl = shown.map((el) => el.classList.contains("dk-sep") ? { w: 13, grow: false } : { w: t, grow: true });
+    const r = magnify({ slots: sl, gap: 4, x: px - d.left, amount, max: 76 / 57, reach: t * 2.6, screen: { left: 0, right: d.width }, pad: 7 });
+    shown.forEach((el, i) => { if (sl[i].grow) { el.style.width = el.style.height = `${r.widths[i]}px`; } });
+    // the flex box centres the Dock; nudge it from there to where magnify put it
+    dock.style.setProperty("--dx", `${r.left - (d.width - r.width) / 2}px`);
+    if (amount === 0) { shown.forEach((el) => { el.style.width = el.style.height = ""; }); dock.style.removeProperty("--dx"); return; }
+    if (amount !== want) raf = requestAnimationFrame(swell);
+  };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(swell); };
   dock.addEventListener("pointermove", (e) => {
-    if (still.matches || e.pointerType !== "mouse") return;
-    const t = tile();
-    for (const el of icons) {
-      const r = el.getBoundingClientRect(), d = Math.abs(e.clientX - (r.left + r.width / 2));
-      // up to 76 pt from 57 (the owner's Dock), fading out over two and a half icons either side
-      el.style.setProperty("--s", String(1 + (76 / 57 - 1) * Math.max(0, Math.cos(Math.min(d / (t * 2.5), 1) * Math.PI / 2))));
-    }
+    if (still.matches || e.pointerType !== "mouse" || dragging) return;
+    px = e.clientX; want = 1; kick();
   });
-  dock.addEventListener("pointerleave", () => icons.forEach((el) => el.style.removeProperty("--s")));
+  dock.addEventListener("pointerleave", () => { want = 0; kick(); });
+
+  // --- what the Dock's apps do here: each bounces as it opens, as on a Mac ---
+  const bounceIt = (el: Element) => { el.classList.remove("bounce"); void (el as HTMLElement).offsetWidth; el.classList.add("bounce"); };
+  const DOES: Record<string, () => void> = {
+    photos: nextWallpaper,
+    music: () => opts.openNotch?.(),
+    settings: opts.openMenu,
+  };
+  for (const el of dock.querySelectorAll<HTMLElement>(".dk")) {
+    const id = el.dataset.dock!;
+    if (id === "curtain" || id === "trash" || el instanceof HTMLAnchorElement) continue;
+    el.addEventListener("click", () => { bounceIt(el); DOES[id]?.(); });
+  }
+
+  // --- the Trash: drag a desktop item into it, or select one and press ⌘⌫ (or Delete). It fills;
+  // open it to put things back or empty it. Kept for this visit only.
+  const trash = $<HTMLButtonElement>("[data-dock=trash]"), trashTip = trash.querySelector<HTMLElement>(".tip")!;
+  const dis = [...mac.querySelectorAll<HTMLElement>(".di")];
+  const binned: HTMLElement[] = [];
+  let dragging = false;
+  const syncTrash = () => {
+    trash.toggleAttribute("data-full", binned.length > 0);
+    trash.setAttribute("aria-label", binned.length ? `Trash, ${binned.length} item${binned.length > 1 ? "s" : ""}` : "Trash, empty");
+    drawTrash();
+  };
+  const toTrash = (el: HTMLElement, fly = true) => {
+    if (binned.includes(el)) return;
+    const next = dis.find((d) => d !== el && !binned.includes(d) && !d.hasAttribute("data-gone"));
+    const gone = () => { el.classList.remove("to-trash"); el.dataset.gone = ""; el.style.removeProperty("--x"); el.style.removeProperty("--y"); };
+    binned.push(el);
+    if (fly && !still.matches) {
+      // it falls into the Trash: from where it is to the Trash's middle, shrinking
+      const r = el.getBoundingClientRect(), t = trash.getBoundingClientRect();
+      const x = parseFloat(el.style.getPropertyValue("--x")) || 0, y = parseFloat(el.style.getPropertyValue("--y")) || 0;
+      el.style.setProperty("--x", `${x + t.left + t.width / 2 - (r.left + r.width / 2)}px`);
+      el.style.setProperty("--y", `${y + t.top + t.height / 2 - (r.top + r.height / 2)}px`);
+      el.classList.add("to-trash");
+      setTimeout(gone, 270);
+    } else gone();
+    bounceIt(trash);
+    if (document.activeElement === el) (next ?? trash).focus({ preventScroll: true });
+    syncTrash();
+  };
+  const putBack = (el: HTMLElement) => {
+    const i = binned.indexOf(el);
+    if (i < 0) return;
+    binned.splice(i, 1); delete el.dataset.gone;
+    syncTrash();
+  };
+  const emptyTrash = () => { for (const el of binned.splice(0)) el.closest("li")!.remove(); syncTrash(); };
+
+  // Pressing a desktop item selects it; dragging it moves it (anywhere on the desktop, or into the
+  // Trash, which darkens under it); double-clicking opens it, as Return does.
+  for (const el of dis) {
+    el.addEventListener("click", (e) => { if (e.detail > 0) e.preventDefault(); }); // a click selects; Return (detail 0) opens
+    el.addEventListener("dblclick", () => { if (el instanceof HTMLAnchorElement && el.href) location.href = el.href; });
+    el.addEventListener("keydown", (e) => {
+      if ((e.key === "Backspace" && (e.metaKey || e.ctrlKey)) || e.key === "Delete") { e.preventDefault(); toTrash(el); }
+    });
+    el.addEventListener("pointerdown", (e) => {
+      if (e.button) return;
+      el.focus({ preventScroll: true });
+      const sx = e.clientX, sy = e.clientY;
+      const x0 = parseFloat(el.style.getPropertyValue("--x")) || 0, y0 = parseFloat(el.style.getPropertyValue("--y")) || 0;
+      let moved = false, over = false;
+      const move = (ev: PointerEvent) => {
+        const dx = ev.clientX - sx, dy = ev.clientY - sy;
+        if (!moved && Math.hypot(dx, dy) < 4) return;
+        if (!moved) { moved = true; dragging = true; el.dataset.drag = ""; }
+        el.style.setProperty("--x", `${x0 + dx}px`); el.style.setProperty("--y", `${y0 + dy}px`);
+        const t = trash.getBoundingClientRect();
+        over = trash.offsetParent !== null && ev.clientX > t.left - 8 && ev.clientX < t.right + 8 && ev.clientY > t.top - 14 && ev.clientY < t.bottom + 8;
+        trash.toggleAttribute("data-over", over);
+        trashTip.textContent = over ? "Move to Trash" : "Trash";
+      };
+      // followed on the window, so a fast drag that outruns the icon isn't lost
+      const up = () => {
+        removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
+        if (!moved) return;
+        delete el.dataset.drag; dragging = false; trash.removeAttribute("data-over"); trashTip.textContent = "Trash";
+        // the click that ends a drag doesn't open anything
+        const eat = (ev: Event) => ev.preventDefault();
+        el.addEventListener("click", eat, { once: true, capture: true });
+        setTimeout(() => el.removeEventListener("click", eat, { capture: true }), 0);
+        if (over) toTrash(el);
+        else {
+          // keep it on the desktop: not under the menu bar, not off an edge
+          const r = el.getBoundingClientRect(), d = mac.getBoundingClientRect();
+          const fx = Math.max(d.left - r.left, Math.min(d.right - r.right, 0)), fy = Math.max(d.top + 40 - r.top, Math.min(d.bottom - r.bottom, 0));
+          el.style.setProperty("--x", `${(parseFloat(el.style.getPropertyValue("--x")) || 0) + fx}px`);
+          el.style.setProperty("--y", `${(parseFloat(el.style.getPropertyValue("--y")) || 0) + fy}px`);
+        }
+      };
+      addEventListener("pointermove", move);
+      addEventListener("pointerup", up); addEventListener("pointercancel", up);
+    });
+  }
+
+  // the desktop item last selected, for File › Move to Trash
+  let picked_: HTMLElement | null = null;
+  for (const el of dis) el.addEventListener("focus", () => { picked_ = el; });
+  mac.addEventListener("pointerdown", (e) => { if (!(e.target as Element).closest(".di,.mmenu,.mb-m")) picked_ = null; });
+
+  // The Trash window: what's in it, Put Back for the one selected, Empty.
+  const tw = document.createElement("section");
+  tw.className = "twin"; tw.hidden = true; tw.setAttribute("role", "dialog"); tw.setAttribute("aria-label", "Trash");
+  tw.innerHTML = `<header class="win-bar"><span class="lights"><button type="button" class="l-close" aria-label="Close Trash"></button><i class="l-min" aria-hidden="true"></i><i class="l-zoom" aria-hidden="true"></i></span><span class="win-title" aria-hidden="true">Trash</span><span class="tw-tools"><button type="button" class="tw-back" disabled>Put Back</button><button type="button" class="tw-empty-btn" disabled>Empty</button></span></header><ul class="tw-list"></ul>`;
+  mac.append(tw);
+  const twList = tw.querySelector<HTMLElement>(".tw-list")!, twBack = tw.querySelector<HTMLButtonElement>(".tw-back")!, twEmpty = tw.querySelector<HTMLButtonElement>(".tw-empty-btn")!;
+  let chosen: HTMLElement | null = null;
+  function drawTrash() {
+    if (chosen && !binned.includes(chosen)) chosen = null;
+    twList.replaceChildren(...(binned.length ? binned.map((el) => {
+      const li = document.createElement("li"), b = document.createElement("button");
+      b.type = "button"; b.setAttribute("aria-pressed", String(el === chosen));
+      b.append(el.querySelector("img")!.cloneNode(), Object.assign(document.createElement("span"), { textContent: el.querySelector("span")!.textContent }));
+      b.addEventListener("click", () => { chosen = el; drawTrash(); twList.querySelectorAll("button")[binned.indexOf(el)]?.focus({ preventScroll: true }); });
+      b.addEventListener("dblclick", () => putBack(el));
+      li.append(b); return li;
+    }) : [Object.assign(document.createElement("li"), { className: "tw-empty", textContent: "Trash is empty" })]));
+    twBack.disabled = !chosen; twEmpty.disabled = !binned.length;
+  }
+  const openTrash = () => { tw.hidden = false; drawTrash(); (twList.querySelector("button") ?? tw.querySelector<HTMLElement>(".l-close"))!.focus({ preventScroll: true }); };
+  const closeTrash = () => { if (tw.hidden) return; tw.hidden = true; trash.focus({ preventScroll: true }); };
+  trash.addEventListener("click", () => (tw.hidden ? openTrash() : closeTrash()));
+  tw.querySelector(".l-close")!.addEventListener("click", closeTrash);
+  twBack.addEventListener("click", () => { if (chosen) putBack(chosen); });
+  twEmpty.addEventListener("click", emptyTrash);
+  tw.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); closeTrash(); } });
+  // Right-click (or Control-click) the Trash: Open, Empty Trash
+  trash.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+    closeAll(false);
+    const m = build([{ label: "Open", run: openTrash }, "-", { label: "Empty Trash", run: emptyTrash, off: !binned.length }], 0);
+    layers.push(m);
+    const r = trash.getBoundingClientRect();
+    place(m, r.left + r.width / 2 - 60, r.top);
+    m.style.top = `${r.top - mac.getBoundingClientRect().top - m.offsetHeight - 8}px`;
+    items(m)[0]?.focus({ preventScroll: true });
+  });
+  syncTrash();
 
   // --- the clock: the visitor's own day and time, as macOS shows it ---
   const clock = () => {
@@ -187,40 +368,91 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
   };
   clock(); setInterval(clock, 15_000);
 
+  // --- the battery and the connection: the visitor's own, where their browser says (owner,
+  // 2026-12-11). Chrome and Edge give the battery (Battery Status API); Safari and Firefox don't,
+  // so there it's a full battery with no number. Only Chrome says how it's connected (Network
+  // Information API: Wi-Fi, cellular or a cable; never signal strength), so elsewhere it's Wi-Fi,
+  // crossed out when the browser is offline. Bluetooth isn't shown: a page can't read it without
+  // asking.
+  const batt = $(".mb-batt .batt"), pct = $(".batt-pct"), net = $(".mb-net");
+  const sfUrl = (n: string) => `url(/sf/${n}.webp)`;
+  type Battery = EventTarget & { level: number; charging: boolean };
+  const nav = navigator as Navigator & { getBattery?: () => Promise<Battery>; connection?: EventTarget & { type?: string } };
+  nav.getBattery?.().then((b) => {
+    const draw = () => {
+      const p = Math.round(b.level * 100), step = [0, 25, 50, 75, 100].reduce((a, v) => (Math.abs(v - p) < Math.abs(a - p) ? v : a));
+      pct.textContent = `${p}%`;
+      batt.style.setProperty("--i", sfUrl(b.charging ? "battery.100percent.bolt" : `battery.${step}percent`));
+    };
+    draw();
+    for (const ev of ["levelchange", "chargingchange"]) b.addEventListener(ev, draw);
+  }).catch(() => { /* a plain battery */ });
+  const drawNet = () => {
+    const type = nav.connection?.type;
+    net.style.setProperty("--i", sfUrl(!navigator.onLine || type === "none" ? "wifi.slash" : type === "ethernet" ? "network" : type === "cellular" ? "antenna.radiowaves.left.and.right" : "wifi"));
+  };
+  drawNet();
+  for (const ev of ["online", "offline"]) addEventListener(ev, drawNet);
+  nav.connection?.addEventListener("change", drawNet);
+
+  // Restart: the screen blinks, the next wallpaper, the window back where it was
+  const restart = () => {
+    if (!still.matches) { mac.classList.remove("blink"); void mac.offsetWidth; mac.classList.add("blink"); }
+    setTimeout(() => { show(after(mac.dataset.wp!)); x = y = 0; win.style.removeProperty("--x"); win.style.removeProperty("--y"); delete win.dataset.min; win.hidden = false; }, 150);
+  };
+
   // --- the menus ---
   const go = (id: string) => () => document.getElementById(id)?.scrollIntoView({ block: "start" });
   const copy = () => navigator.clipboard?.writeText(opts.brew).catch(() => {});
   const MENUS: Record<string, () => Item[]> = {
+    // the real Apple menu (Tahoe), its items doing what they can on this Mac
     apple: () => [
-      { label: "About Curtain", run: showWindow },
+      { label: "About This Mac", icon: "laptopcomputer", run: showWindow },
       "-",
-      { label: "System Settings…", off: true },
-      { label: "App Store…", off: true },
+      { label: "System Settings…", icon: "gearshape", run: opts.openMenu },
+      { label: "App Store…", icon: "arrow.down.circle", badge: "1 update", run: go("install") },
       "-",
-      { label: "Curtain on GitHub", href: opts.repo },
+      { label: "Recent Items", sub: () => [
+        { label: "What’s New in Curtain", href: "/changelog" },
+        { label: "Privacy", href: "/privacy" },
+        { label: "Curtain on GitHub", href: opts.repo },
+      ] },
+      "-",
+      { label: "Force Quit Finder…", key: "⌥⇧⌘⎋", off: true },
+      "-",
+      { label: "Sleep", run: () => opts.sleep?.() },
+      { label: "Restart…", run: restart },
+      { label: "Shut Down…", run: () => opts.sleep?.() },
+      "-",
+      { label: "Lock Screen", key: "⌃⌘Q", run: () => opts.sleep?.() },
+      { label: "Log Out Guest…", key: "⇧⌘Q", off: true },
     ],
     finder: () => [
       { label: "About Finder", off: true },
       "-",
       { label: "Settings…", key: "⌘,", off: true },
       "-",
+      { label: "Empty Trash…", key: "⇧⌘⌫", run: emptyTrash, off: !binned.length },
+      "-",
       { label: "Hide Finder", key: "⌘H", off: true },
     ],
     file: () => [
-      { label: "New Curtain Window", key: "⌘N", run: showWindow },
-      { label: "Close Window", key: "⌘W", run: hideWindow, off: !!win.hidden },
+      { label: "New Curtain Window", icon: "macwindow.badge.plus", key: "⌘N", run: showWindow },
+      { label: "Close Window", icon: "xmark.square", key: "⌘W", run: hideWindow, off: !!win.hidden },
       "-",
-      { label: "Get Info", key: "⌘I", run: go("see") },
+      { label: "Get Info", icon: "info.circle", key: "⌘I", run: go("see") },
+      "-",
+      { label: "Move to Trash", icon: "trash", key: "⌘⌫", run: () => { if (picked_) toTrash(picked_); }, off: !picked_ || binned.includes(picked_) },
     ],
     edit: () => [
-      { label: "Undo", key: "⌘Z", off: true },
+      { label: "Undo", icon: "arrow.uturn.backward", key: "⌘Z", off: true },
       "-",
-      { label: "Copy Install Command", key: "⌘C", run: copy },
-      { label: "Paste", key: "⌘V", off: true },
+      { label: "Copy Install Command", icon: "document.on.document", key: "⌘C", run: copy },
+      { label: "Paste", icon: "document.on.clipboard", key: "⌘V", off: true },
       { label: "Select All", key: "⌘A", off: true },
     ],
     view: () => [
-      { label: "Wallpaper", sub: () => WALLPAPERS.map((w) => ({ label: w.name, checked: () => mac.dataset.wp === w.id, run: () => wallpaper(w.id) })) },
+      { label: "Wallpaper", icon: "photo", sub: () => WALLPAPERS.map((w) => ({ label: w.name, checked: () => mac.dataset.wp === w.id, run: () => wallpaper(w.id) })) },
       { label: "About This Wallpaper", sub: () => { const w = wpOf(mac.dataset.wp)!; return [{ label: `${w.name}: ${w.place}`, off: true }, { label: `Photo by ${w.by} on Unsplash`, href: w.page, away: true }]; } },
       { label: "Appearance", sub: () => [
         { label: "Light", checked: () => !theme()?.dark, run: () => setLook(false) },
@@ -239,14 +471,14 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
       { label: "GitHub", href: opts.repo },
     ],
     window: () => [
-      { label: "Minimise", key: "⌘M", run: minimise, off: !!win.hidden },
+      { label: "Minimise", icon: "minus.square", key: "⌘M", run: minimise, off: !!win.hidden },
       { label: "Bring All to Front", run: showWindow },
       "-",
       { label: "Curtain", checked: () => !win.hidden, run: showWindow },
     ],
     help: () => [
-      { label: "Curtain Help", href: `${opts.repo}#readme` },
-      { label: "Report a Problem", href: `${opts.repo}/issues` },
+      { label: "Curtain Help", icon: "questionmark.circle", href: `${opts.repo}#readme` },
+      { label: "Report a Problem", icon: "exclamationmark.bubble", href: `${opts.repo}/issues` },
       { label: "Open Curtain’s Menu", run: opts.openMenu },
     ],
   };
@@ -258,6 +490,8 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
   const build = (items: Item[], depth: number): HTMLElement => {
     const m = document.createElement("div");
     m.className = "mmenu"; m.setAttribute("role", "menu"); m.dataset.depth = String(depth);
+    // a menu with checkmarks leaves room for them in front of every item
+    if (items.some((it) => it !== "-" && it.checked)) m.classList.add("mm-check");
     for (const it of items) {
       if (it === "-") { m.append(Object.assign(document.createElement("hr"), { role: "separator" })); continue; }
       const el = it.href && !it.off ? Object.assign(document.createElement("a"), { href: it.href }, it.away ? { target: "_blank", rel: "noopener" } : {}) : document.createElement("button");
@@ -267,7 +501,10 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
       if (it.checked) el.setAttribute("aria-checked", String(it.checked()));
       if (it.off) el.setAttribute("aria-disabled", "true");
       if (it.sub) { el.setAttribute("aria-haspopup", "menu"); el.setAttribute("aria-expanded", "false"); }
-      el.textContent = it.label;
+      if (it.icon) el.append(Object.assign(document.createElement("i"), { className: "sf mi-ic", ariaHidden: "true" }));
+      if (it.icon) (el.lastChild as HTMLElement).style.setProperty("--i", `url(/sf/${it.icon}.webp)`);
+      el.append(Object.assign(document.createElement("span"), { className: "mi-t", textContent: it.label }));
+      if (it.badge) el.append(Object.assign(document.createElement("b"), { className: "mi-badge", textContent: it.badge }));
       if (it.key) el.append(Object.assign(document.createElement("kbd"), { textContent: it.key }));
       el.addEventListener("click", (e) => {
         if (it.off) { e.preventDefault(); return; }

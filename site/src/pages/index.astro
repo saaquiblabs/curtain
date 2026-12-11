@@ -85,7 +85,9 @@ const care = [
   <div class="stage-drapes" aria-hidden="true"><span class="sd l"></span><span class="sd r"></span><span class="sd-name">Curtain</span></div>
 
   <section class="hero screen" data-beat="problem">
-    <Mac />
+    <!-- The Mac stays on screen while you scroll a little further, and Curtain's drapes draw across
+         it; once they meet, the page carries on (owner's pick, 2026-12-11). src/desktop.ts. -->
+    <div class="mac-run"><Mac /></div>
     <!-- The promises (#65): saaquiblabs's logo ticker (from openship's hero), carrying words from
          src/story.md instead of logos. Two identical sets; the track slides one set's width and loops. -->
     <div class="promises">
@@ -398,7 +400,11 @@ make run      # builds it and opens it</code></pre>
   for (const ev of ["focus", "touchstart"]) notchHit.addEventListener(ev, loadPlayer, { once: true, passive: true });
   notchHit.addEventListener("click", () => { if (!player) loadPlayer().then((p) => p.open(true)); });
   // The rest of the Mac: menus, window, Dock, wallpapers, look, clock (src/desktop.ts).
-  desktop(mac, { repo, brew, openMenu: () => icon.click() });
+  // the Dock's Music opens the player (on a phone, where the notch is hidden, it does nothing)
+  const openNotch = () => { if (notch.offsetParent === null) return; (player ? Promise.resolve(player) : loadPlayer()).then((p) => p.open(true)); };
+  // Apple › Sleep (and Shut Down, Lock Screen): the MacBook's screen goes off, as Curtain does it
+  const sleep = () => tell(P.act(state, P.YOU, "turnOff"), "Your MacBook’s screen is off. Its windows are still there.");
+  desktop(mac, { repo, brew, openMenu: () => icon.click(), openNotch, sleep });
   // The site's header slides in once the Mac has scrolled up out of the window (styles below).
   new IntersectionObserver(([e]) => document.documentElement.toggleAttribute("data-past", !e.isIntersecting), { rootMargin: "-80px 0px 0px 0px" }).observe(mac);
 
@@ -415,6 +421,8 @@ make run      # builds it and opens it</code></pre>
   let inView = false, onDesktop = true;
   new IntersectionObserver(([e]) => { inView = e.isIntersecting; }).observe(desk);
   new IntersectionObserver(([e]) => { onDesktop = e.isIntersecting; }, { threshold: 0.4 }).observe(mac);
+  // the desktop isn't on show once the drapes have closed over it
+  new MutationObserver(() => { if ("shut" in mac.dataset) onDesktop = false; }).observe(mac, { attributes: true, attributeFilter: ["data-shut"] });
   btn.addEventListener("click", () => flip());
   screens.addEventListener("click", () => flip());
   addEventListener("keydown", (e) => {
@@ -484,6 +492,12 @@ make run      # builds it and opens it</code></pre>
 
   /* The first screen is a Mac (#69): src/components/Mac.astro. */
   .hero.screen{position:relative;isolation:isolate;padding:0 0 clamp(28px,5vh,56px)}
+  /* the Mac holds still for 70% of a window's scroll while the drapes close over it; with Reduce
+     Motion it simply scrolls away */
+  @media (prefers-reduced-motion:no-preference){
+    .mac-run{height:calc(max(100svh,600px) + 70svh)}
+    .mac-run>.mac-desk{position:sticky;top:0}
+  }
 
   .sec-h{display:grid;gap:16px;max-width:44rem;margin-bottom:clamp(40px,5vw,64px)}
 

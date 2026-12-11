@@ -19,12 +19,19 @@ const sf = (name: string, cls = "") => `<i class="sf${cls && ` ${cls}`}" style="
 
 export function mount(mac: HTMLElement, notch: HTMLElement) {
   document.head.append(Object.assign(document.createElement("style"), { textContent: css }));
-  let surah = 1, reciter = R.RECITERS[0].id;
-  try { const k = JSON.parse(localStorage.getItem(KEY) ?? "{}"); if (k.surah >= 1 && k.surah <= R.COUNT) surah = k.surah; if (R.RECITERS.some((r) => r.id === k.reciter)) reciter = k.reciter; } catch { /* first visit */ }
-  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ surah, reciter })); } catch { /* this visit only */ } };
+  // what's kept between visits: the surah, the reciter, the volume and whether it's muted
+  let surah = 1, reciter = R.RECITERS[0].id, volume = 0.8, muted = false;
+  try {
+    const k = JSON.parse(localStorage.getItem(KEY) ?? "{}");
+    if (k.surah >= 1 && k.surah <= R.COUNT) surah = k.surah;
+    if (R.RECITERS.some((r) => r.id === k.reciter)) reciter = k.reciter;
+    if (typeof k.volume === "number" && k.volume >= 0 && k.volume <= 1) volume = k.volume;
+    muted = k.muted === true;
+  } catch { /* first visit */ }
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ surah, reciter, volume, muted })); } catch { /* this visit only */ } };
 
   const hit = notch.querySelector<HTMLButtonElement>(".n-hit")!, panel = notch.querySelector<HTMLElement>(".n-panel")!;
-  panel.innerHTML = `<div class="np-top"><span class="np-tab">${sf("book.closed.fill")}Quran</span><a class="np-src" href="https://quranicaudio.com" target="_blank" rel="noopener">QuranicAudio</a></div>
+  panel.innerHTML = `<div class="np-top"><span class="np-tab">${sf("book.closed.fill")}Quran</span><span class="np-right"><span class="np-vol"><button type="button" class="np-mute" aria-label="Mute">${sf("speaker.wave.3.fill")}</button><input type="range" min="0" max="100" aria-label="Volume"></span><a class="np-src" href="https://quranicaudio.com" target="_blank" rel="noopener">QuranicAudio</a></span></div>
 <div class="np-main"><span class="np-art" aria-hidden="true"><b></b></span>
 <span class="np-what"><b class="np-name"></b><span class="np-sub"></span>
 <span class="np-time"><span class="np-at">0:00</span><input type="range" min="0" max="1000" value="0" aria-label="Position in the surah" disabled><span class="np-len">--:--</span></span></span></div>
@@ -35,6 +42,7 @@ export function mount(mac: HTMLElement, notch: HTMLElement) {
 </div>`;
   const $ = <T extends HTMLElement = HTMLElement>(sel: string) => panel.querySelector<T>(sel)!;
   const pp = $<HTMLButtonElement>(".np-pp"), seek = $<HTMLInputElement>(".np-time input"), pick = $<HTMLSelectElement>("select");
+  const vol = $<HTMLInputElement>(".np-vol input"), mute = $<HTMLButtonElement>(".np-mute");
 
   // The audio exists only once the visitor presses play.
   let audio: HTMLAudioElement | null = null, failed = false;
@@ -58,6 +66,19 @@ export function mount(mac: HTMLElement, notch: HTMLElement) {
       if (audio) navigator.mediaSession.metadata = new MediaMetadata({ title: `${name} · ${english}`, artist: r.name, album: "The Quran", artwork: [{ src: "/icon-168.webp", sizes: "168x168", type: "image/webp" }] });
     }
   };
+  // The volume: the slider and the speaker (mute) beside it, kept between visits. (iPhones and
+  // iPads keep the volume to their own buttons; mute still works there.)
+  const sound = () => {
+    if (audio) { audio.volume = volume; audio.muted = muted; }
+    const quiet = muted || volume === 0;
+    vol.value = String(Math.round(volume * 100)); vol.style.setProperty("--p", String(quiet ? 0 : volume));
+    mute.setAttribute("aria-label", muted ? "Unmute" : "Mute"); mute.setAttribute("aria-pressed", String(muted));
+    mute.querySelector<HTMLElement>(".sf")!.style.setProperty("--i", `url(/sf/${quiet ? "speaker.slash.fill" : volume < 0.4 ? "speaker.fill" : "speaker.wave.3.fill"}.webp)`);
+  };
+  vol.addEventListener("input", () => { volume = +vol.value / 100; muted = false; sound(); });
+  vol.addEventListener("change", keep);
+  mute.addEventListener("click", () => { muted = !muted; if (!muted && volume === 0) volume = 0.5; sound(); keep(); });
+  sound();
   const tick = () => {
     if (!audio) return;
     $(".np-at").textContent = R.clock(audio.currentTime); $(".np-len").textContent = R.clock(audio.duration);
@@ -73,7 +94,7 @@ export function mount(mac: HTMLElement, notch: HTMLElement) {
       audio.addEventListener("ended", () => go(R.step(surah, 1), true));
       audio.addEventListener("error", () => { failed = true; draw(); });
     }
-    audio.src = R.audioUrl(reciter, surah); failed = false;
+    audio.src = R.audioUrl(reciter, surah); failed = false; sound();
     seek.value = "0"; tick();
   };
   const play = () => {

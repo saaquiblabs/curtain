@@ -17,6 +17,17 @@
 .np-tab{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:rgb(255 255 255 / .92)}
 .np-tab .sf{width:12px;height:12px;color:#E8B98F}
 .np-src{color:rgb(255 255 255 / .5);text-decoration:none}
+.np-right{display:flex;align-items:center;gap:14px}
+/* the volume: the speaker (mute) and a short slider, white on the notch's black */
+.np-vol{display:flex;align-items:center;gap:6px}
+.np-mute{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;color:rgb(255 255 255 / .75)}
+.np-mute:hover{color:#fff;background:rgb(255 255 255 / .1)}
+.np-mute .sf{width:15px;height:12px}
+.np-vol input{-webkit-appearance:none;appearance:none;width:64px;height:14px;margin:0;background:none;cursor:pointer}
+.np-vol input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,#fff calc(var(--p,0) * 100%),rgb(255 255 255 / .2) 0)}
+.np-vol input::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,#fff calc(var(--p,0) * 100%),rgb(255 255 255 / .2) 0)}
+.np-vol input::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;margin-top:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px rgb(0 0 0 / .3)}
+.np-vol input::-moz-range-thumb{width:10px;height:10px;border:0;border-radius:50%;background:#fff}
 .np-src:hover{color:#fff;text-decoration:underline;text-underline-offset:.2em}
 
 /* the surah: its Arabic name on a dusk tile, its name and meaning, the reciter, where it is */
