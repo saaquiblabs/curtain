@@ -29,7 +29,7 @@ final class Screen: ObservableObject, Identifiable {
   fileprivate var echo = BrightnessEcho()
   /// The screen's own calibrated colour curve (from its ColorSync profile). Software dimming
   /// scales this curve, so colours stay true; writing a plain curve shifted them blue.
-  fileprivate var calibration: (red: [CGGammaValue], green: [CGGammaValue], blue: [CGGammaValue], count: UInt32)?
+  fileprivate var calibration: Curve?
 
   @Published var brightness: Double = 1
   /// Unplugged: macOS treats it as disconnected.
@@ -89,6 +89,10 @@ final class Screens: ObservableObject {
   }
 
   private let defaults = UserDefaults.standard
+  /// The Mac it runs on (MacHardware), or nothing at all for made-up screens (PreviewHardware).
+  private let hardware: Hardware
+  /// Only a started set finds screens and follows macOS's changes (`start()`); a made-up one never is.
+  private var started = false
   private let ddcQueue = DispatchQueue(label: "curtain.ddc", qos: .userInitiated)
   private var pendingDDC: [CGDirectDisplayID: UInt16] = [:]
   private var followTimer: Timer?
@@ -100,45 +104,54 @@ final class Screens: ObservableObject {
   /// Unplugged screens (UUID → display ID): kept unplugged through sleep and unlock, and
   /// plugged back in at the next launch if Curtain didn't get to do it on the way out.
   private var curtained: [String: Int] {
-    get { defaults.dictionary(forKey: "curtained") as? [String: Int] ?? [:] }
-    set { defaults.set(newValue, forKey: "curtained") }
+    get { hardware.remembered }
+    set { hardware.remembered = newValue }
   }
   /// Screens that are off right now. macOS forgets them while they're off, so we keep them here.
   private var offScreens: [CGDirectDisplayID: Screen] = [:]
   /// Black windows covering quick-off screens, and running gamma fades.
   private var covers: [CGDirectDisplayID: NSWindow] = [:]
   private var fades: [CGDirectDisplayID: Timer] = [:]
-  /// A made-up set (`init(preview:)`): never touches a backlight, colour curve or display list.
-  private var isPreview = false
 
   private init() {
+    hardware = MacHardware()
     followMac = defaults.bool(forKey: "followMac")
     openAtLogin = SMAppService.mainApp.status == .enabled
   }
 
-  /// A made-up set of screens for drawing the menu (Tools/render-menu). Never started, so it
-  /// doesn't read, dim or rearrange any real display.
+  /// A made-up set of screens (Tools/render-menu, Tests/never-dark, Tests/menu-panel), on
+  /// PreviewHardware: it doesn't read, dim or rearrange any real display, or touch saved settings.
   init(preview screens: [Screen]) {
+    let preview = PreviewHardware()
+    hardware = preview
     followMac = false
     openAtLogin = false
-    isPreview = true
     all = screens
+    preview.displays = Set(screens.filter { !$0.curtained }.map(\.id))
   }
 
   /// Swaps a made-up set's screens, as a monitor plugged in or out would (Tests/menu-panel,
-  /// Tests/never-dark), then checks what `refresh()` checks: a screen you can see is left.
+  /// Tests/never-dark), then does what `refresh()` does after any change (`settle()`).
   /// Only for sets made with `init(preview:)`.
   func replacePreview(with screens: [Screen]) {
+    (hardware as? PreviewHardware)?.displays = Set(screens.filter { !$0.curtained }.map(\.id))
     all = screens
-    keepAScreenOn()
+    settle()
+  }
+
+  /// The desk as the rules see it (Sources/Desk.swift).
+  var desk: Desk {
+    Desk(seats: all.map { Desk.Seat(id: $0.id, uuid: $0.uuid, isBuiltin: $0.isBuiltin, blackedOut: $0.blackedOut, curtained: $0.curtained) },
+         shown: hardware.shown())
   }
 
   func start() {
+    started = true
     // Every launch starts with all screens on. A screen left unplugged by a crash or force quit
     // isn't listed by macOS any more, so plug it back in by its remembered ID.
-    let online = Self.list(CGGetOnlineDisplayList)
+    let online = MacHardware.list(CGGetOnlineDisplayList)
     let lost = curtained.values.map(CGDirectDisplayID.init).filter { !online.contains($0) }
-    if !lost.isEmpty { _ = Self.configure(lost, enabled: true) }
+    if !lost.isEmpty { _ = hardware.configure(lost, enabled: true, fade: false) {} }
     curtained = [:]
     refresh()
     CGDisplayRegisterReconfigurationCallback({ _, flags, _ in
@@ -167,14 +180,15 @@ final class Screens: ObservableObject {
   // MARK: Discovering screens
 
   private func scheduleRefresh() {
-    guard !refreshScheduled else { return }
+    guard started, !refreshScheduled else { return }
     refreshScheduled = true
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { self.refreshScheduled = false; self.refresh() }
   }
 
   func refresh() {
-    let online = Self.list(CGGetOnlineDisplayList).filter { CGDisplayMirrorsDisplay($0) == kCGNullDirectDisplay }
-    for id in online { offScreens[id] = nil } // macOS turned it back on; enforceCurtains decides
+    guard started else { return }
+    let online = MacHardware.list(CGGetOnlineDisplayList).filter { CGDisplayMirrorsDisplay($0) == kCGNullDirectDisplay }
+    for id in online { offScreens[id] = nil } // macOS turned it back on; settle() decides
     hearing.formIntersection(online + Array(offScreens.keys)) // a screen that comes back is heard afresh
     let existing = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
     let ddc = DDC.services(for: online.filter { CGDisplayIsBuiltin($0) == 0 && existing[$0] == nil })
@@ -203,7 +217,7 @@ final class Screens: ObservableObject {
     for (id, screen) in offScreens where !online.contains(id) { screen.curtained = true; screens.append(screen) }
     all = screens.sorted { ($0.isBuiltin ? 0 : 1, $0.id) < ($1.isBuiltin ? 0 : 1, $1.id) }
     for id in covers.keys where !online.contains(id) { hideCover(id) }
-    enforceCurtains()
+    settle()
   }
 
   private func makeScreen(_ id: CGDirectDisplayID, ddc: CFTypeRef?) -> Screen {
@@ -270,7 +284,7 @@ final class Screens: ObservableObject {
   /// Writes an Apple screen's backlight, remembering it as Curtain's own change.
   private func setAppleBrightness(_ screen: Screen, _ value: Double) {
     screen.echo.wrote(Double(Float(value)), at: ProcessInfo.processInfo.systemUptime)
-    _ = Private.setBrightness?(screen.id, Float(value))
+    hardware.setBacklight(screen.id, Float(value))
   }
 
   func setBrightness(_ screen: Screen, _ value: Double, showIndicator: Bool = false) {
@@ -340,21 +354,11 @@ final class Screens: ObservableObject {
   }
 
   private func applyGamma(_ screen: Screen, scale: CGGammaValue? = nil) {
-    guard !isPreview else { return }
-    if screen.calibration == nil {
-      // Captured before Curtain ever changes the curve, so this is the true calibration.
-      var r = [CGGammaValue](repeating: 0, count: 256), g = r, b = r
-      var count: UInt32 = 0
-      guard CGGetDisplayTransferByTable(screen.id, 256, &r, &g, &b, &count) == .success, count > 0 else { return }
-      screen.calibration = (r, g, b, count)
-    }
+    // Captured before Curtain ever changes the curve, so this is the true calibration.
+    if screen.calibration == nil { screen.calibration = hardware.curve(screen.id) }
     guard let c = screen.calibration else { return }
     let v = scale ?? gammaScale(screen)
-    if v == 1, screen.control != .software, scale == nil {
-      CGSetDisplayTransferByTable(screen.id, c.count, c.red, c.green, c.blue)
-    } else {
-      CGSetDisplayTransferByTable(screen.id, c.count, c.red.map { $0 * v }, c.green.map { $0 * v }, c.blue.map { $0 * v })
-    }
+    hardware.setCurve(screen.id, v == 1 && screen.control != .software && scale == nil ? c : c.scaled(v))
   }
 
   /// Eases the colour curve from one brightness to another, about as fast as macOS's own fades.
@@ -421,7 +425,7 @@ final class Screens: ObservableObject {
     notice = nil
     if off {
       guard !screen.isOff else { return true }
-      guard screensVisible(excluding: screen.id) > 0 else {
+      guard desk.canDarken(screen.id) else {
         notice = "One screen has to stay on. Turn another screen on first."
         return false
       }
@@ -460,15 +464,15 @@ final class Screens: ObservableObject {
   /// Whether a screen's colour curve is still fading (Tests/never-dark).
   func isFading(_ screen: Screen) -> Bool { fades[screen.id] != nil }
 
-  /// Whether Turn off is allowed: some other screen has to stay on, so you're never left in the dark.
+  /// Whether Turn off (or Disconnect) is allowed: another screen you can see has to be left, so
+  /// you're never in the dark. The same rule the buttons refuse by (Desk.canDarken).
   func canTurnOff(_ screen: Screen) -> Bool {
-    all.contains { $0.id != screen.id && !$0.isOff }
+    desk.canDarken(screen.id)
   }
 
   /// The backlight follows quick off where Curtain can reach it: MacBook and Apple screens, and
   /// monitors that take DDC. The black curve and cover do the rest.
   private func setBacklight(_ screen: Screen, _ value: Double) {
-    guard !isPreview else { return }
     switch screen.control {
     case .apple: setAppleBrightness(screen, value)
     case .ddc: queueDDC(screen, UInt16((value * Double(screen.ddcMax)).rounded()))
@@ -512,7 +516,7 @@ final class Screens: ObservableObject {
         notice = "The MacBook screen can't be disconnected: macOS would switch off its keyboard and trackpad. Use Turn off."
         return false
       }
-      guard screensVisible(excluding: screen.id) > 0 else {
+      guard desk.canDarken(screen.id) else {
         notice = "One screen has to stay on. Turn another screen on first."
         return false
       }
@@ -522,7 +526,7 @@ final class Screens: ObservableObject {
         setBacklight(screen, screen.brightness)
       }
       willReconfigure?(screen.id, true)
-      guard Self.withFade({ Self.configure([screen.id], enabled: false) }) else {
+      guard hardware.configure([screen.id], enabled: false, fade: true, faded: refresh) else {
         notice = "macOS didn't let Curtain disconnect \(screen.name)."
         return false
       }
@@ -533,7 +537,7 @@ final class Screens: ObservableObject {
       willReconfigure?(screen.id, false)
       curtained[screen.uuid] = nil
       offScreens[screen.id] = nil
-      _ = Self.withFade { Self.configure([screen.id], enabled: true) }
+      _ = hardware.configure([screen.id], enabled: true, fade: true, faded: refresh)
     }
     screen.curtained = closed
     scheduleRefresh()
@@ -543,15 +547,13 @@ final class Screens: ObservableObject {
   /// The keyboard shortcut: turn every screen back on if any is off, otherwise quick-off every
   /// screen except the one you're working on.
   func toggleAll() {
-    if all.contains(where: \.isOff) {
-      openAll()
-    } else {
-      let keep = screenUnderPointer() ?? all.first { $0.isBuiltin } ?? all.first
-      turnOff(all.filter { $0.id != keep?.id })
+    switch desk.toggle(keep: screenUnderPointer()?.id) {
+    case .turnAllOn: openAll()
+    case .turnOff(let ids): turnOff(all.filter { ids.contains($0.id) })
     }
   }
 
-  /// `instant`: turned-off screens come back with no fade-in (keepAScreenOn).
+  /// `instant`: turned-off screens come back with no fade-in (settle, when none was left on).
   func openAll(instant: Bool = false) {
     for screen in all where screen.blackedOut { setQuickOff(screen, off: false, instant: instant) }
     let unplugged = all.filter(\.curtained)
@@ -561,38 +563,24 @@ final class Screens: ObservableObject {
       offScreens[screen.id] = nil
       screen.curtained = false
     }
-    guard !isPreview else { return }
-    _ = Self.withFade { Self.configure(unplugged.map(\.id), enabled: true) } // one fade for all
+    _ = hardware.configure(unplugged.map(\.id), enabled: true, fade: true, faded: refresh) // one fade for all
     scheduleRefresh()
   }
 
   /// Never every screen dark (#29): after any change (a monitor unplugged, the lid closed, wake,
   /// unlock), if every screen left is turned off or unplugged, all of them come back on,
   /// backlights and colours included. Turn off and Unplug only check this when pressed.
-  @discardableResult
-  private func keepAScreenOn() -> Bool {
-    guard NeverDark.mustTurnAllOn(screensOff: all.map(\.isOff)) else { return false }
-    openAll(instant: true) // you're in the dark: no fade to wait through
-    return true
-  }
-
-  /// Keeps screens unplugged when macOS plugs them back in (wake, unlock, replug), and turns
-  /// every screen back on if none you can see is left (keepAScreenOn).
-  private func enforceCurtains() {
-    if keepAScreenOn() { return }
-    let wanted = Set(curtained.keys)
-    let on = all.filter { !$0.curtained }
-    if on.isEmpty { return }
-    // Only unplug again if some other screen stays on, so you're never left in the dark.
-    guard on.contains(where: { !wanted.contains($0.uuid) && !$0.blackedOut }) else { return }
-    for screen in on where wanted.contains(screen.uuid) { setCurtain(screen, closed: true) }
-  }
-
-  /// Screens you can still see: connected and not quick-off.
-  private func screensVisible(excluding id: CGDirectDisplayID) -> Int {
-    Self.list(CGGetActiveDisplayList).filter { other in
-      other != id && offScreens[other] == nil && !(all.first { $0.id == other }?.blackedOut ?? false)
-    }.count
+  /// After any change: every screen back on if none is left on (Desk.mustTurnAllOn), else the
+  /// screens you disconnected disconnected again if macOS plugged them back in (wake, unlock,
+  /// replug), as long as another screen stays on (Desk.toDisconnectAgain).
+  private func settle() {
+    let desk = desk
+    if desk.mustTurnAllOn {
+      openAll(instant: true) // you're in the dark: no fade to wait through
+      return
+    }
+    let again = desk.toDisconnectAgain(wanted: Set(curtained.keys))
+    for screen in all where again.contains(screen.id) { setCurtain(screen, closed: true) }
   }
 
   /// Every screen back on, backlights and colours back to normal.
@@ -602,60 +590,21 @@ final class Screens: ObservableObject {
     for screen in all where screen.blackedOut {
       screen.blackedOut = false
       hideCover(screen.id)
-      if screen.control == .apple { _ = Private.setBrightness?(screen.id, Float(screen.brightness)) }
+      if screen.control == .apple { hardware.setBacklight(screen.id, Float(screen.brightness)) }
       if screen.control == .ddc, let service = screen.ddc {
         DDC.write(service, command: DDC.brightness, value: UInt16((screen.brightness * Double(screen.ddcMax)).rounded()))
       }
     }
     curtained = [:]
-    if !offScreens.isEmpty { _ = Self.configure(Array(offScreens.keys), enabled: true) }
+    if !offScreens.isEmpty { _ = hardware.configure(Array(offScreens.keys), enabled: true, fade: false) {} }
     offScreens = [:]
     CGDisplayRestoreColorSyncSettings()
   }
 
   // MARK: Helpers
 
-  /// Fades every screen to black, runs `change`, then fades back in without blocking the app:
-  /// 0.15 s out, no hold, 0.15 s in. The owner tried this against the old 0.3 s / 1.2 s hold /
-  /// 0.5 s and no fade at all on #22, and picked it.
-  static let fadeOut: Float = 0.15, fadeIn: Float = 0.15
-
-  private static func withFade(_ change: () -> Bool) -> Bool {
-    var token: CGDisplayFadeReservationToken = 0
-    guard CGAcquireDisplayFadeReservation(5, &token) == .success else { return change() }
-    let normal = CGDisplayBlendFraction(kCGDisplayBlendNormal), black = CGDisplayBlendFraction(kCGDisplayBlendSolidColor)
-    CGDisplayFade(token, fadeOut, normal, black, 0, 0, 0, 1)
-    let ok = change()
-    DispatchQueue.global(qos: .userInteractive).async {
-      CGDisplayFade(token, fadeIn, black, normal, 0, 0, 0, 1)
-      CGReleaseDisplayFadeReservation(token)
-      DispatchQueue.main.async { Screens.shared.refresh() } // the fade restores curves; re-dim
-    }
-    return ok
-  }
-
-  private static func configure(_ ids: [CGDirectDisplayID], enabled: Bool) -> Bool {
-    guard let fn = Private.configureDisplayEnabled else { return false }
-    var config: CGDisplayConfigRef?
-    guard CGBeginDisplayConfiguration(&config) == .success else { return false }
-    for id in ids where fn(config, id, enabled) != .success {
-      CGCancelDisplayConfiguration(config)
-      return false
-    }
-    // For this session only: `.permanently` rewrote macOS's saved display arrangement, which can
-    // change scaling and colour settings later.
-    return CGCompleteDisplayConfiguration(config, .forSession) == .success
-  }
-
   static func nsScreen(_ id: CGDirectDisplayID) -> NSScreen? {
     NSScreen.screens.first { $0.displayID == id }
-  }
-
-  private static func list(_ fn: (UInt32, UnsafeMutablePointer<CGDirectDisplayID>?, UnsafeMutablePointer<UInt32>?) -> CGError) -> [CGDirectDisplayID] {
-    var ids = [CGDirectDisplayID](repeating: 0, count: 16)
-    var count: UInt32 = 0
-    _ = fn(16, &ids, &count)
-    return Array(ids.prefix(Int(count)))
   }
 
   private static func uuid(_ id: CGDirectDisplayID) -> String {

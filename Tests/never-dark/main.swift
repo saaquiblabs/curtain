@@ -1,5 +1,6 @@
-// Checks Curtain never leaves every screen dark (#29): the pure rule (Sources/NeverDark.swift),
-// then the owner's case on made-up screens. `make test` builds it with every app source except
+// Checks Curtain never leaves every screen dark (#29) on made-up screens, through Screens itself:
+// a monitor leaving runs what `refresh()` runs after any change (the rule is Sources/Desk.swift,
+// checked on its own in Tests/desk). `make test` builds it with every app source except
 // main.swift. Nothing calls Screens.start(), so no display is read, dimmed or rearranged.
 
 import AppKit
@@ -8,13 +9,6 @@ var failures = 0
 func expect(_ ok: Bool, _ what: String) {
   if ok { print("ok    \(what)") } else { failures += 1; print("FAIL  \(what)") }
 }
-
-// The rule: given each remaining screen's off state, must everything come back on?
-expect(!NeverDark.mustTurnAllOn(screensOff: [false, true]), "one screen still visible: nothing changes")
-expect(NeverDark.mustTurnAllOn(screensOff: [true]), "the only screen left is turned off: everything comes back on")
-expect(NeverDark.mustTurnAllOn(screensOff: [true, true]), "an unplugged and a turned-off screen, nothing visible: everything comes back on")
-expect(!NeverDark.mustTurnAllOn(screensOff: [false]), "the only screen left is on: nothing changes")
-expect(!NeverDark.mustTurnAllOn(screensOff: []), "no screen at all: nothing to turn on")
 
 func macBook(off: Bool = false) -> Screen {
   .preview(name: "MacBook", isBuiltin: true, control: .apple, brightness: 0.7, blackedOut: off)
@@ -55,6 +49,17 @@ do {
   let screens = Screens(preview: [mac, len, lenovo()])
   screens.replacePreview(with: [mac, len])
   expect(mac.blackedOut, "another screen still on: the turned-off MacBook stays off")
+}
+
+// Turn off refuses the last screen on by the same rule the greyed-out button shows, on made-up
+// screens only: the Mac running the test, and its displays, don't count (PreviewHardware).
+do {
+  let mac = macBook(), len = lenovo(off: true)
+  let screens = Screens(preview: [mac, len])
+  expect(!screens.canTurnOff(mac), "the Lenovo turned off: the MacBook's Turn off is greyed out")
+  expect(!screens.setQuickOff(mac, off: true) && !mac.isOff, "…and pressing it anyway (⌃⌥C's way) is refused")
+  expect(screens.notice == "One screen has to stay on. Turn another screen on first.", "…with the reason")
+  expect(screens.canTurnOff(len), "the Lenovo itself can stay off")
 }
 
 print(failures == 0 ? "all passed" : "\(failures) failed")
