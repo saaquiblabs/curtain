@@ -54,8 +54,9 @@ for (const file of await htmlFiles(dist)) {
   const rel = "/" + relative(dist, file).replace(/(^|\/)index\.html$/, "").replace(/\.html$/, "");
   const html = await readFile(file, "utf8");
   const found = [
-    // data-src/data-srcset: the pictures that wait until their section nears (data-lazy, #70)
-    ...[...html.matchAll(/\s(?:data-)?(?:href|src)="([^"]*)"/g)].map((m) => m[1]),
+    // data-src/data-srcset: the pictures that wait until their section nears (data-lazy, #70).
+    // A value with a space is not an address (the terminal's data-src is the build-from-source command).
+    ...[...html.matchAll(/\s(?:data-)?(?:href|src)="([^"]*)"/g)].map((m) => m[1]).filter((v) => !/\s/.test(v)),
     ...[...html.matchAll(/\s(?:data-)?srcset="([^"]*)"/g)].flatMap((m) => m[1].split(",").map((s) => s.trim().split(/\s+/)[0])),
     // url() in the inlined CSS and style attributes: wallpapers, icons, the desk's pictures
     ...[...html.matchAll(/url\((["']?)(?!var\(|data:|#|%23)([^"')]+)\1\)/g)].map((m) => m[2]),
