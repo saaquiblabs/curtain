@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<!-- The social preview (public/og.png, docs/img/social-preview.png): drawn by scripts/og.mjs in
+     headless Chrome from the page's own type, wallpaper and the app's menu renders, so a shared
+     link looks like the page it opens (#70). 1280×640, GitHub's size; others crop it a little. -->
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:Manrope;src:url(../public/fonts/Manrope-normal-400-700.woff2) format('woff2');font-weight:200 800}
+@font-face{font-family:Newsreader;font-style:italic;src:url(../public/fonts/Newsreader-italic-400.woff2) format('woff2')}
+*{box-sizing:border-box;margin:0}
+html,body{width:1280px;height:640px;overflow:hidden}
+body{position:relative;font:500 24px/1.4 Manrope,sans-serif;color:#F5F5F7;background:#141416;-webkit-font-smoothing:antialiased}
+.wall{position:absolute;inset:0;background:url(../public/wallpapers/alpenglow-1440.avif) 50% 45%/cover}
+/* night falls from the left, where the words sit: the wallpaper stays lit behind the menus */
+.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgb(14 14 16 / .94) 0%,rgb(14 14 16 / .82) 40%,rgb(14 14 16 / .25) 75%,rgb(14 14 16 / .1)),
+  linear-gradient(0deg,rgb(14 14 16 / .5),transparent 40%)}
+.words{position:absolute;left:84px;top:0;bottom:0;width:560px;display:flex;flex-direction:column;justify-content:center;gap:22px}
+.brand{display:flex;align-items:center;gap:18px}
+.brand img{width:76px;height:76px}
+.brand b{font:italic 400 64px/1 Newsreader,serif;letter-spacing:-.01em}
+h1{font:600 46px/1.12 Manrope,sans-serif;letter-spacing:-.02em;color:#fff}
+h1 em{font-style:normal;color:#AAB9E8}
+p{font-size:21px;color:#C7C7CC;font-weight:500}
+.chips{display:flex;gap:10px;margin-top:6px}
+.chips span{font-size:16px;font-weight:600;padding:7px 14px;border-radius:99px;background:rgb(255 255 255 / .08);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .14);color:#E5E5EA}
+.menus img{position:absolute;border-radius:18px;box-shadow:0 0 0 .5px rgb(0 0 0 / .4),0 30px 80px -10px rgb(0 0 0 / .7)}
+.day{width:300px;left:700px;top:90px}
+.night{width:300px;left:900px;top:30px}
+</style></head><body>
+<div class="wall"></div><div class="shade"></div>
+<div class="words">
+  <div class="brand"><img src="../../docs/img/curtain-256.png" alt=""><b>Curtain</b></div>
+  <h1>Turn off every screen<br><em>but yours.</em></h1>
+  <p>Windows stay where they are. Real brightness for every monitor, from your Mac’s menu bar.</p>
+  <div class="chips"><span>Free</span><span>Open source</span><span>Sends nothing</span><span>macOS 13+</span></div>
+</div>
+<div class="menus"><img class="day" src="../../build/renders/on-light.png" alt=""><img class="night" src="../../build/renders/off-dark.png" alt=""></div>
+</body></html>

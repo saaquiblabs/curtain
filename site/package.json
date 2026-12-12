@@ -15,6 +15,7 @@
     "pictures": "node scripts/pictures.mjs",
     "sync-brand": "node scripts/sync-brand.mjs",
     "verify": "npm test && npm run build && node tests/verify.mjs",
+    "og": "node scripts/og.mjs",
     "verify:deploy": "npm test && npm run build && node tests/verify.mjs --links",
     "prepare": "git -C .. config core.hooksPath .githooks 2>/dev/null || true",
     "sf": "swift scripts/sf-symbols.swift \"$TMPDIR/sf-pdf\" && node scripts/sf-svg.mjs \"$TMPDIR/sf-pdf\"",

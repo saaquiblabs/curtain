@@ -3,7 +3,7 @@
 // Openship build has no Swift, so the copies are committed; this is how they are refreshed.
 //   public/menu/<name>-<light|dark>.webp   the menu (372 pt wide) at 2×, and -640 copies,
 //                                          under the renders' own names (src/components/Laptop.astro's steps)
-//   public/og.png                          the social preview (docs/img/social-preview.png)
+//   public/og.png                          the social preview, drawn by scripts/og.mjs
 //   public/icon-32.png, icon-64.webp (the header's, sharp at 2×), icon-168.webp (the desktop's), apple-touch-icon.png  from docs/img/curtain-256.png
 import sharp from "sharp";
 import { existsSync, mkdirSync } from "node:fs";
@@ -31,7 +31,7 @@ for (const [from, to] of Object.entries(pictures)) {
 for (const name of Object.values(pictures)) for (const look of ["light", "dark"]) {
   await sharp(`${renders}${name}-${look}.png`).resize(640).webp({ quality: 62, alphaQuality: 80 }).toFile(`${shots}${name}-${look}-640.webp`);
 }
-await sharp(at("../../docs/img/social-preview.png")).png({ palette: true, quality: 90 }).toFile(`${pub}og.png`);
+await import("./og.mjs"); // the social preview, docs/img/social-preview.png and public/og.png
 await sharp(at("../../docs/img/curtain-256.png")).resize(32).png().toFile(`${pub}icon-32.png`);
 // The header's icon as WebP (#65): 1.7 KB, not the PNG's 4.6 KB, which bought the hero's glow room under the 400 KB budget.
 await sharp(at("../../docs/img/curtain-256.png")).resize(64).webp({ quality: 90, alphaQuality: 90 }).toFile(`${pub}icon-64.webp`);

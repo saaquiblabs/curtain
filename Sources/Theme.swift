@@ -1,6 +1,6 @@
 // Curtain's look: Linen & Dusk (the owner's pick on issue #3; see docs/identity/directions.html).
 // Every colour, shape, surface and motion the menu uses comes from here; the views read nothing
-// else. Follows macOS: frosted linen with dusk blue by day, twilight with afterglow at night.
+// else. Follows macOS: frosted linen with dusk blue by day, deep graphite with a lighter dusk blue at night.
 // Increase Contrast strengthens text and edges in both. The desk map (#24) is drawn from the
 // owner's pick on #23: bezelled monitors with drapes from both sides.
 
@@ -34,33 +34,35 @@ enum Theme {
 
   // The named palette.
   private static let linen = 0xFAFAF7, duskBlue = 0x5D6FA6, duskBlueDeep = 0x4E5F93, sheer = 0xC9D3EA
-  private static let twilight = 0x24293A, afterglow = 0xE8B98F, afterglowLight = 0xF0C9A6, ink = 0x2A2F3B
+  private static let ink = 0x2A2F3B
+  // Night: deep graphite with a lighter dusk blue (the owner's pick on the page, #70 round 7).
+  private static let graphite = 0x141416, duskNight = 0x93A5DE, duskNightLight = 0xAAB9E8
 
   /// The panel's tint over the frosted glass.
-  static let panel = dynamic(rgb(linen, 0.74), rgb(twilight, 0.8),
-                             contrastLight: rgb(linen, 0.97), contrastDark: rgb(twilight, 0.97))
-  /// The fine weave in the panel's cloth: its horizontal and vertical threads.
-  static let weaveAcross = dynamic(rgb(0x3C465A, 0.028), rgb(0xFFFFFF, 0.022))
-  static let weaveDown = dynamic(rgb(0x3C465A, 0.022), rgb(0xFFFFFF, 0.016))
+  static let panel = dynamic(rgb(0xF8F8F6, 0.9), rgb(graphite, 0.72),
+                             contrastLight: rgb(linen, 0.97), contrastDark: rgb(0x242426, 0.97))
+  /// Light from the top of the panel, gone by 40% of its height. No grain on panels (owner, #70).
+  static let panelSheen = [dynamic(rgb(0xFFFFFF, 0.4), rgb(0xFFFFFF, 0.06)), Color.clear]
+  static let panelSheenEnd = UnitPoint(x: 0.5, y: 0.4)
   /// The panel's inner edge.
-  static let panelEdge = dynamic(rgb(0xFFFFFF, 0.9), rgb(0xFFFFFF, 0.1), contrastLight: rgb(ink, 0.4), contrastDark: rgb(0xFFFFFF, 0.4))
+  static let panelEdge = dynamic(rgb(0xFFFFFF, 0.9), rgb(0xFFFFFF, 0.14), contrastLight: rgb(ink, 0.4), contrastDark: rgb(0xFFFFFF, 0.4))
 
   /// Text: names and titles, secondary lines, the faintest hints.
-  static let text = dynamic(rgb(ink), rgb(0xE9EAF0), contrastLight: rgb(0x14171E), contrastDark: rgb(0xFFFFFF))
-  static let textSecondary = dynamic(rgb(0x687084), rgb(0xA9AEC2), contrastLight: rgb(0x3E4454), contrastDark: rgb(0xD4D7E2))
+  static let text = dynamic(rgb(ink), rgb(0xF5F5F7), contrastLight: rgb(0x14171E), contrastDark: rgb(0xFFFFFF))
+  static let textSecondary = dynamic(rgb(0x687084), rgb(0xA1A1A6), contrastLight: rgb(0x3E4454), contrastDark: rgb(0xD1D1D6))
   /// A control you can't use right now (Turn off on the only screen that's on) shows at this opacity.
   static let unavailable = 0.4
-  static let textFaint = dynamic(rgb(0x9AA0AE), rgb(0x767C93), contrastLight: rgb(0x555B6B), contrastDark: rgb(0xB4B9CA))
-  /// The identity's mark colour: dusk blue by day, afterglow at night. The header's curtain,
+  static let textFaint = dynamic(rgb(0x9AA0AE), rgb(0x86868B), contrastLight: rgb(0x555B6B), contrastDark: rgb(0xAEAEB2))
+  /// The identity's mark colour: dusk blue by day, a lighter dusk blue at night. The header's curtain,
   /// Turn on and switches that are on all use it.
-  static let accent = dynamic(rgb(duskBlue), rgb(afterglow), contrastLight: rgb(duskBlueDeep))
+  static let accent = dynamic(rgb(duskBlue), rgb(duskNight), contrastLight: rgb(duskBlueDeep), contrastDark: rgb(duskNightLight))
 
   /// A screen's row.
-  static let row = dynamic(rgb(0xFFFFFF, 0.66), rgb(0xFFFFFF, 0.05))
-  static let rowHover = dynamic(rgb(0xFFFFFF, 0.9), rgb(0xFFFFFF, 0.08))
-  static let rowEdge = dynamic(rgb(ink, 0.08), rgb(0xFFFFFF, 0.08), contrastLight: rgb(ink, 0.35), contrastDark: rgb(0xFFFFFF, 0.35))
+  static let row = dynamic(rgb(0xFFFFFF, 0.94), rgb(0xFFFFFF, 0.065))
+  static let rowHover = dynamic(rgb(0xFFFFFF), rgb(0xFFFFFF, 0.1))
+  static let rowEdge = dynamic(rgb(ink, 0.1), rgb(0xFFFFFF, 0.1), contrastLight: rgb(ink, 0.35), contrastDark: rgb(0xFFFFFF, 0.35))
   /// The soft disc behind a screen's icon: accent-tinted while on, plain while off.
-  static let badge = dynamic(rgb(duskBlue, 0.12), rgb(afterglow, 0.14))
+  static let badge = dynamic(rgb(duskBlue, 0.12), rgb(duskNight, 0.14))
   static let badgeOff = dynamic(rgb(ink, 0.06), rgb(0xFFFFFF, 0.06))
   /// Rows sit on the cloth as raised cards, and lift a little under the pointer.
   static let rowShadow = Shadow(color: dynamic(rgb(0x283450, 0.10), rgb(0x000000, 0.35)), radius: 6, y: 2)
@@ -70,36 +72,38 @@ enum Theme {
   static let pill = dynamic(rgb(0xFFFFFF, 0.7), rgb(0xFFFFFF, 0.04))
   static let pillText = text
   static let pillEdge = dynamic(rgb(ink, 0.16), rgb(0xFFFFFF, 0.2), contrastLight: rgb(ink, 0.6), contrastDark: rgb(0xFFFFFF, 0.6))
-  /// Under the pointer the ghost pill takes on the accent: a sheer dusk (or afterglow) fill, an
+  /// Under the pointer the ghost pill takes on the accent: a sheer dusk fill, an
   /// accent outline and accent text, so it's plain at a glance that it will respond (#10).
-  static let pillHover = dynamic(rgb(0xE2E7F4), rgb(afterglow, 0.2), contrastLight: rgb(0xD5DCEE))
-  static let pillEdgeHover = dynamic(rgb(duskBlue, 0.6), rgb(afterglow, 0.6), contrastLight: rgb(duskBlueDeep), contrastDark: rgb(afterglowLight))
-  static let pillTextHover = dynamic(rgb(duskBlueDeep), rgb(afterglowLight), contrastLight: rgb(0x34437A))
+  static let pillHover = dynamic(rgb(0xE2E7F4), rgb(duskNight, 0.2), contrastLight: rgb(0xD5DCEE))
+  static let pillEdgeHover = dynamic(rgb(duskBlue, 0.6), rgb(duskNight, 0.6), contrastLight: rgb(duskBlueDeep), contrastDark: rgb(duskNightLight))
+  static let pillTextHover = dynamic(rgb(duskBlueDeep), rgb(duskNightLight), contrastLight: rgb(0x34437A))
   static let pillShadow = Shadow(color: dynamic(rgb(0x283450, 0.10), rgb(0x000000, 0.3)), radius: 2, y: 1)
   /// Solid pill (Turn on): glows in the accent colour.
   static let solidPill = accent
-  static let solidPillHover = dynamic(rgb(duskBlueDeep), rgb(afterglowLight))
-  static let solidPillText = dynamic(rgb(0xFFFFFF), rgb(twilight))
-  static let solidPillGlow = Shadow(color: dynamic(rgb(duskBlue, 0.45), rgb(afterglow, 0.4)), radius: 6, y: 2)
-  static let solidPillGlowHover = Shadow(color: dynamic(rgb(duskBlue, 0.7), rgb(afterglow, 0.65)), radius: 10, y: 3)
+  static let solidPillHover = dynamic(rgb(duskBlueDeep), rgb(duskNightLight))
+  static let solidPillText = dynamic(rgb(0xFFFFFF), rgb(0x14182A))
+  static let solidPillGlow = Shadow(color: dynamic(rgb(duskBlue, 0.45), rgb(duskNight, 0.4)), radius: 6, y: 2)
+  static let solidPillGlowHover = Shadow(color: dynamic(rgb(duskBlue, 0.7), rgb(duskNight, 0.65)), radius: 10, y: 3)
 
   /// Brightness slider: the track, the sheer fill (a gradient with a faint weave and a soft
   /// edge), the sun, and the percentage beside or on the fill.
   static let track = dynamic(rgb(ink, 0.07), rgb(0xFFFFFF, 0.07), contrastLight: rgb(ink, 0.16), contrastDark: rgb(0xFFFFFF, 0.16))
   /// Under the pointer the track deepens and the knob lifts and grows a little.
   static let trackHover = dynamic(rgb(ink, 0.12), rgb(0xFFFFFF, 0.12), contrastLight: rgb(ink, 0.24), contrastDark: rgb(0xFFFFFF, 0.24))
-  static let fill = [dynamic(rgb(duskBlue, 0.32), rgb(afterglow, 0.3), contrastLight: rgb(duskBlue, 0.5)),
-                     dynamic(rgb(duskBlue, 0.58), rgb(afterglow, 0.62), contrastLight: rgb(duskBlue, 0.8))]
-  static let fillWeave = dynamic(rgb(0xFFFFFF, 0.18), rgb(0xFFFFFF, 0.12))
+  static let fill = [dynamic(rgb(duskBlue, 0.32), rgb(0xFFFFFF, 0.14), contrastLight: rgb(duskBlue, 0.5)),
+                     dynamic(rgb(duskBlue, 0.58), rgb(0xFFFFFF, 0.2), contrastLight: rgb(duskBlue, 0.8))]
+  static let fillWeave = dynamic(rgb(0xFFFFFF, 0.18), rgb(0x000000, 0))
   /// Light catching the top of the fill, and its soft glow on the track.
-  static let fillHighlight = [dynamic(rgb(0xFFFFFF, 0.45), rgb(0xFFFFFF, 0.22)), Color.clear]
-  static let fillGlow = Shadow(color: dynamic(rgb(duskBlue, 0.30), rgb(afterglow, 0.25)), radius: 4, y: 1)
+  static let fillHighlight = [dynamic(rgb(0xFFFFFF, 0.45), rgb(0xFFFFFF, 0.3)), Color.clear]
+  /// A fine light edge around the fill at night, where it is a sheer white.
+  static let fillEdge = dynamic(rgb(0x000000, 0), rgb(0xFFFFFF, 0.22))
+  static let fillGlow = Shadow(color: dynamic(rgb(duskBlue, 0.3), rgb(0x000000, 0)), radius: 4, y: 1)
   /// The track is pressed into the row: a faint shade along its top.
   static let trackShade = [dynamic(rgb(ink, 0.07), rgb(0x000000, 0.25)), Color.clear]
   /// The sun on the slider's knob.
-  static let knobMark = dynamic(rgb(duskBlue), rgb(0xC48A57), contrastLight: rgb(duskBlueDeep), contrastDark: rgb(0x8A5A30))
+  static let knobMark = dynamic(rgb(duskBlue), rgb(0x1C1C1E), contrastLight: rgb(duskBlueDeep), contrastDark: rgb(0x000000))
   static let percent = textSecondary
-  static let percentOnFill = dynamic(rgb(0x2F3C66), rgb(0xFFF3E6), contrastLight: rgb(0x1C2547))
+  static let percentOnFill = dynamic(rgb(0x2F3C66), rgb(0xFFFFFF), contrastLight: rgb(0x1C2547))
 
   /// Switches: outlined track, a white knob that casts a soft shadow, a glow when on.
   /// (Proportions ported from najmushsaaquib.com's prototype switch.)
@@ -108,9 +112,9 @@ enum Theme {
   /// Under the pointer: the track deepens (off) or brightens (on), the glow and knob shadow grow.
   static let switchOffHover = dynamic(rgb(ink, 0.24), rgb(0xFFFFFF, 0.26))
   static let switchOnHover = solidPillHover
-  static let switchGlowHover = Shadow(color: dynamic(rgb(duskBlue, 0.6), rgb(afterglow, 0.55)), radius: 8, y: 2)
+  static let switchGlowHover = Shadow(color: dynamic(rgb(duskBlue, 0.6), rgb(duskNight, 0.55)), radius: 8, y: 2)
   static let switchEdge = rowEdge
-  static let switchGlow = Shadow(color: dynamic(rgb(duskBlue, 0.4), rgb(afterglow, 0.35)), radius: 5, y: 1)
+  static let switchGlow = Shadow(color: dynamic(rgb(duskBlue, 0.4), rgb(duskNight, 0.35)), radius: 5, y: 1)
   static let knob = Color(nsColor: rgb(0xFFFFFF))
   static let knobShadow = Shadow(color: Color(nsColor: rgb(0x000000, 0.28)), radius: 2.5, y: 1.5)
   static let knobShadowHover = Shadow(color: Color(nsColor: rgb(0x000000, 0.4)), radius: 4, y: 2)
@@ -118,20 +122,20 @@ enum Theme {
   /// The drapes drawn across a screen that's off, on its row and its tile: pleated linen, each
   /// fold lit on one side and shaded on the other, two panels that meet in the middle, each with a
   /// shadow from its leading edge.
-  static let pleatLight = dynamic(rgb(0xEEF1F8, 0.97), rgb(0x40476A, 0.96))
-  static let pleatDark = dynamic(rgb(sheer, 0.97), rgb(0x232840, 0.96))
+  static let pleatLight = dynamic(rgb(0xEEF1F8, 0.97), rgb(0x4A4A50, 0.96))
+  static let pleatDark = dynamic(rgb(sheer, 0.97), rgb(0x28282C, 0.96))
   static let curtainShadow = Shadow(color: dynamic(rgb(0x283450, 0.25), rgb(0x000000, 0.5)), radius: 5, y: 0, x: 4)
   /// The smaller drapes on a tile cast a smaller shadow.
   static let tileCurtainShadow = Shadow(color: dynamic(rgb(0x283450, 0.25), rgb(0x000000, 0.5)), radius: 2, y: 0, x: 2)
 
   /// The desk map (#24): each screen drawn as a monitor, a dark bezel around a dusk wallpaper
-  /// (afterglow at night), the monitor on a stand, the MacBook on its keyboard deck.
-  static let bezel = dynamic(rgb(ink), rgb(0x10131C), contrastLight: rgb(0x14171E), contrastDark: rgb(0x05070C))
+  /// (a deeper dusk at night), the monitor on a stand, the MacBook on its keyboard deck.
+  static let bezel = dynamic(rgb(ink), rgb(0x0C0C0E), contrastLight: rgb(0x14171E), contrastDark: rgb(0x05070C))
   static let bezelEdge = dynamic(rgb(0xFFFFFF, 0), rgb(0xFFFFFF, 0.14), contrastDark: rgb(0xFFFFFF, 0.45))
-  static let deck = dynamic(rgb(0xC3C8D4), rgb(0x4A5068), contrastLight: rgb(0x8E95A6), contrastDark: rgb(0x7C84A0))
+  static let deck = dynamic(rgb(0xC3C8D4), rgb(0x48484C), contrastLight: rgb(0x8E95A6), contrastDark: rgb(0x7C84A0))
   static let deckNotch = Color(nsColor: rgb(0x000000, 0.18))
-  static let wallpaper = [dynamic(rgb(0xE6EBF6), rgb(0xF6D8B8)), dynamic(rgb(0xA9B6DA), rgb(0xC79A92)),
-                          dynamic(rgb(duskBlue), rgb(0x4B4F78))]
+  static let wallpaper = [dynamic(rgb(0xE6EBF6), rgb(0xB9CBE6)), dynamic(rgb(0xA9B6DA), rgb(0x6F83A6)),
+                          dynamic(rgb(duskBlue), rgb(0x2E3A52))]
   /// The wallpaper's gradient runs at 160°: from near the top, a little right, to near the bottom.
   static let wallpaperStart = UnitPoint(x: 0.33, y: 0.03), wallpaperEnd = UnitPoint(x: 0.67, y: 0.97)
   /// Light catching the top of the glass.
@@ -141,14 +145,14 @@ enum Theme {
   static let screenDimMax = 0.82
   /// ...and its glow on the cloth, in the accent colour, growing with brightness.
   static func tileGlow(_ glow: Double) -> Shadow {
-    Shadow(color: dynamic(rgb(duskBlue, 0.04 + 0.32 * glow), rgb(afterglow, 0.04 + 0.32 * glow)),
+    Shadow(color: dynamic(rgb(duskBlue, 0.04 + 0.32 * glow), rgb(duskNight, 0.04 + 0.32 * glow)),
            radius: 1 + 6 * glow, y: 0)
   }
   /// A disconnected screen: only its dashed outline is left.
-  static let tileOutline = dynamic(rgb(ink, 0.38), rgb(0xE9EAF0, 0.34), contrastLight: rgb(ink, 0.75), contrastDark: rgb(0xFFFFFF, 0.7))
+  static let tileOutline = dynamic(rgb(ink, 0.38), rgb(0xF5F5F7, 0.34), contrastLight: rgb(ink, 0.75), contrastDark: rgb(0xFFFFFF, 0.7))
   /// The ring around a tile whose row is under the pointer, and that row's edge while its tile is.
-  static let tileRing = dynamic(rgb(duskBlue, 0.75), rgb(afterglow, 0.8), contrastLight: rgb(duskBlueDeep), contrastDark: rgb(afterglowLight))
-  static let rowEdgeLit = dynamic(rgb(duskBlue, 0.45), rgb(afterglow, 0.45), contrastLight: rgb(duskBlueDeep), contrastDark: rgb(afterglowLight))
+  static let tileRing = dynamic(rgb(duskBlue, 0.75), rgb(duskNight, 0.8), contrastLight: rgb(duskBlueDeep), contrastDark: rgb(duskNightLight))
+  static let rowEdgeLit = dynamic(rgb(duskBlue, 0.45), rgb(duskNight, 0.45), contrastLight: rgb(duskBlueDeep), contrastDark: rgb(duskNightLight))
   /// The name under a tile: secondary, full text while lit, faint while disconnected.
   static let tileName = textSecondary
   static let tileNameLit = text
@@ -162,7 +166,7 @@ enum Theme {
   static let quitHover = dynamic(rgb(ink, 0.08), rgb(0xFFFFFF, 0.1))
 
   /// Links (the Accessibility notice).
-  static let link = dynamic(rgb(duskBlueDeep), rgb(afterglowLight), contrastLight: rgb(0x34437A))
+  static let link = dynamic(rgb(duskBlueDeep), rgb(duskNightLight), contrastLight: rgb(0x34437A))
 
   // MARK: Fonts by role: Manrope, with Newsreader Italic for the wordmark (Sources/Fonts.swift, #5)
 
@@ -207,7 +211,6 @@ enum Theme {
     static let switchWidth: CGFloat = 38, switchHeight: CGFloat = 22, knob: CGFloat = 17, knobInset: CGFloat = 2.5
     static let gathered: CGFloat = 0.001    // how much of each drape stays, gathered at its edge, while the screen is on
     static let folds: [CGFloat] = [15, 19, 13, 17, 14, 20, 16] // curtain pleat widths, repeating: cloth isn't even
-    static let weaveStep: CGFloat = 3       // panel weave: a 1 pt thread every 3 pt, both ways
     static let fillWeaveStep: CGFloat = 9   // slider fill: a 2 pt thread every 9 pt
     static let sliderKnobInset: CGFloat = 2.5 // the slider's knob sits this far inside the track
     static let knobHoverScale: CGFloat = 1.08 // the slider's knob grows this much under the pointer
@@ -293,7 +296,7 @@ enum Theme {
 
   // MARK: Surface
 
-  /// The panel's frosted glass, rounded to the panel's corners. The linen tint, weave and edge
+  /// The panel's frosted glass, rounded to the panel's corners. The tint, sheen and edge
   /// sit on top of it in the menu itself (MenuSurface). `blending` is .behindWindow in the app,
   /// .withinWindow when rendering offscreen.
   static func glass(blending: NSVisualEffectView.BlendingMode) -> NSVisualEffectView {
