@@ -13,8 +13,10 @@ func expect(_ actual: [RowButtons.Kind], _ expected: [RowButtons.Kind], _ what: 
 
 expect(RowButtons.buttons(isBuiltin: false, turnedOff: false, disconnected: false), [.disconnect, .turnOff],
        "a monitor that's on: Disconnect beside Turn off")
-expect(RowButtons.buttons(isBuiltin: true, turnedOff: false, disconnected: false), [.turnOff],
-       "the MacBook never gets Disconnect, not even greyed out")
+expect(RowButtons.buttons(isBuiltin: true, turnedOff: false, disconnected: false), [.disconnect, .turnOff],
+       "the MacBook that's on: Disconnect beside Turn off too (#46)")
+expect(RowButtons.buttons(isBuiltin: true, turnedOff: false, disconnected: true), [.reconnect],
+       "a disconnected MacBook offers Reconnect")
 expect(RowButtons.buttons(isBuiltin: false, turnedOff: false, disconnected: true), [.reconnect],
        "a disconnected monitor offers Reconnect")
 expect(RowButtons.buttons(isBuiltin: false, turnedOff: true, disconnected: false), [.turnOn],

@@ -62,5 +62,16 @@ do {
   expect(screens.canTurnOff(len), "the Lenovo itself can stay off")
 }
 
+// The MacBook disconnected (#46), then the Lenovo goes (cable pulled, monitor off, power cut):
+// the Mac would have no screen, so the MacBook is reconnected by itself.
+do {
+  let mac = macBook(), len = lenovo()
+  let screens = Screens(preview: [mac, len])
+  expect(screens.setCurtain(mac, closed: true) && mac.curtained, "the MacBook can be disconnected while the Lenovo is on")
+  expect(!screens.canTurnOff(len), "…then the Lenovo's Turn off and Disconnect are greyed out")
+  screens.replacePreview(with: [mac])
+  expect(!mac.curtained && !mac.isOff, "the Lenovo unplugged: the MacBook is reconnected by itself")
+}
+
 print(failures == 0 ? "all passed" : "\(failures) failed")
 if failures > 0 { exit(1) }

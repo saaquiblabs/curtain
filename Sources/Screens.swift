@@ -510,12 +510,9 @@ final class Screens: ObservableObject {
     notice = nil
     if closed {
       guard !screen.curtained else { return true }
-      // Unplugging the built-in screen makes macOS act as if the lid were closed: the built-in
-      // keyboard and trackpad stop working. Turn off is the safe way to darken it.
-      guard !screen.isBuiltin else {
-        notice = "The MacBook screen can't be disconnected: macOS would switch off its keyboard and trackpad. Use Turn off."
-        return false
-      }
+      // The MacBook too (#46). If the last other screen goes, settle() reconnects it at once
+      // (Desk.mustTurnAllOn), and after wake it's disconnected again only once another screen is
+      // shown (Desk.toDisconnectAgain).
       guard desk.canDarken(screen.id) else {
         notice = "One screen has to stay on. Turn another screen on first."
         return false
