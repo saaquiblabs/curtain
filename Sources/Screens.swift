@@ -11,6 +11,7 @@
 import AppKit
 import CoreGraphics
 import ServiceManagement
+import os
 
 final class Screen: ObservableObject, Identifiable {
   enum Control { case apple, ddc, software }
@@ -187,7 +188,11 @@ final class Screens: ObservableObject {
 
   func refresh() {
     guard started else { return }
-    let online = MacHardware.list(CGGetOnlineDisplayList).filter { CGDisplayMirrorsDisplay($0) == kCGNullDirectDisplay }
+    let online = MacHardware.list(CGGetOnlineDisplayList).filter {
+      CGDisplayMirrorsDisplay($0) == kCGNullDirectDisplay
+        && !Desk.isPlaceholder(vendor: CGDisplayVendorNumber($0), model: CGDisplayModelNumber($0))
+    }
+    Self.log.info("refresh: \(Self.describe(MacHardware.list(CGGetOnlineDisplayList)), privacy: .public)")
     for id in online { offScreens[id] = nil } // macOS turned it back on; settle() decides
     hearing.formIntersection(online + Array(offScreens.keys)) // a screen that comes back is heard afresh
     let existing = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
@@ -355,7 +360,10 @@ final class Screens: ObservableObject {
 
   private func applyGamma(_ screen: Screen, scale: CGGammaValue? = nil) {
     // Captured before Curtain ever changes the curve, so this is the true calibration.
-    if screen.calibration == nil { screen.calibration = hardware.curve(screen.id) }
+    if screen.calibration == nil {
+      screen.calibration = hardware.curve(screen.id)
+      Self.log.info("calibration of \(screen.id, privacy: .public) captured, top \(screen.calibration?.red.last ?? -1, privacy: .public)")
+    }
     guard let c = screen.calibration else { return }
     let v = scale ?? gammaScale(screen)
     hardware.setCurve(screen.id, v == 1 && screen.control != .software && scale == nil ? c : c.scaled(v))
@@ -572,6 +580,7 @@ final class Screens: ObservableObject {
   /// replug), as long as another screen stays on (Desk.toDisconnectAgain).
   private func settle() {
     let desk = desk
+    Self.log.info("settle: \(desk.seats.map { "\($0.id)\($0.isBuiltin ? " builtin" : "")\($0.blackedOut ? " off" : "")\($0.curtained ? " gone" : "")" }, privacy: .public) shown \(desk.shown.sorted(), privacy: .public) mustTurnAllOn \(desk.mustTurnAllOn, privacy: .public)")
     if desk.mustTurnAllOn {
       openAll(instant: true) // you're in the dark: no fade to wait through
       return
@@ -599,6 +608,24 @@ final class Screens: ObservableObject {
   }
 
   // MARK: Helpers
+
+  /// What Curtain sees and does with the screens, for a desk check (#46): `log show --predicate
+  /// 'subsystem == "com.saaquiblabs.curtain"' --info`.
+  static let log = Logger(subsystem: "com.saaquiblabs.curtain", category: "screens")
+
+  /// Each display: its ID, vendor and model, whether it's the MacBook or macOS's stand-in, and the
+  /// top of its colour curve (1 is full; less is darker).
+  private static func describe(_ ids: [CGDirectDisplayID]) -> String {
+    ids.map { id in
+      let vendor = CGDisplayVendorNumber(id), model = CGDisplayModelNumber(id)
+      var r = [CGGammaValue](repeating: 0, count: 256), g = r, b = r
+      var count: UInt32 = 0
+      let top = CGGetDisplayTransferByTable(id, 256, &r, &g, &b, &count) == .success && count > 0 ? r[Int(count) - 1] : -1
+      return "\(id) vendor \(String(vendor, radix: 16)) model \(String(model, radix: 16))"
+        + (CGDisplayIsBuiltin(id) != 0 ? " builtin" : "") + (Desk.isPlaceholder(vendor: vendor, model: model) ? " placeholder" : "")
+        + String(format: " curve top %.3f", top)
+    }.joined(separator: "; ")
+  }
 
   static func nsScreen(_ id: CGDirectDisplayID) -> NSScreen? {
     NSScreen.screens.first { $0.displayID == id }

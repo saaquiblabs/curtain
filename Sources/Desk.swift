@@ -26,6 +26,14 @@ struct Desk: Equatable {
   /// The displays macOS shows right now (its active list).
   var shown: Set<UInt32>
 
+  /// macOS's stand-in display (#46): when the last real screen goes (the monitor's cable out with
+  /// the MacBook disconnected), WindowServer adds a virtual display, vendor 'unkn', model 'virt'
+  /// (its log, 2026-12-12), and makes it main. It shows nothing, so it's never one of Curtain's
+  /// screens: counted as on, it kept the MacBook disconnected with nothing to see.
+  static func isPlaceholder(vendor: UInt32, model: UInt32) -> Bool {
+    vendor == 0x756e_6b6e && model == 0x7669_7274 // "unkn", "virt"
+  }
+
   /// A screen you can see: on, and shown.
   func canSee(_ seat: Seat) -> Bool { !seat.isOff && shown.contains(seat.id) }
 
