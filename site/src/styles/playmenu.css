@@ -1,5 +1,6 @@
 /* Curtain's menu (src/playmenu.ts), point for point from the app: one CSS px is one of its points.
-   Every value is Theme.swift's, named after it; layout is UI.swift's and DeskMap.swift's. Light by
+   Every value is Theme.swift's, named after it, except where tests/menu-colours.test.mjs lists a
+   difference and why; layout is UI.swift's and DeskMap.swift's. Light by
    day and deep graphite with Curtain's dusk blue at night (owner's pick, #70 round 7) (light-dark() follows the page's color-scheme, which the lamp sets);
    Increase Contrast takes Theme's contrast colours. SwiftUI's shadow radius is drawn here as a blur
    of twice it, as Core Animation does. */

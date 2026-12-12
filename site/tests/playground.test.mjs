@@ -127,33 +127,30 @@ test("the Turn back on banner names what's off, and its button brings those scre
   assert.deepEqual(states(P.turnOn(P.act(P.DESK, "lenovo", "disconnect"), ["lenovo"])), states(P.act(P.DESK, "lenovo", "disconnect")), "only turned-off screens");
 });
 
-// The desk map's layout and previews, ported with the app's own cases (Tests/desk-layout,
-// Tests/tile-preview), so the page's map sits as the app's does.
-const near = (a, b) => Math.abs(a - b) < 0.01;
-const nearR = (a, b) => near(a.x, b.x) && near(a.y, b.y) && near(a.w, b.w) && near(a.h, b.h);
+// The page's desk map (its own stacked layout, #70 round 8) and its previews, the latter ported
+// with the app's own cases (Tests/tile-preview).
 
-test("tiles: the owner's desk, the Lenovo at 90 pt, the MacBook beside it, lower, 6 pt apart", () => {
-  const lenovo = { x: 0, y: 0, w: 2560, h: 1440 }, mac = { x: 2560, y: 198, w: 1710, h: 1112 };
-  const t = P.tiles([mac, lenovo], 340, 90, 6), s = 90 / 1440;
-  assert.ok(nearR(t[1], { x: 0, y: 0, w: 160, h: 90 }), JSON.stringify(t[1]));
-  assert.ok(nearR(t[0], { x: 166, y: 198 * s, w: 1710 * s, h: 1112 * s }), JSON.stringify(t[0]));
+test("stack: the page's desk sits left to right as on the real desk, inside the map", () => {
+  const t = P.stack(P.DESK);
+  const byX = P.DESK.map((s, i) => i).sort((a, b) => P.DESK[a].bounds.x - P.DESK[b].bounds.x);
+  for (let k = 1; k < byX.length; k++) assert.ok(t[byX[k]].x > t[byX[k - 1]].x, "ordered as the desk");
+  assert.ok(t.every((r) => r.w > 0 && r.x >= 0 && r.x + r.w <= P.MAP_W && r.y >= 0 && r.y + r.h <= P.MAP_H), JSON.stringify(t));
 });
 
-test("tiles: three wide monitors shrink to the panel's width, gaps stay 6 pt, shapes kept", () => {
-  const t = P.tiles([0, 1, 2].map((i) => ({ x: i * 2560, y: 0, w: 2560, h: 1440 })), 340, 90, 6);
-  assert.ok(near(t[2].x + t[2].w, 340));
-  assert.ok(near(t[1].x - (t[0].x + t[0].w), 6));
-  assert.ok(t[0].h < 90 && near(t[0].w / t[0].h, 2560 / 1440));
+test("stack: neighbours overlap by a fifth of the narrower, and the row is centred", () => {
+  const desk = [0, 1].map((i) => ({ id: `m${i}`, name: "", builtin: false, brightness: 1, state: "on", bounds: { x: i * 2560, y: 0, w: 2560, h: 1440 } }));
+  const [a, b] = P.stack(desk);
+  assert.equal(a.x + a.w - b.x, 28);
+  assert.ok(Math.abs(a.x - (P.MAP_W - (b.x + b.w))) <= 1, "centred");
 });
 
-test("tiles: a screen above another sits above it, 6 pt apart, the pair 90 pt high", () => {
-  const t = P.tiles([{ x: 0, y: 0, w: 1440, h: 900 }, { x: 0, y: -900, w: 1440, h: 900 }], 340, 90, 6);
-  assert.ok(near(t[1].y, 0) && near(t[0].y, 48) && near(t[0].h, 42), JSON.stringify(t));
-});
-
-test("every screen on the page's desk has bounds, and the map fits the panel", () => {
-  const t = P.tiles(P.DESK.map((s) => s.bounds), 340, 90, 6);
-  assert.ok(t.every((r) => r.w > 0 && r.x + r.w <= 340.01 && r.y + r.h <= 90.01));
+test("stack: the MacBook stands on its base, the monitors on stands, all on one floor", () => {
+  const t = P.stack(P.DESK);
+  P.DESK.forEach((s, i) => {
+    const bottom = t[i].y + t[i].h;
+    if (s.builtin) assert.equal(t[i].stand, 0); else assert.ok(t[i].stand > 0);
+    assert.ok(Math.abs(bottom + t[i].stand - P.FLOOR) <= 1 || s.builtin, `${s.name} stands on the floor`);
+  });
 });
 
 test("look: a preview goes halfway, only on its own tile; Quit reaches every tile", () => {
@@ -173,4 +170,24 @@ test("the L27h-4A stands in portrait, to the MacBook's right", () => {
   const l = at(P.DESK, "lenovo").bounds, m = at(P.DESK, "mac").bounds;
   assert.ok(l.h > l.w, "taller than wide");
   assert.equal(l.x, m.x + m.w, "its left edge meets the MacBook's right");
+});
+
+// The Turn back on banner, with Tests/turn-back-on's cases: what it names and when it goes.
+test("banner: a second Turn off while it shows names both; one back on isn't named again", () => {
+  assert.deepEqual(P.bannerNamed([], ["lenovo"], ["lenovo"]), ["lenovo"]);
+  assert.deepEqual(P.bannerNamed(["lenovo"], ["third"], ["lenovo", "third"]), ["lenovo", "third"]);
+  assert.deepEqual(P.bannerNamed(["lenovo"], ["third"], ["third"]), ["third"]);
+  assert.deepEqual(P.bannerNamed(["lenovo"], ["lenovo"], ["lenovo"]), ["lenovo"]);
+});
+
+test("banner: 6 s on its own, or 2 s after the pointer leaves if that's later", () => {
+  assert.equal(P.bannerHidesAt(100, null), 106);
+  assert.equal(P.bannerHidesAt(100, 110), 112);
+  assert.equal(P.bannerHidesAt(100, 101), 106, "the pointer passing over it early doesn't cut the 6 s short");
+});
+
+test("banner: its timings are the app's (Sources/TurnBackOn.swift)", () => {
+  const swift = readFileSync(new URL("../../Sources/TurnBackOn.swift", import.meta.url), "utf8");
+  const n = (name) => Number(swift.match(new RegExp(`static let ${name}: TimeInterval = ([\\d.]+)`))[1]);
+  assert.deepEqual(P.BANNER, { seconds: n("seconds"), afterPointerLeaves: n("afterPointerLeaves") });
 });
