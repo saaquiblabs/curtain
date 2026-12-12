@@ -13,7 +13,7 @@
 
 <p align="center"><a href="https://curtain.saaquiblabs.com"><b>curtain.saaquiblabs.com</b></a></p>
 
-<p align="center"><a href="https://curtain.saaquiblabs.com"><img src="docs/img/curtain-loop.webp" width="840" alt="A Mac on Curtain's page: its drapes part on a mountain at dusk, Curtain's menu opens from the menu bar, Turn off on the MacBook closes the drapes over its screen, and a summary shows 1 screen off with Turn back on."></a></p>
+<p align="center"><a href="https://curtain.saaquiblabs.com"><img src="docs/img/social-preview.png" width="840" alt="Curtain's menu by day, with both screens on, and at night, with the L27h-4A monitor turned off behind drapes, over a mountain at dusk."></a></p>
 
 ## Install
 
@@ -25,6 +25,8 @@ Then open **Curtain** from Spotlight and look for the curtain in your menu bar.
 
 **Needs:** macOS 13 Ventura or newer.
 
+<p align="center"><img src="docs/img/readme-mac.webp" width="840" alt="A MacBook with Curtain's menu open from the menu bar: a map of three screens, a row for each with its brightness, Disconnect and Turn off."></p>
+
 ## What it does
 
 - **Turn off** any screen in half a second. No flash, and its windows stay put. **⌃⌥C** darkens every screen but the one you’re on.
@@ -33,16 +35,9 @@ Then open **Curtain** from Spotlight and look for the curtain in your menu bar.
 - **Brightness keys** work on the screen under the pointer, and **Follow the Mac** keeps monitors in step with the MacBook.
 - **Never leaves you in the dark:** your last screen can’t be switched off, and quitting brings every screen back.
 
-<table>
-  <tr>
-    <th>On</th><th>Dimmed in software</th><th>Off</th>
-  </tr>
-  <tr>
-    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/on-dark.png"><img src="docs/screenshots/on-light.png" width="260" alt="Both screens on: a map of the desk, and a row for each screen with its brightness."></picture></td>
-    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dimmed-dark.png"><img src="docs/screenshots/dimmed-light.png" width="260" alt="A monitor that ignores DDC, dimmed in software, with a line saying so in its row."></picture></td>
-    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/off-dark.png"><img src="docs/screenshots/off-light.png" width="260" alt="The L27h-4A turned off: drapes closed over it on the map and across its row, with Turn on."></picture></td>
-  </tr>
-</table>
+<p align="center"><img src="docs/img/readme-states.webp" width="840" alt="Curtain's menu three ways, tilted toward each other: by day with both screens on; at night with the L27h-4A off behind drapes and its windows kept; by day with a monitor dimmed in software."></p>
+
+<p align="center"><img src="docs/img/readme-menu.webp" width="420" alt="Close up at night: Curtain's menu under its icon in the menu bar, with the Studio monitor, the MacBook and the L27h-4A, each with its brightness."></p>
 
 ## Free, all of it
 
