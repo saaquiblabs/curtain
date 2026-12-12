@@ -1,24 +1,28 @@
 // Day or night, switched from the Mac's menu bar (the moon, and the Appearance menu; src/desktop.ts).
-// One call, `switchLook(dark)`: the choice is kept by src/theme.mjs (window.curtainTheme), which
-// opens the new look in a circle from where the visitor clicked; under it, every colour eases to the
-// other look in a ripple, with a soft warm ring of light riding its front (owner, 2026-11-26).
-// With Reduce Motion it switches at once.
-//
-// The ripple and the ring start from the page's top-left corner, where the header's pull switch
-// measured from once it was hidden (#70 round 9); kept as it was when the switch was removed.
+// The one place the look changes: `switchLook(dark)` keeps the choice with src/theme.mjs
+// (window.curtainTheme), which opens the new look in a circle from where the visitor pressed;
+// under it, every colour eases to the other look in a ripple from that same point, with a soft warm
+// ring of light riding its front (owner, 2026-11-26). With Reduce Motion it switches at once.
+// `onLook(f)` hears every change, the visitor's or their Mac's.
 
 interface CurtainTheme {
   readonly dark: boolean;
+  readonly from: { x: number; y: number };
   choose(theme: "light" | "dark"): void;
-  readonly system: MediaQueryList;
+  onChange(f: () => void): void;
 }
 
 /** The page's look, as src/theme.mjs exposes it; undefined only if its inline script didn't run. */
 export const theme = () => (window as unknown as { curtainTheme?: CurtainTheme }).curtainTheme;
 
+/** Whether the page is at night now. */
+export const isDark = () => !!theme()?.dark;
+
+/** Call `f` after every change of look (the visitor's choice, or their Mac switching). */
+export const onLook = (f: () => void) => theme()?.onChange(f);
+
 const RIPPLE = 290; // ms from the nearest element to the farthest (owner: 10% slower than 260)
 const EASE = 420; // ms each element takes
-const FROM = { x: 0, y: 0 };
 
 /** Switch the page to night (`true`) or day, and keep the choice. Does nothing if it's already so. */
 export function switchLook(dark: boolean) {
@@ -27,7 +31,7 @@ export function switchLook(dark: boolean) {
   const apply = () => t.choose(dark ? "dark" : "light");
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return apply();
   const root = document.documentElement;
-  const { x, y } = FROM;
+  const { x, y } = t.from;
   const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
   // What is on screen gets a delay by its distance from the start; the rest needn't wait.
   const delayed: HTMLElement[] = [];

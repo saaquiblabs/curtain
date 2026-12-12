@@ -21,21 +21,35 @@ export const DESK = Object.freeze([
   { id: "lenovo", name: "L27h-4A", builtin: false, brightness: 0.45, state: "on", bounds: { x: 1710, y: -560, w: 1440, h: 2560 } },
 ]);
 
-/** Where each screen's tile goes on the desk map (Sources/DeskLayout.swift tiles): one scale for
- * all, the largest that fits the desk in maxW × maxH, neighbours `gap` apart.
- * @param {Rect[]} bounds @returns {Rect[]} */
-export function tiles(bounds, maxW, maxH, gap) {
-  const minX = Math.min(...bounds.map((r) => r.x)), minY = Math.min(...bounds.map((r) => r.y));
-  const before = (r) => [bounds.filter((o) => o.x + o.w <= r.x).length, bounds.filter((o) => o.y + o.h <= r.y).length];
-  let scale = Infinity;
-  for (const r of bounds) {
-    const [gx, gy] = before(r), across = maxW - gx * gap, down = maxH - gy * gap;
-    if (across > 0) scale = Math.min(scale, across / (r.x + r.w - minX));
-    if (down > 0) scale = Math.min(scale, down / (r.y + r.h - minY));
-  }
-  return bounds.map((r) => {
-    const [gx, gy] = before(r);
-    return { x: (r.x - minX) * scale + gx * gap, y: (r.y - minY) * scale + gy * gap, w: r.w * scale, h: r.h * scale };
+// The map (#70 round 8, owner: "it wastes its space"): the screens as a stack, as they sit on the
+// desk, left to right, overlapping; each on its own stand (Lenovo's L-series under a monitor, the
+// MacBook on its base: src/devices.ts). A 27-inch monitor is 140 px wide on its side, 116 px tall
+// standing up (a little wider than to scale, so its tile reads); the MacBook 108.
+export const MAP_W = 340, FLOOR = 124, MAP_H = FLOOR + 16;
+
+/** Where each screen's tile sits on the page's map (src/playmenu.ts), in the desk's order, with how
+ * much of its stand shows under it (px) and the stand's unit (src/devices.ts).
+ * @param {Desk} desk @returns {(Rect & { stand: number, u: number })[]} */
+export function stack(desk) {
+  const u = 140 / 1000; // one stand unit (src/devices.ts): a thousandth of a landscape monitor
+  const sized = desk.map((s) => {
+    const portrait = s.bounds.h > s.bounds.w;
+    const w = s.builtin ? 108 : portrait ? Math.round((116 * s.bounds.w) / s.bounds.h * 1.12) : 140;
+    const h = s.builtin ? (w * s.bounds.h) / s.bounds.w : portrait ? 116 : (w * s.bounds.h) / s.bounds.w;
+    const stand = s.builtin ? 0 : portrait ? 7 : 18; // how much stand shows under the screen, px
+    return { w, h, stand };
+  });
+  const order = desk.map((s, i) => i).sort((a, b) => desk[a].bounds.x - desk[b].bounds.x);
+  const xs = [];
+  let x = 0;
+  order.forEach((i, k) => {
+    if (k) x -= Math.round(Math.min(sized[i].w, sized[order[k - 1]].w) * 0.2);
+    xs[i] = x; x += sized[i].w;
+  });
+  const left = (MAP_W - x) / 2;
+  return desk.map((s, i) => {
+    const z = sized[i], bottom = s.builtin ? FLOOR + 3 - 4 : FLOOR - z.stand;
+    return { x: Math.round(left + xs[i]), y: Math.round(bottom - z.h), w: z.w, h: Math.round(z.h), stand: z.stand, u };
   });
 }
 
@@ -156,6 +170,24 @@ export function mapLabel(desk) {
 /** The Turn back on banner's line (Wording.bannerLine): "L27h-4A is off", or "2 screens are off". */
 export function bannerLine(names) {
   return names.length === 1 ? `${names[0]} is off` : `${names.length} screens are off`;
+}
+
+/** How long the banner shows on its own, and stays after the pointer leaves it if that's later,
+ * in seconds (TurnBackOn.seconds, .afterPointerLeaves). */
+export const BANNER = { seconds: 6, afterPointerLeaves: 2 };
+
+/** The screens the banner names (TurnBackOn.named): the ones just turned off, plus any the banner
+ * already showing named that are still off; so two Turn offs in a row are both undone. */
+export function bannerNamed(showing, justOff, stillOff) {
+  const names = showing.filter((id) => stillOff.includes(id));
+  for (const id of justOff) if (!names.includes(id)) names.push(id);
+  return names;
+}
+
+/** When the banner goes if nothing else ends it (TurnBackOn.hidesAt), in seconds: 6 s after it
+ * showed, or 2 s after the pointer left it if that's later. */
+export function bannerHidesAt(shownAt, pointerLeftAt) {
+  return Math.max(shownAt + BANNER.seconds, (pointerLeftAt ?? -Infinity) + BANNER.afterPointerLeaves);
 }
 
 /** The names of the screens that are turned off (not disconnected), left to right. */

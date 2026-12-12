@@ -2,7 +2,7 @@
 // needs the Mac and Swift), then `npm run pictures`, look at public/shots, and commit them. The
 // Openship build has no Swift, so the copies are committed; this is how they are refreshed.
 //   public/menu/<name>-<light|dark>.webp   the menu (372 pt wide) at 2×, and -640 copies,
-//                                          under the renders' own names (src/components/Menu.astro)
+//                                          under the renders' own names (src/components/Laptop.astro's steps)
 //   public/og.png                          the social preview (docs/img/social-preview.png)
 //   public/icon-32.png, icon-64.webp (the header's, sharp at 2×), icon-168.webp (the desktop's), apple-touch-icon.png  from docs/img/curtain-256.png
 import sharp from "sharp";
@@ -26,7 +26,7 @@ for (const [from, to] of Object.entries(pictures)) {
     await sharp(src).webp({ quality: 82, alphaQuality: 90 }).toFile(`${shots}${to}-${look}.webp`);
   }
 }
-// Each also 640 px wide (Menu.astro `small`): shown at most 320 px wide, so this is the copy a
+// Each also 640 px wide (Laptop.astro's srcset): shown at most 320 px wide, so this is the copy a
 // 2× screen takes; half the bytes, still sharp, and the page stays under its 400 KB budget.
 for (const name of Object.values(pictures)) for (const look of ["light", "dark"]) {
   await sharp(`${renders}${name}-${look}.png`).resize(640).webp({ quality: 62, alphaQuality: 80 }).toFile(`${shots}${name}-${look}-640.webp`);
