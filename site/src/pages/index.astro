@@ -234,17 +234,25 @@ const promises = [
 
   // The Turn back on banner (Sources/TurnBackOn.swift): after Turn off, 6 s at the foot of the
   // screen you're on, held while the pointer or focus is on it and 2 s after; Esc or × closes it.
-  let shown: string[] = [], timer = 0, held = false;
-  const arm = (ms: number) => { clearTimeout(timer); timer = window.setTimeout(() => held || hide(), ms); };
+  // What it names and when it goes are the app's rules (TurnBackOn, ported in src/playground.mjs).
+  let shown: string[] = [], timer = 0, held = false, shownAt = 0;
+  const now = () => performance.now() / 1000;
+  const arm = (left: number | null) => {
+    clearTimeout(timer);
+    timer = window.setTimeout(() => held || hide(), (P.bannerHidesAt(shownAt, left) - now()) * 1000);
+  };
   const hide = () => { banner.hidden = true; shown = []; clearTimeout(timer); };
   const show = (ids: string[]) => {
-    shown = ids; $(banner, "b").textContent = P.bannerLine(state.filter((s) => ids.includes(s.id)).map((s) => s.name));
-    banner.hidden = false; arm(6000);
+    const stillOff = state.filter((s) => s.state === "off").map((s) => s.id);
+    shown = P.bannerNamed(banner.hidden ? [] : shown, ids, stillOff);
+    $(banner, "b").textContent = P.bannerLine(state.filter((s) => shown.includes(s.id)).map((s) => s.name));
+    banner.hidden = false; shownAt = now(); arm(null);
   };
+  const leave = () => { held = false; arm(now()); };
   banner.addEventListener("pointerenter", () => (held = true));
-  banner.addEventListener("pointerleave", () => { held = false; arm(2000); });
+  banner.addEventListener("pointerleave", leave);
   banner.addEventListener("focusin", () => (held = true));
-  banner.addEventListener("focusout", () => { held = false; arm(2000); });
+  banner.addEventListener("focusout", leave);
   $(banner, ".tbo-on").addEventListener("click", () => tell(P.turnOn(state, shown), "Every screen you turned off is back on."));
   $(banner, ".tbo-x").addEventListener("click", hide);
   // On the page the curtain covers the menu bar too, so a click on it brings the banner back.

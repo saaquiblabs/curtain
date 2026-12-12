@@ -38,7 +38,7 @@ const args = process.argv.slice(2).filter((a) => a !== "--links");
 const pages = args.length ? args : listed;
 if (!listed.length) problems.push("sitemap lists no pages");
 
-// --- Links: every href/src/srcset in every built HTML file, internal and external. ---
+// --- Links: every href/src/srcset (data- ones too) and CSS url() in every built HTML file, internal and external. ---
 async function htmlFiles(dir) {
   const out = [];
   for (const e of await readdir(dir, { withFileTypes: true })) {
@@ -54,8 +54,11 @@ for (const file of await htmlFiles(dist)) {
   const rel = "/" + relative(dist, file).replace(/(^|\/)index\.html$/, "").replace(/\.html$/, "");
   const html = await readFile(file, "utf8");
   const found = [
-    ...[...html.matchAll(/\s(?:href|src)="([^"]*)"/g)].map((m) => m[1]),
-    ...[...html.matchAll(/\ssrcset="([^"]*)"/g)].flatMap((m) => m[1].split(",").map((s) => s.trim().split(/\s+/)[0])),
+    // data-src/data-srcset: the pictures that wait until their section nears (data-lazy, #70)
+    ...[...html.matchAll(/\s(?:data-)?(?:href|src)="([^"]*)"/g)].map((m) => m[1]),
+    ...[...html.matchAll(/\s(?:data-)?srcset="([^"]*)"/g)].flatMap((m) => m[1].split(",").map((s) => s.trim().split(/\s+/)[0])),
+    // url() in the inlined CSS and style attributes: wallpapers, icons, the desk's pictures
+    ...[...html.matchAll(/url\((["']?)(?!var\(|data:|#|%23)([^"')]+)\1\)/g)].map((m) => m[2]),
     ...[...html.matchAll(/<meta[^>]+content="(https?:\/\/[^"]+)"/g)].map((m) => m[1]),
   ];
   for (const raw of found) {

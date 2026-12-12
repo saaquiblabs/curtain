@@ -54,7 +54,16 @@ export function boot(key, mediaFor, choiceOf) {
     root.style.setProperty("--vt-x", `${at[0]}px`); root.style.setProperty("--vt-y", `${at[1]}px`);
     document.startViewTransition(apply);
   };
+  // Whoever shows the look (the menu bar's moon, its Appearance menu) hears every change here,
+  // whether the visitor chose or their Mac switched.
+  const heard = new Set();
+  const changed = () => heard.forEach((f) => f());
+  system.addEventListener("change", changed);
   window.curtainTheme = {
+    /** Where the last change starts: the last place the visitor pressed (top centre before any). */
+    get from() { return { x: at[0], y: at[1] }; },
+    /** Call `f` after every change of look. */
+    onChange(f) { heard.add(f); },
     /** Whether the visitor has chosen (the menu bar moon), rather than following their Mac. */
     get chosen() { return choice !== null; },
     /** Whether the page is at night now. */
@@ -64,6 +73,7 @@ export function boot(key, mediaFor, choiceOf) {
       choice = choiceOf(theme);
       try { localStorage.setItem(key, choice); } catch { /* kept for this page only */ }
       swap();
+      changed();
     },
     system,
   };

@@ -424,7 +424,7 @@ const DESKTOP = [
       repeating-linear-gradient(90deg,rgb(255 255 255 / .95) 0 1.2px,rgb(200 206 220 / .5) 1.2px 2.2px,transparent 2.2px 3px) 0 10px/100% calc(100% - 10px) no-repeat;filter:drop-shadow(0 1px 1px rgb(0 0 0 / .25))}
   .sh-l .sh-wand{right:29px}.sh-r .sh-wand{left:29px}
   @media (prefers-reduced-motion:no-preference){
-    .sh-wand{rotate:1.2deg;animation:sw-sway 5.5s ease-in-out infinite alternate}.sh-r .sh-wand{animation-delay:-2.7s}
+    .sh-wand{rotate:1.2deg;animation:sw-sway 5.5s ease-in-out infinite alternate;animation-delay:var(--sway,0s)}.sh-r .sh-wand{--sway:-2.7s}
   }
   @keyframes sw-sway{to{rotate:-1.2deg}}
   .sh-l{left:0;transform:translateX(-102%);box-shadow:inset -1px 0 0 rgb(255 255 255 / .45),18px 0 40px -6px rgb(0 0 0 / .32)}
@@ -436,15 +436,26 @@ const DESKTOP = [
      index.astro) starts on the same ground, no edge (owner: "seamlessly into the product") */
   .sh-floor{left:0;right:0;z-index:5;top:auto !important;bottom:0;height:140%;background:repeating-linear-gradient(0deg,var(--page-thread) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,var(--page-thread) 0 1px,transparent 1px 3px),var(--page);-webkit-mask:linear-gradient(transparent,rgb(0 0 0 / .03) 4%,rgb(0 0 0 / .1) 8%,rgb(0 0 0 / .22) 12%,rgb(0 0 0 / .4) 16%,rgb(0 0 0 / .62) 20%,rgb(0 0 0 / .84) 24.5%,#000 28.6%);mask:linear-gradient(transparent,rgb(0 0 0 / .03) 4%,rgb(0 0 0 / .1) 8%,rgb(0 0 0 / .22) 12%,rgb(0 0 0 / .4) 16%,rgb(0 0 0 / .62) 20%,rgb(0 0 0 / .84) 24.5%,#000 28.6%);transform:translateY(100%)}
   @media (prefers-reduced-motion:no-preference){
-    /* longhands only: the build's minifier folds a timeline written after the shorthand into it,
-       which browsers reject, and the drapes then never close (#70; as .close in index.astro) */
+    /* The closing, beat by beat: each part runs over its own stretch of the run, from --a to --b
+       (fractions of it). These are the only place its timing lives. Scroll-driven where the
+       browser has it; elsewhere src/desktop.ts sets --rp (the run's progress) and --floor-a, and
+       the same keyframes are held at that point (a negative delay, paused), as Laptop.astro's --lp.
+       Longhands only: the build's minifier folds a timeline written after the shorthand into it,
+       which browsers reject, and the drapes then never close (#70; tests/story.test.mjs checks). */
+    .sh-l,.sh-r,.sh-frost{--a:.02;--b:.4;animation-name:sh-in;animation-timing-function:cubic-bezier(.45,0,.25,1)}
+    .sh-wand{--a:.02;--b:.4;animation-name:sh-wand,sw-sway;animation-timing-function:cubic-bezier(.45,0,.25,1),ease-in-out;animation-iteration-count:1,infinite;animation-direction:normal,alternate;animation-fill-mode:both,none}
+    .sh-name{--a:.24;--b:.4;animation-name:sh-name;animation-timing-function:cubic-bezier(.2,.7,.3,1)}
+    /* linear, over the run's last 1.4 Mac-heights (its own height): the floor moves exactly as the
+       page scrolls, so the hand-off's words (index.astro's .bridge) ride just under its edge */
+    .sh-floor{--a:var(--floor-a,.8);--b:1;animation-name:sh-floor;animation-timing-function:linear}
+    .sh-l,.sh-r,.sh-frost,.sh-name,.sh-floor{animation-duration:1s;animation-fill-mode:both;animation-play-state:paused;
+      animation-delay:calc(clamp(0, (var(--rp,0) - var(--a)) / (var(--b) - var(--a)), .999) * -1s)}
+    .sh-wand{animation-duration:1s,5.5s;animation-play-state:paused,running;
+      animation-delay:calc(clamp(0, (var(--rp,0) - var(--a)) / (var(--b) - var(--a)), .999) * -1s),var(--sway,0s)}
     @supports (animation-timeline:view()){
-      .sh-l,.sh-r,.sh-frost{animation-name:sh-in;animation-duration:auto;animation-timing-function:cubic-bezier(.45,0,.25,1);animation-fill-mode:both;animation-timeline:--run;animation-range:contain 2% contain 40%}
-      .sh-wand{animation-name:sh-wand,sw-sway;animation-duration:auto,5.5s;animation-timing-function:cubic-bezier(.45,0,.25,1),ease-in-out;animation-iteration-count:1,infinite;animation-direction:normal,alternate;animation-fill-mode:both,none;animation-timeline:--run,auto;animation-range:contain 2% contain 40%,normal}
-      .sh-name{animation-name:sh-name;animation-duration:auto;animation-timing-function:cubic-bezier(.2,.7,.3,1);animation-fill-mode:both;animation-timeline:--run;animation-range:contain 24% contain 40%}
-      /* linear, over the run's last 1.4 Mac-heights (its own height): the floor moves exactly as the page scrolls, so the
-         hand-off's words (index.astro's .bridge) ride just under its edge */
-      .sh-floor{animation-name:sh-floor;animation-duration:auto;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:--run;animation-range:contain calc(100% - 1.4 * max(100svh,600px)) contain 100%}
+      .sh-l,.sh-r,.sh-frost,.sh-name,.sh-floor{animation-play-state:running;animation-delay:0s;animation-duration:auto;animation-timeline:--run;animation-range:contain calc(var(--a) * 100%) contain calc(var(--b) * 100%)}
+      .sh-wand{animation-play-state:running,running;animation-delay:0s,var(--sway,0s);animation-duration:auto,5.5s;animation-timeline:--run,auto;animation-range:contain calc(var(--a) * 100%) contain calc(var(--b) * 100%),normal}
+      .sh-floor{animation-range:contain calc(100% - 1.4 * max(100svh,600px)) contain 100%}
     }
   }
   @keyframes sh-in{to{transform:none;opacity:1}}

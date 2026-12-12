@@ -8,7 +8,7 @@
 
 import { WALLPAPERS, after, srcset } from "./wallpapers.mjs";
 import { magnify } from "./dock.mjs";
-import { switchLook, theme } from "./look";
+import { isDark, onLook, switchLook } from "./look";
 
 export type Item = "-" | {
   label: string;
@@ -105,8 +105,7 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
   // the drapes themselves, never on the whole Mac, so nothing else is restyled as you scroll.
   const run = mac.parentElement?.classList.contains("mac-run") ? mac.parentElement : null;
   const byCss = CSS.supports("animation-timeline: view()");
-  const [shut, shL, shR, shName, shFloor] = [".shut", ".sh-l", ".sh-r", ".sh-name", ".sh-floor"].map((q) => $(q));
-  const [frL, frR] = [...mac.querySelectorAll<HTMLElement>(".sh-frost")];
+  const shut = $(".shut");
   // The frost: the desktop as it is now, painted small and blurred (the wallpaper, then the window,
   // the notification, the Dock and the notch as their own soft shapes), so the glass has something
   // to blur without blurring live. Painted as the run starts, so it's today's wallpaper.
@@ -140,7 +139,6 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
     });
   };
   const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
-  const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
   // Curtain's menu turning the MacBook off closes the big glass drapes over it: paint the frost first
   new MutationObserver(() => { if (mac.dataset.state === "off") frost(); }).observe(mac, { attributes: true, attributeFilter: ["data-state"] });
   let shutRaf = 0, wasShut = false, wasIn = false;
@@ -151,16 +149,10 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
     if (p > 0.4 !== wasShut) { wasShut = !wasShut; mac.toggleAttribute("data-shut", wasShut); }
     if (p > 0.001 !== wasIn) { wasIn = !wasIn; shut.toggleAttribute("data-on", wasIn); if (wasIn && !still.matches) frost(); }
     if (byCss || still.matches) return;
-    const d = inOut(clamp01((p - 0.02) / 0.38));
-    for (const w of shut.querySelectorAll<HTMLElement>(".sh-wand")) w.style.height = `${(16 + 42 * d).toFixed(1)}%`;
-    shL.style.transform = `translateX(${(-102 * (1 - d)).toFixed(2)}%)`;
-    shR.style.transform = `translateX(${(102 * (1 - d)).toFixed(2)}%)`;
-    frL.style.transform = `translateX(${(51 * (1 - d)).toFixed(3)}%)`;
-    frR.style.transform = `translateX(${(-51 * (1 - d)).toFixed(3)}%)`;
-    const n = clamp01((p - 0.24) / 0.16);
-    shName.style.opacity = n.toFixed(3); shName.style.transform = `translateY(${(16 * (1 - n)).toFixed(1)}px)`;
-    const f0 = span > 0 ? clamp01(1 - 1.4 * mac.offsetHeight / span) : 0; // the run's last 1.4 Mac-heights (the floor's height), at scroll speed
-    shFloor.style.transform = `translateY(${(100 * (1 - clamp01((p - f0) / (1 - f0 || 1)))).toFixed(2)}%)`;
+    // No scroll timelines here: hand Mac.astro the run's progress; its CSS holds each part's
+    // keyframes at that point, over the same stretches the timelines use.
+    shut.style.setProperty("--rp", p.toFixed(4));
+    shut.style.setProperty("--floor-a", (span > 0 ? clamp01(1 - 1.4 * mac.offsetHeight / span) : 0).toFixed(4)); // the run's last 1.4 Mac-heights
   };
   if (run) {
     addEventListener("scroll", () => { if (!shutRaf) shutRaf = requestAnimationFrame(shutTo); }, { passive: true });
@@ -171,14 +163,13 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
   // --- the look: the menu bar's moon (or sun) switches day and night (src/look.ts) ---
   const look = $<HTMLButtonElement>(".mb-look");
   const syncLook = () => {
-    const dark = !!theme()?.dark;
+    const dark = isDark();
     mac.toggleAttribute("data-dark", dark);
     look.setAttribute("aria-pressed", String(dark)); look.title = dark ? "Dark Mode is on: click for light" : "Dark Mode is off: click for dark";
   };
-  const setLook = (dark: boolean) => { switchLook(dark); setTimeout(syncLook, 30); };
-  look.addEventListener("click", () => setLook(!theme()?.dark));
-  theme()?.system.addEventListener("change", syncLook);
-  new MutationObserver(syncLook).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  const setLook = switchLook;
+  look.addEventListener("click", () => setLook(!isDark()));
+  onLook(syncLook);
   syncLook();
 
   // --- the Dock's Curtain opens Curtain's menu, as clicking a menu bar app's Dock icon would
@@ -450,8 +441,8 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
       { label: "Wallpaper", icon: "photo", sub: () => WALLPAPERS.map((w) => ({ label: w.name, checked: () => mac.dataset.wp === w.id, run: () => wallpaper(w.id) })) },
       { label: "About This Wallpaper", sub: () => { const w = wpOf(mac.dataset.wp)!; return [{ label: `${w.name}: ${w.place}`, off: true }, { label: w.credit, href: w.page, away: true }]; } },
       { label: "Appearance", sub: () => [
-        { label: "Light", checked: () => !theme()?.dark, run: () => setLook(false) },
-        { label: "Dark", checked: () => !!theme()?.dark, run: () => setLook(true) },
+        { label: "Light", checked: () => !isDark(), run: () => setLook(false) },
+        { label: "Dark", checked: () => !!isDark(), run: () => setLook(true) },
       ] },
     ],
     go: () => [
@@ -599,7 +590,7 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
   // --- Control Center (src/cc.ts), loaded on its first click ---
   const ccBtn = $<HTMLButtonElement>(".mb-cc");
   ccBtn.addEventListener("click", () => void import("./cc").then((m) => m.mount(mac, ccBtn, {
-    dark: () => !!theme()?.dark, setLook, wired: () => nav.connection?.type === "ethernet",
+    dark: () => !!isDark(), setLook, wired: () => nav.connection?.type === "ethernet",
     wallpaperName: () => wpOf(mac.dataset.wp)?.name ?? "", nextWallpaper, openNotch: () => opts.openNotch?.(),
   }).open(true)), { once: true });
 

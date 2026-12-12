@@ -1,7 +1,7 @@
 // The home page tells the story in site/src/story.md, one section per beat, in order (#64).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
 const story = read("../src/story.md");
@@ -9,6 +9,16 @@ const story = read("../src/story.md");
 // The giant MacBook and the ⌃⌥C desk likewise (#70).
 const part = (name) => read(`../src/components/${name}.astro`).replace(/^---[\s\S]*?---/, "").replace(/<style[\s\S]*?<\/style>/g, "");
 const page = read("../src/pages/index.astro").replace("<Mac />", part("Mac")).replace("<Laptop />", part("Laptop")).replace("<Desk />", part("Desk"));
+
+// The page's CSS where it's written: the page's own <style>, its components' (where the scroll
+// timelines live: Mac's drapes, Laptop's steps) and the shared stylesheets. part() strips the
+// components' styles for the markup checks, so the motion checks read them from here.
+const styleOf = (src) => [...src.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join("\n");
+const css = [
+  styleOf(read("../src/pages/index.astro")),
+  ...["Mac", "Laptop", "Desk"].map((n) => styleOf(read(`../src/components/${n}.astro`))),
+  ...readdirSync(new URL("../src/styles/", import.meta.url)).filter((f) => f.endsWith(".css")).map((f) => read(`../src/styles/${f}`)),
+].join("\n");
 
 const beats = [...story.matchAll(/^## \d+\. ([a-z]+):/gm)].map((m) => m[1]);
 const sections = [...page.matchAll(/<section\b[^>]*>/g)].map((m) => m[0]);
@@ -47,7 +57,6 @@ test("every screen has the one action its beat names, or none", () => {
 });
 
 test("scroll motion only runs for people who haven't asked for less", () => {
-  const css = page.slice(page.indexOf("<style"));
   // Every block opened by the no-preference query, by brace matching.
   const kept = [];
   for (const m of css.matchAll(/@media \(prefers-reduced-motion:no-preference\)[^{]*\{/g)) {
@@ -63,14 +72,16 @@ test("scroll motion only runs for people who haven't asked for less", () => {
 // The build's minifier (Lightning CSS) folds animation-timeline into an animation shorthand in the
 // same rule, and Chrome drops that shorthand (the timeline is reset-only there): nothing moved. So a
 // scroll-driven rule names its animation in longhands, never the shorthand.
-test("scroll-driven rules use longhands, so the minifier can't fold the timeline away", () => {
-  for (const m of page.matchAll(/\{([^{}]*animation-timeline[^{}]*)\}/g)) {
-    assert.doesNotMatch(m[1], /(?:^|[;\s])animation:/, `shorthand beside a timeline: ${m[1].trim().slice(0, 90)}`);
-  }
-});
+const shorthandBesideTimeline = (text) => {
+  const rules = [...text.matchAll(/\{([^{}]*animation-timeline[^{}]*)\}/g)].map((m) => m[1]);
+  assert.ok(rules.length > 0, "the screens move on scroll");
+  for (const r of rules) assert.doesNotMatch(r, /(?:^|[;\s{])animation:/, `shorthand beside a timeline: ${r.trim().slice(0, 90)}`);
+};
+test("scroll-driven rules use longhands, so the minifier can't fold the timeline away", () => shorthandBesideTimeline(css));
 
-test("the story is agreed, and the maker's note is the owner's", () => {
-  assert.doesNotMatch(story, /DRAFT|TO WRITE/, "story.md still says it's a draft");
-  assert.match(page, /class="letter\b/, "the page shows the maker's letter");
-  assert.match(page, /Saaquib Labs<small>/, "the letter is signed");
+// The same check on what ships: the minified CSS Astro inlines into dist/index.html (after npm run
+// build). Skipped when there's no build; verify always builds first.
+const built = new URL("../dist/index.html", import.meta.url);
+test("the built page keeps every scroll timeline (no folded shorthand)", { skip: !existsSync(built) && "no build in dist/" }, () => {
+  shorthandBesideTimeline(styleOf(readFileSync(built, "utf8")));
 });

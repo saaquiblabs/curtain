@@ -3,7 +3,7 @@
 // BrightnessSlider, SwitchRow, Keycap, StitchedThread, QuitButton), Sources/DeskMap.swift (DeskTile,
 // Drapes) and Sources/Theme.swift (every colour, size and timing: styles/playmenu.css). A CSS px is
 // one of the app's points. Where the map's tiles go and what a preview shows come from
-// src/playground.mjs (DeskLayout.tiles, TilePreview.look), its words from Wording.swift's port.
+// src/playground.mjs (stack, TilePreview.look), its words from Wording.swift's port.
 // Checked against `make renders` side by side (docs/screenshots).
 //
 // Fetched the first time a visitor points at, focuses or taps a curtain in a menu bar
@@ -37,35 +37,10 @@ const sf = (name: string, cls = "", pt = 0) => {
 const sw = (label: string, on: boolean, detail = "", key = "") =>
   `<div class="pm-sw"><span><span>${label}</span>${detail && `<small>${detail}</small>`}</span><button type="button" role="switch" aria-checked="${on}" aria-label="${label}"${key && ` data-sw="${key}"`}><i></i></button></div>`;
 
-// The map (#70 round 8, owner: "it wastes its space"): the screens as a stack, as they sit on the
-// desk, left to right, overlapping; each on its own stand (Lenovo's L-series under a monitor, the
-// MacBook on its base: src/devices.ts) and each showing its part of the desktop's wallpaper. The
-// one you choose comes forward; the others step back. A 27-inch monitor is 140 px wide on its side,
-// 116 px tall standing up (a little wider than to scale, so its tile reads); the MacBook 108.
-const MAP_W = 340, FLOOR = 124, MAP_H = FLOOR + 16;
-type Tile = P.Rect & { stand: number; u: number };
-function stack(desk: P.Desk): Tile[] {
-  const u = 140 / 1000; // one stand unit (src/devices.ts): a thousandth of a landscape monitor
-  const sized = desk.map((s) => {
-    const portrait = s.bounds.h > s.bounds.w;
-    const w = s.builtin ? 108 : portrait ? Math.round((116 * s.bounds.w) / s.bounds.h * 1.12) : 140;
-    const h = s.builtin ? (w * s.bounds.h) / s.bounds.w : portrait ? 116 : (w * s.bounds.h) / s.bounds.w;
-    const stand = s.builtin ? 0 : portrait ? 7 : 18; // how much stand shows under the screen, px
-    return { w, h, stand };
-  });
-  const order = desk.map((s, i) => i).sort((a, b) => desk[a].bounds.x - desk[b].bounds.x);
-  const xs: number[] = [];
-  let x = 0;
-  order.forEach((i, k) => {
-    if (k) x -= Math.round(Math.min(sized[i].w, sized[order[k - 1]].w) * 0.2);
-    xs[i] = x; x += sized[i].w;
-  });
-  const left = (MAP_W - x) / 2;
-  return desk.map((s, i) => {
-    const z = sized[i], bottom = s.builtin ? FLOOR + 3 - 4 : FLOOR - z.stand;
-    return { x: Math.round(left + xs[i]), y: Math.round(bottom - z.h), w: z.w, h: Math.round(z.h), stand: z.stand, u };
-  });
-}
+// The map: the screens as a stack, as they sit on the desk (src/playground.mjs stack). The one you
+// choose comes forward; the others step back; each shows its part of the desktop's wallpaper.
+const { MAP_W, FLOOR, MAP_H, stack } = P;
+type Tile = ReturnType<typeof stack>[number];
 
 function markup(desk: P.Desk) {
   const frames = stack(desk);
