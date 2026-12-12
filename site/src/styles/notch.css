@@ -1,7 +1,7 @@
 /* The notch's recitation player (src/notch.ts), inside the notch once it has grown (its shape is
    the page's CSS, src/components/Mac.astro). Laid out as notch players are: tabs along the top,
    either side of the camera; the surah's art, its name and the reciter; where it is; then the
-   controls. White on black, the afterglow for what's playing. The content fades in once the notch
+   controls. White on black, a lighter dusk blue for what's playing. The content fades in once the notch
    is open and out before it closes; with Reduce Motion it simply fades. */
 .n-panel{position:absolute;inset:0;display:grid;align-content:start;gap:12px;padding:calc(var(--mb) + 6px) 22px 16px;opacity:0;transition:opacity .1s;-webkit-font-smoothing:antialiased}
 .notch[data-open] .n-panel{opacity:1;transition:opacity .22s .2s}
@@ -9,13 +9,13 @@
 .n-panel .sf{display:inline-block;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
 .n-panel i{font-style:normal}
 .n-panel button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
-.n-panel :focus-visible{outline:2px solid #E8B98F;outline-offset:2px}
+.n-panel :focus-visible{outline:2px solid #AAB9E8;outline-offset:2px}
 .n-panel .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* along the top, in the menu bar's height, either side of the camera */
 .np-top{position:absolute;left:24px;right:24px;top:0;height:var(--mb);display:flex;align-items:center;justify-content:space-between;font-size:12px}
 .np-tab{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:rgb(255 255 255 / .92)}
-.np-tab .sf{width:12px;height:12px;color:#E8B98F}
+.np-tab .sf{width:12px;height:12px;color:#AAB9E8}
 .np-src{color:rgb(255 255 255 / .5);text-decoration:none}
 .np-right{display:flex;align-items:center;gap:14px}
 /* the volume: the speaker (mute) and a short slider, white on the notch's black */
@@ -64,11 +64,11 @@
 .np-play .np-pp{width:40px;height:40px}
 /* which surah: a quiet button naming it, and our own list under the notch (src/notch.ts). The list
    is frosted dark glass, as macOS's menus are at night: a search field, then each surah's number,
-   name and meaning, its Arabic name on the right, the one playing ticked in the afterglow. */
+   name and meaning, its Arabic name on the right, the one playing ticked in dusk blue. */
 .np-pick{position:relative;justify-self:end;min-width:0}
 .np-pick-btn{display:flex;align-items:center;gap:7px;max-width:170px;height:28px;padding:0 8px 0 10px;border-radius:9px;font-size:12px;font-weight:500;background:rgb(255 255 255 / .1);transition:background .15s}
 .np-pick-btn:hover,.np-pick-btn[aria-expanded=true]{background:rgb(255 255 255 / .17)}
-.np-pick-n{font-variant-numeric:tabular-nums;color:#E8B98F}
+.np-pick-n{font-variant-numeric:tabular-nums;color:#AAB9E8}
 .np-pick-t{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .np-chev{width:8px;height:11px;opacity:.55}
 .np-list{position:absolute;z-index:5;top:calc(100% + 14px);right:-14px;width:330px;display:flex;flex-direction:column;max-height:min(440px,calc(100svh - 280px));overflow:hidden;
@@ -90,7 +90,7 @@
 .np-list li[aria-selected=true]{background:linear-gradient(90deg,rgb(232 185 143 / .2),rgb(232 185 143 / .06))}
 .np-list li[aria-selected=true][data-active]{background:linear-gradient(90deg,rgb(232 185 143 / .28),rgb(232 185 143 / .1))}
 .o-n{font-size:11px;font-variant-numeric:tabular-nums;text-align:right;color:rgb(255 255 255 / .38)}
-li[aria-selected=true] .o-n{color:#E8B98F}
+li[aria-selected=true] .o-n{color:#AAB9E8}
 .o-t{display:grid;min-width:0;line-height:1.25}
 .o-t b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .o-t small{font-size:11px;color:rgb(255 255 255 / .5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

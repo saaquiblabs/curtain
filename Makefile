@@ -67,7 +67,8 @@ renders: theme-check
 	build/render-menu build/renders
 
 # The README's pictures (#15): three of the renders, light and dark, copied where GitHub can show
-# them, plus the 1280x640 social preview (uploaded by hand in the repo's Settings).
+# them, plus the 1280x640 social preview (site/scripts/og.mjs: the page's type and wallpaper with
+# the renders; uploaded by hand in the repo's Settings).
 screenshots: renders
 	@mkdir -p docs/screenshots
 	for look in light dark; do \
@@ -75,8 +76,7 @@ screenshots: renders
 	  cp build/renders/software-$$look.png docs/screenshots/dimmed-$$look.png; \
 	  cp build/renders/off-$$look.png docs/screenshots/off-$$look.png; \
 	done
-	$(SWIFTC) $(FLAGS) Tools/social-preview/main.swift -o build/social-preview
-	build/social-preview docs/img/curtain-256.png docs/screenshots docs/img/social-preview.png
+	cd site && node scripts/og.mjs
 
 # The menu's look lives only in Sources/Theme.swift: fail if a view picks its own colour, font,
 # corner radius or timing.

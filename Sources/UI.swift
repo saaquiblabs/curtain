@@ -136,14 +136,13 @@ struct ShortcutKeys: View {
   }
 }
 
-/// The panel's cloth over the frosted glass: a linen (or twilight) tint, a fine weave, a light edge.
+/// The panel over the frosted glass: a linen (or graphite) tint, a sheen from the top, a light edge.
 struct MenuSurface: View {
   var body: some View {
     let shape = RoundedRectangle(cornerRadius: Theme.Radius.panel, style: .continuous)
     ZStack {
       shape.fill(Theme.panel)
-      Threads(step: Theme.Size.weaveStep, width: 1, axis: .horizontal).fill(Theme.weaveAcross)
-      Threads(step: Theme.Size.weaveStep, width: 1, axis: .vertical).fill(Theme.weaveDown)
+      shape.fill(LinearGradient(colors: Theme.panelSheen, startPoint: .top, endPoint: Theme.panelSheenEnd))
     }
     .clipShape(shape)
     .overlay(shape.strokeBorder(Theme.panelEdge, lineWidth: 1))
@@ -513,6 +512,7 @@ struct BrightnessSlider: View {
           Capsule().fill(LinearGradient(colors: Theme.fillHighlight, startPoint: .top, endPoint: .center))
         }
         .clipShape(Capsule())
+        .overlay(Capsule().strokeBorder(Theme.fillEdge, lineWidth: 1))
         .shadow(Theme.fillGlow)
         .frame(width: fillWidth)
         Text("\(Int((fraction * 100).rounded()))%")
