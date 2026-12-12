@@ -458,6 +458,20 @@ const DESKTOP = [
       .sh-floor{animation-range:contain calc(100% - 1.4 * max(100svh,600px)) contain 100%}
     }
   }
+  /* The opening (index.astro adds .opening): these same drapes, eyelets, wands and name, start
+     closed on the first frame and part in 1.9 s, the one curtain on the page (owner, #70: a second,
+     plain curtain over the whole window looked wrong). Each part runs from its closed pose back to
+     its own resting place; src/desktop.ts drops .opening when they're open, or as soon as the page
+     comes back scrolled, and scroll takes them over again. */
+  @media (prefers-reduced-motion:no-preference){
+    html.opening .shut{visibility:visible}
+    html.opening .shut :is(.sh-l,.sh-r,.sh-frost){animation-name:sh-open;animation-duration:1.9s;animation-delay:.4s;animation-timing-function:var(--drape,cubic-bezier(.65,0,.35,1));animation-fill-mode:both;animation-play-state:running;animation-timeline:auto}
+    html.opening .shut .sh-wand{animation-name:sh-wand-open,sw-sway;animation-duration:1.9s,5.5s;animation-delay:.4s,var(--sway,0s);animation-timing-function:var(--drape,cubic-bezier(.65,0,.35,1)),ease-in-out;animation-fill-mode:both,none;animation-play-state:running,running;animation-timeline:auto,auto}
+    html.opening .shut .sh-name{animation-name:sh-name-out;animation-duration:.5s;animation-delay:.2s;animation-timing-function:ease;animation-fill-mode:both;animation-play-state:running;animation-timeline:auto}
+  }
+  @keyframes sh-open{from{transform:none}}
+  @keyframes sh-wand-open{from{height:58%}}
+  @keyframes sh-name-out{from{opacity:1;transform:none}to{opacity:0;transform:scale(.97)}}
   @keyframes sh-in{to{transform:none;opacity:1}}
   @keyframes sh-name{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
   @keyframes sh-floor{to{transform:none}}

@@ -3,7 +3,7 @@
 // other apps. Built on D-Tox's product page: a serif headline with an italic accent, a sticky
 // story that swaps the product as you scroll, a lit footer. Pictures are the real menu from
 // `make renders` (site/scripts/menu-pictures.sh), shown one at a time on a giant MacBook drawn in
-// CSS (src/components/Laptop.astro); under ⌃⌥C a desk of three screens and the MacBook's keys (src/components/Desk.astro). The opening drapes part in 1.9 s (owner, #70: still too fast; slower and more dramatic).
+// CSS (src/components/Laptop.astro); under ⌃⌥C a desk of three screens and the MacBook's keys (src/components/Desk.astro). The opening: the Mac's own drapes part in 1.9 s (owner, #70: slower and more dramatic; one curtain, Mac.astro).
 import Base from "../layouts/Base.astro";
 import Glow from "../components/Glow.astro";
 import Mac from "../components/Mac.astro";
@@ -27,17 +27,18 @@ const promises = [
 ---
 
 <Base {...pages["/"]}>
-  <!-- The opening: the page's own curtain, drawn back on every load and reload (hard or not).
-       Skipped going Back, coming from another page of this site, and with Reduce Motion. -->
+  <!-- The opening: the Mac's own drapes, closed from the first frame, part on every load and reload
+       (hard or not). One curtain, never a second over the page (owner, #70). Skipped going Back,
+       coming from another page of this site, and with Reduce Motion; src/desktop.ts ends it early
+       if the page comes back scrolled. -->
   <script is:inline>
     (() => {
       const nav = performance.getEntriesByType('navigation')[0]?.type;
       let fromHere = false; try { fromHere = new URL(document.referrer).origin === location.origin; } catch {}
       const skip = nav === 'back_forward' || (nav !== 'reload' && fromHere) || matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (skip) document.documentElement.classList.add('drawn');
+      if (!skip) document.documentElement.classList.add('opening');
     })();
   </script>
-  <div class="stage-drapes" aria-hidden="true"><span class="sd l"></span><span class="sd r"></span><span class="sd-name">Curtain</span></div>
 
   <section class="hero screen" data-beat="problem">
     <!-- The Mac stays on screen while you scroll a little further, and Curtain's drapes draw across
@@ -461,18 +462,6 @@ const promises = [
 </script>
 
 <style is:global>
-  /* the opening drapes */
-  .stage-drapes{position:fixed;inset:0;z-index:90;pointer-events:none;display:grid;place-items:center;overflow:hidden}
-  .stage-drapes .sd{position:absolute;top:0;bottom:0;width:50%;background:var(--gd),var(--bg);
-    animation:part 1.9s var(--drape) .4s forwards}
-  .stage-drapes .l{left:0;box-shadow:12px 0 30px rgb(0 0 0 / .18)}
-  .stage-drapes .r{right:0;--to:100%;box-shadow:-12px 0 30px rgb(0 0 0 / .18)}
-  .stage-drapes .l{--to:-100%}
-  .stage-drapes .sd-name{position:relative;font:italic 400 clamp(54px,9vw,120px)/1 var(--disp);color:var(--text);animation:fade .5s ease .2s forwards}
-  @keyframes part{to{transform:translateX(var(--to));visibility:hidden}} /* gone once open: parked off the page, their shadows still shaded its edges */
-  @keyframes fade{to{opacity:0;transform:scale(.97)}}
-  .drawn .stage-drapes{display:none}
-
   /* One idea per section (#66, after openship's landing): one headline, one visual, at most one
      action, on an even rhythm of space. Only the first screen fills the window: forcing every beat
      to the window's height left short ones adrift in empty space on big screens (owner). */

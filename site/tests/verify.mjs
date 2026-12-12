@@ -16,7 +16,7 @@ import { serve, dist } from "./serve.mjs";
 const origin = "https://curtain.saaquiblabs.com";
 const budget = { score: 1, js: 50_000, page: 400_000 };
 // The one exception (owner, #70, 2026-12-12): the home page on a phone may score 99 on performance.
-// Its opening drapes part slowly over the whole screen until about 2.3 s, by design ("slower and
+// Its opening drapes (the Mac's own) part slowly until about 2.3 s, by design ("slower and
 // more dramatic"), and Lighthouse's Speed Index waits for them (2.9 s; first paint 1.4 s, every other
 // metric 100). Every other page, form and category still needs 100.
 const floor = (tag, category) => (tag === "/ phone" && category === "performance" ? 0.99 : budget.score);

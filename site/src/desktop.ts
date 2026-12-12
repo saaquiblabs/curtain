@@ -154,6 +154,17 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
     shut.style.setProperty("--rp", p.toFixed(4));
     shut.style.setProperty("--floor-a", (span > 0 ? clamp01(1 - 1.4 * mac.offsetHeight / span) : 0).toFixed(4)); // the run's last 1.4 Mac-heights
   };
+  // The opening (index.astro, Mac.astro): these drapes part on load. Once they're open, or as soon
+  // as the page comes back scrolled (a reload keeps its place), scroll has them again.
+  const root = document.documentElement;
+  if (root.classList.contains("opening")) {
+    const done = () => { root.classList.remove("opening"); removeEventListener("scroll", early); };
+    const early = () => { if (scrollY > 4) done(); };
+    $(".sh-l").addEventListener("animationend", (e) => { if (e.animationName === "sh-open") done(); });
+    addEventListener("scroll", early, { passive: true });
+    early();
+    if (root.classList.contains("opening")) { frost(); $<HTMLImageElement>(".wp.on").addEventListener("load", frost, { once: true }); }
+  }
   if (run) {
     addEventListener("scroll", () => { if (!shutRaf) shutRaf = requestAnimationFrame(shutTo); }, { passive: true });
     addEventListener("resize", shutTo);
