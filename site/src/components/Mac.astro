@@ -465,6 +465,9 @@ const DESKTOP = [
      comes back scrolled, and scroll takes them over again. */
   @media (prefers-reduced-motion:no-preference){
     html.opening .shut{visibility:visible}
+    /* no grain while they part: its little SVG is an image, and on screen from the first frame it
+       became the page's largest paint, holding a phone's LCP back to the end of the opening */
+    html.opening .shut :is(.sh-l,.sh-r)::after{display:none}
     html.opening .shut :is(.sh-l,.sh-r,.sh-frost){animation-name:sh-open;animation-duration:1.9s;animation-delay:.4s;animation-timing-function:var(--drape,cubic-bezier(.65,0,.35,1));animation-fill-mode:both;animation-play-state:running;animation-timeline:auto}
     html.opening .shut .sh-wand{animation-name:sh-wand-open,sw-sway;animation-duration:1.9s,5.5s;animation-delay:.4s,var(--sway,0s);animation-timing-function:var(--drape,cubic-bezier(.65,0,.35,1)),ease-in-out;animation-fill-mode:both,none;animation-play-state:running,running;animation-timeline:auto,auto}
     html.opening .shut .sh-name{animation-name:sh-name-out;animation-duration:.5s;animation-delay:.2s;animation-timing-function:ease;animation-fill-mode:both;animation-play-state:running;animation-timeline:auto}
