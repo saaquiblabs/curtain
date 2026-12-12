@@ -88,6 +88,8 @@ theme-check:
 # menu-panel test draws the real panel from made-up screens, 10,000 points off every screen).
 test:
 	@mkdir -p build
+	$(SWIFTC) $(FLAGS) Sources/Desk.swift Tests/desk/main.swift -o build/test-desk
+	build/test-desk
 	$(SWIFTC) $(FLAGS) Sources/MenuToggle.swift Tests/menu-toggle/main.swift -o build/test-menu-toggle
 	build/test-menu-toggle
 	$(SWIFTC) $(FLAGS) Sources/MenuRefuge.swift Tests/menu-refuge/main.swift -o build/test-menu-refuge

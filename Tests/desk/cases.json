@@ -1,0 +1,57 @@
+{
+  "about": "The desk rules (#29), one table for the app (Sources/Desk.swift, Tests/desk) and the page (site/src/playground.mjs, site/tests/playground.test.mjs). States: on, off (turned off), gone (disconnected). canDarken: whether each screen's Turn off / Disconnect is allowed. toggle: what the keyboard shortcut leaves, keeping the screen under the pointer. mustTurnAllOn: whether every screen comes back on (the app only).",
+  "cases": [
+    {
+      "what": "the owner's desk, both on: either may be turned off; the shortcut turns off the one not under the pointer",
+      "desk": [{ "id": "mac", "builtin": true, "state": "on" }, { "id": "lenovo", "builtin": false, "state": "on" }],
+      "canDarken": { "mac": true, "lenovo": true },
+      "toggle": { "keep": "mac", "leaves": { "mac": "on", "lenovo": "off" } },
+      "mustTurnAllOn": false
+    },
+    {
+      "what": "the Lenovo turned off: the MacBook is the last one on and can't be darkened; the shortcut brings the Lenovo back",
+      "desk": [{ "id": "mac", "builtin": true, "state": "on" }, { "id": "lenovo", "builtin": false, "state": "off" }],
+      "canDarken": { "mac": false, "lenovo": true },
+      "toggle": { "keep": "mac", "leaves": { "mac": "on", "lenovo": "on" } },
+      "mustTurnAllOn": false
+    },
+    {
+      "what": "the Lenovo disconnected: the same, and the shortcut reconnects it",
+      "desk": [{ "id": "mac", "builtin": true, "state": "on" }, { "id": "lenovo", "builtin": false, "state": "gone" }],
+      "canDarken": { "mac": false, "lenovo": true },
+      "toggle": { "keep": "lenovo", "leaves": { "mac": "on", "lenovo": "on" } },
+      "mustTurnAllOn": false
+    },
+    {
+      "what": "three screens, pointer on the third: the shortcut turns off the other two",
+      "desk": [{ "id": "mac", "builtin": true, "state": "on" }, { "id": "lenovo", "builtin": false, "state": "on" }, { "id": "third", "builtin": false, "state": "on" }],
+      "canDarken": { "mac": true, "lenovo": true, "third": true },
+      "toggle": { "keep": "third", "leaves": { "mac": "off", "lenovo": "off", "third": "on" } },
+      "mustTurnAllOn": false
+    },
+    {
+      "what": "three screens, two off: only the one on is held back",
+      "desk": [{ "id": "mac", "builtin": true, "state": "off" }, { "id": "lenovo", "builtin": false, "state": "gone" }, { "id": "third", "builtin": false, "state": "on" }],
+      "canDarken": { "mac": true, "lenovo": true, "third": false },
+      "toggle": { "keep": "third", "leaves": { "mac": "on", "lenovo": "on", "third": "on" } },
+      "mustTurnAllOn": false
+    },
+    {
+      "what": "one screen alone: it can't be darkened, and the shortcut leaves it on",
+      "desk": [{ "id": "mac", "builtin": true, "state": "on" }],
+      "canDarken": { "mac": false },
+      "toggle": { "keep": "mac", "leaves": { "mac": "on" } },
+      "mustTurnAllOn": false
+    },
+    {
+      "what": "the Lenovo's cable came out with the MacBook turned off: everything comes back on",
+      "desk": [{ "id": "mac", "builtin": true, "state": "off" }],
+      "mustTurnAllOn": true
+    },
+    {
+      "what": "lid closed with the Lenovo disconnected and a third turned off: everything comes back on",
+      "desk": [{ "id": "lenovo", "builtin": false, "state": "gone" }, { "id": "third", "builtin": false, "state": "off" }],
+      "mustTurnAllOn": true
+    }
+  ]
+}
