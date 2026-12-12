@@ -25,7 +25,7 @@ Then open **Curtain** from Spotlight and look for the curtain in your menu bar.
 
 **Needs:** macOS 13 Ventura or newer.
 
-<p align="center"><img src="docs/img/readme-mac.webp" width="840" alt="A MacBook with Curtain's menu open from the menu bar: a map of three screens, a row for each with its brightness, Disconnect and Turn off."></p>
+<p align="center"><a href="https://curtain.saaquiblabs.com/#see"><img src="docs/img/readme-mac.webp" width="840" alt="In your menu bar: your screens, as they sit on your desk. A MacBook with Curtain's menu open: a map of the desk with the L27h-4A behind drapes, the MacBook's brightness, and Turn on."></a></p>
 
 ## What it does
 
@@ -35,9 +35,7 @@ Then open **Curtain** from Spotlight and look for the curtain in your menu bar.
 - **Brightness keys** work on the screen under the pointer, and **Follow the Mac** keeps monitors in step with the MacBook.
 - **Never leaves you in the dark:** your last screen can’t be switched off, and quitting brings every screen back.
 
-<p align="center"><img src="docs/img/readme-states.webp" width="840" alt="Curtain's menu three ways, tilted toward each other: by day with both screens on; at night with the L27h-4A off behind drapes and its windows kept; by day with a monitor dimmed in software."></p>
-
-<p align="center"><img src="docs/img/readme-menu.webp" width="420" alt="Close up at night: Curtain's menu under its icon in the menu bar, with the Studio monitor, the MacBook and the L27h-4A, each with its brightness."></p>
+<p align="center"><a href="https://curtain.saaquiblabs.com/#keys"><img src="docs/img/readme-desk.webp" width="840" alt="Every screen but yours goes dark. One key. After ⌃⌥C on a desk of three screens: the two monitors behind drapes, the MacBook still lit with “You're here”. Their windows are still there."></a></p>
 
 ## Free, all of it
 
