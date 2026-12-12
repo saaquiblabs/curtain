@@ -52,6 +52,18 @@
       "what": "lid closed with the Lenovo disconnected and a third turned off: everything comes back on",
       "desk": [{ "id": "lenovo", "builtin": false, "state": "gone" }, { "id": "third", "builtin": false, "state": "off" }],
       "mustTurnAllOn": true
+    },
+    {
+      "what": "the MacBook disconnected (#46): the Lenovo is the last one on and can't be darkened; the shortcut reconnects the MacBook",
+      "desk": [{ "id": "mac", "builtin": true, "state": "gone" }, { "id": "lenovo", "builtin": false, "state": "on" }],
+      "canDarken": { "mac": true, "lenovo": false },
+      "toggle": { "keep": "lenovo", "leaves": { "mac": "on", "lenovo": "on" } },
+      "mustTurnAllOn": false
+    },
+    {
+      "what": "the MacBook disconnected and the Lenovo's cable came out: the MacBook comes back by itself",
+      "desk": [{ "id": "mac", "builtin": true, "state": "gone" }],
+      "mustTurnAllOn": true
     }
   ]
 }
