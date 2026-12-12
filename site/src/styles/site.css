@@ -1,5 +1,5 @@
 /* Curtain's page: the shared look. Tokens are the app's Linen & Dusk (Sources/Theme.swift): frosted
-   linen with dusk blue by day, twilight with afterglow at night. The page itself is always day
+   linen with dusk blue by day, deep graphite with a lighter dusk blue at night. The page itself is always day
    (owner, 2026-12-11, #70: a white page, as openship's); night, from the visitor's Mac or the Mac's
    menu bar moon (#41), darkens only the Mac on the first screen (.mac-desk) and what opens in it.
    Type is the app's (Sources/Fonts.swift): Manrope for everything you read, Newsreader for the
@@ -25,7 +25,7 @@
   --glow:rgb(93 111 166 / .22);
   --shadow:0 1px 2px rgb(40 52 80 / .06),0 20px 50px -20px rgb(40 52 80 / .25);
   --shadow-lg:0 2px 4px rgb(40 52 80 / .05),0 40px 90px -30px rgb(40 52 80 / .4);
-  --term:#24293A;--term-fg:#E9EAF0;--term-dim:#A9AEC2;--term-acc:#E8B98F;
+  --term:#24293A;--term-fg:#E9EAF0;--term-dim:#A9AEC2;--term-acc:#AAB9E8;
   --wall:linear-gradient(160deg,#9AA9D3 0%,#6E7FB4 45%,#3F4C7C 100%);
   --drape-a:#EEF1F8;--drape-b:#D2D9EA;
   /* the header's frosted glass (#65, saaquiblabs.com's): as thick as tests/header.test.mjs allows text to

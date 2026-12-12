@@ -1,6 +1,7 @@
-// The page's menu (src/styles/playmenu.css) draws its colours from the app's (Sources/Theme.swift),
-// token for token. Where the page is meant to differ, the difference is listed below with its
-// reason, so drift from the app is a test failure, not something found by eye (#70).
+// The page's menu (src/styles/playmenu.css) and the app's (Sources/Theme.swift) are one look, token
+// for token: drift between them is a test failure, not something found by eye (#70). Since
+// 2026-12-12 there are no differences (the owner: "App takes page's"); one would be listed below
+// with its reason.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -46,47 +47,12 @@ const from = {
   "track-shade": "trackShade", "fill-a": ["fill", 0], "fill-b": ["fill", 1], "fill-weave": "fillWeave", "fill-hi": "fillHighlight",
   "fill-glow": "fillGlow", "knob-mark": "knobMark", "pct-on": "percentOnFill", "sw-off": "switchOff", "sw-off-hover": "switchOffHover",
   "sw-glow": "switchGlow", "sw-glow-hover": "switchGlowHover", pa: "pleatLight", pb: "pleatDark", "drape-shadow": "curtainShadow",
-  bezel: "bezel", "bezel-edge": "bezelEdge",
+  bezel: "bezel", "bezel-edge": "bezelEdge", deck: "deck", "wp-a": ["wallpaper", 0], "wp-b": ["wallpaper", 1],
+  "wp-c": ["wallpaper", 2], outline: "tileOutline", ring: "tileRing", "row-edge-lit": "rowEdgeLit", "quit-hover": "quitHover",
 };
 
-// Where the page means to differ: "token day|night": why.
-const NIGHT = "Night on the page is deep graphite with Curtain's dusk blue, not the app's twilight and afterglow (owner's pick, #70 round 7)";
-const DAY = "By day the page's surfaces are more solid than the app's, so they read apart on the busy desktop (#69 round 5)";
-const OVERRIDES = {
-  "panel day": DAY,
-  "row day": DAY,
-  "row-hover day": DAY,
-  "row-edge day": DAY,
-  "text night": NIGHT,
-  "text2 night": NIGHT,
-  "faint night": NIGHT,
-  "acc night": NIGHT,
-  "acc-hover night": NIGHT,
-  "on-acc night": NIGHT,
-  "panel night": NIGHT,
-  "panel-edge night": NIGHT,
-  "row night": NIGHT,
-  "row-hover night": NIGHT,
-  "row-edge night": NIGHT,
-  "badge night": NIGHT,
-  "pill-hover night": NIGHT,
-  "pill-edge-hover night": NIGHT,
-  "pill-text-hover night": NIGHT,
-  "glow night": NIGHT,
-  "glow-hover night": NIGHT,
-  "fill-a night": NIGHT,
-  "fill-b night": NIGHT,
-  "fill-weave night": NIGHT,
-  "fill-hi night": NIGHT,
-  "fill-glow night": NIGHT,
-  "knob-mark night": NIGHT,
-  "pct-on night": NIGHT,
-  "sw-glow night": NIGHT,
-  "sw-glow-hover night": NIGHT,
-  "pa night": NIGHT,
-  "pb night": NIGHT,
-  "bezel night": NIGHT,
-};
+// Where the page means to differ: "token day|night": why. None today.
+const OVERRIDES = {};
 
 const same = (a, b) => (a[3] === 0 && b[3] === 0) || a.slice(0, 3).every((v, i) => v === b[i]) && Math.abs(a[3] - b[3]) < 0.005;
 const show = ([r, g, b, a]) => `rgb(${r} ${g} ${b} / ${a})`;
