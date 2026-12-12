@@ -13,7 +13,7 @@
 
 <p align="center"><a href="https://curtain.saaquiblabs.com"><b>curtain.saaquiblabs.com</b></a></p>
 
-<p align="center"><img src="docs/img/social-preview.png" width="840" alt="Curtain's menu by day, with both screens on, and at night, with the L27h-4A monitor turned off behind drapes, over a mountain at dusk."></p>
+<p align="center"><a href="https://curtain.saaquiblabs.com"><img src="docs/img/curtain-loop.webp" width="840" alt="A Mac on Curtain's page: its drapes part on a mountain at dusk, Curtain's menu opens from the menu bar, Turn off on the MacBook closes the drapes over its screen, and a summary shows 1 screen off with Turn back on."></a></p>
 
 ## Install
 
