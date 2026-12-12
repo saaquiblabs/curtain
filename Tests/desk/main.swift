@@ -61,5 +61,9 @@ var macBack = mac; macBack.uuid = "mac"
 expect(Desk(seats: [macBack, lenovo], shown: [1, 2]).toDisconnectAgain(wanted: ["mac"]) == [1], "macOS plugged the MacBook back in at wake, the Lenovo shown: disconnect it again")
 expect(Desk(seats: [macBack, lenovo], shown: [1]).toDisconnectAgain(wanted: ["mac"]).isEmpty, "…not while the Lenovo isn't shown yet: the MacBook stays on until it is")
 
+expect(Desk.isPlaceholder(vendor: 0x756e6b6e, model: 0x76697274), "macOS's stand-in display (vendor 'unkn', model 'virt') isn't a screen")
+expect(!Desk.isPlaceholder(vendor: 0x30ae, model: 0x66f5), "a Lenovo monitor is")
+expect(!Desk.isPlaceholder(vendor: 0x610, model: 0xa04d), "the MacBook is")
+
 print(failures == 0 ? "all passed" : "\(failures) failed")
 if failures > 0 { exit(1) }
