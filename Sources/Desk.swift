@@ -53,10 +53,14 @@ struct Desk: Equatable {
   }
 
   /// Screens macOS plugged back in (wake, unlock, replug) that you had disconnected (`wanted`, by
-  /// UUID): disconnect them again, but only if a screen you didn't disconnect stays on.
+  /// UUID): disconnect them again, but only if a screen you didn't disconnect stays on. The MacBook
+  /// (#46) only once that screen is one you can see (shown by macOS too): a monitor slow to wake,
+  /// or gone, must never leave the Mac with no screen. It's asked again at the next change.
   func toDisconnectAgain(wanted: Set<String>) -> [UInt32] {
     let on = seats.filter { !$0.curtained }
-    guard on.contains(where: { !wanted.contains($0.uuid) && !$0.blackedOut }) else { return [] }
-    return on.filter { wanted.contains($0.uuid) }.map(\.id)
+    let keepers = on.filter { !wanted.contains($0.uuid) && !$0.blackedOut }
+    guard !keepers.isEmpty else { return [] }
+    let seen = keepers.contains(where: canSee)
+    return on.filter { wanted.contains($0.uuid) && (seen || !$0.isBuiltin) }.map(\.id)
   }
 }

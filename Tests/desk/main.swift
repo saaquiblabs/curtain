@@ -52,5 +52,14 @@ expect(Desk(seats: [mac, plugged], shown: [1, 2]).toDisconnectAgain(wanted: ["le
 var macOff = mac; macOff.blackedOut = true
 expect(Desk(seats: [macOff, plugged], shown: [1, 2]).toDisconnectAgain(wanted: ["lenovo"]).isEmpty, "…not if the MacBook is turned off: the Lenovo is all you can see")
 
+// The MacBook disconnected (#46): it comes back by itself the moment it's all that's left, and is
+// disconnected again after wake only once another screen is on AND shown by macOS, so a monitor
+// that's slow to wake (or gone) never leaves the Mac with no screen.
+var macGone = mac; macGone.curtained = true
+expect(Desk(seats: [macGone], shown: []).mustTurnAllOn, "the MacBook disconnected and the Lenovo gone: the MacBook comes back")
+var macBack = mac; macBack.uuid = "mac"
+expect(Desk(seats: [macBack, lenovo], shown: [1, 2]).toDisconnectAgain(wanted: ["mac"]) == [1], "macOS plugged the MacBook back in at wake, the Lenovo shown: disconnect it again")
+expect(Desk(seats: [macBack, lenovo], shown: [1]).toDisconnectAgain(wanted: ["mac"]).isEmpty, "…not while the Lenovo isn't shown yet: the MacBook stays on until it is")
+
 print(failures == 0 ? "all passed" : "\(failures) failed")
 if failures > 0 { exit(1) }
