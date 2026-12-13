@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.5.2 — 2026-12-14
+
+- **Disconnect the MacBook's own screen.** The MacBook row now offers **Disconnect** beside Turn
+  off, like a monitor's: macOS treats the screen as unplugged, moves its windows to your monitor and
+  stops drawing it. It was left out because macOS was said to switch off the keyboard and trackpad;
+  on the desk they kept working, Touch ID too. While it's disconnected its row says "⌃⌥C or
+  Reconnect brings it back", since its own screen is black (#46).
+- **Never left with no screen.** If the last other screen goes while the MacBook is disconnected
+  (the cable out, the monitor off, a power cut), the MacBook comes back by itself in under half a
+  second. With no real screen left, macOS stands in an invisible one; Curtain no longer counts it as
+  a screen you can see. After sleep the MacBook is disconnected again only once your monitor is
+  showing (#46).
+- **If your monitor looks dull with the MacBook disconnected,** turn on HDR for it in System
+  Settings → Displays. macOS keeps a separate setting for each set of screens, and the monitor on
+  its own may have HDR off; Curtain says so the first time (#46).
+- **A new look.** The menu takes the page's colours: deep graphite with a lighter dusk blue at
+  night, more solid surfaces by day, and no weave on the panel (#70).
+
 ## 0.5.1 — 2026-11-25
 
 - **Disconnect and Reconnect keep the menu under Curtain's icon.** Disconnect used to put a menu
@@ -18,8 +36,9 @@ The rest of step 3, a menu you understand by looking (#20).
 - **Disconnect is its own button.** Monitor rows now show **Disconnect** beside Turn off, where
   before it hid behind a right-click on Turn off (as "Unplug"). It does what Unplug did: macOS
   treats the monitor as unplugged and moves its windows to your other screen. A disconnected row
-  says so and offers **Reconnect**. The MacBook never gets Disconnect, not even greyed out: macOS
-  would switch off its keyboard and trackpad. The right-click menu is gone (#25).
+  says so and offers **Reconnect**. The MacBook didn't get Disconnect (macOS was said to switch off
+  its keyboard and trackpad; never tested, and wrong: it came in 0.5.2, #46). The right-click menu
+  is gone (#25).
 - **Disconnect keeps your place.** If the menu is open on the screen you disconnect, it moves to
   the same spot across the screen that's left (left stays left, right stays right), and the pointer
   stays on the same spot on the menu instead of jumping to the far edge. Reconnect brings both back

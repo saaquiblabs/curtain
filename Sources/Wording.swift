@@ -52,6 +52,19 @@ enum Wording {
     disconnected ? "Disconnected. Its windows moved to \(other)." : "Off. Its windows are still there, hidden."
   }
 
+  /// The MacBook's line while it's disconnected (#46): its own screen is black, so say how it comes
+  /// back rather than where its windows went.
+  static func macBookDisconnectedLine(keys: String) -> String {
+    "Disconnected. \(keys) or Reconnect brings it back."
+  }
+
+  /// The note the first time the MacBook is disconnected (#46): macOS keeps display settings for
+  /// each set of screens, and a monitor's HDR can be off in the set without the MacBook, which
+  /// looks dull (the owner's L27h-4A, 2026-12-13).
+  static func hdrNote(other: String) -> String {
+    "If \(other) looks dull now, turn on HDR for it in System Settings → Displays. macOS keeps a separate setting for each set of screens."
+  }
+
   /// The Turn back on banner's line (#27): "L27h-4A is off", or "2 screens are off".
   static func bannerLine(names: [String]) -> String {
     names.count == 1 ? "\(names[0]) is off" : "\(names.count) screens are off"

@@ -61,5 +61,11 @@ for line in [Wording.turnOffLine(screen: "L27h-4A", onlyOneOn: false),
 expect(Wording.offLine(disconnected: true, other: "MacBook"), "Disconnected. Its windows moved to MacBook.",
        "a disconnected row says disconnected, not unplugged")
 
+expect(Wording.macBookDisconnectedLine(keys: "⌃⌥C"), "Disconnected. ⌃⌥C or Reconnect brings it back.",
+       "the MacBook disconnected (#46): its screen is black, so the row says how it comes back")
+expect(Wording.hdrNote(other: "L27h-4A"),
+       "If L27h-4A looks dull now, turn on HDR for it in System Settings → Displays. macOS keeps a separate setting for each set of screens.",
+       "the first time the MacBook is disconnected: macOS's HDR for the monitor alone may be off (#46)")
+
 if failures > 0 { print("\(failures) failed"); exit(1) }
 print("all passed")

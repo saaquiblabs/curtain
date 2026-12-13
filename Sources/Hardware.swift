@@ -34,6 +34,8 @@ protocol Hardware: AnyObject {
   /// Screens kept disconnected (UUID → display ID): through sleep and unlock, and reconnected at
   /// the next launch if Curtain didn't get to do it on the way out.
   var remembered: [String: Int] { get set }
+  /// Whether the HDR note has been shown, the first time the MacBook was disconnected (#46).
+  var hdrNoted: Bool { get set }
 }
 
 /// The real displays.
@@ -60,6 +62,11 @@ final class MacHardware: Hardware {
   var remembered: [String: Int] {
     get { defaults.dictionary(forKey: "curtained") as? [String: Int] ?? [:] }
     set { defaults.set(newValue, forKey: "curtained") }
+  }
+
+  var hdrNoted: Bool {
+    get { defaults.bool(forKey: "hdrNoted") }
+    set { defaults.set(newValue, forKey: "hdrNoted") }
   }
 
   /// The fade around a change: 0.15 s out, no hold, 0.15 s in. The owner tried this against the
@@ -109,6 +116,7 @@ final class PreviewHardware: Hardware {
   /// What was asked of it, for tests: (ids, enabled) per configure.
   private(set) var configured: [([CGDirectDisplayID], Bool)] = []
   var remembered: [String: Int] = [:]
+  var hdrNoted = false
 
   func shown() -> Set<CGDirectDisplayID> { displays }
   func curve(_ id: CGDirectDisplayID) -> Curve? { nil }

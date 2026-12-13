@@ -81,7 +81,7 @@ const with_ = (desk, id, change) => desk.map((s) => (s.id === id ? { ...s, ...ch
 export function buttons(s) {
   if (s.state === "gone") return ["reconnect"];
   if (s.state === "off") return ["turnOn"];
-  return s.builtin ? ["turnOff"] : ["disconnect", "turnOff"];
+  return ["disconnect", "turnOff"];
 }
 
 /** Some other screen stays on, so you're never left in the dark. */
@@ -159,7 +159,8 @@ export const QUIT_LINE = "Quits Curtain; every screen comes back on.";
 /** In place of the slider while a screen is off or disconnected. */
 export function offLine(desk, id) {
   const s = desk.find((x) => x.id === id);
-  return s.state === "gone" ? `Disconnected. Its windows moved to ${other(desk, id)}.` : "Off. Its windows are still there, hidden.";
+  if (s.state === "gone") return s.builtin ? "Disconnected. ⌃⌥C or Reconnect brings it back." : `Disconnected. Its windows moved to ${other(desk, id)}.`;
+  return "Off. Its windows are still there, hidden.";
 }
 
 /** The desk map, read aloud: "L27h-4A on, MacBook off". */

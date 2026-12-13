@@ -30,7 +30,7 @@ Then open **Curtain** from Spotlight and look for the curtain in your menu bar.
 ## What it does
 
 - **Turn off** any screen in half a second. No flash, and its windows stay put. **⌃⌥C** darkens every screen but the one you’re on.
-- **Disconnect** a monitor without touching the cable: macOS treats it as unplugged, and **Reconnect** brings it back.
+- **Disconnect** a monitor without touching the cable, or the MacBook's own screen: macOS treats it as unplugged, and **Reconnect** brings it back. If the last other screen goes, the MacBook comes back by itself.
 - **Brightness** for every screen, set on the monitor itself over DDC (dimmed in software where a monitor won’t listen).
 - **Brightness keys** work on the screen under the pointer, and **Follow the Mac** keeps monitors in step with the MacBook.
 - **Never leaves you in the dark:** your last screen can’t be switched off, and quitting brings every screen back.
