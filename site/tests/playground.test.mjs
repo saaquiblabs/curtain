@@ -16,8 +16,9 @@ test("the desk starts with every screen on, the MacBook in the middle, you on it
   assert.equal(at(P.DESK, "mac").builtin, true);
 });
 
-test("each row offers the app's buttons: never Disconnect on the MacBook", () => {
-  assert.deepEqual(P.buttons({ builtin: true, state: "on" }), ["turnOff"]);
+test("each row offers the app's buttons: Disconnect beside Turn off, the MacBook's too (#46)", () => {
+  assert.deepEqual(P.buttons({ builtin: true, state: "on" }), ["disconnect", "turnOff"]);
+  assert.deepEqual(P.buttons({ builtin: true, state: "gone" }), ["reconnect"]);
   assert.deepEqual(P.buttons({ builtin: false, state: "on" }), ["disconnect", "turnOff"]);
   assert.deepEqual(P.buttons({ builtin: false, state: "off" }), ["turnOn"]);
   assert.deepEqual(P.buttons({ builtin: true, state: "off" }), ["turnOn"]);
@@ -50,8 +51,11 @@ test("never every screen dark: the last screen on can't be turned off or disconn
   assert.equal(P.canTurnOff(P.DESK, "mac"), true);
 });
 
-test("the MacBook is never disconnected, even if asked", () => {
-  assert.equal(P.act(P.DESK, "mac", "disconnect"), P.DESK);
+test("the MacBook can be disconnected (#46): its windows move to a screen that's on, and its row says how it comes back", () => {
+  const d = P.act(P.DESK, "mac", "disconnect");
+  assert.equal(at(d, "mac").state, "gone");
+  assert.deepEqual(P.windows(d).mac, []);
+  assert.equal(P.offLine(d, "mac"), "Disconnected. ⌃⌥C or Reconnect brings it back.");
 });
 
 test("⌃⌥C: every screen but yours goes off; again, every screen comes back, disconnected ones too", () => {
@@ -113,6 +117,7 @@ test("every line the playground shows is one the app's Wording.swift writes", ()
     ...["turnOff", "disconnect", "turnOn", "reconnect"].flatMap((k) => [P.line(P.DESK, "lenovo", k), P.line(lone, "lenovo", k)]),
     P.brightnessLine("L27h-4A", 0.5), P.QUIT_LINE,
     P.offLine(P.act(P.DESK, "lenovo", "turnOff"), "lenovo"), P.offLine(P.act(P.DESK, "lenovo", "disconnect"), "lenovo"),
+    P.offLine(P.act(P.DESK, "mac", "disconnect"), "mac"),
   ];
   for (const s of shown) assert.ok(literals.some((re) => re.test(s)), `not in Wording.swift: ${s}`);
 });

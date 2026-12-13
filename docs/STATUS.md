@@ -338,12 +338,20 @@ Next: owner's OK, then push, PR, rebase-merge, close #69.
 - **Disconnect** (`CGSConfigureDisplayEnabled`; called Unplug and hidden behind a right-click on
   Turn off until #25) blanks every screen 2–5 s while macOS rearranges, so it was wrapped in a 2 s
   CGDisplayFade (0.3 s out, 1.2 s hold, 0.5 s in). Since #25 (0.5.0) it's its own button on
-  monitor rows (never the MacBook), Reconnect on a disconnected row; `Sources/RowButtons.swift`
+  every row (the MacBook's too since #46, 0.5.2), Reconnect on a disconnected row; `Sources/RowButtons.swift`
   (tested) says which row gets which. In code the state is still `curtained` / `setCurtain`. **Fade test (#22, macOS 27.2, 2026-11-22):** the owner
   watched Unplug + Reconnect of the Lenovo three ways (today's 2 s fade, no fade, a short fade)
   and picked the **short fade: 0.15 s out, no hold, 0.15 s in**. `withFade` uses it since #25.
-- **Never disconnect the built-in screen**: macOS treats it as a closed lid and disables the
-  built-in keyboard and trackpad (happened to the owner).
+- **Disconnecting the built-in screen** (#46, 0.5.2, owner's desk checks 2026-12-12/13, MacBook
+  Air M2 + L27h-4A): the keyboard, trackpad and Touch ID keep working (the old "macOS disables
+  them" note was wrong). With no real screen left (the monitor's cable out), WindowServer adds a
+  virtual stand-in, vendor 'unkn' model 'virt', and makes it main: `Desk.isPlaceholder` keeps it
+  out, so `mustTurnAllOn` reconnects the MacBook (< 0.5 s). After wake the MacBook is disconnected
+  again only once another screen is shown. macOS keeps display settings per set of screens
+  (`/Library/Preferences/com.apple.windowserver.displays.plist`): the monitor alone can have HDR
+  off and look dull; the first MacBook Disconnect shows a note (`Wording.hdrNote`). Both screens
+  blank 5–6 s while macOS rearranges. `Screens.log` (subsystem com.saaquiblabs.curtain) logs each
+  refresh and settle.
 - **Session-only display changes** (`.forSession`). `.permanently` rewrote macOS's saved display
   arrangement. macOS still touches its display plist on any change, but modes and profiles stay.
 - **Every launch starts with all screens on.** Any exit (Quit, logout, SIGTERM/INT/HUP) restores
@@ -434,8 +442,7 @@ Next: owner's OK, then push, PR, rebase-merge, close #69.
   icons sit on every screen, not a fraction across; it is placed again on
   `didChangeScreenParameters` (and 0.4 s later), because a returning monitor first comes back at a
   temporary place. Released: tag v0.5.1, cask 0.5.1, GitHub release.
-- **MacBook Disconnect** (#46, open): the "keyboard and trackpad go off" reason was never tested;
-  test it on the desk, then offer it with a safety net or correct the reason.
+- **MacBook Disconnect** (#46, 0.5.2): offered with its safety net; see the Disconnect notes above.
 - **Turn back on banner** (#27, 0.5.0): `Screens.turnOff(_:)` is the one way the row's
   Turn off and ⌃⌥C turn screens off; it calls `didTurnOff`, and `TurnBackOnBanner`
   (`Sources/Banner.swift`) shows a non-activating panel at the bottom centre of the screen under

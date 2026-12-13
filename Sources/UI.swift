@@ -338,7 +338,8 @@ struct ScreenRow: View {
         }
       }
       if screen.isOff {
-        Text(Wording.offLine(disconnected: screen.curtained, other: otherName))
+        Text(screen.isBuiltin && screen.curtained ? Wording.macBookDisconnectedLine(keys: Keys.shortcutLabel)
+                                                  : Wording.offLine(disconnected: screen.curtained, other: otherName))
           .font(Theme.Font.caption).foregroundStyle(Theme.textSecondary)
           .frame(maxWidth: .infinity, minHeight: Theme.Size.slider, alignment: .leading)
       } else {

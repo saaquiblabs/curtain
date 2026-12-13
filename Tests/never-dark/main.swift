@@ -68,9 +68,20 @@ do {
   let mac = macBook(), len = lenovo()
   let screens = Screens(preview: [mac, len])
   expect(screens.setCurtain(mac, closed: true) && mac.curtained, "the MacBook can be disconnected while the Lenovo is on")
+  expect(screens.notice == Wording.hdrNote(other: "L27h-4A"), "…the first time, with the note about HDR on the monitor")
   expect(!screens.canTurnOff(len), "…then the Lenovo's Turn off and Disconnect are greyed out")
   screens.replacePreview(with: [mac])
   expect(!mac.curtained && !mac.isOff, "the Lenovo unplugged: the MacBook is reconnected by itself")
+}
+
+// The HDR note shows once, not at every Disconnect.
+do {
+  let mac = macBook(), len = lenovo()
+  let screens = Screens(preview: [mac, len])
+  screens.setCurtain(mac, closed: true)
+  screens.setCurtain(mac, closed: false)
+  screens.setCurtain(mac, closed: true)
+  expect(screens.notice == nil, "the MacBook disconnected a second time: no note")
 }
 
 print(failures == 0 ? "all passed" : "\(failures) failed")

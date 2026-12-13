@@ -537,6 +537,10 @@ final class Screens: ObservableObject {
       }
       offScreens[screen.id] = screen
       curtained[screen.uuid] = Int(screen.id)
+      if screen.isBuiltin, !hardware.hdrNoted, let other = all.first(where: { $0.id != screen.id && !$0.isOff }) {
+        notice = Wording.hdrNote(other: other.name)
+        hardware.hdrNoted = true
+      }
     } else {
       guard screen.curtained else { return true }
       willReconfigure?(screen.id, false)
