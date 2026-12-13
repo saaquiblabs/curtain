@@ -1,7 +1,7 @@
-# Status — 2026-12-11
+# Status — 2026-12-14
 
-Curtain 0.5.1 is on GitHub (saaquiblabs/curtain, public, tags v0.1.0 → v0.5.1, GitHub releases from
-0.5.0) and in Homebrew (`brew install saaquiblabs/tap/curtain`, cask 0.5.1), and running on the
+Curtain 0.5.2 is on GitHub (saaquiblabs/curtain, public, tags v0.1.0 → v0.5.2, GitHub releases from
+0.5.0) and in Homebrew (`brew install saaquiblabs/tap/curtain`, cask 0.5.2, released 2026-12-14), and running on the
 owner's Mac (M2 MacBook Air, macOS 27.2, Lenovo L27h-4A over a USB-C/HDMI cable). Read
 `CHANGELOG.md` for what each version did and `README.md` for the features.
 
@@ -442,7 +442,7 @@ Next: owner's OK, then push, PR, rebase-merge, close #69.
   icons sit on every screen, not a fraction across; it is placed again on
   `didChangeScreenParameters` (and 0.4 s later), because a returning monitor first comes back at a
   temporary place. Released: tag v0.5.1, cask 0.5.1, GitHub release.
-- **MacBook Disconnect** (#46, 0.5.2): offered with its safety net; see the Disconnect notes above.
+- **MacBook Disconnect** (#46, 0.5.2): offered with its safety net; see the Disconnect notes above. Released: tag v0.5.2, cask 0.5.2, GitHub release (2026-12-14).
 - **Turn back on banner** (#27, 0.5.0): `Screens.turnOff(_:)` is the one way the row's
   Turn off and ⌃⌥C turn screens off; it calls `didTurnOff`, and `TurnBackOnBanner`
   (`Sources/Banner.swift`) shows a non-activating panel at the bottom centre of the screen under
