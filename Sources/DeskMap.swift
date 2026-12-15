@@ -38,6 +38,7 @@ struct HoverResult: Equatable {
 struct DeskMap: View {
   @ObservedObject var screens: Screens
   @ObservedObject var lit: LitScreen
+  @ObservedObject var wallpapers: Wallpapers
 
   var body: some View {
     let shown = screens.all
@@ -47,7 +48,7 @@ struct DeskMap: View {
     ZStack(alignment: .topLeading) {
       ForEach(Array(zip(shown, frames)), id: \.0.id) { screen, frame in
         if !frame.isEmpty {
-          DeskTile(screen: screen, lit: lit, size: frame.size).offset(x: frame.minX, y: frame.minY)
+          DeskTile(screen: screen, lit: lit, wallpaper: wallpapers.images[screen.id], size: frame.size).offset(x: frame.minX, y: frame.minY)
         }
       }
     }
@@ -67,6 +68,8 @@ struct DeskMap: View {
 private struct DeskTile: View {
   @ObservedObject var screen: Screen
   @ObservedObject var lit: LitScreen
+  /// The screen's own wallpaper when it has one fixed picture (Sources/Wallpaper.swift).
+  var wallpaper: CGImage?
   var size: CGSize
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -113,10 +116,16 @@ private struct DeskTile: View {
     .animation(reduceMotion ? Theme.Motion.reduced : Theme.Motion.tileGone, value: gone)
   }
 
-  /// The glass: a dusk wallpaper, light along its top, darkened as the screen dims, and the drapes.
+  /// The glass: the screen's wallpaper (a dusk gradient when it isn't known), light along its
+  /// top, darkened as the screen dims, and the drapes.
   private func glass(look: TilePreview.Look, off: Bool) -> some View {
     ZStack(alignment: .top) {
       LinearGradient(colors: Theme.wallpaper, startPoint: Theme.wallpaperStart, endPoint: Theme.wallpaperEnd)
+        .overlay {
+          // Filled and cropped to the glass, as macOS fills a screen; sized by the gradient.
+          if let wallpaper { Image(decorative: wallpaper, scale: 1).resizable().interpolation(.high).scaledToFill() }
+        }
+        .clipped()
       Theme.screenSheen.frame(height: Theme.Size.sheen)
       Theme.screenDim.opacity((1 - look.brightness) * Theme.screenDimMax)
       Drapes(closed: look.closed, real: off, reduceMotion: reduceMotion, folds: Theme.Size.tileFolds,

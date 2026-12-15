@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.3 — unreleased
+
+- **Your own wallpapers on the map.** Each screen on the menu's map shows its real wallpaper when it
+  has one fixed picture, so you can tell the screens apart at a glance. A wallpaper that changes
+  (a folder, a dynamic or aerial one) keeps the dusk gradient: macOS doesn't tell apps which
+  picture is showing. Read on your Mac as a small copy in memory; nothing is stored or sent, and a
+  picture in Desktop, Documents, Downloads or iCloud Drive isn't opened, so macOS never asks (#70).
+
 ## 0.5.2 — 2026-12-14
 
 - **Disconnect the MacBook's own screen.** The MacBook row now offers **Disconnect** beside Turn

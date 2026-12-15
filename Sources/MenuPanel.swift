@@ -16,8 +16,9 @@ final class MenuPanel: NSPanel {
   private var host: NSView { controller.view }
 
   /// The menu for these screens and keys in Theme's glass, sized to fit it.
-  static func make(screens: Screens, keys: Keys, presence: MenuPresence) -> MenuPanel {
-    let controller = NSHostingController(rootView: PopoverView(screens: screens, keys: keys, presence: presence))
+  static func make(screens: Screens, keys: Keys, presence: MenuPresence, wallpapers: Wallpapers = Wallpapers()) -> MenuPanel {
+    let controller = NSHostingController(rootView: PopoverView(screens: screens, keys: keys, presence: presence,
+                                                               wallpapers: wallpapers))
     controller.sizingOptions = .preferredContentSize
     let effect = Theme.glass(blending: .behindWindow)
     let host = controller.view
