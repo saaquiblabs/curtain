@@ -1,9 +1,47 @@
-# Status — 2026-12-14
+# Status — 2026-12-16
 
 Curtain 0.5.2 is on GitHub (saaquiblabs/curtain, public, tags v0.1.0 → v0.5.2, GitHub releases from
 0.5.0) and in Homebrew (`brew install saaquiblabs/tap/curtain`, cask 0.5.2, released 2026-12-14), and running on the
 owner's Mac (M2 MacBook Air, macOS 27.2, Lenovo L27h-4A over a USB-C/HDMI cable). Read
 `CHANGELOG.md` for what each version did and `README.md` for the features.
+
+## Handoff (2026-12-16): start here
+
+The work moves to the owner's personal Claude from here. Everything it needs is in this file, on
+issue #70 and in `.references/70-post/`; nothing lives only in the old chat.
+
+- **0.5.2 is released** (2026-12-14: tag, GitHub release, cask). **The site wasn't deployed after
+  it**, so the live /changelog stopped at 0.5.1. The owner is deploying `main` by hand (the deploy
+  command is under "Curtain's page" below). After any version bump, deploy, or /changelog lags.
+- **#70, what's left: the r/macapps launch.**
+  - **No video (owner, 2026-12-14).** A film recorded from the page's mock Mac was rejected: it
+    reads as a mock. It's on branch `70-video` (local only; don't merge or push it).
+  - **A picture post instead.** The kit is in `.references/70-post/` (local, not in git):
+    - `1-app.png`: a real screenshot of the monitor's menu bar with Curtain's menu open and the
+      MacBook off, beside one line on the use case. A redo, waiting for the owner's OK.
+    - `2-menu.png`: the three features beside the real menu renders. Approved.
+    - `3-free.png`: "Every plan is free", lifetime licence $0. Approved.
+    - `post.md`: the title and text, from the maker's letter on the page.
+  - Before posting, check r/macapps' flair and self-promotion rules; Reddit blocks automated
+    fetches. The owner posts.
+  - Still open on #70: a pass on browsers, phone and reduced motion, and an install on a clean
+    account.
+- **Open decision: real wallpapers in the app's desk map** (Sources/DeskMap.swift draws
+  `Theme.wallpaper`, a gradient). `NSWorkspace.desktopImageURL(for:)` gives the picture only for a
+  single fixed wallpaper. A folder (the owner's setup returns `~/Pictures`), dynamic and aerial
+  wallpapers fall back to the gradient. If the owner says yes, it ships as 0.5.3, and picture 1 is
+  retaken with one fixed wallpaper.
+- **Taking real screenshots on the owner's Mac:**
+  - `screencapture -x -D 1` (monitor) or `-D 2` (MacBook).
+  - Hide the terminal first: `osascript -e 'tell application "System Events" to set visible of
+    process "ghostty" to false'`, then `open -a Ghostty` after.
+  - The terminal has no Accessibility permission, so it can't press ⌃⌥C. The owner presses it, and
+    menu clicks, on spoken cues (`say "Press control option C"`, then a delayed `screencapture -T 4`).
+  - Turn off's cover window shows in a capture (the gamma fade before it doesn't).
+- **Owner's rules for launch media:**
+  - No music and no instruments, drums included; plain sound effects only.
+  - Show the real app and the use case, simply.
+  - Ask before recording any video.
 
 ## Handoff (2026-12-11, noon round 5, last for #69): start here
 
