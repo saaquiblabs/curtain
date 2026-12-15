@@ -62,7 +62,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   }
 
   private func makePanel() -> MenuPanel {
-    let panel = MenuPanel.make(screens: .shared, keys: .shared, presence: presence)
+    let panel = MenuPanel.make(screens: .shared, keys: .shared, presence: presence, wallpapers: .shared)
+    Wallpapers.shared.refresh() // read now, so the first open already shows them
     // Content grows or shrinks (a notice appears, a row goes): keep the top edge under the menu bar.
     NotificationCenter.default.addObserver(forName: NSWindow.didResizeNotification, object: panel, queue: .main) { [weak self] _ in
       self?.place()
@@ -246,6 +247,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     refuge = nil
     refugeFromRight = nil
     Screens.shared.notice = nil
+    Wallpapers.shared.refresh() // a wallpaper changed since: its tile shows the new one
     panel.fit()
     place()
     // Fades in, drifting down into place (just the fade with Reduce Motion).
