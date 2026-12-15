@@ -114,6 +114,8 @@ test:
 	build/test-tile-preview
 	$(SWIFTC) $(FLAGS) Sources/TurnBackOn.swift Sources/Wording.swift Tests/turn-back-on/main.swift -o build/test-turn-back-on
 	build/test-turn-back-on
+	$(SWIFTC) $(FLAGS) Sources/Wallpaper.swift Tests/wallpaper/main.swift -o build/test-wallpaper
+	build/test-wallpaper
 	$(SWIFTC) $(FLAGS) $(filter-out Sources/main.swift,$(wildcard Sources/*.swift)) Tests/menu-panel/main.swift -o build/test-menu-panel
 	build/test-menu-panel
 	$(SWIFTC) $(FLAGS) $(filter-out Sources/main.swift,$(wildcard Sources/*.swift)) Tests/never-dark/main.swift -o build/test-never-dark

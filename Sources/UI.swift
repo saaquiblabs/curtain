@@ -13,6 +13,8 @@ struct PopoverView: View {
   @ObservedObject var presence = MenuPresence()
   /// Which screen's tile or row is under the pointer (`make renders` sets one to show it lit).
   @ObservedObject var lit = LitScreen()
+  /// Each screen's own wallpaper for the desk map (the app passes the real ones; renders keep the gradient).
+  @ObservedObject var wallpapers = Wallpapers()
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
@@ -20,7 +22,7 @@ struct PopoverView: View {
     VStack(alignment: .leading, spacing: 14) {
       header
       VStack(spacing: 6) {
-        if mapShown { DeskMap(screens: screens, lit: lit) }
+        if mapShown { DeskMap(screens: screens, lit: lit, wallpapers: wallpapers) }
         HoverLine(lit: lit)
       }
       VStack(spacing: 10) {
