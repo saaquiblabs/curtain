@@ -32,6 +32,8 @@ let symbols: [(String, Font.Weight)] = [
   ("chevron.up.chevron.down", .semibold),
   // the battery's charging bolt, drawn over the level as macOS does (#69)
   ("bolt.fill", .heavy),
+  // the launch film's pointer over a button (#70): the pointing hand, as macOS shows it over links and buttons
+  ("hand.point.up.left.fill", .regular),
 ]
 
 let out = URL(fileURLWithPath: CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : NSTemporaryDirectory() + "sf-pdf")
