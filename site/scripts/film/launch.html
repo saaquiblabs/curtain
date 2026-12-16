@@ -21,32 +21,41 @@
   @font-face{font-family:'Inter';font-weight:100 900;font-style:normal;src:url(/film-fonts/InterVariable.woff2) format('woff2')}
   @font-face{font-family:'Newsreader';font-style:italic;src:url(/fonts/Newsreader-italic-400.woff2) format('woff2')}
   *{box-sizing:border-box;margin:0}
-  html,body{width:1920px;height:1080px;overflow:hidden;background:#050506;color:#F5F5F7;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased}
+  html,body{width:1920px;height:1080px;overflow:hidden;background:#E6E6E9;color:#1D1D1F;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased}
   .layer{position:absolute;inset:0;opacity:0;overflow:hidden;pointer-events:none}
   .w{display:inline-block;white-space:pre}
   .h{font-weight:680;letter-spacing:-.04em;line-height:1;
-    background:linear-gradient(180deg,#FFFFFF 0%,#F1F1F4 50%,#B9B9C4 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
-    filter:drop-shadow(0 1px 0 rgb(0 0 0 / .7)) drop-shadow(0 4px 3px rgb(0 0 0 / .45)) drop-shadow(0 22px 30px rgb(0 0 0 / .65))}
+    background:linear-gradient(180deg,#3A3A40 0%,#1D1D21 55%,#0B0B0D 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 1px 0 rgb(255 255 255 / .8)) drop-shadow(0 10px 18px rgb(30 30 40 / .22))}
   .h:has(.w){background:none;-webkit-text-fill-color:initial}
-  .h .w:not(.warm):not(.grey):not(.serif){background:linear-gradient(180deg,#FFFFFF 0%,#F1F1F4 50%,#B9B9C4 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .grey{font-weight:560;letter-spacing:-.02em;color:#8A8A90;-webkit-text-fill-color:#8A8A90}
+  .h .w:not(.warm):not(.grey):not(.serif){background:linear-gradient(180deg,#3A3A40 0%,#1D1D21 55%,#0B0B0D 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .grey{font-weight:560;letter-spacing:-.02em;color:#6E6E76;-webkit-text-fill-color:#6E6E76}
   .warm{background:linear-gradient(92deg,#FFB27A 0%,#FF7A8A 42%,#E26AC0 72%,#B98CFF 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
-    filter:drop-shadow(0 2px 0 rgb(70 10 35 / .6)) drop-shadow(0 20px 34px rgb(130 30 80 / .5))}
+    filter:drop-shadow(0 1px 0 rgb(255 255 255 / .7)) drop-shadow(0 10px 18px rgb(170 60 110 / .18))}
+  /* inside the MacBook's light (C) the words stay white, as in v5 */
+  #Llight .h{background:linear-gradient(180deg,#FFFFFF 0%,#F1F1F4 50%,#B9B9C4 100%);-webkit-background-clip:text;background-clip:text;
+    filter:drop-shadow(0 1px 0 rgb(0 0 0 / .7)) drop-shadow(0 4px 3px rgb(0 0 0 / .45)) drop-shadow(0 22px 30px rgb(0 0 0 / .65))}
   .serif{font-family:Newsreader,serif;font-style:italic;font-weight:400;letter-spacing:-.015em}
   .abs{position:absolute;white-space:nowrap}
 
   /* ── the stage: a studio sweep, never flat black ── */
-  #bg{position:absolute;inset:0;background:radial-gradient(75% 62% at 50% 112%,#8C8E90 0%,#5A5C5E 26%,#2E3032 56%,transparent 82%),
-    radial-gradient(130% 90% at 50% 0%,#232527 0%,#1B1D1E 55%,#121314 100%)}
+  /* v7: a photographer's paper sweep, white paper rolled down the wall and over the floor, a soft
+     light from above, darker in the corners; in the world it moves with the camera (#paper) */
+  #bg{position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 38%,#FBFBFC 0%,rgb(251 251 252 / 0) 70%),
+    radial-gradient(130% 110% at 50% 55%,transparent 55%,rgb(40 40 50 / .22) 100%),linear-gradient(#DCDDE1,#ECECEF 60%,#E4E4E8)}
+  #paper{position:absolute;left:-2500px;top:-1500px;width:6900px;height:3600px;
+    background:radial-gradient(22% 30% at 50% 50%,rgb(255 255 255 / .95),rgb(255 255 255 / 0) 100%),
+      radial-gradient(60% 55% at 50% 62%,transparent 45%,rgb(40 40 52 / .28) 100%),
+      linear-gradient(180deg,#CACBD0 0%,#E6E6E9 45%,#E9E9EC 60%,#DFDFE3 64.2%,#D2D3D8 65.6%,#E3E3E6 67.4%,#EEEEF0 78%,#F5F5F6 100%)}
   #grain{position:absolute;inset:0;width:1920px;height:1080px;mix-blend-mode:overlay;opacity:.16;z-index:50;pointer-events:none}
 
   /* ── the world: the desk the camera moves through ── */
   #stage{position:absolute;inset:0;perspective:2400px;perspective-origin:960px 540px}
   #cam{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
   #world{position:absolute;left:0;top:0;width:1920px;height:1080px}
-  .shadow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgb(0 0 0 / .85),rgb(0 0 0 / .4) 55%,transparent);filter:blur(8px)}
+  .shadow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgb(20 20 30 / .55),rgb(20 20 30 / .22) 55%,transparent);filter:blur(10px)}
   .glow{position:absolute;border-radius:50%;filter:blur(60px)}
-  .reflect{-webkit-box-reflect:below 0 linear-gradient(transparent 62%,rgb(255 255 255 / .07))}
+  .reflect{-webkit-box-reflect:below 0 linear-gradient(transparent 62%,transparent)}
   /* the L27h-4A: a thin black bezel almost even all round (the bottom ~28% more), no name on it, the
      white shell's edge; its stand */
   #monW{position:absolute;left:300px;top:225px;width:860px;height:663px}
@@ -93,8 +102,8 @@
   .win i{display:block;height:13px;background:#E3E3E7;border-bottom:.5px solid #CFCFD4;
     background-image:radial-gradient(circle at 9px 6.5px,#FF5F57 2.6px,transparent 3px),radial-gradient(circle at 18px 6.5px,#FEBC2E 2.6px,transparent 3px),radial-gradient(circle at 27px 6.5px,#28C840 2.6px,transparent 3px)}
   .win b{display:block;margin:7px 9px;height:4px;border-radius:2px;background:#D4D4DA}
-  .chip{position:absolute;padding:9px 16px;border-radius:999px;font:600 21px/1 Inter,sans-serif;color:#F5F5F7;letter-spacing:-.01em;opacity:0;
-    background:rgb(255 255 255 / .09);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .16),0 10px 30px rgb(0 0 0 / .5)}
+  .chip{position:absolute;padding:9px 16px;border-radius:999px;font:600 21px/1 Inter,sans-serif;color:#1D1D1F;letter-spacing:-.01em;opacity:0;
+    background:rgb(255 255 255 / .75);box-shadow:inset 0 0 0 1px rgb(0 0 0 / .08),0 10px 24px rgb(30 30 40 / .14)}
 
   /* ── A · LED letters (WebGL), a light streak ── */
   #led{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:50% 50%}
@@ -133,8 +142,8 @@
   #endCard img{width:96px;height:96px}
   #endCard .name{font-size:112px;line-height:1;margin-top:8px}
   #endCard .tag{font-size:30px;margin-top:14px;font-weight:500;color:#8A8A90}
-  #endCard code{margin-top:30px;padding:16px 28px;border-radius:999px;font:500 25px/1 ui-monospace,"SF Mono",Menlo,monospace;color:#E8E8ED;
-    background:rgb(255 255 255 / .07);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .12)}
+  #endCard code{margin-top:30px;padding:16px 28px;border-radius:999px;font:500 25px/1 ui-monospace,"SF Mono",Menlo,monospace;color:#1D1D1F;
+    background:rgb(255 255 255 / .7);box-shadow:inset 0 0 0 1px rgb(0 0 0 / .1)}
   #endCard .url{margin-top:18px;font-size:22px;font-weight:500;color:#8A8A90}
   #endCard>*{opacity:0}
 </style></head>
@@ -143,6 +152,7 @@
 
 <!-- ── the world ── -->
 <div class="layer" id="Lworld"><div id="stage"><div id="cam"><div id="world">
+  <i id="paper"></i>
   <i class="glow" id="glowM" style="left:250px;top:170px;width:960px;height:620px;background:radial-gradient(closest-side,rgb(110 135 210 / .28),transparent)"></i>
   <i class="glow" id="glowB" style="left:1040px;top:430px;width:700px;height:560px;background:radial-gradient(closest-side,rgb(255 115 140 / .32),transparent)"></i>
   <i class="shadow" id="shM" style="left:520px;top:880px;width:420px;height:38px"></i>
@@ -180,18 +190,21 @@
 <div class="layer" id="Ldrape"><canvas id="drapeClose"></canvas></div>
 
 <!-- A · LED letters -->
-<div class="layer" id="Lled"><canvas id="led"></canvas><i class="streak" id="streak"></i><i class="flare" id="flare"></i></div>
+<div class="layer" id="Lled" style="background:radial-gradient(70% 60% at 50% 38%,#17171C,#050506)"><canvas id="led"></canvas><i class="streak" id="streak"></i><i class="flare" id="flare"></i></div>
 
 <!-- C, D, F, G, H, J, K · words over the world -->
 <div class="layer" id="Lwords" style="opacity:1">
   <div class="abs" id="c1" style="left:0;right:0;text-align:center;top:290px;font-size:72px;font-weight:600;letter-spacing:-.02em;color:#E4E4E9;opacity:0">But its screen</div>
   <div class="abs" id="c2" style="left:0;right:0;top:400px;text-align:center;opacity:0"><span class="w warm" id="stays" style="font-size:230px;font-weight:780;letter-spacing:-.05em;transform-origin:50% 56%">stays on.</span></div>
   <div class="abs h" id="d1" style="left:0;right:0;top:84px;text-align:center;font-size:120px"><span class="w">Close </span><span class="w">the lid?</span></div>
-  <div class="abs" id="dRow" style="left:0;right:0;top:250px;text-align:center;font-size:50px;font-weight:600;letter-spacing:-.02em;color:#DADADF"><span class="w" id="d2">No Touch ID.   </span><span class="w" id="d3">No trackpad.   </span><span class="w" id="d4">No mic.</span></div>
+  <div class="abs" id="dRow" style="left:0;right:0;top:250px;text-align:center;font-size:50px;font-weight:600;letter-spacing:-.02em;color:#3A3A40"><span class="w" id="d2">No Touch ID.   </span><span class="w" id="d3">No trackpad.   </span><span class="w" id="d4">No mic.</span></div>
   <div class="abs h" id="f0" style="left:0;right:0;top:96px;text-align:center;font-size:120px"><span class="w" id="f1">Turn </span><span class="w" id="f2">any screen </span><span class="w warm" id="off">off.</span></div>
-  <div class="abs" id="f4" style="left:0;right:0;top:250px;text-align:center;font-size:42px;font-weight:560;letter-spacing:-.02em;color:#D2D2D8;opacity:0">Its windows stay put. Hidden.</div>
+  <div class="abs" id="f4" style="left:0;right:0;top:250px;text-align:center;font-size:42px;font-weight:560;letter-spacing:-.02em;color:#55555C;opacity:0">Its windows stay put. Hidden.</div>
   <div class="abs h" id="g1" style="left:0;right:0;top:96px;text-align:center;font-size:120px"><span class="w">Back </span><span class="w">in one click.</span></div>
-  <div class="abs" id="g2" style="left:0;right:0;top:250px;text-align:center;font-size:42px;font-weight:560;letter-spacing:-.02em;color:#D2D2D8;opacity:0">Every window, right where it was.</div>
+  <div class="abs" id="g2" style="left:0;right:0;top:250px;text-align:center;font-size:42px;font-weight:560;letter-spacing:-.02em;color:#55555C;opacity:0">Every window, right where it was.</div>
+  <div class="abs h" id="m1" style="left:0;right:0;top:96px;text-align:center;font-size:104px"><span class="w">Pick a screen. </span><span class="w">Turn it off.</span></div>
+  <div class="abs h" id="m2" style="left:0;right:0;top:96px;text-align:center;font-size:104px"><span class="w">Or disconnect it.</span></div>
+  <div class="abs h" id="m3" style="left:0;right:0;top:96px;text-align:center;font-size:104px"><span class="w">Bring it back.</span></div>
   <div class="abs h" id="h4" style="left:0;right:0;top:70px;text-align:center;font-size:112px"><span class="w">Every other screen. </span><span class="w warm">Off.</span></div>
   <div class="abs h" id="h5" style="left:0;right:0;top:70px;text-align:center;font-size:112px"><span class="w">Again, </span><span class="w">and it’s back.</span></div>
   <div class="abs h" id="j1" style="left:0;right:0;top:64px;text-align:center;font-size:92px"><span class="w">Your brightness keys </span><span class="w warm">follow the pointer.</span></div>
@@ -480,13 +493,12 @@ const knob = (v) => [105 + (v - 22) * 2.9, 259];   // the MacBook slider's knob,
 // ── the camera through the film: [t, focus x, focus y, scale, turn] ──────────────────────────
 const C = [[0, 990, 560, .85, 0], [6.0, 990, 560, .85, 0], [8.2, 990, 575, .92, -5], [12.8, 1010, 590, 1.0, 4],
   [14.2, ...MACC, 2.4, 0], [16.4, ...MACC, 2.7, 0], [16.41, 1380, 640, 1.5, 0], [23.4, 1380, 652, 1.56, 0],
-  [23.41, 1000, 300, 4.27, 0], [28.4, 1000, 300, 4.27, 0], [29.4, 1020, 335, 4.27, 0], [30.74, 1020, 335, 4.27, 0],
-  [30.75, ...MACC, 1920 / 491.6, 0], [33.4, ...MACC, 1920 / 491.6, 0],
-  [35.6, 990, 470, .72, 0], [37.3, 990, 470, .74, 2], [38.8, 739, 640, 4.0, 0], [39.35, 739, 640, 4.0, 0],
+  [23.41, 1000, 292, 3.0, 0], [28.4, 1000, 292, 3.0, 0], [29.4, 1015, 296, 3.1, 0], [30.6, 1015, 296, 3.1, 0],
+  [33.6, 990, 470, .72, 0], [35.6, 990, 470, .72, 0], [37.3, 990, 470, .74, 2], [38.8, 739, 640, 4.0, 0], [39.35, 739, 640, 4.0, 0],
   [41.6, 990, 470, .72, 0], [48.0, 990, 470, .74, 0], [53.8, 990, 490, .8, -2], [54.8, 990, 490, .8, -2],
   [54.81, 1150, 680, 1.7, 0], [61.0, 1130, 680, 1.72, 0], [61.8, 990, 500, .8, 0], [65.6, 990, 500, .83, 2],
-  [66.6, 1000, 300, 4.27, 0], [67.3, 1020, 335, 4.27, 0], [68.25, 1020, 335, 4.27, 0], [70.0, 990, 500, .8, 0], [70.8, 990, 500, .8, 0],
-  [71.6, 1000, 300, 4.27, 0], [72.2, 1020, 335, 4.27, 0], [72.85, 1020, 335, 4.27, 0], [74.4, 990, 500, .8, 0], [75.8, 990, 500, .83, 2],
+  [66.6, 1000, 292, 3.0, 0], [67.3, 1015, 296, 3.1, 0], [68.25, 1015, 296, 3.1, 0], [70.0, 990, 500, .8, 0], [70.8, 990, 500, .8, 0],
+  [71.6, 1000, 292, 3.0, 0], [72.2, 1015, 296, 3.1, 0], [72.85, 1015, 296, 3.1, 0], [74.4, 990, 500, .8, 0], [75.8, 990, 500, .83, 2],
   [75.81, 990, 820, .55, 0], [92, 990, 800, .6, 0]];
 
 // the pointer on the monitor's desktop: [t, x, y] in its points, and when it shows
@@ -509,7 +521,7 @@ function render(t) {
   show("#Lworld", worldOn);
   show("#Llight", win(t, 16.2, 19.45) ? ramp(t, 16.2, 16.55) : 0);
   show("#Lname", win(t, 23.2, 27.9) ? 1 : 0);
-  show("#Ldrape", win(t, 30.75, 33.4) ? 1 : 0);
+  show("#Ldrape", 0);
   show("#Lkeys", win(t, 44.8, 48.0) ? ramp(t, 44.8, 45.2) : 0);
   show("#Lbright", win(t, 54.8, 61.0) ? 1 - ramp(t, 60.7, 61.0) : 0);
   show("#Lfkey", win(t, 62.0, 65.6) ? 1 : 0);
@@ -569,7 +581,7 @@ function render(t) {
     $("#drapeCv").style.opacity = pD > 0 ? 1 : 0;
     // E · the drapes arrive close: the fabric, its eyelets and the wand fill the frame, following the
     // leading edge, then the camera pulls out to the whole screen and hands over to the desk
-    if (closeUp && win(t, 30.75, 33.4)) {
+    if (false) {
       const k = inOut(ramp(t, 31.2, 33.4)), z = Math.exp(lerp(Math.log(6), Math.log(1920 / DW), k));
       const edge = .5 * pD * DW, cx = lerp(edge - 110, DW / 2, k), cy = lerp(92, DH / 2, k);
       closeUp.draw(pD, t, 1 - .55 * black, moving, [cx - 960 / z, cy - 540 / z, z], 1 - black);
@@ -632,8 +644,8 @@ function render(t) {
   } else $("#e2").style.opacity = 0;
   say($("#e3"), t, 25.85, 26.75);
   // ── F · Turn any screen off ──
-  say($("#f1"), t, 34.7, 37.35); say($("#f2"), t, 34.95, 37.35); say($("#off"), t, 35.3, 37.35); rise($("#f4"), t, 36.1, 37.35);
-  { const o = ramp(t, 35.9, 36.5); $("#off").style.filter = `saturate(${1 - o}) brightness(${1 - .5 * o}) drop-shadow(0 2px 0 rgb(70 10 35 / .6))`; }
+  say($("#f1"), t, 33.9, 37.35); say($("#f2"), t, 34.15, 37.35); say($("#off"), t, 34.5, 37.35); rise($("#f4"), t, 35.6, 37.35);
+  { const o = ramp(t, 35.2, 35.8); $("#off").style.filter = `saturate(${1 - o}) brightness(${1 - .5 * o}) drop-shadow(0 1px 0 rgb(255 255 255 / .7))`; }
   // ── G · back ──
   $$("#g1 .w").forEach((w, i) => say(w, t, 41.4 + i * .3, 44.7)); rise($("#g2"), t, 42.2, 44.7);
   // ── H · ⌃⌥C ──
@@ -661,7 +673,7 @@ function render(t) {
     $("#bigPtr").style.transform = `translate(${150 + kx * S}px,${62 + ky * S}px) scale(${1 - .14 * Math.sin(Math.PI * ramp(t, 55.85, 56.0))})`;
     $("#bigPtr").style.opacity = ramp(t, 55.3, 55.6);
     const d1 = $("#i1"), d2 = $("#i2"), dimK = ramp(t, 56.0, 57.6), brK = ramp(t, 58.6, 60.2);
-    d1.style.opacity = win(t, 56.0, 58.3) ? 1 : 0; d1.style.fontSize = `${lerp(150, 96, dimK)}px`; d1.style.color = `rgb(255 255 255 / ${lerp(.9, .3, dimK)})`;
+    d1.style.opacity = win(t, 56.0, 58.3) ? 1 : 0; d1.style.fontSize = `${lerp(150, 96, dimK)}px`; d1.style.color = `rgb(29 29 31 / ${lerp(.9, .3, dimK)})`;
     d2.style.opacity = win(t, 58.5, 61) ? 1 : 0; d2.style.fontSize = `${lerp(110, 190, out(brK))}px`;
     d2.style.filter = `brightness(${lerp(.7, 1.25, brK)}) drop-shadow(0 0 ${brK * 40}px rgb(255 190 150 / ${brK * .6}))`;
   }
@@ -669,6 +681,9 @@ function render(t) {
   $$("#j1 .w").forEach((w, i) => say(w, t, 61.9 + i * .4, 65.6));
   { const fk = $("#fk"), pr = Math.max(...[62.4, 62.7, 63.0].map((c) => Math.sin(Math.PI * ramp(t, c - .04, c + .14))));
     fk.style.transform = `translateY(${pr * 8}px)`; fk.style.boxShadow = pr ? `0 0 30px 6px rgb(255 220 160 / ${pr * .5}),0 30px 60px rgb(0 0 0 / .7)` : ""; }
+  // ── the app's lines, above the screen ──
+  $$("#m1 .w").forEach((w, i) => say(w, t, 27.3 + i * .35, 30.6));
+  say($("#m2 .w"), t, 66.3, 69.4); say($("#m3 .w"), t, 71.3, 74.3);
   // ── K · disconnect, reconnect ──
   $$("#k1 .w").forEach((w, i) => say(w, t, 69.6 + i * .35, 71.0));
   $$("#k2 .w").forEach((w, i) => say(w, t, 74.0 + i * .35, 75.8));
@@ -688,7 +703,6 @@ window.__ready = (async () => {
   await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
   const img = new Image(); img.src = "/wallpapers/tatra-1440.avif"; await img.decode();
   drapes = new Drapes($("#drapeCv"), DW, DH, img);
-  closeUp = new Drapes($("#drapeClose"), DW, DH, img, [1920, 1080]);
   const hand = await (await fetch("/sf/hand.point.up.left.fill.svg")).text();
   $("#hand").innerHTML = `<path d="${hand.match(/ d="([^"]+)"/)[1]}" fill="#000" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke"/>`;
   render(0);
