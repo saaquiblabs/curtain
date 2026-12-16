@@ -112,53 +112,28 @@
   .chip{position:absolute;padding:9px 16px;border-radius:999px;font:600 21px/1 Inter,sans-serif;color:#F5F5F7;letter-spacing:-.01em;opacity:0;
     background:rgb(255 255 255 / .09);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .16),0 10px 30px rgb(0 0 0 / .5)}
 
-  /* ── A · LED letters (WebGL), a light streak ── */
-  #led{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:50% 50%}
-  .streak{position:absolute;left:0;top:0;width:1100px;height:46px;border-radius:50%;transform-origin:100% 50%;
-    background:linear-gradient(90deg,transparent,rgb(150 170 255 / .12) 45%,rgb(255 255 255 / .85) 93%,#fff);filter:blur(9px)}
-  .streak::before,.streak::after{content:"";position:absolute;inset:0;border-radius:50%;mix-blend-mode:screen}
-  .streak::before{translate:0 -7px;background:linear-gradient(90deg,transparent 50%,rgb(255 60 90 / .55) 95%)}
-  .streak::after{translate:0 7px;background:linear-gradient(90deg,transparent 50%,rgb(60 140 255 / .55) 95%)}
+  /* ── A · v16: a shooting star writes the words by hand (Leafy's comet writing "current") ── */
+  #ink{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible;transform-origin:50% 50%}
+  #ink path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+  #ink line{stroke-linecap:round}
+  #penCore{position:absolute;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;opacity:0;
+    background:radial-gradient(closest-side,#fff,#fff 30%,rgb(255 190 210 / .85) 55%,transparent);filter:drop-shadow(0 0 14px rgb(255 140 175 / .95)) drop-shadow(0 0 34px rgb(255 120 160 / .6))}
   .flare{position:absolute;left:0;top:0;width:190px;height:120px;margin:-60px 0 0 -95px;border-radius:50%;background:radial-gradient(closest-side,#fff,rgb(255 255 255 / .5) 35%,transparent);filter:blur(8px)}
 
   /* ── C · inside the MacBook's light ── */
   #lightBg{position:absolute;inset:-80px;background:url(/wallpapers/tatra-1440.avif) 50% 58%/cover;filter:blur(46px) saturate(1.25) brightness(1.1)}
 
-  /* ── H, 0 · the MacBook's keyboard, ported from the site (src/components/Desk.astro .kbd-shot, round 9:
-     a Sky Blue MacBook Air's keyboard, sampled): the aluminium deck (#A4B0B8, #929EA6 in shade) between
-     the keys; each key a flat black cap in a hole cut into the deck, a thin dark edge round the cap, the
-     deck's lip lit above it and in shade just over the cap; ⌃ ⌥ C lit as a backlit key is ── */
-  .kb{--u:150px;position:absolute;display:grid;gap:calc(var(--u) * .16);padding:calc(var(--u) * .45);border-radius:30px;align-content:start;
-    background:linear-gradient(180deg,#A9B5BD,#A0ACB4 55%,#93A0A8);box-shadow:inset 0 1px 0 rgb(255 255 255 / .55),inset 0 0 0 1px rgb(0 0 0 / .08),0 0 0 1px rgb(0 0 0 / .2),0 70px 110px -40px rgb(0 0 0 / .75)}
-  .kb .krow{position:relative;display:flex;gap:calc(var(--u) * .16)}
-  .kb .k{position:relative;flex:none;box-sizing:border-box;width:var(--u);height:var(--u);border-radius:calc(var(--u) * .11);
-    box-shadow:0 0 0 calc(var(--u) * .018) #0E1114,0 calc(var(--u) * -.03) 0 calc(var(--u) * .02) rgb(208 218 225 / .75),0 calc(var(--u) * .025) 0 calc(var(--u) * .018) rgb(110 122 130 / .55)}
-  .kb .kc{position:absolute;inset:0;display:grid;place-items:center;border-radius:calc(var(--u) * .1);
-    font:400 calc(var(--u) * .27)/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Inter,sans-serif;color:rgb(242 242 244 / .92);
-    background:linear-gradient(180deg,#2A2B2E,#252629 30%,#242528);box-shadow:inset 0 calc(var(--u) * .035) calc(var(--u) * .025) rgb(0 0 0 / .35),inset 0 0 0 calc(var(--u) * .01) rgb(255 255 255 / .04)}
-  .kb .w125{width:calc(var(--u) * 1.27)}.kb .w15{width:calc(var(--u) * 1.5)}.kb .w18{width:calc(var(--u) * 1.82)}.kb .w235{width:calc(var(--u) * 2.37)}.kb .w5{width:calc(var(--u) * 5.5)}
-  .kb .kc b,.kb .kc i{position:absolute;font-style:normal;font-weight:400;font-size:calc(var(--u) * .17);line-height:1}
-  .kb .lb b{left:13%;top:15%;font-size:calc(var(--u) * .21)}.kb .lb i{left:13%;bottom:14%}
-  .kb .rb b{right:13%;top:15%;font-size:calc(var(--u) * .21)}.kb .rb i{right:13%;bottom:14%}
-  .kb .rb .globe{right:auto;left:13%;filter:grayscale(1) brightness(3)}
-  .kb .led{width:calc(var(--u) * .07);height:calc(var(--u) * .07);border-radius:50%;background:#45474D}
-  .kb .hot .kc{color:#fff;text-shadow:0 0 calc(var(--u) * .05) rgb(255 255 255 / .9),0 0 calc(var(--u) * .2) rgb(255 255 255 / .55);
-    box-shadow:inset 0 calc(var(--u) * .035) calc(var(--u) * .025) rgb(0 0 0 / .35),0 0 calc(var(--u) * .14) rgb(255 255 255 / .3)}
-  .kb .hot b.big{position:static;font-size:calc(var(--u) * .38);font-weight:500}
-  .kb .rb.hot b.big{position:absolute;right:auto;left:50%;top:17%;translate:-50% 0;font-size:calc(var(--u) * .36)}
-  .kb .rb.hot i{right:auto;left:50%;translate:-50% 0;bottom:13%;font-size:calc(var(--u) * .17);font-weight:600}
-  .kb .k[data-down] .kc{translate:0 calc(var(--u) * .025);box-shadow:inset 0 calc(var(--u) * .05) calc(var(--u) * .03) rgb(0 0 0 / .45)}
-  .kb .hot[data-down] .kc{text-shadow:0 0 calc(var(--u) * .07) #fff,0 0 calc(var(--u) * .3) rgb(255 255 255 / .85);
-    box-shadow:inset 0 calc(var(--u) * .05) calc(var(--u) * .03) rgb(0 0 0 / .45),0 0 calc(var(--u) * .28) rgb(255 255 255 / .45)}
-  /* two legends, shifted above, the key's own below (the number row) */
-  .kb .two b{left:50%;top:17%;translate:-50% 0;font-size:calc(var(--u) * .2)}.kb .two i{left:50%;bottom:17%;translate:-50% 0;font-size:calc(var(--u) * .24)}
-  /* the function row: the symbol, its F-number under it */
-  .kb .fk{width:calc(var(--u) * 1.075)}
-  .kb .fk .kc>u{position:absolute;left:50%;top:26%;width:calc(var(--u) * .24);height:calc(var(--u) * .24);translate:-50% 0;background:rgb(242 242 244 / .92);-webkit-mask:var(--i) center/contain no-repeat}
-  .kb .fk i{left:50%;bottom:15%;translate:-50% 0;font-size:calc(var(--u) * .13)}
-  /* Touch ID: a plain cap with its sensor's ring; reading, the ring lights */
-  .kb .tid .kc::after{content:"";position:absolute;left:19%;top:19%;width:62%;height:62%;border-radius:50%;
-    box-shadow:inset 0 0 0 calc(var(--u) * .014) rgb(255 255 255 / calc(.12 + .7 * var(--read,0))),0 0 0 calc(var(--u) * .012) rgb(0 0 0 / .45),0 0 calc(var(--u) * .25 * var(--read,0)) rgb(255 140 165 / calc(.8 * var(--read,0)))}
+  /* ── H · v16: ⌃ ⌥ C as three keycaps on their own, centred (owner: the cropped keyboard was "out of
+     proportion"): the MacBook's black cap, lit from above; pressed, each sinks and glows ── */
+  #keys3{position:absolute;left:0;right:0;top:450px;display:flex;justify-content:center;gap:40px}
+  #keys3 .cap{position:relative;width:200px;height:200px;border-radius:30px;--p:0;--lit:0;
+    background:linear-gradient(180deg,#323337,#26272A 40%,#1F2023);color:#F2F2F5;
+    box-shadow:inset 0 1.5px 0 rgb(255 255 255 / .17),inset 0 -6px 10px rgb(0 0 0 / .45),0 0 0 1.5px #050506,
+      0 calc(10px - 7px * var(--p)) 0 1.5px #121315,0 calc(34px - 18px * var(--p)) 60px rgb(0 0 0 / .7),0 0 70px rgb(255 120 160 / calc(.45 * var(--lit)))}
+  #keys3 .cap b{position:absolute;left:50%;top:20%;translate:-50% 0;font:400 84px/1 -apple-system,"SF Pro Text",Inter,sans-serif;
+    text-shadow:0 0 calc(22px * var(--lit)) rgb(255 255 255 / calc(.85 * var(--lit)))}
+  #keys3 .cap i{position:absolute;left:50%;bottom:17%;translate:-50% 0;font:500 27px/1 -apple-system,"SF Pro Text",Inter,sans-serif;font-style:normal;color:#BDBEC4}
+  #keys3 .cap.one b{top:50%;translate:-50% -50%;font-size:104px;font-weight:500}
 
   /* ── I · the real menu, big, beside the MacBook ── */
   #bigMenu{position:absolute;left:110px;top:62px;width:612px;height:951px;border-radius:22px;transform-origin:0 50%;
@@ -179,74 +154,7 @@
   #endCard .url{margin-top:18px;font-size:22px;font-weight:500;color:#8A8A90}
   #endCard>*{opacity:0}
 
-  /* ── 0 · the cold open (v9): no words, the pictures tell it ── */
-  /* two slabs of frosted, fluted glass, extruded in 3D: the monitor's face (cool), the MacBook's lid (warm) */
-  .slab{position:absolute;transform-style:preserve-3d;opacity:0}
-  /* faded by its faces (--o): opacity on the box itself would flatten it */
-  .slab>i{position:absolute;display:block;opacity:var(--o,0)}
-  .slab .fr,.slab .bk{inset:0;border-radius:9px;
-    background:linear-gradient(118deg,rgb(255 255 255 / .26),rgb(255 255 255 / .06) 38%,rgb(255 255 255 / .03) 62%,rgb(255 255 255 / .16)),
-      repeating-linear-gradient(90deg,rgb(255 255 255 / .05) 0 2px,transparent 2px 13px),rgb(var(--tint) / .14);
-    box-shadow:inset 0 0 0 1.5px rgb(255 255 255 / .5),inset 0 0 70px rgb(var(--tint) / .38),0 0 90px rgb(var(--tint) / .22)}
-  .slab .fr{transform:translateZ(16px)}
-  .slab .bk{transform:translateZ(-16px) rotateY(180deg);opacity:calc(var(--o,0) * .55)}
-  .slab .fr::after{content:"";position:absolute;inset:0;border-radius:9px;background:linear-gradient(105deg,transparent 38%,rgb(255 255 255 / .34) 48%,transparent 58%) var(--sx,0%) 0/260% 100% no-repeat}
-  .slab .sl,.slab .sr,.slab .st,.slab .sb{background:linear-gradient(90deg,rgb(255 255 255 / .55),rgb(var(--tint) / .35) 50%,rgb(255 255 255 / .2))}
-  .slab .sl{left:-16px;top:0;width:32px;height:100%;transform:rotateY(-90deg)}
-  .slab .sr{left:calc(100% - 16px);top:0;width:32px;height:100%;transform:rotateY(90deg)}
-  .slab .st{left:0;top:-16px;width:100%;height:32px;transform:rotateX(90deg)}
-  .slab .sb{left:0;top:calc(100% - 16px);width:100%;height:32px;transform:rotateX(-90deg)}
-  #gM{left:300px;top:225px;width:860px;height:492px;--tint:150 175 255}
-  #gB{left:1124px;top:531px;width:512px;height:349px;--tint:255 150 150}
-  #meet{position:absolute;left:1150px;top:600px;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;opacity:0;
-    background:radial-gradient(closest-side,#fff,rgb(230 225 255 / .6) 18%,rgb(200 180 255 / .18) 45%,transparent)}
-  /* the late-night work on the monitor: an editor in dark mode, scrolling */
-  #work{position:absolute;left:250px;top:92px;width:1180px;height:860px;border-radius:14px;overflow:hidden;opacity:0;
-    background:#1E1F24;box-shadow:0 0 0 1px rgb(255 255 255 / .1),0 30px 70px rgb(0 0 0 / .55)}
-  #work .tb{position:absolute;left:0;right:0;top:0;height:52px;background:#26272D;border-bottom:1px solid #111;
-    background-image:radial-gradient(circle at 24px 26px,#FF5F57 6px,transparent 6.6px),radial-gradient(circle at 46px 26px,#FEBC2E 6px,transparent 6.6px),radial-gradient(circle at 68px 26px,#28C840 6px,transparent 6.6px)}
-  #work .side{position:absolute;left:0;top:52px;bottom:0;width:230px;background:#191A1E;border-right:1px solid #111;padding:22px 18px}
-  #work .side b{display:block;height:9px;border-radius:4px;background:#4A4C55;margin:0 0 17px}
-  #work .side b.on{background:#7C8CFF}
-  #work .code{position:absolute;left:230px;right:0;top:52px;bottom:0;overflow:hidden}
-  #lines{position:absolute;left:0;right:0;top:0;padding:22px 0}
-  #lines p{height:28px;display:flex;align-items:center;gap:9px;padding-left:28px}
-  #lines p em{flex:none;width:26px;height:7px;border-radius:3px;background:#3A3C44;margin-right:14px}
-  #lines p b{height:9px;border-radius:4px}
-  #lines p.cur{background:rgb(255 255 255 / .05)}
-  /* the Touch ID prompt, a macOS sheet */
-  #tid{position:absolute;left:700px;top:240px;scale:1.45;width:520px;height:330px;border-radius:24px;opacity:0;text-align:center;color:#fff;
-    background:rgb(42 42 48 / .97);box-shadow:0 0 0 1px rgb(255 255 255 / .14),0 40px 90px rgb(0 0 0 / .6);font:500 17px/1.35 -apple-system,system-ui,sans-serif}
-  #tid .fp{display:block;width:76px;height:76px;margin:34px auto 16px;background:linear-gradient(160deg,#FF6A88,#FF3B5C);-webkit-mask:url(/sf/touchid.svg) center/contain no-repeat}
-  #tid h3{font-size:24px;font-weight:700;letter-spacing:-.01em}
-  #tid p{margin:8px 50px 0;color:#A9A9B2;font-size:17px}
-  #tid .bt{position:absolute;left:24px;right:24px;bottom:22px;display:flex;gap:12px}
-  #tid .bt span{flex:1;height:40px;line-height:40px;border-radius:999px;background:rgb(255 255 255 / .12);font-weight:600}
-  #wash{position:absolute;inset:0;opacity:0;mix-blend-mode:screen;pointer-events:none;
-    background:linear-gradient(270deg,rgb(255 190 185 / .85),rgb(255 170 190 / .35) 45%,rgb(255 200 210 / .12))}
-  /* the MacBook's Touch ID key, close: the keyboard's top-right corner, the lid's lower edge above it
-     (black glass, the hinge, the screen's warm light), as Apple shows Touch ID */
-  #kbd{--u:118px;left:60px;top:300px;transform-origin:50% 0;-webkit-mask:linear-gradient(90deg,#000 80%,transparent);mask:linear-gradient(90deg,#000 80%,transparent)}
-  #rig{position:absolute;right:250px;top:380px;transform-style:preserve-3d;transform-origin:70% 0}
-  #kbd2{position:relative;--u:178px;border-top-left-radius:0;border-bottom-left-radius:0;-webkit-mask:linear-gradient(90deg,transparent,#000 22%);mask:linear-gradient(90deg,transparent,#000 22%)}
-  /* v11: as Apple shows it (target-keyboard-depth.png): seen from above, the open lid is its silver
-     top edge and, under it, the black of the display's lower bezel and the hinge; then the deck */
-  #lid{position:absolute;left:-26px;right:-26px;bottom:100%;height:118px;-webkit-mask:linear-gradient(90deg,transparent,#000 22%);mask:linear-gradient(90deg,transparent,#000 22%)}
-  #lid .edge{position:absolute;left:0;right:0;top:0;height:30px;border-radius:14px 14px 4px 4px;
-    background:linear-gradient(180deg,#E4E9ED,#C3CCD2 45%,#9AA6AE);box-shadow:inset 0 1px 0 #fff,0 8px 14px rgb(0 0 0 / .45)}
-  #lid .bezel{position:absolute;left:26px;right:26px;top:30px;bottom:0;
-    background:linear-gradient(180deg,#26292D,#0C0D0F 30%,#15171A 70%,#5D6870 96%,#A9B5BD);box-shadow:inset 0 10px 14px -6px rgb(0 0 0 / .8)}
-  #fprint{position:absolute;left:0;top:0;width:120px;height:120px;margin:-60px 0 0 -60px;opacity:0;
-    background:linear-gradient(160deg,#FF7AA0,#FF3B6B 55%,#C9306A);-webkit-mask:url(/sf/touchid.svg) center/contain no-repeat;filter:drop-shadow(0 0 18px rgb(255 90 130 / .7))}
-  #glare{position:absolute;left:0;top:0;width:2400px;height:2400px;margin:-1200px 0 0 -1200px;border-radius:50%;mix-blend-mode:screen;
-    background:radial-gradient(closest-side,rgb(255 236 230 / .95),rgb(255 170 175 / .55) 16%,rgb(255 120 150 / .22) 40%,rgb(200 90 140 / .06) 70%,transparent)}
-  #glareStreak{position:absolute;left:0;top:0;width:3000px;height:70px;margin:-35px 0 0 -1500px;border-radius:50%;mix-blend-mode:screen;filter:blur(10px);
-    background:linear-gradient(90deg,transparent,rgb(255 170 190 / .25) 30%,rgb(255 240 240 / .8) 50%,rgb(255 170 190 / .25) 70%,transparent)}
-
   /* ── v11 · real windows: Ghostty (the owner's terminal) and Safari on Curtain's page ── */
-  #work .tb{display:grid;place-items:center;font:600 15px/1 -apple-system,system-ui,sans-serif;color:#9A9CA4}
-  #work .term{position:absolute;left:0;right:0;top:52px;bottom:0;overflow:hidden}
-  #lines{position:absolute;left:0;right:0;top:0;margin:0;padding:20px 26px;font:400 17px/1.6 "SF Mono",Menlo,ui-monospace,monospace;color:#D7DAE0;white-space:pre}
   .t-p{color:#7AA2F7}.t-g{color:#9ECE6A}.t-y{color:#E0AF68}.t-d{color:#6B6F7B}.t-m{color:#BB9AF7}.t-c{color:#7DCFFF}
   .gwin{background:#1E1F24;box-shadow:0 10px 26px rgb(0 0 0 / .5),0 0 0 .5px rgb(255 255 255 / .14)}
   .gwin i{background-color:#2A2B30;border-bottom-color:#111}
@@ -280,53 +188,13 @@
 
   /* v11: keys with depth (owner: "it needs more depth"): each cap stands a little proud of the deck,
      its sides catching shade and a soft shadow thrown down and out; the deck lit from the top left */
-  .kb.deep{background:linear-gradient(160deg,#C6CFD6,#AAB6BE 38%,#93A0A8 80%,#87949C)}
-  .kb.deep::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(75% 95% at 55% 10%,transparent 45%,rgb(0 0 0 / .32))}
-  .kb.deep .k{box-shadow:0 0 0 calc(var(--u) * .02) #0B0D10,0 calc(var(--u) * -.03) 0 calc(var(--u) * .022) rgb(226 233 238 / .8),0 calc(var(--u) * .04) calc(var(--u) * .03) calc(var(--u) * .02) rgb(52 62 70 / .55)}
-  .kb.deep .kc{translate:0 calc(var(--u) * -.018);background:linear-gradient(180deg,#323337,#26272A 40%,#1F2023);
-    box-shadow:inset 0 calc(var(--u) * .012) 0 rgb(255 255 255 / .09),inset 0 calc(var(--u) * -.045) calc(var(--u) * .03) rgb(0 0 0 / .5),0 calc(var(--u) * .03) 0 #121315,0 calc(var(--u) * .05) calc(var(--u) * .05) rgb(0 0 0 / .55)}
-  .kb.deep .k[data-down] .kc{translate:0 calc(var(--u) * .012);box-shadow:inset 0 calc(var(--u) * .05) calc(var(--u) * .03) rgb(0 0 0 / .55),0 calc(var(--u) * .008) 0 #121315}
-  .kb.deep .hot .kc{box-shadow:inset 0 calc(var(--u) * .012) 0 rgb(255 255 255 / .12),inset 0 calc(var(--u) * -.045) calc(var(--u) * .03) rgb(0 0 0 / .45),0 calc(var(--u) * .03) 0 #121315,0 0 calc(var(--u) * .16) rgb(255 255 255 / .3)}
 
   /* v11 · the promise flips in, a card at a time, Apple's way; then all three stand together */
-  .flip{left:0;right:0;text-align:center;transform-origin:50% 50% -60px;backface-visibility:hidden;opacity:0}
 
   /* v12 · Apple's Magic Keyboard (with Touch ID), alone: an aluminium slab, white caps, a thin wedge
      edge at the front, a soft light across it. Both shots (Touch ID, ⌃⌥C) use it; no MacBook, no lid. */
-  .kb.magic{width:calc(var(--u) * 17.4);padding:calc(var(--u) * .34);gap:calc(var(--u) * .13);border-radius:calc(var(--u) * .38);
-    background:linear-gradient(180deg,#F4F5F7,#E6E8EB 55%,#D6D9DD);
-    box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgb(0 0 0 / .05),0 calc(var(--u) * .09) 0 #C4C8CD,0 calc(var(--u) * .13) 0 #9EA3AA,0 calc(var(--u) * .5) calc(var(--u) * .7) rgb(0 0 0 / .75),0 calc(var(--u) * 1.2) calc(var(--u) * 1.6) rgb(0 0 0 / .5)}
-  .kb.magic::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-    background:linear-gradient(112deg,rgb(255 255 255 / 0) 25%,rgb(255 255 255 / .38) 42%,rgb(255 255 255 / 0) 58%),radial-gradient(90% 120% at 50% 0,transparent 55%,rgb(0 0 0 / .14))}
-  .kb.magic .krow{gap:calc(var(--u) * .13)}
-  .kb.magic .k{box-shadow:0 0 0 calc(var(--u) * .012) rgb(60 66 74 / .22),0 calc(var(--u) * .03) calc(var(--u) * .035) rgb(40 46 54 / .25)}
-  .kb.magic .kc{translate:0 calc(var(--u) * -.016);color:#2C2D30;background:linear-gradient(180deg,#FFFFFF,#FAFAFB 55%,#EFF0F2);
-    box-shadow:inset 0 calc(var(--u) * -.035) calc(var(--u) * .03) rgb(0 0 0 / .05),0 calc(var(--u) * .024) 0 #CDD1D6,0 calc(var(--u) * .045) calc(var(--u) * .05) rgb(0 0 0 / .2)}
-  .kb.magic .kc b,.kb.magic .kc i{color:#2C2D30}
-  .kb.magic .grow{flex:1 1 auto;width:auto}
-  .kb.magic .frow .k{height:calc(var(--u) * .56);flex:1 1 0;width:auto}
-  .kb.magic .frow .kc>u{top:18%;width:calc(var(--u) * .18);height:calc(var(--u) * .18);background:#3A3B3F}
-  .kb.magic .frow i{bottom:9%;font-size:calc(var(--u) * .11)}
-  .kb.magic .arr{display:flex;flex-direction:column;gap:calc(var(--u) * .06);justify-content:flex-end}
-  .kb.magic .arr .k,.kb.magic .ah{height:calc(var(--u) * .47)}
-  .kb.magic .ah{align-self:flex-end}
-  .kb.magic .k[data-down] .kc{translate:0 calc(var(--u) * .01);box-shadow:inset 0 calc(var(--u) * .04) calc(var(--u) * .04) rgb(0 0 0 / .14),0 calc(var(--u) * .006) 0 #CDD1D6}
-  .kb.magic .hot .kc{text-shadow:none;box-shadow:inset 0 calc(var(--u) * -.035) calc(var(--u) * .03) rgb(0 0 0 / .05),0 calc(var(--u) * .024) 0 #CDD1D6,0 calc(var(--u) * .045) calc(var(--u) * .05) rgb(0 0 0 / .2)}
-  .kb.magic .hot[data-down] .kc{color:#E0457B;box-shadow:inset 0 calc(var(--u) * .04) calc(var(--u) * .04) rgb(0 0 0 / .12),0 0 0 calc(var(--u) * .03) rgb(255 120 150 / .55),0 0 calc(var(--u) * .5) rgb(255 110 150 / .7)}
-  .kb.magic .hot[data-down] .kc b,.kb.magic .hot[data-down] .kc i{color:#E0457B}
-  .kb.magic .tid .kc::after{box-shadow:inset 0 0 0 calc(var(--u) * .014) rgb(150 156 164 / calc(.6 + .4 * var(--read,0))),0 0 calc(var(--u) * .35 * var(--read,0)) rgb(255 110 150 / calc(.9 * var(--read,0)))}
   /* v14 · the keyboards as Apple crops them (target: apple-keyboard-crop): flat, seen from above, a few
      keys inside a rounded window, the deck's own edge or corner in view, every other edge a clean cut */
-  .kcard{position:absolute;left:580px;top:350px;width:760px;height:440px;border-radius:38px;overflow:hidden;
-    background:radial-gradient(120% 90% at 30% 20%,#1B1C20,#0B0B0D 70%);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .09),0 40px 90px rgb(0 0 0 / .65)}
-  .kcard::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .09),inset 0 1px 0 rgb(255 255 255 / .08)}
-  .kcard .kb{--u:88px;grid-template-columns:minmax(0,1fr);border-radius:0;box-shadow:inset 0 1px 0 rgb(255 255 255 / .5)}
-  #kcard{left:510px;width:900px}
-  #kbd{left:44px;right:-400px;top:-190px;bottom:-140px;border-radius:26px 0 0 0;box-shadow:inset 1px 0 0 rgb(255 255 255 / .45),-1px 0 0 rgb(0 0 0 / .6)}
-  #kbd2{position:absolute;left:-400px;right:44px;top:64px;bottom:-140px;border-radius:0 26px 0 0;box-shadow:inset 0 1px 0 rgb(255 255 255 / .55),inset -1px 0 0 rgb(255 255 255 / .35),0 -1px 0 rgb(0 0 0 / .6)}
-  .kb.kright .krow{justify-content:flex-end}
-  .kcard .lid{position:absolute;left:0;right:44px;top:0;height:46px;border-radius:0 0 18px 0;background:linear-gradient(180deg,#26282C,#0F1012);box-shadow:inset 0 -1px 0 rgb(255 255 255 / .12)}
-  #rig{right:auto;left:580px;top:320px}
   .hnd{position:absolute;left:0;top:0;opacity:0;overflow:visible;filter:drop-shadow(0 2px 3px rgb(0 0 0 / .35));margin:-9.3% 0 0 -22.9%;transform-origin:22.9% 9.3%}
   #hand4{margin:-2.6px 0 0 -5.5px;transform-origin:5.5px 2.6px}
   #recHand,#bigHand{margin:-3.9px 0 0 -8.2px;transform-origin:8.2px 3.9px}
@@ -391,8 +259,6 @@
     <div class="face"><div class="scr" id="monScr"><div class="dt" id="dtM">
       <div class="bar"><b style="left:16px" id="appM">Safari</b><span style="left:76px">File</span><span style="left:116px">Edit</span><span style="left:158px">View</span><span style="left:206px">History</span>
         <i id="ciHl"></i><i class="sf" style="left:1682px;--i:url(/sf/curtains.open.svg)"></i><i class="sf" style="left:1722px;--i:url(/sf/wifi.svg)"></i><i class="sf" style="left:1756px;--i:url(/sf/switch.2.svg)"></i><span style="left:1790px" id="clkM">Wed 11:59 PM</span></div>
-      <div id="work"><i class="tb">curtain — zsh — 120×42</i><div class="term"><pre id="lines"></pre></div></div>
-      <div id="tid"><i class="fp"></i><h3>Touch ID to unlock</h3><p>Safari wants to fill your saved password.</p><div class="bt"><span>Cancel</span><span>Use Password…</span></div></div>
       <div class="say" id="sayM" style="top:420px"><span class="w">You work </span><span class="w">here.</span></div>
       <div id="menu">
         <img data-m="on" src="/renders/film-on-dark.png" alt=""><img data-m="pre" src="/renders/film-preview-turn-off-dark.png" alt="">
@@ -403,7 +269,7 @@
       <i class="bfx" id="bfxGlow"></i><i class="bfx" id="bfxTint"></i><i class="bfx" id="bfxFill"></i><i class="bfx" id="bfxLift"></i><i class="bfx" id="bfxPress"></i>
       <svg id="hand" viewBox="0 0 32 37"></svg>
       <svg id="ptr" viewBox="0 0 26 36"><path d="M3 2.5v26.8l6.4-6.2 4 9.2 4.6-2-4-9H23L3 2.5z" fill="#000" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>
-    </div><i id="wash"></i></div></div>
+    </div></div></div>
   </div>
   <i id="macShade"></i>
   <div id="mac" class="reflect">
@@ -415,21 +281,21 @@
   </div>
   <div class="win gwin" id="winA" style="width:200px;height:132px"><i></i><pre id="gmini"></pre></div>
   <div class="win swin" id="winB" style="width:190px;height:118px"><i></i><img src="/og.png" alt=""></div>
-  <div class="slab" id="gM"><i class="bk"></i><i class="sl"></i><i class="sr"></i><i class="st"></i><i class="sb"></i><i class="fr"></i></div>
-  <div class="slab" id="gB"><i class="bk"></i><i class="sl"></i><i class="sr"></i><i class="st"></i><i class="sb"></i><i class="fr"></i></div>
-  <i id="meet"></i>
   <span class="chip" id="chip1">Touch ID</span><span class="chip" id="chip2">Trackpad</span><span class="chip" id="chip3">Mic</span>
 </div></div></div></div>
 
-<!-- 0 · the cold open: the MacBook's glare over the monitor; its Touch ID key, close -->
-<div class="layer" id="Lglare"><i id="glare"></i><i id="glareStreak"></i></div>
-<div class="layer" id="Ltid" style="perspective:1500px;perspective-origin:960px 300px"><div class="kcard" id="rig"><i class="lid"></i><div class="kb deep kright" id="kbd2"></div></div><i id="fprint"></i></div>
 
 <!-- E · the drapes arrive in a close-up: the fabric and eyelets fill the frame, then pull out -->
 <div class="layer" id="Ldrape"><canvas id="drapeClose"></canvas></div>
 
 <!-- A · LED letters -->
-<div class="layer" id="Lled" style="background:radial-gradient(70% 60% at 50% 38%,#17171C,#050506)"><canvas id="led"></canvas><i class="streak" id="streak"></i><i class="flare" id="flare"></i></div>
+<div class="layer" id="Lled" style="background:radial-gradient(70% 60% at 50% 38%,#17171C,#050506)"><svg id="ink" viewBox="0 0 1920 1080"><defs>
+  <filter id="fGlow" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="fBloom" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="22"/></filter></defs>
+  <g id="inkBloom" filter="url(#fBloom)" stroke="rgb(255 110 150)" stroke-width="30" opacity=".45"></g>
+  <g id="inkGlow" filter="url(#fGlow)" stroke="rgb(255 150 180)" stroke-width="15" opacity=".9"></g>
+  <g id="inkCore" stroke="#FFF4F7" stroke-width="7"></g>
+  <g id="inkTail"></g><g id="inkDust" fill="#FFE6EE"></g></svg><i class="flare" id="flare"></i><i id="penCore"></i></div>
 
 <!-- C, D, F, G, H, J, K · words over the world -->
 <div class="layer" id="Lwords" style="opacity:1">
@@ -437,6 +303,8 @@
   <div class="abs" id="c2" style="left:0;right:0;top:400px;text-align:center;opacity:0"><span class="w warm" id="stays" style="font-size:230px;font-weight:780;letter-spacing:-.05em;transform-origin:50% 56%">stays on.</span></div>
   <div class="abs h" id="d1" style="left:0;right:0;top:84px;text-align:center;font-size:120px"><span class="w">Close </span><span class="w">the lid?</span></div>
   <div class="abs" id="dRow" style="left:0;right:0;top:250px;text-align:center;font-size:50px;font-weight:600;letter-spacing:-.02em;color:#D6D6DC"><span class="w" id="d2">No Touch ID.   </span><span class="w" id="d3">No trackpad.   </span><span class="w" id="d4">No mic.</span></div>
+  <div class="abs h" id="dK" style="left:0;right:0;top:84px;text-align:center;font-size:120px"><span class="w">Keep it </span><span class="w">open.</span></div>
+  <div class="abs" id="dK2" style="left:0;right:0;top:250px;text-align:center;font-size:56px;font-weight:600;letter-spacing:-.02em;color:#D6D6DC"><span class="w">Just turn its </span><span class="w warm">screen off.</span></div>
   <div class="abs h" id="f0" style="left:0;right:0;top:70px;text-align:center;font-size:150px"><span class="w" id="f1">Turn </span><span class="w" id="f2">any screen </span><span class="w warm" id="off">off.</span></div>
   <div class="abs" id="f4" style="left:0;right:0;top:252px;text-align:center;font-size:50px;font-weight:620;letter-spacing:-.02em;color:#D2D2D8;opacity:0">Its windows stay put. Hidden.</div>
   <div class="abs h" id="g1" style="left:130px;top:60px;font-size:150px"><span class="w">Back </span><span class="w">in one click.</span></div>
@@ -481,7 +349,7 @@
 <!-- H · the keyboard -->
 <div class="layer" id="Lkeys" style="perspective:1500px;perspective-origin:960px 300px">
   <div class="abs h" id="h1" style="left:0;right:0;top:80px;text-align:center;font-size:170px"><span class="w">Control. </span><span class="w">Option. </span><span class="w warm">C.</span></div>
-  <div class="kcard" id="kcard"><div class="kb deep" id="kbd"></div></div>
+  <div id="keys3"><span class="cap" id="kCtl"><b>⌃</b><i>control</i></span><span class="cap" id="kOpt"><b>⌥</b><i>option</i></span><span class="cap one" id="kC"><b>C</b></span></div>
 </div>
 
 <!-- I · brightness, the real menu big -->
@@ -495,12 +363,6 @@
      every side as tiles until the frame is full, then packed away into the end card -->
 <div class="layer" id="Lbento"><div id="bbg"></div></div>
 
-<!-- L · the promise -->
-<div class="layer" id="Lpromise" style="perspective:1400px;perspective-origin:960px 540px">
-  <div class="abs h flip" id="l1" style="font-weight:800">Free.</div>
-  <div class="abs h flip" id="l2">Open source.</div>
-  <div class="abs h flip" id="l3">Sends <span class="warm">nothing.</span></div>
-</div>
 
 <!-- M · end -->
 <div class="layer" id="Lend" style="opacity:1">
@@ -513,8 +375,7 @@
 <script type="module">
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const OPEN = 12;          // v9: a 12 s cold open, no words, before v8 (which runs on, shifted by OPEN)
-const END = OPEN + 98;   // v13: + a 6 s summary before the end card
+const END = 85.6 + 1.9;   // v16: main time ends 3 s into the end card; + the beat (BEAT) set into the middle
 
 // ── time ─────────────────────────────────────────────────────────────────────────────────────
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -596,29 +457,73 @@ float h(vec2 p){ p = fract(p*vec2(443.897,441.423)); p += dot(p, p.yx+19.19); re
 void main(){ vec2 p = gl_FragCoord.xy; float n = h(p + floor(t*24.0)*vec2(17.3,9.1)) + h(p*1.7 - floor(t*24.0)*3.1) - 1.0;
   o = vec4(vec3(.5 + n*.5), 1.0); }`);
 
-// LED letters: text drawn on a 2D canvas, shown as lit diodes, each cell red, green and blue, with bloom.
-const ledSrc = Object.assign(document.createElement("canvas"), { width: 1600, height: 900 });
-const lctx = ledSrc.getContext("2d");
-const led = glPass($("#led"), 1600, 900, `
-uniform sampler2D tx; uniform vec2 res; uniform float t, cell; out vec4 o;
-float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
-void main(){
-  vec2 px = gl_FragCoord.xy, c = (floor(px/cell)+.5)*cell, uv = px/res;
-  float a = texture(tx, c/res).r;
-  float bloom = textureLod(tx, uv, 3.5).r*.55 + textureLod(tx, uv, 5.5).r*.75 + textureLod(tx, uv, 7.0).r*.5;
-  vec2 f = fract(px/cell);
-  float sub = f.x*3.0; vec3 m = vec3(step(sub,1.0), step(1.0,sub)*step(sub,2.0), step(2.0,sub));
-  float dotm = smoothstep(.06,.22,f.y)*smoothstep(.94,.78,f.y);
-  float flick = .92 + .08*h(floor(px/cell) + floor(t*12.0));
-  vec3 col = a*m*dotm*2.1*flick*vec3(1.0,.96,1.08) + bloom*vec3(.42,.5,.85)*.9 + a*.12;
-  float al = clamp(max(max(col.r,col.g),col.b), 0.0, 1.0);
-  o = vec4(col, al); }`);
-const ledTx = led.texture(ledSrc);
-led.set({ res: [1600, 900], cell: 7 });
-function drawLED(words, t) {
-  lctx.clearRect(0, 0, 1600, 900); lctx.fillStyle = "#fff"; lctx.textBaseline = "alphabetic";
-  for (const w of words) { lctx.globalAlpha = w.a; lctx.font = `${w.weight ?? 760} ${w.size}px Inter`; lctx.textAlign = "left"; lctx.fillText(w.text, w.x, w.y); }
-  led.update(ledTx, ledSrc); led.set({ t }); led.draw();
+// v16 · the opening: a shooting star writes the words by hand, the way the comet writes "current" in
+// Leafy's film. The script is EMS Allure, a single-line font after Allura (SIL Open Font License; by
+// Sheldon B. Michaels, SVG by Windell H. Oskay; from the hersheytext package, MIT): only the glyphs these
+// lines use, in font units, y up. Each stroke is drawn as it is written; the star is the pen.
+const ALLURE = {"B":[860,"M 94.5 328 L 22 369 L 3.1 419 L 25.2 510 L 117 583 L 328 680 L 548 712 L 696 709 L 781 677 L 819 627 L 816 561 L 788 520 L 737 479 L 598 435 L 529 425 L 469 416 L 428 410 L 542 324 L 633 246 L 668 158 L 652 72.4 L 605 12.6 L 532 -37.8 L 438 -44.1 L 375 -44.1 L 318 -25.2 L 290 31.5 L 277 81.9 L 208 31.5 L 161 0 L 148 25.2 L 186 148 L 324 406 L 372 510 L 419 561 L 479 573 L 517 570"],"i":[249,"M -31.5 183 L 37.8 236 L 59.9 328 L -37.8 85.1 L -18.9 22 L 53.5 6.3 L 132 69.3 L 183 129 L 217 183 M 123 476 L 94.5 438"],"g":[469,"M 306 350 L 195 353 L 69.3 287 L -15.8 205 L -56.7 164 L -78.8 110 L -59.9 56.7 L -18.9 18.9 L 91.4 69.3 L 176 158 L 265 252 L 287 274 L 318 274 L 164 -85 L 34.6 -331 L -22 -381 L -72.4 -410 L -117 -416 L -167 -381 L -148 -280 L -78.8 -220 L 22 -132 L 85 -88.2 L 258 22 L 369 110 L 438 183"]," ":[378,""],"m":[687,"M -31.5 183 L 47.2 255 L 75.6 321 L -34.6 28.4 L 37.8 104 L 167 252 L 233 309 L 280 337 L 302 340 L 309 312 L 296 274 L 208 107 L 318 195 L 403 261 L 491 293 L 447 230 L 400 94.5 L 413 37.8 L 472 18.9 L 561 69.3 L 655 183"],"o":[391,"M 195 337 L 142 365 L 66.1 315 L -6.3 233 L -40.9 161 L -56.7 75.6 L 12.6 9.4 L 101 40.9 L 183 110 L 230 208 L 239 246 L 239 284 L 220 284 M 167 158 L 183 101 L 214 72.4 L 255 75.6 L 296 110 L 359 183"],"n":[580,"M 148 328 L 41 25.2 L 183 186 L 271 280 L 334 318 L 381 337 L 394 312 L 331 195 L 290 101 L 293 47.2 L 328 15.8 L 387 25.2 L 450 69.3 L 513 132 L 548 183"],"t":[290,"M -31.5 183 L 18.9 224 L 53.5 261 L 110 337 L 183 457 L 217 510 L 183 517 L 9.4 151 L -6.3 66.1 L 18.9 22 L 97.6 28.4 L 192 110 L 258 183 M 53.5 346 L 258 356"],"r":[369,"M -31.5 183 L 34.6 287 L 154 463 L 47.2 391 L 47.2 365 L 59.9 356 L 258 353 L 145 214 L 81.9 101 L 97.6 22 L 186 28.4 L 296 132 L 337 183"],".":[224,"M 145 63 L 129 37.8"],"L":[617,"M 230 126 L 239 126 L 425 202 L 589 337 L 687 510 L 702 624 M 709 624 L 671 702 L 605 721 L 498 680 L 410 567 L 346 369 L 249 88.2 L 214 -6.3 L 176 -69.3 L 145 -107 L 126 -120 M 123 81.9 L 6.3 50.4 L 18.9 81.9 L 135 40.9 L 302 -75.6 L 435 -151 L 583 -211 L 750 -202 L 819 -151 L 838 -120 L 841 -56.7"],"l":[261,"M -25.2 176 L 91.4 265 L 239 428 L 346 589 L 394 662 L 381 709 L 312 718 L 243 674 L 148 532 L 41 340 L -28.4 198 L -50.4 85.1 L -22 25.2 L 44.1 18.9 L 120 53.6 L 195 132 L 230 183"],"e":[346,"M 66.1 170 L 148 211 L 217 249 L 252 306 L 239 350 L 180 356 L 63 287 L 15.8 252 L -34.6 192 L -66.1 139 L -72.4 88.2 L -50.4 44.1 L 31.5 9.4 L 170 44.1 L 214 81.9 L 277 135 L 315 183"],"M":[1351.3,"M 224 536 L 302 570 L 343 605 L 378 646 L 406 693 L 428 699 L 365 529 L 287 315 L 205 148 L 129 18.9 L 63 -41 L 0 -59.9 L -37.8 -15.8 L -18.9 47.2 L 94.5 186 L 249 356 L 447 542 L 570 614 L 649 633 L 721 605 L 756 513 L 740 315 L 721 189 L 687 75.6 L 712 81.9 L 784 198 L 961 463 L 1036.3 570 L 1105.7 621 L 1156.1 614 L 1174.9 589 L 1187.6 539 L 1149.8 428 L 1111.9 350 L 1067.8 255 L 1045.8 180 L 1045.8 101 L 1083.6 22 L 1181.2 37.8 L 1285.2 129 L 1319.8 183"],"a":[526,"M 495 183 L 457 132 L 406 78.8 L 331 31.5 L 271 18.9 L 243 63 L 255 142 L 296 274 L 277 243 L 176 145 L 69.3 56.7 L -18.9 18.9 L -63 66.1 L -56.7 154 L 34.6 261 L 148 331 L 230 356 L 312 356 L 324 343"],"c":[346,"M 243 306 L 239 350 L 198 365 L 101 328 L -15.8 208 L -47.2 170 L -72.4 110 L -66.1 66.1 L -47.2 25.2 L 56.7 15.8 L 186 56.7 L 268 123 L 315 183"],"k":[356,"M -31.5 183 L 31.5 252 L 97.6 337 M 72.5 356 L 158 356 L 271 428 L 381 542 L 438 627 L 450 696 L 406 728 L 318 696 L 249 617 L 183 498 L 126 394 L 18.9 139 L -18.9 12.6 L 25.2 53.6 L 113 173 L 214 284 L 290 343 L 340 346 M 139 249 L 186 44.1 L 258 -85 L 362 -148 L 428 -148 L 457 -120 L 460 -101 L 457 -66.1"],"O":[850,"M 37.8 328 L 37.8 334 L 88.2 491 L 186 598 L 334 680 L 444 715 L 551 712 L 652 696 L 737 627 L 778 526 L 791 454 L 775 324 L 728 198 L 636 78.8 L 542 0 L 447 -44.1 L 290 -53.5 L 180 0 L 117 129 L 129 296 L 183 400 L 268 501 L 353 545 L 419 576 L 460 576 L 504 570"],"d":[381,"M 328 312 L 302 356 L 258 369 L 151 334 L 47.2 265 L -37.8 176 L -63 107 L -56.7 50.4 L 12.6 15.8 L 78.8 63 L 176 148 L 277 252 L 387 334 L 532 457 L 668 592 L 693 668 L 690 709 L 639 721 L 561 684 L 510 633 L 441 523 L 387 425 L 293 217 L 246 66.1 L 233 -44.1 L 258 -97.6 L 302 -113 L 340 -101"],"s":[302,"M -31.5 183 L 9.4 217 L 34.6 261 L 66.1 328 L 117 394 L 249 447 L 293 454 L 343 444 L 350 413 L 343 381 L 328 365 M 53.5 274 L 72.5 233 L 161 183 L 198 135 L 195 88.2 L 151 34.6 L 78.8 -6.3 L 31.5 -28.4 L -25.2 -31.5 L -34.6 -18.9 L -34.6 15.8 L -15.8 34.6"]};
+const INK_S = .24;
+const INK_LINES = [["Big monitor.", 300, .55, 2.05], ["Little MacBook.", 580, 2.25, 4.0], ["One desk.", 860, 4.2, 5.2]];
+const INK = INK_LINES.map(([text, base, a, b]) => {
+  const NS = "http://www.w3.org/2000/svg", strokes = [];
+  let x = 960 - [...text].reduce((w, c) => w + ALLURE[c][0], 0) * INK_S / 2;
+  for (const c of text) {
+    for (const sub of ALLURE[c][1].split("M").map((v) => v.trim()).filter(Boolean)) {
+      // the font's polyline, smoothed through its points (Catmull-Rom as cubic Béziers) so the hand flows
+      const P = [...sub.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(([, px, py]) => [x + px * INK_S, base - py * INK_S]);
+      let d = `M ${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}`;
+      for (let i = 0; i < P.length - 1; i++) { const p0 = P[i - 1] ?? P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] ?? p2;
+        d += ` C ${[p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, ...p2].map((v) => v.toFixed(1)).join(" ")}`; }
+      const els = ["#inkBloom", "#inkGlow", "#inkCore"].map((g) => { const e = document.createElementNS(NS, "path"); e.setAttribute("d", d); $(g).append(e); return e; });
+      const L = els[2].getTotalLength();
+      strokes.push({ els, L, p0: els[2].getPointAtLength(0), p1: els[2].getPointAtLength(L) });
+    }
+    x += ALLURE[c][0] * INK_S;
+  }
+  let off = 0;   // each stroke's place on the line's clock; a pen lift costs half its distance in the air
+  strokes.forEach((st, i) => { if (i) off += Math.hypot(st.p0.x - strokes[i - 1].p1.x, st.p0.y - strokes[i - 1].p1.y) * .5; st.off = off; off += st.L; });
+  return { a, b, strokes, total: off };
+});
+const inkEase = (k) => lerp(k, inOut(k), .3);
+/** Where the pen is at t: on a line while it writes, flying between lines, entering from the left. */
+function penAt(t) {
+  const first = INK[0], s0 = first.strokes[0].p0;
+  if (t < first.a) { const k = out(ramp(t, 0, first.a)); return [lerp(-140, s0.x, k), lerp(s0.y + 260, s0.y, k)]; }
+  for (let i = 0; i < INK.length; i++) {
+    const ln = INK[i];
+    if (t <= ln.b) {
+      if (t < ln.a) { const e = INK[i - 1].strokes.at(-1).p1, s = ln.strokes[0].p0, k = inOut(ramp(t, INK[i - 1].b, ln.a)); return [lerp(e.x, s.x, k), lerp(e.y, s.y, k)]; }
+      const u = inkEase(ramp(t, ln.a, ln.b)) * ln.total;
+      for (let j = 0; j < ln.strokes.length; j++) { const st = ln.strokes[j];
+        if (u < st.off) { const e = ln.strokes[j - 1].p1, k = 1 - (st.off - u) / (st.off - (ln.strokes[j - 1].off + ln.strokes[j - 1].L)); return [lerp(e.x, st.p0.x, k), lerp(e.y, st.p0.y, k)]; }
+        if (u <= st.off + st.L) { const q = st.els[2].getPointAtLength(u - st.off); return [q.x, q.y]; } }
+    }
+  }
+  const e = INK.at(-1).strokes.at(-1).p1; return [e.x, e.y];
+}
+{ const NS = "http://www.w3.org/2000/svg";
+  for (let i = 0; i < 16; i++) { const l = document.createElementNS(NS, "line"); $("#inkTail").append(l); }
+  for (let i = 0; i < 90; i++) $("#inkDust").append(document.createElementNS(NS, "circle")); }
+const hsh = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+function drawInk(t) {
+  for (const ln of INK) { const u = t < ln.a ? 0 : inkEase(ramp(t, ln.a, ln.b)) * ln.total;
+    for (const st of ln.strokes) { const d = clamp(u - st.off, 0, st.L);
+      for (const e of st.els) { e.style.opacity = d > 0 ? 1 : 0; e.setAttribute("stroke-dasharray", `${d.toFixed(2)} ${(st.L + 1).toFixed(2)}`); } } }
+  // the star: a hot head and a tail along the path it just took
+  const endT = INK.at(-1).b, on = clamp(t / .25) * (1 - ramp(t, endT + .05, endT + .45));
+  const [hx, hy] = penAt(t), flare = 1 + .8 * Math.exp(-(((t - endT - .1) / .14) ** 2));
+  $("#penCore").style.opacity = on; $("#penCore").style.transform = `translate(${hx}px,${hy}px) scale(${flare})`;
+  $("#flare").style.opacity = on * .75; $("#flare").style.transform = `translate(${hx}px,${hy}px) scale(${.8 * flare})`;
+  $$("#inkTail line").forEach((l, i) => { const [ax, ay] = penAt(t - i * .014), [bx, by] = penAt(t - (i + 1) * .014), k = 1 - i / 16;
+    l.setAttribute("x1", ax); l.setAttribute("y1", ay); l.setAttribute("x2", bx); l.setAttribute("y2", by);
+    l.setAttribute("stroke", `rgb(255 ${Math.round(200 + 55 * k)} ${Math.round(215 + 40 * k)})`); l.setAttribute("stroke-width", (2 + 9 * k).toFixed(1));
+    l.style.opacity = on * k * k; l.style.filter = "drop-shadow(0 0 6px rgb(255 130 170 / .9))"; });
+  // dust shed by the star, drifting down and out
+  $$("#inkDust circle").forEach((c, i) => { const tb = .3 + (endT - .3) * hsh(i), age = t - tb, life = .7 + .6 * hsh(i + 50);
+    if (age < 0 || age > life) { c.style.opacity = 0; return; }
+    const [x, y] = penAt(tb), vx = (hsh(i + 100) - .5) * 60, vy = 15 + 45 * hsh(i + 150);
+    c.setAttribute("cx", (x + vx * age).toFixed(1)); c.setAttribute("cy", (y + vy * age + 20 * age * age).toFixed(1)); c.setAttribute("r", (1 + 2.2 * hsh(i + 200)).toFixed(1));
+    c.style.opacity = (1 - age / life) * .9; });
 }
 
 // The drapes: two panes of fluted, frosted glass hung by eyelets from a hem, closing over a screen.
@@ -739,38 +644,6 @@ const BTN = {
 // the drapes' own size on the MacBook (4 px a point, so the close-up can hand over to the desk sharply)
 const DW = Math.round(491.6 * 4), DH = Math.round(318.1 * 4);
 
-// the keyboards, built as the site builds its own (src/components/Desk.astro): a key is a well in the
-// deck (.k) and a cap in it (.kc), legends on the cap
-const key = (cap, cls = "", id = "") => `<span class="k ${cls}"${id ? ` id="${id}"` : ""}><span class="kc">${cap}</span></span>`;
-const row = (keys) => `<span class="krow">${keys.join("")}</span>`;
-const plain = (ks) => [...ks].map((k) => key(k));
-// H · ⌃⌥C: the lower-left corner, ⌃ ⌥ C lit
-/** Apple's Magic Keyboard with Touch ID (US), every row the same width: the last key of each grows. */
-function magicKB(ids = {}) {
-  const fk = [["", "esc"], ["sun.min.fill", "F1"], ["sun.max.fill", "F2"], ["rectangle.3.group", "F3"], ["magnifyingglass", "F4"], ["mic.fill", "F5"], ["moon.fill", "F6"],
-    ["backward.fill", "F7"], ["play.fill", "F8"], ["forward.fill", "F9"], ["speaker.slash.fill", "F10"], ["speaker.fill", "F11"], ["speaker.wave.3.fill", "F12"]];
-  const two = (pairs) => pairs.match(/../gu).map(([a, b]) => key(`<b>${b}</b><i>${a}</i>`, "two"));
-  const hot = (cap, cls, id) => id ? key(cap, `${cls} hot`, id) : key(cap.replace(' class="big"', ""), cls);
-  return [
-    `<span class="krow frow">${[...fk.map(([ic, n]) => key(ic ? `<u style="--i:url(/sf/${ic}.svg)"></u><i>${n}</i>` : `<i style="left:12%;translate:none">${n}</i>`)), key("", "tid", ids.tid || "")].join("")}</span>`,
-    row([...two("`~1!2@3#4$5%6^7&8*9(0)-_=+"), key("<i>delete</i>", "rb grow")]),
-    row([key("<i>tab</i>", "w15 lb"), ...plain("QWERTYUIOP"), ...two("[{]}"), key("<b>|</b><i>\\</i>", "two grow")]),
-    row([key("<i>caps lock</i>", "w18 lb"), ...plain("ASDFGHJKL"), ...two(";:'\""), key("<i>return</i>", "rb grow")]),
-    row([key("<i>shift</i>", "w235 lb"), ...plain("ZX"), hot('<b class="big">C</b>', "", ids.c), ...plain("VBNM"), ...two(",<.>/?"), key("<i>shift</i>", "rb grow")]),
-    `<span class="krow">${[key('<b>fn</b><i class="globe">🌐︎</i>', "rb"), hot('<b class="big">⌃</b><i>control</i>', "rb", ids.ctl), hot('<b class="big">⌥</b><i>option</i>', "rb", ids.opt),
-      key("<b>⌘</b><i>command</i>", "w125 rb"), key("", "w5"), key("<b>⌘</b><i>command</i>", "w125 lb"), key("<b>⌥</b><i>option</i>", "lb"),
-      key("<b>◀︎</b>", "ah"), `<span class="arr">${key("<b>▲</b>")}${key("<b>▼</b>")}</span>`, key("<b>▶︎</b>", "ah")].join("")}</span>`,
-  ].join("");
-}
-// ⌃⌥C: the bottom-left corner only, big, running off the frame (owner: "just a few keys")
-$("#kbd").innerHTML = [
-  row([key("<b>⇥</b><i>tab</i>", "w15 lb"), ...plain("QWERTYUI")]),
-  row([key("<i>caps lock</i>", "w18 lb"), ...plain("ASDFGHJ")]),
-  row([key("<b>⇧</b><i>shift</i>", "w235 lb"), ...plain("ZX"), key('<b class="big">C</b>', "hot", "kC"), ...plain("VBNM")]),
-  row([key('<b>fn</b><i class="globe">🌐︎</i>', "rb"), key('<b class="big">⌃</b><i>control</i>', "rb hot", "kCtl"), key('<b class="big">⌥</b><i>option</i>', "rb hot", "kOpt"),
-    key("<b>⌘</b><i>command</i>", "w125 rb"), key("", "w5")]),
-].join("");
-
 // the big menu's brightness steps (render-menu: film-b10 … film-b98, film-b100, film-b72)
 /** A point of the big menu (in its own points) on screen: placed at 110, 62, scaled .78 about its left middle. */
 const mpt = (x, y) => { const S = 612 / 372; return [110 + x * S * .78, 537.5 + (62 + y * S - 537.5) * .78]; };
@@ -778,18 +651,24 @@ const STEPS = [...Array(23)].map((_, i) => 10 + 4 * i).concat([100, 72]);
 $("#bigMenu").innerHTML = STEPS.map((v) => `<img data-v="${v}" src="/renders/film-b${v}-dark.png" alt="">`).join("");
 const knob = (v) => [105 + (v - 22) * 2.9, 259];   // the MacBook slider's knob, in menu points
 
+// v11 · the entrance's camera, in the monitor's points: [t, x, y, scale, tilt x, tilt y]
+const CAM4 = [[27.2, 1640, 22, 3.2, 14, -18], [28.3, 1680, 30, 2.8, 11, -13], [29.1, 1500, 260, 1.6, 0, -3], [29.8, 1203, 542, .86, 0, 0], [31.1, 1195, 545, .86, 0, 0]];
+// v16 · the monitor's screen in the world: its desktop's points (1920 × 1080) at 307, 234, 846 px wide
+const MON = [307, 234, 846 / 1920], mon = (x, y) => [MON[0] + x * MON[2], MON[1] + y * MON[2]];
+
 // ── the camera through the film: [t, focus x, focus y, scale, turn] ──────────────────────────
 // v11: desk shots with a line above them frame the devices big and low (v7's framing, the owner's
 // pick), the line in the empty space on top; Reconnect is v4's: the menu beside the MacBook, big
 const C = [[0, 990, 560, .85, 0], [6.0, 990, 520, .86, 0], [8.2, 990, 520, .9, -5], [12.8, 1010, 540, .98, 4],
-  [14.2, ...MACC, 2.4, 0], [16.4, ...MACC, 2.7, 0], [16.41, 1380, 640, 1.5, 0], [23.4, 1380, 652, 1.56, 0],
-  [23.41, 1052, 250, 9.0, -16], [27.4, 1040, 262, 7.2, -10], [28.4, 1000, 300, 4.27, -3], [29.4, 1020, 335, 4.27, 0], [30.6, 1020, 335, 4.27, 0],
+  [14.2, ...MACC, 2.4, 0], [16.4, ...MACC, 2.7, 0], [16.41, 1380, 600, 1.75, 0], [19.1, 1380, 606, 1.73, 0], [20.6, 1380, 640, 1.5, 0], [23.4, 1380, 652, 1.56, 0],
+  [23.41, 1052, 250, 9.0, -16], [27.4, 1040, 262, 7.2, -10], [28.4, 1000, 300, 4.27, -3], 
+  ...[29.8, 31.1].map((k) => { const [, x, y, s] = CAM4.find((c) => c[0] === k); return [k, ...mon(x, y), s / MON[2], 0]; }),   // v16: the app's last frame, in the world
   [33.6, 990, 400, 1.0, 0], [35.6, 990, 400, 1.0, 0], [37.3, 990, 400, 1.02, 2], [38.8, 739, 640, 4.0, 0], [39.35, 739, 640, 4.0, 0],
   [41.6, 990, 400, 1.0, 0], [48.0, 990, 400, 1.02, 0], [53.8, 990, 410, 1.0, -2], [54.8, 990, 410, 1.0, -2],
   [55.7, 1110, 592, 1.15, 0], [61.0, 1105, 592, 1.17, 0], [61.8, 990, 400, 1.0, 0], [65.6, 990, 400, 1.03, 2],
   [66.6, 1000, 300, 4.27, 0], [67.3, 1020, 335, 4.27, 0], [68.25, 1020, 335, 4.27, 0], [70.0, 990, 400, 1.0, 0], [70.8, 990, 400, 1.0, 0],
-  [71.6, 1110, 592, 1.15, 0], [75.8, 1105, 592, 1.18, 0],
-  [75.81, 990, 330, .42, 0], [88.2, 990, 330, .435, 0], [89.4, 990, 820, .55, 0], [98, 990, 800, .6, 0]];
+  [71.6, 1110, 592, 1.15, 0], [75.6, 1105, 592, 1.18, 0],
+  [77.6, 990, 330, .42, 0], [81.2, 990, 330, .432, 0], [82.7, 990, 820, .55, 0], [85.6, 990, 805, .58, 0]];   // v16: out to the summary in one move
 
 // the pointer on the monitor's desktop: [t, x, y] in its points, and when it shows
 const P = [[27.5, 1480, 300], [28.2, ICON[0], ICON[1] + 2], [29.0, ICON[0], ICON[1] + 2], [29.7, ...TURNOFF], [30.9, ...TURNOFF],
@@ -799,8 +678,6 @@ const P = [[27.5, 1480, 300], [28.2, ICON[0], ICON[1] + 2], [29.0, ICON[0], ICON
 const PTR_ON = [[30.9, 31.0], [38.3, 40.0], [61.2, 65.6], [66.0, 69.0]];
 const CLICKS = [28.3, 30.4, 39.2, 66.6, 68.2, 71.6, 72.8];
 const MENU_OPEN = [[28.3, 32.4], [66.6, 69.6]];
-// v11 · the entrance's camera, in the monitor's points: [t, x, y, scale, tilt x, tilt y]
-const CAM4 = [[27.2, 1640, 22, 3.2, 14, -18], [28.3, 1680, 30, 2.8, 11, -13], [29.1, 1500, 260, 1.6, 0, -3], [29.8, 1203, 542, .86, 0, 0], [31.1, 1195, 545, .86, 0, 0]];
 
 // the MacBook's drapes over time: [t, closed 0…1]
 const D = [[0, 0], [30.75, 0], [33.3, 1], [39.65, 1], [41.6, 0], [48.0, 0], [48.9, 1], [50.7, 1], [51.6, 0]];
@@ -809,39 +686,25 @@ let drapes, closeUp;
 function renderMain(t) {
   // ── layers ──
   show("#Lled", t < 6.4 ? 1 - ramp(t, 5.7, 6.4) : 0);
-  const worldOn = win(t, 6.0, 16.45) ? ramp(t, 6.0, 6.5) : win(t, 19.45, 23.35) ? 1 : win(t, 26.85, 75.8) ? ramp(t, 26.85, 27.2) : t >= 82 ? ramp(t, 82, 82.6) : 0;
+  const worldOn = win(t, 6.0, 16.45) ? ramp(t, 6.0, 6.5) : win(t, 19.1, 23.35) ? ramp(t, 19.1, 19.7) : t >= 29.6 ? 1 : 0;   // v16: the desk comes back only under the app's close-up, framed as it is
   show("#Lworld", worldOn);
-  show("#Llight", win(t, 16.2, 19.45) ? ramp(t, 16.2, 16.55) : 0);
+  show("#Llight", win(t, 15.9, 19.8) ? ramp(t, 15.9, 16.5) * (1 - ramp(t, 19.15, 19.8)) : 0);
   show("#Lname", win(t, 23.2, 27.9) ? 1 : 0);
   show("#Ldrape", 0);
-  show("#Lkeys", win(t, 44.8, 48.0) ? ramp(t, 44.8, 45.2) : 0);
+  show("#Lkeys", win(t, 44.8, 48.0) ? ramp(t, 44.8, 45.2) * (1 - ramp(t, 47.7, 48.0)) : 0);
   show("#Lbright", win(t, 54.8, 61.0) ? 1 - ramp(t, 60.7, 61.0) : 0);
-  show("#Lback", win(t, 54.8, 61.0) ? 1 - ramp(t, 60.7, 61.0) : win(t, 70.8, 75.8) ? 1 - ramp(t, 75.4, 75.8) : win(t, 82, 89.2) ? 1 : 0);
+  show("#Lback", win(t, 54.8, 61.0) ? 1 - ramp(t, 60.7, 61.0) : win(t, 70.8, 75.8) ? 1 - ramp(t, 75.4, 75.8) : win(t, 77.0, 82.9) ? 1 : 0);
   show("#Lapp", win(t, 27.2, 31.1) ? ramp(t, 27.2, 27.45) * (1 - ramp(t, 30.8, 31.1)) : 0);
   show("#Lrec", win(t, 70.8, 75.8) ? ramp(t, 70.8, 71.1) * (1 - ramp(t, 75.4, 75.8)) : 0);
   show("#Lfkey", win(t, 62.0, 65.6) ? 1 : 0);
-  show("#Lpromise", win(t, 75.8, 82.0) ? 1 : 0);
-  $("#grain").style.opacity = t < 6.4 ? .3 : win(t, 75.8, 82) ? .16 : .06;
-  grain.set({ t }); grain.draw();
+  $("#grain").style.opacity = t < 6.4 ? .3 : .06;
+  grain.set({ t: F }); grain.draw();   // on the film's clock: it keeps moving while a scene holds
 
-  // ── A · LED open ──
+  // ── A · v16: the star writes the words, then they glow and fall back as the desk arrives ──
   if (t < 6.4) {
-    const tilt = lerp(-26, -14, t / 6.4);
-    $("#led").style.transform = `perspective(1300px) rotateY(${tilt}deg) rotateX(12deg) scale(${1.02 + .1 * ramp(t, 5.6, 6.4) ** 2})`;
-    const lines = [[1.5, 2.85, ["Big ", "monitor."]], [3.0, 4.3, ["Little ", "MacBook."]], [4.45, 5.9, ["One ", "desk."]]];
-    const words = [];
-    lctx.font = "760 220px Inter";
-    for (const [at, cut, ws] of lines) if (win(t, at, cut)) {
-      lctx.font = "760 220px Inter"; const size = Math.min(220, 220 * 1180 / lctx.measureText(ws.join("")).width);
-      lctx.font = `760 ${size}px Inter`;
-      let x = 800 - lctx.measureText(ws.join("")).width / 2;
-      ws.forEach((w, i) => { const wa = at + i * .28; if (t >= wa) words.push({ text: w, x, y: 520, size, a: clamp((t - wa) / .06) }); x += lctx.measureText(w).width; });
-    }
-    drawLED(words, t);
-    const sk = ramp(t, .2, 1.9), s = $("#streak"), f = $("#flare");
-    const hx = lerp(-200, 1250, out(sk)), hy = lerp(980, 420, out(sk));
-    s.style.opacity = f.style.opacity = sk > 0 && sk < 1 ? Math.sin(Math.PI * sk) : 0;
-    s.style.transform = `translate(${hx - 1100}px,${hy - 23}px) rotate(-21deg)`; f.style.transform = `translate(${hx}px,${hy}px) scale(${.8 + .6 * Math.sin(Math.PI * sk)})`;
+    drawInk(t);
+    const go = ramp(t, 5.55, 6.4);
+    $("#ink").style.transform = `scale(${1 + .08 * go * go})`; $("#ink").style.filter = go ? `blur(${6 * go}px) brightness(${1 + .4 * go})` : "";
   }
 
   // ── the world ──
@@ -851,7 +714,7 @@ function renderMain(t) {
     // B · fly in from either side and meet; a flash where they touch; then a gentle float
     const still = 1 - ramp(t, 29, 30.4) + ramp(t, 34, 36);   // the MacBook holds still for the close-up's hand-over
     const fly = out(ramp(t, 6.0, 7.7)), bob = 0, bob2 = 0;   // v10: they stand on the floor
-    const ap = Math.max(inOut(ramp(t, 54.8, 55.7)) * (1 - inOut(ramp(t, 61.0, 61.8))), inOut(ramp(t, 70.8, 71.6)) * (t < 75.8 ? 1 : 0));
+    const ap = Math.max(inOut(ramp(t, 54.8, 55.7)) * (1 - inOut(ramp(t, 61.0, 61.8))), inOut(ramp(t, 70.8, 71.6)) * (1 - inOut(ramp(t, 75.5, 76.6))));
     $("#monW").style.transform = `perspective(1600px) translate3d(${(1 - fly) * -1300 - ap * 1400}px,${bob}px,${(1 - fly) * -500 - ap * 700}px) rotateY(${(1 - fly) * 55 + ap * 28}deg)`;
     $("#mac").style.transform = `perspective(1600px) translate3d(${(1 - fly) * 1300}px,${bob2}px,${(1 - fly) * -500}px) rotateY(${(1 - fly) * -55}deg)`;
     $("#shB").style.opacity = $("#ctB1").style.opacity = $("#ctB2").style.opacity = fly;
@@ -911,26 +774,32 @@ function renderMain(t) {
     // K · the windows: on the MacBook, then across to the monitor
     const wk = inOut(ramp(t, 68.5, 69.7));
     const wA = [lerp(1160, 470, wk), lerp(585, 330, wk)], wB = [lerp(1330, 720, wk), lerp(665, 420, wk)];
-    for (const [id, [x, y]] of [["#winA", wA], ["#winB", wB]]) { const el = $(id); el.style.opacity = win(t, 61, 76) ? 1 - ap : 0;   // they leave with the monitor
+    for (const [id, [x, y]] of [["#winA", wA], ["#winB", wB]]) { const el = $(id); el.style.opacity = win(t, 61, 75.5) ? 1 - ap : 0;   // they leave with the monitor
       el.style.transform = `translate(${x}px,${y}px) scale(${1 + .12 * Math.sin(Math.PI * wk)})`; el.style.filter = `brightness(${1 - .7 * blink})`; }
   }
 
   // ── C · "But its screen" "stays on." then the light ──
-  say($("#c1"), t, 13.6, 15.6);
-  { const b = $("#stays"), lit = ramp(t, 14.5, 15.2), blow = inOut(ramp(t, 15.6, 16.5));
-    $("#c2").style.opacity = win(t, 14.1, 16.6) ? 1 : 0;
-    b.style.filter = `saturate(${lerp(.1, 1.25, lit)}) brightness(${lerp(.45, 1.2, lit)}) drop-shadow(0 0 ${lit * 60}px rgb(255 110 140 / ${lit * .6}))`;
-    b.style.transform = `scale(${lerp(.95, 1, spring(ramp(t, 15.1, 15.8))) * (1 + blow * 24)})`; }
-  if (win(t, 16, 19.6)) {
-    $("#lightBg").style.transform = `scale(${1.15 - .1 * ramp(t, 16.2, 19.4)})`;
+  // v16: "stays on." no longer blows up into giant letters; it glows until it is the light itself
+  const blow = inOut(ramp(t, 15.5, 16.45));
+  say($("#c1"), t, 13.6, 16.4); if (blow) $("#c1").style.opacity *= 1 - blow;
+  { const b = $("#stays"), lit = ramp(t, 14.5, 15.2);
+    $("#c2").style.opacity = win(t, 14.1, 16.6) ? 1 - ramp(t, 16.0, 16.5) : 0;
+    b.style.filter = `saturate(${lerp(.1, 1.25, lit)}) brightness(${lerp(.45, 1.2, lit) * (1 + 1.6 * blow)}) blur(${blow * 12}px) drop-shadow(0 0 ${lit * 60 + blow * 140}px rgb(255 110 140 / ${lit * .6 + blow * .3}))`;
+    b.style.transform = `scale(${lerp(.95, 1, spring(ramp(t, 15.1, 15.8))) * (1 + blow * .22)})`; }
+  if (win(t, 15.8, 19.9)) {   // the light: it opens out of the word, and at the end draws back into the MacBook's screen
+    $("#lightBg").style.transform = `scale(${(1.15 - .1 * ramp(t, 16.2, 19.4)) * lerp(1.12, 1, out(ramp(t, 15.8, 16.6))) * (1 - .22 * inOut(ramp(t, 19.1, 19.8)))})`;
     // one word in one place, each the next one up: Bright. grows into Glaring., Glaring. into All day.
-    grow($("#c3"), t, 16.6, 17.3, 1, 1.5); grow($("#c4"), t, 17.15, 18.5, 160 / 240, 1.5); grow($("#c6"), t, 18.35, 19.45, 240 / 360, 1.15);
+    grow($("#c3"), t, 16.6, 17.3, 1, 1.5); grow($("#c4"), t, 17.15, 18.5, 160 / 240, 1.5); grow($("#c6"), t, 18.35, 19.8, 240 / 360, 1.15);
     $$("#c5 .w").forEach((w, i) => say(w, t, 17.55 + i * .25, 18.4));
   }
   // ── D · the lid ──
   $$("#d1 .w").forEach((w, i) => say(w, t, 19.9 + i * .25, 23.3));
   ["#d2", "#d3", "#d4"].forEach((id, i) => { say($(id), t, 21.0 + i * .45, 23.3);
     $(id).style.textDecoration = t > 21.25 + i * .45 ? "line-through #FF7A8A 4px" : "none"; });
+  // ── v16 · the beat set into the film (BEAT): why a curtain, on the film's own clock while the scene holds ──
+  { const b0 = BEAT[0], b1 = BEAT[0] + BEAT[1];
+    $$("#dK .w").forEach((w, i) => say(w, F, b0 + .1 + i * .3, b1));
+    $$("#dK2 .w").forEach((w, i) => say(w, F, b0 + .75 + i * .35, b1)); }
   // ── D/E · what you need; the name; it flies to the menu bar ──
   { const ws = $$("#e1 .w"); say(ws[0], t, 23.4, 25.3); say(ws[1], t, 23.75, 25.3);
     // "curtain." written by a shooting star: the word uncovered behind a bright head running along it
@@ -941,9 +810,11 @@ function renderMain(t) {
     st.style.opacity = win(t, 23.45, 24.5) ? Math.min(1, ramp(t, 23.45, 23.6) * 3) * (1 - ramp(t, 24.2, 24.45)) : 0;
     st.style.transform = `translate(${r.x + r.width * wk}px,${r.y + r.height * (.55 - .1 * Math.sin(wk * 9))}px) rotate(${-8 + 16 * Math.sin(wk * 9)}deg)`; }
   if (win(t, 25.5, 27.9)) {
-    const fly = inOut(ramp(t, 26.8, 27.75)), icon = $("#e2"), es = 30 / 132;
-    icon.style.opacity = clamp((t - 25.6) / .1) * (1 - ramp(t, 27.5, 27.8));
-    icon.style.transform = `translate(${fly * (1180 - 960)}px,${fly * (272 - 396)}px) scale(${lerp(.8, 1, spring(ramp(t, 25.6, 26.4))) * lerp(1, es, fly)})`;
+    // v16: it lands on Curtain's own icon in the menu bar of the close-up, wherever that camera has it
+    const fly = inOut(ramp(t, 26.8, 27.75)), icon = $("#e2"), [fx, fy, s4, , ry] = keys(CAM4, Math.max(t, 27.2)), r = ry * .3 * Math.PI / 180;
+    const dx = (ICON[0] - fx) * s4, dy = (ICON[1] - fy) * s4, tx = 960 + dx * Math.cos(r) - dy * Math.sin(r), ty = 540 + dx * Math.sin(r) + dy * Math.cos(r);
+    icon.style.opacity = clamp((t - 25.6) / .1) * (1 - ramp(t, 27.55, 27.8));
+    icon.style.transform = `translate(${fly * (tx - 960)}px,${fly * (ty - 396)}px) scale(${lerp(.8, 1, spring(ramp(t, 25.6, 26.4))) * lerp(1, 17 * s4 / 132, fly)})`;
   } else $("#e2").style.opacity = 0;
   say($("#e3"), t, 25.85, 26.75);
   // ── F · Turn any screen off ──
@@ -951,15 +822,18 @@ function renderMain(t) {
   { const o = ramp(t, 35.2, 35.8); $("#off").style.filter = `saturate(${1 - o}) brightness(${1 - .5 * o}) drop-shadow(0 2px 0 rgb(70 10 35 / .6))`; }
   // ── G · back ──
   $$("#g1 .w").forEach((w, i) => say(w, t, 41.4 + i * .3, 44.7, -70, 0)); rise($("#g2"), t, 42.2, 44.7);
-  // ── H · ⌃⌥C ──
-  if (win(t, 44.6, 48.2)) {
-    const kin = out(ramp(t, 44.8, 45.7));
-    $("#kcard").style.transform = `translateX(${(1 - kin) * -520 + ramp(t, 45.7, 48) * 40}px)`; $("#kcard").style.opacity = kin;   // in from the left, drifting on
-    [["#kCtl", 46.2], ["#kOpt", 46.6], ["#kC", 47.0]].forEach(([id, at]) => { const d = t >= at && t < 47.65; $(id).toggleAttribute("data-down", d); });
-  }
+  // ── H · ⌃⌥C: v16, three keycaps rise in, centred; each pressed in turn sinks and lights, then they let go ──
+  if (win(t, 44.6, 48.2)) ["#kCtl", "#kOpt", "#kC"].forEach((id, i) => {
+    const el = $(id), k = out(ramp(t, 44.85 + i * .12, 45.55 + i * .12)), at = 46.2 + i * .4;
+    const p = ramp(t, at, at + .08) * (1 - ramp(t, 47.65, 47.75)), lit = ramp(t, at, at + .12) * (1 - ramp(t, 47.7, 48.0));
+    el.style.opacity = clamp(k * 1.4);
+    el.style.transform = `translateY(${(1 - k) * 90 + p * 7}px) scale(${lerp(.88, 1, k) * lerp(1, .97, p)})`;
+    el.style.filter = k < .7 ? `blur(${(1 - k / .7) * 8}px)` : "";
+    el.style.setProperty("--p", p.toFixed(3)); el.style.setProperty("--lit", lit.toFixed(3));
+  });
   $$("#h1 .w").forEach((w, i) => say(w, t, 46.2 + i * .4, 48.0));
   const blurW = win(t, 44.6, 48.0) ? ramp(t, 44.6, 45.2) : 0;
-  const dimC = win(t, 13.3, 16.5) ? ramp(t, 13.3, 13.9) : 0;
+  const dimC = win(t, 13.3, 16.5) ? ramp(t, 13.3, 13.9) : win(t, 19.1, 20.2) ? 1 - inOut(ramp(t, 19.3, 20.1)) : 0;
   $("#world").style.filter = blurW ? `blur(${10 * blurW}px) brightness(${1 - .55 * blurW})` : dimC ? `blur(${7 * dimC}px) brightness(${1 - .72 * dimC})` : "";
   $("#monW").style.filter = "";
   $$("#h4 .w").forEach((w, i) => say(w, t, 48.3 + i * .45, 50.2, 80, 0));
@@ -976,11 +850,16 @@ function renderMain(t) {
     $("#bigPtr").style.transform = `translate(${mpt(kx, ky)[0]}px,${mpt(kx, ky)[1]}px) scale(${1 - .14 * Math.sin(Math.PI * ramp(t, 55.85, 56.0))})`;
     $("#bigPtr").style.opacity = 0; $("#bigHand").style.opacity = ramp(t, 55.3, 55.6); $("#bigHand").style.transform = $("#bigPtr").style.transform;
     const d1 = $("#i1"), d2 = $("#i2"), dimK = ramp(t, 56.0, 57.6), brK = ramp(t, 58.6, 60.2);
-    d1.style.opacity = win(t, 56.0, 58.3) ? 1 : 0; d1.style.fontSize = `${lerp(300, 250, dimK)}px`; d1.style.color = `rgb(255 255 255 / ${lerp(.9, .3, dimK)})`;
-    d2.style.opacity = win(t, 58.5, 61) ? 1 : 0; d2.style.fontSize = `${lerp(220, 290, out(brK))}px`;
-    d2.style.filter = `brightness(${lerp(.7, 1.25, brK)}) drop-shadow(0 0 ${brK * 40}px rgb(255 190 150 / ${brK * .6}))`;
+    // v16: each word eases in and out (no pop), and grows or shrinks by scale, not font size, so it never jitters
+    const dIn = out(ramp(t, 55.95, 56.55)), dOut = inOut(ramp(t, 57.95, 58.5)), bIn = out(ramp(t, 58.3, 58.95));
+    d1.style.fontSize = "300px"; d1.style.color = `rgb(255 255 255 / ${lerp(.9, .3, dimK)})`;
+    d1.style.opacity = dIn * (1 - dOut); d1.style.transform = `translateY(${(1 - dIn) * 34}px) scale(${lerp(1, 250 / 300, inOut(dimK)) * lerp(1, .94, dOut)})`;
+    d1.style.filter = dIn < 1 || dOut ? `blur(${(1 - dIn) * 10 + dOut * 12}px)` : "";
+    d2.style.fontSize = "290px"; d2.style.opacity = bIn;
+    d2.style.transform = `translateY(${(1 - bIn) * 30}px) scale(${lerp(.9, 1, bIn) * lerp(220 / 290, 1, out(brK))})`;
+    d2.style.filter = `blur(${(1 - bIn) * 12}px) brightness(${lerp(.7, 1.25, brK)}) drop-shadow(0 0 ${brK * 40}px rgb(255 190 150 / ${brK * .6}))`;
   }
-  { const sh = Math.max(inOut(ramp(t, 54.8, 55.7)) * (1 - inOut(ramp(t, 61.0, 61.8))), inOut(ramp(t, 70.8, 71.6)) * (t < 75.8 ? 1 : 0));
+  { const sh = Math.max(inOut(ramp(t, 54.8, 55.7)) * (1 - inOut(ramp(t, 61.0, 61.8))), inOut(ramp(t, 70.8, 71.6)) * (1 - inOut(ramp(t, 75.4, 76.2))));
     $("#macShade").style.opacity = sh; }
   // ── J · brightness keys ──
   $$("#j1 .w").forEach((w, i) => say(w, t, 61.9 + i * .4, 65.6));
@@ -1017,149 +896,35 @@ function renderMain(t) {
   }
   const k2 = $$("#k2 .w"); say(k2[0], t, 71.4, 75.8); say(k2[1], t, 73.3, 75.8);
   if (t > 73.3) k2[1].style.filter = `drop-shadow(0 0 ${30 * Math.sin(Math.PI * ramp(t, 73.3, 74.6))}px rgb(255 130 150 / .7))`;
-  // ── L · the promise: Free., Open source., Sends nothing., each a card flipping over the last, then all three ──
-  const FL = [["#l1", 76.2], ["#l2", 77.15], ["#l3", 78.1]], ALL = 79.3;
-  FL.forEach(([id, at], i) => {
-    const el = $(id), inK = ramp(t, at, at + .5), outK = i < 2 ? ramp(t, at + .9, at + 1.2) : 0, back = ramp(t, ALL + i * .1, ALL + .55 + i * .1);
-    let rx, op;
-    if (t < ALL) { rx = lerp(-92, 0, spring(inK)) + 92 * inOut(outK); op = inK > 0 && outK < 1 ? 1 : 0; }
-    else { rx = lerp(-92, 0, spring(back)); op = back > 0 ? 1 : 0; }
-    const together = t >= ALL;
-    el.style.top = `${together ? [240, 450, 660][i] : 400}px`; el.style.fontSize = `${together ? 150 : 210}px`;
-    el.style.opacity = op; el.style.transform = `rotateX(${rx}deg)`;
-  });
-  // ── M · end ──
-  [...$("#endCard").children].forEach((el, i) => rise(el, t, 89.6 + i * .22));
-  // ── v13 · the summary: tiles fly in from their own side, nearest the middle last; then pack away ──
-  show("#Lbento", win(t, 82, 89.2) ? 1 : 0);
-  if (win(t, 82, 89.2)) { const pg = ramp(t, 82.1, 82.7) * (1 - inOut(ramp(t, 88.0, 88.8)));
-    $("#bbg").style.opacity = pg; const hw = out(ramp(t, 83.1, 84.2)) * (1 - inOut(ramp(t, 87.9, 88.6)));
-    $("#heroW").style.opacity = hw; $("#heroW").style.transform = `translateY(${(1 - hw) * 30}px) scale(${lerp(.94, 1, hw)})`; }
-  if (!win(t, 82, 89.2)) $("#heroW").style.opacity = 0;
-  if (win(t, 82, 89.2)) for (const el of $$("#Lbento .tile")) {
-    const [x, y, w, h] = el.dataset.r.split(",").map(Number), cx = x + w / 2 - 960, cy = y + h / 2 - 540, d = Math.hypot(cx, cy);
-    const at = 82.3 + (1 - d / 1100) * .7 + (el.classList.contains("hole") ? .9 : 0), k = out(ramp(t, at, at + .9)), g = inOut(ramp(t, 88.0 + d / 4000, 88.8 + d / 4000));
-    el.style.opacity = clamp(k * 1.5) * (1 - g);
-    el.style.transform = `translate(${(1 - k) * cx * .9 + g * cx * .5}px,${(1 - k) * cy * .9 + g * cy * .5}px) scale(${lerp(.82, 1, k) * lerp(1, .9, g)})`;
-  }
+  // ── M · end: held 3 s (owner) ──
+  [...$("#endCard").children].forEach((el, i) => rise(el, t, 82.5 + i * .2));
+  // ── v16 · the summary (owner: the desk first, alone in the middle; then the tiles, slowly, from every
+  // side, ~2 s; held ~1.5 s; gone in ~1.5 s): the camera has pulled back to the desk by 77.6 ──
+  const BIN = 77.3, BHOLD = 79.7, BOUT = 81.2;
+  show("#Lbento", win(t, 77.0, 82.9) ? 1 : 0);
+  if (win(t, 77.0, 82.9)) {
+    $("#bbg").style.opacity = ramp(t, BIN, BIN + .8) * (1 - inOut(ramp(t, BOUT + .3, BOUT + 1.3)));
+    const hw = out(ramp(t, 77.9, 79.0)) * (1 - inOut(ramp(t, BOUT, BOUT + .8)));
+    $("#heroW").style.opacity = hw; $("#heroW").style.transform = `translateY(${(1 - hw) * 30}px) scale(${lerp(.94, 1, hw)})`;
+    for (const el of $$("#Lbento .tile")) {
+      const [x, y, w, h] = el.dataset.r.split(",").map(Number), cx = x + w / 2 - 960, cy = y + h / 2 - 540, d = Math.hypot(cx, cy) / 1100;
+      const hole = el.classList.contains("hole"), at = hole ? BIN : 77.75 + d * .7, k = out(ramp(t, at, at + 1.25));
+      const g = inOut(ramp(t, BOUT + (1 - d) * .25, BOUT + 1.0 + (1 - d) * .25));   // the far ones leave first
+      el.style.opacity = clamp(k * 1.3) * (1 - g);
+      el.style.transform = `translate(${(1 - k) * cx * .6 + g * cx * .45}px,${(1 - k) * cy * .6 + g * cy * .45}px) scale(${lerp(.9, 1, k) * lerp(1, .92, g)})`;
+      el.style.filter = k < .8 ? `blur(${(1 - k / .8) * 10}px)` : "";
+    }
+  } else $("#heroW").style.opacity = 0;
 }
-// ── 0 · the cold open, 0–12 s, no words (v9, docs/launch-video.md): two slabs of glass meet and
-// become the desk; the late-night work on the monitor; a Touch ID prompt, so the MacBook has to stay
-// open, its key pressed; then its glare blooms over the monitor and the light snaps off ──
-const COLD_IDS = ["#gM", "#gB", "#meet", "#work", "#tid", "#wash"];
-// v11 · the late-night work, for real: a Ghostty window, a build, the tests, git (owner: "no dummy stuff")
-{ const P = '<span class="t-c">~/projects/curtain</span> <span class="t-d">on</span> <span class="t-m"> main</span>\n<span class="t-g">❯</span> ';
-  const L = [
-    P + "swift build -c release",
-    '<span class="t-d">Building for production...</span>',
-    "[1/9] Compiling Curtain Display.swift", "[2/9] Compiling Curtain Displays.swift", "[3/9] Compiling Curtain Brightness.swift",
-    "[4/9] Compiling Curtain Shortcut.swift", "[5/9] Compiling Curtain MenuView.swift", "[6/9] Compiling Curtain Settings.swift",
-    "[7/9] Emitting module Curtain", "[8/9] Linking Curtain", "[9/9] Applying Curtain",
-    '<span class="t-g">Build complete!</span> <span class="t-d">(14.82s)</span>', "",
-    P + "swift test",
-    '<span class="t-d">Test Suite \'All tests\' started at 23:57:41.106</span>',
-    "Test Case 'DisplaysTests.testTurnOffKeepsWindows' <span class=\"t-g\">passed</span> (0.012 seconds)",
-    "Test Case 'DisplaysTests.testNeverAllScreensDark' <span class=\"t-g\">passed</span> (0.004 seconds)",
-    "Test Case 'BrightnessTests.testDDCStepsRound' <span class=\"t-g\">passed</span> (0.002 seconds)",
-    "Test Case 'ShortcutTests.testControlOptionC' <span class=\"t-g\">passed</span> (0.001 seconds)",
-    '<span class="t-g">Executed 42 tests, with 0 failures</span> <span class="t-d">(0 unexpected) in 0.311 seconds</span>', "",
-    P + "git status --short",
-    ' <span class="t-y">M</span> Sources/Curtain/MenuView.swift', ' <span class="t-y">M</span> Sources/Curtain/Brightness.swift', "",
-    P + 'git commit -am "Brightness keys follow the pointer"',
-    "[main 4f2c9e1] Brightness keys follow the pointer", " 2 files changed, 38 insertions(+), 11 deletions(-)", "",
-    P + "make run",
-    '<span class="t-d">==> Building build/Curtain.app</span>', '<span class="t-d">==> Signing</span>', '<span class="t-p">==> Opening Curtain</span>', "",
-    P + '<span style="background:#D7DAE0;color:#1E1F24"> </span>'];
-  $("#lines").innerHTML = L.join("\n");
-  $("#gmini").innerHTML = ['<span class="t-g">❯</span> make run', '<span class="t-d">==> Building</span>', '<span class="t-d">==> Signing</span>', '<span class="t-p">==> Opening Curtain</span>', '<span class="t-g">❯</span> git push', "To github.com:saaquiblabs/curtain", "   4f2c9e1  main -> main", '<span class="t-g">❯</span> '].join("\n"); }
-// 0 · the top-right corner: the function row ending in Touch ID, the number row, the top letter row
-{ const fk = [["F6", "moon.fill"], ["F7", "backward.fill"], ["F8", "play.fill"], ["F9", "forward.fill"], ["F10", "speaker.slash.fill"], ["F11", "speaker.fill"], ["F12", "speaker.wave.3.fill"]];
-  // Touch ID: the top-right corner only, F9 to the sensor, the number row under it
-  $("#kbd2").innerHTML = [
-    row([...fk.map(([n, ic]) => key(`<u style="--i:url(/sf/${ic}.svg)"></u><i>${n}</i>`, "fk")), key("", "fk tid", "tkey")]),
-    row([..."5%6^7&8*9(0)-_=+".match(/../g).map(([a, b]) => key(`<b>${b}</b><i>${a}</i>`, "two")), key("<b>⌫</b>", "w15 rb")]),
-    row([...plain("TYUIOP"), key("<b>{</b><i>[</i>", "two"), key("<b>}</b><i>]</i>", "two"), key("<b>|</b><i>\\</i>", "two w125")]),
-    row([...plain("GHJKL"), key("<b>:</b><i>;</i>", "two"), key("<b>\"</b><i>'</i>", "two"), key("<b>↩</b><i>return</i>", "w18 rb")]),
-  ].join(""); }
-
-// the Touch ID prompt is seen with the whole desk (the monitor asks, the MacBook beside it answers)
-const CC = [[0, 1000, 520, .78, -3], [2.9, 990, 555, .85, 0], [3.6, 990, 560, .86, 0], [5.9, 960, 540, 1.0, -2],
-  [6.9, 950, 535, 1.06, -1], [8.45, 950, 535, 1.06, -1], [9.2, 800, 480, 1.3, 0], [10.2, 760, 470, 1.42, 1], [12, 772, 478, 1.5, 2]];
-const PC = [[3.6, 1300, 760], [4.4, 1040, 560], [5.0, 1080, 470], [5.8, 980, 440], [6.4, 920, 470], [8.45, 900, 480], [9.2, 1010, 600], [9.8, 1020, 610]];
-/** A point of the world (desk units), where the cold open's camera puts it on screen. */
-function camPt(x, y, [fx, fy, s, ry]) { const c = Math.cos(ry * Math.PI / 180); return [960 + (x - fx) * s * c, 540 + (y - fy) * s]; }
-function renderCold(t) {
-  $("#macShade").style.opacity = 0;
-  $$(".layer").forEach((l) => { l.style.opacity = 0; });
-  const tid = win(t, 6.9, 8.5), black = t >= 11.7;
-  show("#Lworld", black ? 0 : 1); show("#Ltid", tid ? 1 : 0); show("#Lglare", 0);
-  $("#grain").style.opacity = .06; grain.set({ t }); grain.draw();
-  const cam = keys(CC, t), [fx, fy, s, ry] = cam;
-  $("#cam").style.transform = `translate(960px,540px) rotateY(${ry}deg) scale(${s}) translate(${-fx}px,${-fy}px)`;
-  $("#world").style.filter = tid ? `blur(${14 * ramp(t, 6.9, 7.2)}px) brightness(${1 - .55 * ramp(t, 6.9, 7.2)})` : "";
-  // 1 · the glass drifts in, turning, and meets; a flash where the edges touch; it becomes the desk
-  const r = ramp(t, 0, 2.95), k = 1 - (1 - r) ** 2.4, turn = (1 - k);
-  const glassOn = clamp(t / .7) * (1 - ramp(t, 3.0, 3.6));
-  for (const id of ["#gM", "#gB"]) { $(id).style.opacity = glassOn > 0 ? 1 : 0; $(id).style.setProperty("--o", glassOn); }
-  $("#gM").style.transform = `perspective(1600px) translate3d(${-980 * turn}px,${-50 * turn}px,${-650 * turn}px) rotateY(${72 * turn}deg) rotateX(${12 * turn}deg) rotateZ(${-7 * turn}deg)`;
-  $("#gB").style.transform = `perspective(1600px) translate3d(${900 * turn}px,${60 * turn}px,${-520 * turn}px) rotateY(${-80 * turn}deg) rotateX(${-10 * turn}deg) rotateZ(${9 * turn}deg)`;
-  $("#gM").style.setProperty("--sx", `${lerp(140, -40, r)}%`); $("#gB").style.setProperty("--sx", `${lerp(-40, 140, r)}%`);
-  const flash = Math.exp(-(((t - 2.95) / .16) ** 2));
-  $("#meet").style.opacity = flash; $("#meet").style.transform = `scale(${.4 + 1.4 * ramp(t, 2.7, 3.4)})`;
-  $("#bg").style.filter = `brightness(${1 + flash * .5})`;
-  const dev = ramp(t, 2.95, 3.5);
-  $("#monW").style.opacity = $("#mac").style.opacity = dev;
-  $("#monW").style.transform = `perspective(1600px) translate3d(0,0,0)`;
-  $("#mac").style.transform = `perspective(1600px) translate3d(0,0,0)`;
-  $("#monW").style.filter = ""; for (const id of ["#shM", "#shB", "#ctM", "#ctB1", "#ctB2"]) show(id, dev);
-  // 2 · the screens light; the late-night work on the monitor; the MacBook lit and unused beside it
-  const litM = ramp(t, 3.1, 3.9), litB = ramp(t, 3.35, 4.15);
-  const glare = ramp(t, 9.3, 11.4), g = inOut(glare);
-  $("#dtM").style.filter = `brightness(${litM * (1 + .1 * g)}) contrast(${1 - .42 * g}) saturate(${1 - .35 * g})`;
-  $("#dtB").style.filter = `brightness(${litB * (1 + .3 * g)})`;
-  $("#glowM").style.opacity = .3 + .5 * litM * (1 - .5 * g);
-  $("#glowB").style.opacity = litB * (1 + .6 * g);
-  $("#wash").style.opacity = .85 * g;
-  $("#work").style.opacity = ramp(t, 3.1, 3.5);
-  $("#lines").style.transform = `translateY(${-(inOut(ramp(t, 4.0, 4.7)) * 300 + inOut(ramp(t, 5.0, 5.5)) * 160)}px)`;
-  $("#appM").textContent = "Ghostty";
-  $("#clkM").textContent = "Wed 11:58 PM"; $("#clkB").textContent = "11:58 PM";
-  // 3 · Touch ID: the sheet drops in on the monitor, the key is pressed on the MacBook, the sheet goes
-  const sIn = out(ramp(t, 6.05, 6.45)), sOut = ramp(t, 8.6, 8.95);
-  $("#tid").style.opacity = sIn * (1 - sOut);
-  $("#tid").style.transform = `translateY(${(1 - sIn) * -40}px) scale(${1 - .04 * sOut})`;
-  $(".fp", $("#tid")).style.filter = t > 8.45 ? "hue-rotate(110deg) saturate(.9)" : "";
-  if (tid) {
-    const sw = out(ramp(t, 6.9, 7.45)), lv = inOut(ramp(t, 8.2, 8.5));
-    $("#rig").style.transform = `translateX(${(1 - sw) * -520 + ramp(t, 7.45, 8.5) * 40 + lv * 300}px)`; $("#rig").style.opacity = sw * (1 - lv);   // in from the left, on to the right
-    $("#Ltid").style.filter = "";   // on the layer: a filter on the rig would flatten its lid
-    const tk = $("#tkey"), read = Math.sin(Math.PI * ramp(t, 7.7, 8.35));
-    tk.toggleAttribute("data-down", win(t, 7.65, 8.15)); tk.style.setProperty("--read", read.toFixed(3));
-    // the fingerprint, as Apple marks Touch ID: it rises off the key while it reads
-    const fr = tk.getBoundingClientRect(), fp = $("#fprint"), up = out(ramp(t, 7.7, 8.1));
-    fp.style.opacity = up * (1 - ramp(t, 8.2, 8.45));
-    fp.style.transform = `translate(${fr.x + fr.width / 2}px,${fr.y - 40 - up * 50}px) scale(${.5 + .2 * up})`;
-  }
-  // the pointer: working, then still while the glare washes over
-  const pOn = win(t, 3.6, 6.9) || win(t, 8.45, 11.7), [px, py] = keys(PC, t);
-  $("#ptr").style.opacity = pOn ? ramp(t, 3.6, 3.8) : 0; $("#ptr").style.transform = `translate(${px}px,${py}px)`;
-  // 4 · the MacBook's glare creeps in at the frame's edge and blooms over the monitor
-  if (glare > 0 && !black) {
-    show("#Lglare", 1);
-    const [gx, gy] = camPt(1380, 690, cam);
-    $("#glare").style.transform = `translate(${gx}px,${gy}px) scale(${lerp(.25, 1.05, g)})`; $("#glare").style.opacity = lerp(.25, .95, g);
-    $("#glareStreak").style.transform = `translate(${gx}px,${gy}px) scaleX(${lerp(.2, 1, g)})`; $("#glareStreak").style.opacity = g;
-  }
-  // everything the film's later scenes draw stays hidden
-  for (const id of ["#menu", "#ciHl", "#banner", "#hand", "#macBlack", "#drapeCv", "#winA", "#winB", "#chip1", "#chip2", "#chip3", "#bfxGlow", "#bfxTint", "#bfxFill", "#bfxLift", "#bfxPress"]) show(id, 0);
-  $$("#sayM .w, #sayB .w").forEach((w) => { w.style.opacity = 0; });
-}
-function render(t) {
-  if (t < OPEN) return renderCold(t);
-  COLD_IDS.forEach((id) => show(id, 0)); show("#Lglare", 0); show("#Ltid", 0); show("#Lwords", 1); show("#Lend", 1);
-  $("#mac").style.opacity = ""; $("#bg").style.filter = "";
-  $("#clkM").textContent = "Wed 11:59 PM"; $("#clkB").textContent = "11:59 PM"; $("#appM").textContent = "Ghostty";
-  renderMain(t - OPEN);
+// v16 · the film's clock. The film opens on the star (owner: "the video will start from this star"); the
+// old cold open is gone. One beat is set into the middle: after "No Touch ID. No trackpad. No mic." the
+// scene holds while "Keep it open. Just turn its screen off." says why a curtain, then runs on.
+const BEAT = [23.3, 1.9];   // [main time it holds at, how long]
+const warp = (f) => f < BEAT[0] ? f : f < BEAT[0] + BEAT[1] ? BEAT[0] : f - BEAT[1];
+let F = 0;   // the film's own time, for what must not stop while the scene holds (grain, the beat)
+{ $("#gmini").innerHTML = ['<span class="t-g">❯</span> make run', '<span class="t-d">==> Building</span>', '<span class="t-d">==> Signing</span>', '<span class="t-p">==> Opening Curtain</span>', '<span class="t-g">❯</span> git push', "To github.com:saaquiblabs/curtain", "   4f2c9e1  main -> main", '<span class="t-g">❯</span> '].join("\n"); }
+function render(f) {
+  F = f; renderMain(warp(f));
 }
 
 /** The MacBook's brightness through scene I: 72 → 10, a pause, 10 → 100. */
