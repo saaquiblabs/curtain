@@ -1,278 +1,253 @@
 <!doctype html>
-<!-- The r/macapps launch film (#70), storyboard v2 with the owner's notes of 2026-12-16 (docs/launch-video.md):
-     the owner's own story. You work on the monitor; the MacBook stays open beside it for Touch ID, the
-     trackpad and the mic, its screen lit in your face. Black throughout (the fourth and fifth reference
-     films), type in Inter (an open SF look-alike) with Apple's gradient on the words that matter, words
-     that rise, pop and blow up; the site's drapes (eyelets, the acrylic wand, fluted frosted glass);
-     the devices drawn as on the page (src/devices.ts) and floating like product shots.
-       1 · two lights (the desk in the dark)      2 · "stays on." blows up into the MacBook's light
-       3 · All day.                               4 · "There's a curtain for that." and the real menu
-       5 · the drapes close, close up             6 · the desk, lit: "Turn any screen off."
-       7 · the end card
-     Every frame is worked out from the film's time t (render(t)), so record.mjs --stills can show any
-     moment as a picture. record.mjs serves this page, the site's public files, build/renders (the real
-     menu, `make renders`), Inter (scripts/film/fonts) and fills in the device drawings. -->
+<!-- The r/macapps launch film (#70), storyboard v3 (owner's notes on the first draft, 2026-12-17,
+     docs/launch-video.md): about 92 s, silent (sound is added later, by hand). One desk in a 3D world
+     that the camera moves through, so nothing sits still: the L27h-4A and the MacBook fly in and meet,
+     float over a glossy floor with a faint grid, and every click happens on the monitor's own screen,
+     the camera pulling back while the drapes draw. Words come fast and Apple-like, a word at a time,
+     big and small, cut hard; the opening is lit LED letters over film grain (the fifth and sixth
+     reference films). The drapes are drawn by WebGL: uneven folds, tighter at the eyelets, a breath of
+     sway, fluted frosted glass that bends the screen behind it.
+       A · LED open: Big monitor. Little MacBook. One desk.     B · they fly in and meet
+       C · "stays on." blows up; Bright. Glaring. All day.      D · Close the lid? No Touch ID…
+       E · Curtain; the menu; Turn off; pull back, drapes        F · Turn any screen off.
+       G · the banner: back in one click                         H · ⌃⌥C
+       I · brightness, the real slider dragged                   J · brightness keys
+       K · Disconnect, windows move; Reconnect                   L · Free. Open source. Sends nothing.
+       M · end card
+     Every frame is a function of the film's time t (render(t)); record.mjs photographs each one. -->
 <html><head><meta charset="utf-8">
 <style>
   @font-face{font-family:'Inter';font-weight:100 900;font-style:normal;src:url(/film-fonts/InterVariable.woff2) format('woff2')}
   @font-face{font-family:'Newsreader';font-style:italic;src:url(/fonts/Newsreader-italic-400.woff2) format('woff2')}
-  *{box-sizing:border-box}
-  html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000;color:#F5F5F7;
-    font-family:Inter,sans-serif;font-optical-sizing:auto;-webkit-font-smoothing:antialiased}
-  .scene{position:absolute;inset:0;opacity:0;overflow:hidden}
+  *{box-sizing:border-box;margin:0}
+  html,body{width:1920px;height:1080px;overflow:hidden;background:#050506;color:#F5F5F7;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased}
+  .layer{position:absolute;inset:0;opacity:0;overflow:hidden;pointer-events:none}
   .w{display:inline-block;white-space:pre}
-  /* type: Inter in Apple's manner. Headlines tight, the second voice grey, the warm words in the gradient. */
-  /* depth (owner: "add depth and heaviness"): a light sheen down each letter, a tight dark edge
-     under it and a soft long shadow, so words sit on the black instead of being printed on it */
-  .h{font-weight:650;letter-spacing:-.034em;line-height:1.04;
-    background:linear-gradient(180deg,#FFFFFF 0%,#F1F1F4 48%,#BEBEC8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
-    --depth:drop-shadow(0 1px 0 rgb(0 0 0 / .7)) drop-shadow(0 3px 2px rgb(0 0 0 / .45)) drop-shadow(0 18px 26px rgb(0 0 0 / .6));filter:var(--depth)}
-  .h .sub{-webkit-text-fill-color:#86868B}
-  /* a line built of separately moving words: the sheen goes on each word, not the line */
+  .h{font-weight:680;letter-spacing:-.04em;line-height:1;
+    background:linear-gradient(180deg,#FFFFFF 0%,#F1F1F4 50%,#B9B9C4 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 1px 0 rgb(0 0 0 / .7)) drop-shadow(0 4px 3px rgb(0 0 0 / .45)) drop-shadow(0 22px 30px rgb(0 0 0 / .65))}
   .h:has(.w){background:none;-webkit-text-fill-color:initial}
-  .h .w:not(.warm):not(.sub):not(.serif){background:linear-gradient(180deg,#FFFFFF 0%,#F1F1F4 48%,#BEBEC8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .sub{font-weight:500;letter-spacing:-.012em;color:#86868B}
-  .warm{--depth:drop-shadow(0 1px 0 rgb(60 10 30 / .6)) drop-shadow(0 3px 2px rgb(0 0 0 / .4)) drop-shadow(0 18px 30px rgb(120 30 70 / .45));filter:var(--depth);background:linear-gradient(92deg,#FFB27A 0%,#FF7A8A 42%,#E26AC0 72%,#B98CFF 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .serif{-webkit-text-fill-color:#fff;font-family:Newsreader,serif;font-style:italic;font-weight:400;letter-spacing:-.01em}
-  .t{position:absolute;left:0;right:0;text-align:center}
+  .h .w:not(.warm):not(.grey):not(.serif){background:linear-gradient(180deg,#FFFFFF 0%,#F1F1F4 50%,#B9B9C4 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .grey{font-weight:560;letter-spacing:-.02em;color:#8A8A90;-webkit-text-fill-color:#8A8A90}
+  .warm{background:linear-gradient(92deg,#FFB27A 0%,#FF7A8A 42%,#E26AC0 72%,#B98CFF 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 2px 0 rgb(70 10 35 / .6)) drop-shadow(0 20px 34px rgb(130 30 80 / .5))}
+  .serif{font-family:Newsreader,serif;font-style:italic;font-weight:400;letter-spacing:-.015em}
+  .abs{position:absolute;white-space:nowrap}
 
-  /* ── the desk: the L27h-4A and the MacBook, floating over a lit floor ───────────────────────── */
-  .desk{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
-  .floor{position:absolute;left:-200px;right:-200px;top:820px;height:300px;
-    background:radial-gradient(50% 42% at 47% 40%,rgb(255 255 255 / .075),transparent 75%)}
-  .wall{position:absolute;inset:0;background:radial-gradient(60% 55% at 47% 42%,rgb(255 255 255 / .035),transparent 70%)}
-  .shadow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgb(0 0 0 / .75),rgb(0 0 0 / .35) 55%,transparent);filter:blur(6px)}
-  .glowc,.glowm{position:absolute;border-radius:50%;filter:blur(40px);pointer-events:none}
-  /* the monitor, straight on: a thin black bezel on three sides, a slightly deeper chin with the
-     maker's name, the white shell's edge showing all round; the L-series stand behind it */
-  .mon{position:absolute;left:300px;top:225px;width:860px}
-  .mon .stand{position:absolute;left:50%;width:404px;height:150px;translate:-50% 0;top:calc(100% - 4px);z-index:-1}
-  .stand svg,.frame svg{display:block;width:100%;height:100%;overflow:visible}
-  .mon .face{position:relative;padding:7px 7px 0;border-radius:7px;background:#0A0A0C;
-    box-shadow:0 0 0 1.5px #CFD2D7,0 0 0 2.5px #F2F3F5,0 30px 60px -20px rgb(0 0 0 / .6)}
-  .mon .chin{height:30px;display:grid;place-items:center;font:600 12.5px/1 Inter,sans-serif;letter-spacing:.02em;color:#6E7078}
-  .scr{position:relative;overflow:hidden;background-size:cover;background-repeat:no-repeat}
-  .mon .scr{aspect-ratio:16/9;border-radius:2px;background-image:url(/wallpapers/ranges-1440.avif);background-position:50% 40%}
-  .mini{position:absolute;left:0;right:0;top:0;height:3.4%;display:flex;align-items:center;gap:1.8%;padding:0 1.6%;
-    font:600 9px/1 -apple-system,system-ui,sans-serif;color:rgb(0 0 0 / .78)}
-  .mini span{font-weight:500}.mini .rt{margin-left:auto;font-weight:500}
-  .mon .menu{position:absolute;right:2.2%;top:5%;width:23%;border-radius:5px;box-shadow:0 6px 20px -6px rgb(0 0 0 / .6)}
-  .mon .menu img{display:block;width:100%;height:auto}
-  .mac{position:absolute;left:1080px;top:531px;width:600px;aspect-ratio:979/600}
-  .mac .scr{position:absolute;background-image:url(/wallpapers/tatra-1440.avif);background-position:50% 58%;border-radius:1.2% 1.2% 0 0 / 1.9% 1.9% 0 0}
-  .mac .mini{color:#fff;font-size:6px}
-  .mac .frame{position:absolute;inset:0}
-  .mac .black{position:absolute;inset:0;background:#000;opacity:0;z-index:2}
-  /* in the dark (scene 1) the bodies only catch a little of the screens' light */
-  .dim .stand,.dim .frame{filter:brightness(.2)}
-  .dim .face{box-shadow:0 0 0 1.5px #2A2B2F,0 0 0 2.5px #3A3B40}
+  /* ── the stage: a studio sweep, never flat black ── */
+  #bg{position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 38%,#17171C 0%,#0B0B0E 55%,#050506 100%)}
+  #grain{position:absolute;inset:0;width:1920px;height:1080px;mix-blend-mode:overlay;opacity:.16;z-index:50;pointer-events:none}
 
-  /* ── the drapes, as on the site (Mac.astro .shut): glass panes hung by eyelets in a hem, a clear
-     acrylic wand at each leading edge, fluted and frosted, a fine grain. Drawn at 1920 × 1080 and
-     scaled to the screen they close over. ─────────────────────────────────────────────────────── */
-  .drapes{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;z-index:3;--drape-a:#EEF1F8;--drape-b:#D2D9EA}
-  .drapes>i{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;background:var(--drape-b)}
-  .drapes .l{left:0;box-shadow:inset -1px 0 0 rgb(255 255 255 / .45),18px 0 40px -6px rgb(0 0 0 / .32);--eo:100%}
-  .drapes .r{right:0;box-shadow:inset 1px 0 0 rgb(255 255 255 / .45),-18px 0 40px -6px rgb(0 0 0 / .32);--eo:0}
-  .drapes .frost{position:absolute;top:-2px;bottom:0;width:200%;background:var(--frost) center/cover no-repeat;filter:blur(22px) saturate(1.1)}
-  .drapes .l .frost{left:0}.drapes .r .frost{right:0}
-  .drapes>i::before{content:"";position:absolute;inset:0;z-index:1;
-    background:
-      radial-gradient(circle at 33px 17px,rgb(18 20 28 / .6) 0 4.6px,rgb(80 86 104) 5.2px,#EEF0F5 6.4px,#B4B9C6 8px,rgb(90 96 112 / .9) 9px,transparent 9.6px) var(--eo) 0/66px 34px repeat-x,
-      radial-gradient(circle at 33px 19px,rgb(0 0 0 / .3) 0 9px,transparent 12px) var(--eo) 0/66px 34px repeat-x,
-      repeating-linear-gradient(90deg,rgb(255 255 255 / .45) 0 5px,transparent 5px 9px) 0 37px/100% 1px no-repeat,
-      linear-gradient(180deg,rgb(255 255 255 / .22),rgb(255 255 255 / .08) 34px,rgb(0 0 0 / .16) 39px,transparent 46px),
-      radial-gradient(18px 90px at 33px 40px,rgb(0 0 0 / .2),transparent 75%) var(--eo) 0/66px 140px repeat-x,
-      radial-gradient(14px 80px at 0 40px,rgb(255 255 255 / .16),transparent 75%) var(--eo) 0/66px 140px repeat-x,
-      radial-gradient(14px 80px at 66px 40px,rgb(255 255 255 / .16),transparent 75%) var(--eo) 0/66px 140px repeat-x,
-      repeating-linear-gradient(90deg,rgb(255 255 255 / .2) 0,rgb(255 255 255 / .05) 2px,rgb(255 255 255 / 0) 7px,rgb(0 0 0 / .06) 14px,rgb(0 0 0 / .22) 21px,rgb(255 255 255 / .2) 22px),
-      linear-gradient(180deg,rgb(255 255 255 / .1),transparent 32%,rgb(0 0 0 / .14)),
-      linear-gradient(color-mix(in srgb,var(--drape-a) 34%,transparent),color-mix(in srgb,var(--drape-b) 48%,transparent))}
-  .drapes>i::after{content:"";position:absolute;inset:0;z-index:2;opacity:.07;mix-blend-mode:overlay;background-size:180px;
-    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-  .drapes .wand{position:absolute;z-index:3;top:21px;width:8px;height:16%;border-radius:3px;transform-origin:50% -4px;
-    background:linear-gradient(90deg,rgb(255 255 255 / .95),rgb(220 226 238 / .45) 35%,rgb(255 255 255 / .75) 70%,rgb(150 158 178 / .5));
-    box-shadow:0 0 0 .5px rgb(120 128 150 / .5);filter:drop-shadow(8px 6px 5px rgb(0 0 0 / .38))}
-  .drapes .wand::before{content:"";position:absolute;left:50%;top:-13px;width:11px;height:11px;translate:-50% 0;border-radius:50%;border:2.5px solid #C9CDD8;border-bottom-color:#7D8396;box-shadow:0 1px 1px rgb(0 0 0 / .3)}
-  .drapes .wand::after{content:"";position:absolute;left:50%;top:calc(100% - 3px);width:26px;height:48px;translate:-50% 0;clip-path:polygon(28% 0,72% 0,100% 100%,0 100%);
-    background:radial-gradient(circle at 50% 6px,#F4F6FA 0 4px,#9AA0B0 5.4px,transparent 6px) 0 0/100% 12px no-repeat,
-      repeating-linear-gradient(90deg,rgb(255 255 255 / .95) 0 1.2px,rgb(200 206 220 / .5) 1.2px 2.2px,transparent 2.2px 3px) 0 10px/100% calc(100% - 10px) no-repeat;filter:drop-shadow(0 1px 1px rgb(0 0 0 / .25))}
-  .drapes .l .wand{right:29px}.drapes .r .wand{left:29px}
+  /* ── the world: the desk the camera moves through ── */
+  #stage{position:absolute;inset:0;perspective:2400px;perspective-origin:960px 540px}
+  #cam{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+  #world{position:absolute;left:0;top:0;width:1920px;height:1080px}
+  .floor{position:absolute;left:-1600px;width:5120px;top:893px;height:1400px;
+    background:radial-gradient(40% 30% at 50% 0%,rgb(255 255 255 / .07),transparent 70%),linear-gradient(#0E0E12,#060607 60%)}
+  #grid{position:absolute;left:-1600px;top:893px;width:5120px;height:1400px;opacity:0}
+  .shadow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgb(0 0 0 / .85),rgb(0 0 0 / .4) 55%,transparent);filter:blur(8px)}
+  .glow{position:absolute;border-radius:50%;filter:blur(60px)}
+  .reflect{-webkit-box-reflect:below 0 linear-gradient(transparent 62%,rgb(255 255 255 / .13))}
+  /* the L27h-4A: thin black bezel, the maker's name on the chin, the white shell's edge; its stand */
+  #monW{position:absolute;left:300px;top:225px;width:860px;height:663px}
+  .stand{position:absolute;left:50%;width:404px;height:150px;translate:-50% 0;top:509px}
+  .stand svg,#lid svg,#base svg{display:block;width:100%;height:100%;overflow:visible}
+  .face{position:relative;padding:7px 7px 0;border-radius:7px;background:#0A0A0C;
+    box-shadow:0 0 0 1.5px #CFD2D7,0 0 0 2.5px #F2F3F5,0 40px 80px -24px rgb(0 0 0 / .7)}
+  .chin{height:30px;display:grid;place-items:center;font:600 12.5px/1 Inter,sans-serif;letter-spacing:.02em;color:#6E7078}
+  .scr{position:relative;overflow:hidden;background:#000}
+  #monScr{width:846px;height:476px;border-radius:2px}
+  /* a desktop in its own points (1920 × 1080 on the monitor, 1512 × 982 on the MacBook), scaled in */
+  .dt{position:absolute;left:0;top:0;transform-origin:0 0;background-size:cover;background-repeat:no-repeat}
+  #dtM{width:1920px;height:1080px;background-image:url(/wallpapers/ranges-2560.avif);background-position:50% 40%}
+  #dtB{width:1512px;height:982px;background-image:url(/wallpapers/tatra-2560.avif);background-position:50% 58%}
+  .bar{position:absolute;left:0;right:0;top:0;height:24px;background:linear-gradient(rgb(255 255 255 / .22),rgb(255 255 255 / .1));
+    font:500 13px/24px -apple-system,system-ui,sans-serif;color:rgb(0 0 0 / .86)}
+  .bar b{position:absolute;top:0;font-weight:700}
+  .bar span{position:absolute;top:0}
+  .sf{position:absolute;top:4px;width:16px;height:16px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat}
+  #ciHl{position:absolute;left:1673px;top:2px;width:34px;height:20px;border-radius:5px;background:rgb(0 0 0 / .16);opacity:0}
+  #menu{position:absolute;left:1430px;top:27px;width:372px;height:578px;border-radius:13px;opacity:0;
+    box-shadow:0 0 0 .5px rgb(255 255 255 / .14),0 22px 50px -10px rgb(0 0 0 / .65)}
+  #menu img{position:absolute;inset:0;width:100%;height:100%;border-radius:13px;opacity:0}
+  #banner{position:absolute;left:785.5px;top:966px;width:349px;height:44px;opacity:0;filter:drop-shadow(0 8px 16px rgb(0 0 0 / .45))}
+  #ptr{position:absolute;left:0;top:0;width:26px;height:36px;margin:-2px 0 0 -3px;opacity:0;filter:drop-shadow(0 2px 3px rgb(0 0 0 / .35));transform-origin:3px 2px}
+  .say{position:absolute;left:0;right:0;text-align:center;font:700 150px/1 Inter,sans-serif;letter-spacing:-.045em;color:#fff;text-shadow:0 4px 30px rgb(0 0 0 / .45)}
+  /* the MacBook in parts, so its lid can close */
+  #mac{position:absolute;left:1080px;top:531px;width:600px;height:367.7px;perspective:2400px;perspective-origin:50% -60%}
+  #lid{position:absolute;left:7.354%;width:85.393%;top:0;height:94.833%;transform-origin:50% 100%;transform-style:preserve-3d}
+  #lid>.scr,#lid>svg{backface-visibility:hidden}
+  #lidBack{position:absolute;inset:0;border-radius:3.5% 3.5% 0 0/5% 5% 0 0;transform:rotateX(180deg);backface-visibility:hidden;
+    background:linear-gradient(180deg,#D9DCE1,#B9BDC4 60%,#9EA2AA);box-shadow:inset 0 0 0 1.5px #8E939B}
+  #lid .scr{position:absolute;left:2.033%;top:2.988%;width:95.933%;height:91.213%;border-radius:1.4% 1.4% 0 0/2% 2% 0 0}
+  #lid>svg{position:absolute;inset:0}
+  #base{position:absolute;left:0;width:100%;top:94.833%;height:5.167%}
+  #dtB .bar{height:37px;line-height:37px;background:rgb(0 0 0 / .18);color:#fff}
+  #macBlack{position:absolute;inset:0;background:#000;opacity:0}
+  #drapeCv{position:absolute;left:0;top:0;width:100%;height:100%}
+  .win{position:absolute;left:0;top:0;border-radius:7px;overflow:hidden;background:#F4F4F6;box-shadow:0 10px 26px rgb(0 0 0 / .45),0 0 0 .5px rgb(0 0 0 / .25);opacity:0}
+  .win i{display:block;height:13px;background:#E3E3E7;border-bottom:.5px solid #CFCFD4;
+    background-image:radial-gradient(circle at 9px 6.5px,#FF5F57 2.6px,transparent 3px),radial-gradient(circle at 18px 6.5px,#FEBC2E 2.6px,transparent 3px),radial-gradient(circle at 27px 6.5px,#28C840 2.6px,transparent 3px)}
+  .win b{display:block;margin:7px 9px;height:4px;border-radius:2px;background:#D4D4DA}
+  .chip{position:absolute;padding:9px 16px;border-radius:999px;font:600 21px/1 Inter,sans-serif;color:#F5F5F7;letter-spacing:-.01em;opacity:0;
+    background:rgb(255 255 255 / .09);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .16),0 10px 30px rgb(0 0 0 / .5)}
 
-  /* ── 3 · inside the MacBook's light ── */
-  #s3{background:#2A1420}
-  #s3 .light{position:absolute;inset:-80px;background:url(/wallpapers/tatra-1440.avif) 50% 58%/cover;filter:blur(46px) saturate(1.25) brightness(1.15)}
+  /* ── A · LED letters (WebGL), a light streak ── */
+  #led{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:50% 50%}
+  .streak{position:absolute;left:0;top:0;width:1100px;height:46px;border-radius:50%;transform-origin:100% 50%;
+    background:linear-gradient(90deg,transparent,rgb(150 170 255 / .12) 45%,rgb(255 255 255 / .85) 93%,#fff);filter:blur(9px)}
+  .streak::before,.streak::after{content:"";position:absolute;inset:0;border-radius:50%;mix-blend-mode:screen}
+  .streak::before{translate:0 -7px;background:linear-gradient(90deg,transparent 50%,rgb(255 60 90 / .55) 95%)}
+  .streak::after{translate:0 7px;background:linear-gradient(90deg,transparent 50%,rgb(60 140 255 / .55) 95%)}
+  .flare{position:absolute;left:0;top:0;width:190px;height:120px;margin:-60px 0 0 -95px;border-radius:50%;background:radial-gradient(closest-side,#fff,rgb(255 255 255 / .5) 35%,transparent);filter:blur(8px)}
 
-  /* ── 4 · the real menu, close (the monitor's menu bar, Keystruct's black around it) ── */
-  #s4{perspective:2000px;perspective-origin:960px 500px}
-  #cam4{position:absolute;left:0;top:0;transform-origin:0 0}
-  #desk4{position:relative;width:1600px;height:900px;background:url(/wallpapers/ranges-1440.avif) 50% 40%/cover;
-    -webkit-mask:radial-gradient(ellipse 34% 52% at 78% 30%,#000 55%,transparent 100%);mask:radial-gradient(ellipse 34% 52% at 78% 30%,#000 55%,transparent 100%);
-    font:500 13px/37px -apple-system,system-ui,sans-serif;color:rgb(0 0 0 / .86)}
-  .mb{position:absolute;left:0;right:0;top:0;height:30px;display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:0 14px;
-    background:linear-gradient(rgb(255 255 255 / .2),rgb(255 255 255 / .06))}
-  .sf{display:inline-block;width:17px;height:17px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat}
-  #ci{position:relative;width:30px;height:22px;display:grid;place-items:center;border-radius:6px}
-  #ci .hl{position:absolute;inset:0;border-radius:6px;background:rgb(0 0 0 / .14);opacity:0}
-  #menu4{position:absolute;width:372px;height:578px;border-radius:14px;opacity:0;box-shadow:0 0 0 .5px rgb(255 255 255 / .12),0 24px 60px -12px rgb(0 0 0 / .7)}
-  #menu4 img{position:absolute;inset:0;width:100%;height:100%;opacity:0;border-radius:14px}
-  #menu4 img.base{opacity:1}
-  .ptr{position:absolute;left:0;top:0;width:26px;height:36px;margin:-2px 0 0 -3px;opacity:0;filter:drop-shadow(0 2px 3px rgb(0 0 0 / .35));transform-origin:3px 2px}
+  /* ── C · inside the MacBook's light ── */
+  #lightBg{position:absolute;inset:-80px;background:url(/wallpapers/tatra-1440.avif) 50% 58%/cover;filter:blur(46px) saturate(1.25) brightness(1.1)}
 
-  /* the Turn back on banner on the monitor (the real one, `make renders`) */
-  .mon .banner{position:absolute;left:50%;margin-left:-6.8%;width:13.6%;bottom:4%;opacity:0;z-index:4;filter:drop-shadow(0 4px 8px rgb(0 0 0 / .45))}
-  .desk .ptr{width:9px;height:12.5px;margin:-.7px 0 0 -1px;z-index:9}
+  /* ── H · the MacBook's keyboard, lit from below ── */
+  #kbd{position:absolute;left:50%;top:470px;width:1660px;height:370px;margin-left:-830px;transform-origin:50% 0;
+    background:linear-gradient(180deg,#2A2B2F,#1B1C1F);border-radius:22px;box-shadow:inset 0 1px 0 rgb(255 255 255 / .08),0 60px 120px rgb(0 0 0 / .8)}
+  .key{position:absolute;width:150px;height:150px;border-radius:14px;background:linear-gradient(180deg,#141416,#0C0C0E);
+    box-shadow:inset 0 1px 0 rgb(255 255 255 / .1),inset 0 -2px 3px rgb(0 0 0 / .6),0 0 0 1px #050506;font:500 24px/1 Inter,sans-serif;color:#C9CEDC}
+  .key .tr{position:absolute;right:16px;top:14px;font-size:30px}
+  .key .bl{position:absolute;left:16px;bottom:16px}
+  .key .tl{position:absolute;left:16px;top:14px;font-size:30px}
+  .key .c{position:absolute;inset:0;display:grid;place-items:center;font-size:60px;font-weight:400}
+  .key .lit{position:absolute;inset:-3px;border-radius:16px;box-shadow:0 0 26px 8px rgb(190 210 255 / .55);opacity:0}
 
-  /* ── 9 · ⌃⌥C: three keycaps, lit from above, pressed one after another ── */
-  .keys{position:absolute;left:0;right:0;top:372px;display:flex;justify-content:center;gap:46px;perspective:1200px}
-  .k{position:relative;width:236px;height:236px;border-radius:46px;display:grid;place-items:center;
-    background:linear-gradient(180deg,#34343A 0%,#202024 60%,#18181B 100%);
-    box-shadow:inset 0 2px 0 rgb(255 255 255 / .16),inset 0 -8px 14px rgb(0 0 0 / .45),0 16px 0 #0B0B0D,0 34px 60px rgb(0 0 0 / .75)}
-  .k b{font:600 112px/1 Inter,sans-serif;color:#F5F5F7;text-shadow:0 2px 0 rgb(0 0 0 / .6)}
-  .k i{position:absolute;left:30px;bottom:24px;font:500 22px/1 Inter,sans-serif;font-style:normal;color:#8E8E93}
-  .k .glow{position:absolute;inset:-30px;border-radius:70px;background:radial-gradient(closest-side,rgb(255 140 150 / .5),transparent);opacity:0;z-index:-1;filter:blur(10px)}
+  /* ── I · the real menu, big, beside the MacBook ── */
+  #bigMenu{position:absolute;left:150px;top:62px;width:612px;height:951px;border-radius:22px;transform-origin:0 50%;
+    box-shadow:0 0 0 .5px rgb(255 255 255 / .14),0 50px 100px -20px rgb(0 0 0 / .85)}
+  #bigMenu img{position:absolute;inset:0;width:100%;height:100%;border-radius:22px;opacity:0}
+  #bigPtr{position:absolute;left:0;top:0;width:43px;height:60px;margin:-3px 0 0 -5px;filter:drop-shadow(0 3px 4px rgb(0 0 0 / .4));transform-origin:5px 3px;opacity:0}
+  .fkey{position:absolute;width:170px;height:110px;border-radius:16px;background:linear-gradient(180deg,#151517,#0C0C0E);
+    box-shadow:inset 0 1px 0 rgb(255 255 255 / .1),0 0 0 1px #050506,0 30px 60px rgb(0 0 0 / .7);display:grid;place-items:center}
+  .fkey i{width:44px;height:44px;background:#E9ECF5;-webkit-mask:var(--i) center/contain no-repeat}
 
-  /* ── 8 · the menu beside the MacBook: brightness, Disconnect, Reconnect ── */
-  #m8{position:absolute;left:200px;top:160px;width:484px;height:752px;border-radius:18px;box-shadow:0 0 0 .5px rgb(255 255 255 / .12),0 30px 70px -14px rgb(0 0 0 / .8)}
-  #m8 img{position:absolute;inset:0;width:100%;height:100%;border-radius:18px;opacity:0}
-  #m8 img.base{opacity:1}
-  .mac8{position:absolute;left:880px;top:330px;width:880px;aspect-ratio:979/600}
-  .mac8 .scr{position:absolute;background-image:url(/wallpapers/tatra-1440.avif);background-position:50% 58%;border-radius:1.2% 1.2% 0 0 / 1.9% 1.9% 0 0}
-  .mac8 .black{position:absolute;inset:0;background:#000;opacity:0}
-  .mac8 .frame{position:absolute;inset:0}
-  .mac8 .glow{position:absolute;left:5%;right:5%;top:-6%;bottom:12%;border-radius:40px;background:radial-gradient(closest-side,rgb(255 120 140 / .5),transparent);filter:blur(30px);opacity:0}
-  .w8{position:absolute;left:880px;right:40px;top:150px;text-align:center}
-
-  /* ── 10 · the promise, a word at a time ── */
-  #s10 .t{top:420px;font-size:176px;font-weight:760;letter-spacing:-.048em}
-
-  /* ── 7 · end ── */
-  #s7{display:grid;place-content:center;justify-items:center;text-align:center}
-  #s7 img{width:132px;height:132px}
-  #s7 .name{font-size:132px;line-height:1;margin-top:22px}
-  #s7 .tag{font-size:34px;margin-top:20px}
-  #s7 code{margin-top:56px;padding:20px 32px;border-radius:999px;font:500 28px/1 ui-monospace,"SF Mono",Menlo,monospace;color:#E8E8ED;
+  /* ── M · end ── */
+  #endCard{position:absolute;left:0;right:0;top:600px;display:grid;justify-items:center;text-align:center}
+  #endCard img{width:96px;height:96px}
+  #endCard .name{font-size:112px;line-height:1;margin-top:8px}
+  #endCard .tag{font-size:30px;margin-top:14px;font-weight:500;color:#8A8A90}
+  #endCard code{margin-top:30px;padding:16px 28px;border-radius:999px;font:500 25px/1 ui-monospace,"SF Mono",Menlo,monospace;color:#E8E8ED;
     background:rgb(255 255 255 / .07);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .12)}
-  #s7 .url{margin-top:24px;font-size:24px;font-weight:500;color:#86868B}
+  #endCard .url{margin-top:18px;font-size:22px;font-weight:500;color:#8A8A90}
+  #endCard>*{opacity:0}
 </style></head>
 <body>
-  <!-- 1 · two lights -->
-  <section class="scene" id="s1">
-    <div class="desk dim" id="d1"></div>
-    <div class="t h" id="a1" style="top:92px;font-size:64px">Your monitor is where you work.</div>
-    <div class="t h" id="b1" style="top:78px;font-size:64px">Your MacBook stays open.</div>
-    <div class="t sub" id="c1" style="top:160px;font-size:30px"><span class="w">For Touch ID.</span>  <span class="w">The trackpad.</span>  <span class="w">The mic.</span></div>
-  </section>
+<div id="bg"></div>
 
-  <!-- 2 · "stays on." -->
-  <section class="scene" id="s2">
-    <div class="t sub" id="a2" style="top:388px;font-size:54px">But its screen</div>
-    <div class="t" style="top:450px"><span class="w h warm" id="b2" style="font-size:190px;font-weight:760;letter-spacing:-.045em;transform-origin:50% 56%">stays on.</span></div>
-  </section>
-
-  <!-- 3 · inside its light -->
-  <section class="scene" id="s3">
-    <i class="light"></i>
-    <div class="t h" id="a3" style="top:330px;font-size:250px;font-weight:780;letter-spacing:-.05em">All day.</div>
-    <div class="t" id="b3" style="top:620px;font-size:56px;font-weight:600;letter-spacing:-.02em;color:rgb(255 255 255 / .82)">Lit up, right in your face.</div>
-  </section>
-
-  <!-- 4 · there's a curtain for that -->
-  <section class="scene" id="s4">
-    <div class="t h" id="a4" style="top:466px;font-size:96px"><span class="w sub" style="font-weight:600">There’s a </span><span class="w serif" style="font-size:118px;color:#fff">curtain</span><span class="w sub" style="font-weight:600"> for that.</span></div>
-    <div id="cam4">
-      <div id="desk4">
-        <div class="mb"><span id="ci"><i class="hl"></i><i class="sf" id="ci-icon" style="--i:url(/sf/curtains.open.svg)"></i></span><i class="sf" style="--i:url(/sf/wifi.svg)"></i><i class="sf" style="--i:url(/sf/switch.2.svg)"></i><span>Wed 16 Dec&nbsp;&nbsp;9:41</span></div>
+<!-- ── the world ── -->
+<div class="layer" id="Lworld"><div id="stage"><div id="cam"><div id="world">
+  <i class="floor"></i>
+  <svg id="grid" viewBox="0 0 5120 1400" preserveAspectRatio="none"></svg>
+  <i class="glow" id="glowM" style="left:250px;top:170px;width:960px;height:620px;background:radial-gradient(closest-side,rgb(110 135 210 / .28),transparent)"></i>
+  <i class="glow" id="glowB" style="left:1040px;top:430px;width:700px;height:560px;background:radial-gradient(closest-side,rgb(255 115 140 / .32),transparent)"></i>
+  <i class="shadow" id="shM" style="left:520px;top:880px;width:420px;height:38px"></i>
+  <i class="shadow" id="shB" style="left:1050px;top:888px;width:660px;height:34px"></i>
+  <div id="monW" class="reflect">
+    <span class="stand"><!--STAND:st:160--></span>
+    <div class="face"><div class="scr" id="monScr"><div class="dt" id="dtM">
+      <div class="bar"><b style="left:16px">Safari</b><span style="left:76px">File</span><span style="left:116px">Edit</span><span style="left:158px">View</span><span style="left:206px">History</span>
+        <i id="ciHl"></i><i class="sf" style="left:1682px;--i:url(/sf/curtains.open.svg)"></i><i class="sf" style="left:1722px;--i:url(/sf/wifi.svg)"></i><i class="sf" style="left:1756px;--i:url(/sf/switch.2.svg)"></i><span style="left:1790px">Wed 16 Dec&nbsp;&nbsp;9:41</span></div>
+      <div class="say" id="sayM" style="top:420px"><span class="w">You work </span><span class="w">here.</span></div>
+      <div id="menu">
+        <img data-m="on" src="/renders/film-on-dark.png" alt=""><img data-m="pre" src="/renders/film-preview-turn-off-dark.png" alt="">
+        <img data-m="off" src="/renders/film-off-dark.png" alt=""><img data-m="pdis" src="/renders/film-preview-disconnect-dark.png" alt="">
+        <img data-m="disc" src="/renders/film-disconnected-dark.png" alt=""><img data-m="prec" src="/renders/film-preview-reconnect-dark.png" alt="">
       </div>
-      <div id="menu4">
-        <img class="base" src="/renders/film-on-dark.png" alt="">
-        <img id="m-pre" src="/renders/film-preview-turn-off-dark.png" alt="">
-        <img id="m-off" src="/renders/film-off-dark.png" alt="">
-      </div>
-      <svg class="ptr" id="ptr4" viewBox="0 0 26 36"><path d="M3 2.5v26.8l6.4-6.2 4 9.2 4.6-2-4-9H23L3 2.5z" fill="#000" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>
-    </div>
-  </section>
-
-  <!-- 5 · the drapes, close up: the MacBook's screen filling the frame -->
-  <section class="scene" id="s5">
-    <div class="scr" style="position:absolute;inset:0;background-image:url(/wallpapers/tatra-2560.avif);background-position:50% 58%"></div>
-    <i id="black5" style="position:absolute;inset:0;background:#000;opacity:0"></i>
-    <div class="drapes" id="dr5" style="--frost:url(/wallpapers/tatra-1440.avif)"><i class="l"><b class="frost"></b><b class="wand"></b></i><i class="r"><b class="frost"></b><b class="wand"></b></i></div>
-  </section>
-
-  <!-- 6 · the desk, lit -->
-  <section class="scene" id="s6">
-    <div class="desk" id="d6"></div>
-    <div class="t h" id="a6" style="top:96px;font-size:92px"><span class="w">Turn any screen </span><span class="w warm" id="off6">off.</span></div>
-    <div class="t h" id="b6" style="top:56px;font-size:80px">Back in one click.</div>
-    <div class="t sub" id="c6" style="top:150px;font-size:32px">Every window, right where it was.</div>
-  </section>
-
-  <!-- 9 · ⌃⌥C -->
-  <section class="scene" id="s9">
-    <div class="t h" id="a9" style="top:150px;font-size:88px">Or one shortcut.</div>
-    <div class="keys"><span class="k"><span class="glow"></span><b>⌃</b><i>control</i></span><span class="k"><span class="glow"></span><b>⌥</b><i>option</i></span><span class="k"><span class="glow"></span><b>C</b></span></div>
-    <div class="t sub" id="b9" style="top:790px;font-size:40px">Every screen but yours goes dark. Again, and they’re back.</div>
-  </section>
-
-  <!-- 8 · the menu and the MacBook: dim, brighten, disconnect, reconnect -->
-  <section class="scene" id="s8">
-    <div id="m8">
-      <img class="base" src="/renders/film-on-dark.png" alt="">
-      <img data-m="dim" src="/renders/film-dim-dark.png" alt=""><img data-m="bright" src="/renders/film-bright-dark.png" alt="">
-      <img data-m="pdis" src="/renders/film-preview-disconnect-dark.png" alt=""><img data-m="disc" src="/renders/film-disconnected-dark.png" alt="">
-      <img data-m="prec" src="/renders/film-preview-reconnect-dark.png" alt="">
-    </div>
-    <div class="mac8"><i class="glow"></i><div class="scr" style="/*SCREENBOX*/"><i class="black"></i></div><div class="frame"><!--MACBOOK:mb8--></div></div>
-    <div class="w8" id="w8a" style="font:300 84px/1 Inter,sans-serif;letter-spacing:-.03em;color:#6E6E73">Dim it.</div>
-    <div class="w8 h" id="w8b" style="font-size:124px;font-weight:800;letter-spacing:-.045em">Brighten it.</div>
-    <div class="w8 h" id="w8c" style="font-size:96px">Disconnect it.</div>
-    <div class="w8 h" id="w8d" style="font-size:96px">Bring it <span class="warm">back.</span></div>
-    <svg class="ptr" id="ptr8" viewBox="0 0 26 36" style="width:34px;height:47px"><path d="M3 2.5v26.8l6.4-6.2 4 9.2 4.6-2-4-9H23L3 2.5z" fill="#000" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>
-  </section>
-
-  <!-- 10 · the promise -->
-  <section class="scene" id="s10">
-    <div class="t h" id="p1">Free.</div>
-    <div class="t h" id="p2">Open source.</div>
-    <div class="t h" id="p3">Sends <span class="warm">nothing.</span></div>
-  </section>
-
-  <!-- 7 · end -->
-  <section class="scene" id="s7">
-    <img src="/icon-168.webp" alt="">
-    <div class="name serif">Curtain</div>
-    <div class="tag sub">Free. Open source. Sends nothing.</div>
-    <code>brew install saaquiblabs/tap/curtain</code>
-    <div class="url">curtain.saaquiblabs.com</div>
-  </section>
-
-<!-- The desk, used twice (scene 1 in the dark, scene 6 lit); XX becomes each copy's own id. -->
-<template id="desk">
-  <i class="wall"></i><i class="floor"></i>
-  <i class="shadow" style="left:528px;top:912px;width:404px;height:34px"></i>
-  <i class="shadow" style="left:1060px;top:902px;width:640px;height:30px"></i>
-  <i class="glowm" style="left:240px;top:160px;width:980px;height:640px;background:radial-gradient(closest-side,rgb(120 140 200 / .22),transparent)"></i>
-  <i class="glowc" style="left:1060px;top:430px;width:640px;height:520px;background:radial-gradient(closest-side,rgb(255 120 140 / .26),transparent)"></i>
-  <div class="mon">
-    <span class="stand"><!--STAND:stXX:160--></span>
-    <div class="face"><div class="scr"><div class="mini"><b></b><b>Safari</b><span>File</span><span>Edit</span><span>View</span><span class="rt">Wed 16 Dec 9:41</span></div>
-      <div class="menu"><img src="/renders/film-on-dark.png" alt=""><img class="moff" src="/renders/film-off-dark.png" alt="" style="position:absolute;inset:0;opacity:0"></div><img class="banner" src="/renders/film-banner-dark.png" alt=""></div><div class="chin">Lenovo</div></div>
+      <img id="banner" src="/renders/film-banner-dark.png" alt="">
+      <svg id="ptr" viewBox="0 0 26 36"><path d="M3 2.5v26.8l6.4-6.2 4 9.2 4.6-2-4-9H23L3 2.5z" fill="#000" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>
+    </div></div><div class="chin">Lenovo</div></div>
   </div>
-  <div class="mac">
-    <div class="scr" style="/*SCREENBOX*/"><div class="mini"><b>Finder</b><span>File</span><span>Edit</span><span class="rt">9:41</span></div><i class="black"></i>
-      <div class="drapes" style="--frost:url(/wallpapers/tatra-1440.avif)"><i class="l"><b class="frost"></b><b class="wand"></b></i><i class="r"><b class="frost"></b><b class="wand"></b></i></div></div>
-    <div class="frame"><!--MACBOOK:mbXX--></div>
+  <div id="mac" class="reflect">
+    <div id="lid">
+      <div class="scr" id="macScr"><div class="dt" id="dtB">
+        <div class="bar"><b style="left:20px">Finder</b><span style="left:90px">File</span><span style="left:132px">Edit</span><span style="left:176px">View</span><span style="left:1440px">9:41</span></div>
+        <div class="say" id="sayB" style="top:380px;font-size:132px"><span class="w">This one </span><span class="w">stays open.</span></div>
+      </div><i id="macBlack"></i><canvas id="drapeCv"></canvas></div>
+      <!--LID:mbl--><i id="lidBack"></i>
+    </div>
+    <div id="base"><!--BASE:mbb--></div>
   </div>
-  <svg class="ptr" viewBox="0 0 26 36"><path d="M3 2.5v26.8l6.4-6.2 4 9.2 4.6-2-4-9H23L3 2.5z" fill="#000" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>
-</template>
+  <div class="win" id="winA" style="width:200px;height:132px"><i></i><b style="width:60%"></b><b style="width:80%"></b><b style="width:45%"></b><b style="width:70%"></b></div>
+  <div class="win" id="winB" style="width:170px;height:118px"><i></i><b style="width:75%"></b><b style="width:50%"></b><b style="width:65%"></b></div>
+  <span class="chip" id="chip1">Touch ID</span><span class="chip" id="chip2">Trackpad</span><span class="chip" id="chip3">Mic</span>
+</div></div></div></div>
+
+<!-- A · LED letters -->
+<div class="layer" id="Lled"><canvas id="led"></canvas><i class="streak" id="streak"></i><i class="flare" id="flare"></i></div>
+
+<!-- C, D, F, G, H, J, K · words over the world -->
+<div class="layer" id="Lwords" style="opacity:1">
+  <div class="abs grey" id="c1" style="left:0;right:0;text-align:center;top:300px;font-size:64px;opacity:0">But its screen</div>
+  <div class="abs" id="c2" style="left:0;right:0;top:400px;text-align:center;opacity:0"><span class="w warm" id="stays" style="font-size:230px;font-weight:780;letter-spacing:-.05em;transform-origin:50% 56%">stays on.</span></div>
+  <div class="abs h" id="d1" style="left:130px;top:190px;font-size:120px"><span class="w">Close </span><span class="w">the lid?</span></div>
+  <div class="abs grey" id="d2" style="left:136px;top:380px;font-size:58px;color:#C9C9CF;-webkit-text-fill-color:#C9C9CF;opacity:0">No Touch ID.</div>
+  <div class="abs grey" id="d3" style="left:136px;top:460px;font-size:58px;color:#C9C9CF;-webkit-text-fill-color:#C9C9CF;opacity:0">No trackpad.</div>
+  <div class="abs grey" id="d4" style="left:136px;top:540px;font-size:58px;color:#C9C9CF;-webkit-text-fill-color:#C9C9CF;opacity:0">No mic.</div>
+  <div class="abs h" id="f1" style="left:110px;top:270px;font-size:128px;opacity:0">Turn</div>
+  <div class="abs h" id="f2" style="left:110px;top:410px;font-size:128px;opacity:0">any screen</div>
+  <div class="abs" id="f3" style="left:110px;top:550px;font-size:128px;font-weight:680;letter-spacing:-.04em;line-height:1;opacity:0"><span class="w warm" id="off">off.</span></div>
+  <div class="abs grey" id="f4" style="left:116px;top:720px;font-size:36px;opacity:0">Its windows stay put. Hidden.</div>
+  <div class="abs h" id="g1" style="left:0;right:0;top:70px;text-align:center;font-size:112px"><span class="w">Back </span><span class="w">in one click.</span></div>
+  <div class="abs grey" id="g2" style="left:0;right:0;top:196px;text-align:center;font-size:36px;opacity:0">Every window, right where it was.</div>
+  <div class="abs h" id="h4" style="left:0;right:0;top:70px;text-align:center;font-size:112px"><span class="w">Every other screen. </span><span class="w warm">Off.</span></div>
+  <div class="abs h" id="h5" style="left:0;right:0;top:70px;text-align:center;font-size:112px"><span class="w">Again, </span><span class="w">and it’s back.</span></div>
+  <div class="abs h" id="j1" style="left:0;right:0;top:64px;text-align:center;font-size:92px"><span class="w">Your brightness keys </span><span class="w warm">follow the pointer.</span></div>
+  <div class="abs h" id="k1" style="left:0;right:0;top:64px;text-align:center;font-size:112px"><span class="w">Disconnect. </span><span class="w grey" style="font-size:64px">Its windows move over.</span></div>
+  <div class="abs h" id="k2" style="left:0;right:0;top:64px;text-align:center;font-size:112px"><span class="w">Reconnect. </span><span class="w grey" style="font-size:64px">And it’s back.</span></div>
+</div>
+
+<!-- C · the MacBook's light, fast words -->
+<div class="layer" id="Llight"><i id="lightBg"></i>
+  <div class="abs h" id="c3" style="left:120px;top:150px;font-size:300px;font-weight:820;letter-spacing:-.055em;opacity:0">Bright.</div>
+  <div class="abs h" id="c4" style="right:130px;top:520px;font-size:160px;font-weight:760;opacity:0">Glaring.</div>
+  <div class="abs" id="c5" style="left:130px;top:820px;font-size:56px;font-weight:600;letter-spacing:-.02em;color:rgb(255 255 255 / .85)"><span class="w">In the corner </span><span class="w">of your eye.</span></div>
+  <div class="abs h" id="c6" style="left:0;right:0;top:360px;text-align:center;font-size:300px;font-weight:820;letter-spacing:-.055em;opacity:0">All day.</div>
+</div>
+
+<!-- D/E · what you need; the name -->
+<div class="layer" id="Lname">
+  <div class="abs" id="e1" style="left:0;right:0;top:400px;text-align:center"><span class="w grey" style="font-size:72px">What you need </span><span class="w grey" style="font-size:72px">is a </span><span class="w serif" style="font-size:200px;background:linear-gradient(92deg,#FFB27A,#FF7A8A 45%,#E26AC0 75%,#B98CFF);-webkit-background-clip:text;background-clip:text;color:transparent">curtain.</span></div>
+  <img id="e2" src="/icon-168.webp" alt="" style="position:absolute;left:894px;top:330px;width:132px;height:132px;opacity:0">
+  <div class="abs serif" id="e3" style="left:0;right:0;top:490px;text-align:center;font-size:150px;opacity:0">Curtain</div>
+</div>
+
+<!-- H · the keyboard -->
+<div class="layer" id="Lkeys" style="perspective:1500px;perspective-origin:960px 300px">
+  <div class="abs h" id="h1" style="left:0;right:0;top:110px;text-align:center;font-size:150px"><span class="w">Control. </span><span class="w">Option. </span><span class="w warm">C.</span></div>
+  <div id="kbd"></div>
+</div>
+
+<!-- I · brightness, the real menu big -->
+<div class="layer" id="Lbright">
+  <div id="bigMenu"></div>
+  <svg id="bigPtr" viewBox="0 0 26 36"><path d="M3 2.5v26.8l6.4-6.2 4 9.2 4.6-2-4-9H23L3 2.5z" fill="#000" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>
+  <div class="abs" id="i1" style="left:900px;right:60px;top:110px;text-align:center;font-weight:300;letter-spacing:-.04em;opacity:0">Dimmer.</div>
+  <div class="abs h" id="i2" style="left:900px;right:60px;top:90px;text-align:center;font-weight:860;letter-spacing:-.05em;opacity:0">Brighter.</div>
+</div>
+<div class="layer" id="Lfkey"><span class="fkey" id="fk" style="left:120px;top:820px"><i style="--i:url(/sf/sun.max.fill.svg)"></i></span></div>
+
+<!-- L · the promise -->
+<div class="layer" id="Lpromise">
+  <div class="abs h" id="l1" style="left:140px;top:170px;font-size:240px;font-weight:800;opacity:0">Free.</div>
+  <div class="abs h" id="l2" style="right:140px;top:430px;font-size:170px;opacity:0">Open source.</div>
+  <div class="abs h" id="l3" style="left:140px;top:700px;font-size:170px"><span class="w">Sends </span><span class="w warm">nothing.</span></div>
+</div>
+
+<!-- M · end -->
+<div class="layer" id="Lend" style="opacity:1">
+  <div id="endCard"><img src="/icon-168.webp" alt=""><div class="name serif">Curtain</div><div class="tag">Free. Open source. Sends nothing.</div>
+    <code>brew install saaquiblabs/tap/curtain</code><div class="url">curtain.saaquiblabs.com</div></div>
+</div>
+
+<canvas id="grain"></canvas>
 
 <script type="module">
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const END = 56;
-
-for (const [slot, id] of [["d1", "a"], ["d6", "b"]]) $(`#${slot}`).innerHTML = $("#desk").innerHTML.replaceAll("XX", id);
+const END = 92;
 
 // ── time ─────────────────────────────────────────────────────────────────────────────────────
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -280,195 +255,416 @@ const lerp = (a, b, k) => a + (b - a) * k;
 const ramp = (t, a, b) => clamp((t - a) / (b - a));
 const inOut = (k) => k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
 const out = (k) => 1 - (1 - k) ** 4;
-const spring = (k) => k <= 0 ? 0 : 1 - Math.exp(-6.5 * k) * Math.cos(9.5 * k);       // a little past, then settles
-const drape = (k) => { let lo = 0, hi = 1; // cubic-bezier(.65,0,.35,1), the drapes' easing
+const spring = (k) => k <= 0 ? 0 : 1 - Math.exp(-6.5 * k) * Math.cos(9.5 * k);
+const drape = (k) => { let lo = 0, hi = 1; // cubic-bezier(.65,0,.35,1), the site's drapes
   for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2, x = 3 * .65 * m * (1 - m) ** 2 + 3 * .35 * m * m * (1 - m) + m ** 3; x < k ? lo = m : hi = m; }
   const m = (lo + hi) / 2; return 3 * m * m * (1 - m) + m ** 3; };
-function keys(frames, t) {
+const win = (t, a, b) => t >= a && t < b;
+function keys(frames, t, ease = inOut) {
   if (t <= frames[0][0]) return frames[0].slice(1);
   for (let i = 1; i < frames.length; i++) { const [a, b] = [frames[i - 1], frames[i]];
-    if (t <= b[0]) { const k = inOut(ramp(t, a[0], b[0])); return a.slice(1).map((v, j) => lerp(v, b[j + 1], k)); } }
+    if (t <= b[0]) { const k = ease(ramp(t, a[0], b[0])); return a.slice(1).map((v, j) => lerp(v, b[j + 1], k)); } }
   return frames.at(-1).slice(1);
 }
-/** In: a short rise, sharp as soon as it's readable. Out: a lift and a fade. */
-function rise(el, t, at, gone = 1e9, d = .8) {
-  const k = out(ramp(t, at, at + d)), g = ramp(t, gone, gone + .4) ** 2;
-  el.style.opacity = k * (1 - g);
-  el.style.transform = `perspective(900px) translateY(${(1 - k) * 26 - g * 10}px) rotateX(${(1 - k) * 32}deg)`;
-  el.style.filter = `${k < .35 ? `blur(${(1 - k / .35) * 3}px) ` : ""}var(--depth,)`;
+/** A word at its moment: in fast (a little large, a touch of blur, settled in a quarter second), out on a hard cut. */
+function say(el, t, at, cut = 1e9) {
+  if (!win(t, at, cut)) { el.style.opacity = 0; return; }
+  const k = out(ramp(t, at, at + .24));
+  el.style.opacity = clamp((t - at) / .05);
+  el.style.transform = `translateY(${(1 - k) * 14}px) scale(${1.07 - .07 * k})`;
+  el.style.filter = k < .6 ? `blur(${(1 - k / .6) * 5}px)` : "";
 }
-/** In with a spring: from a little small to a touch past full size. */
-function pop(el, t, at, gone = 1e9) {
-  const k = ramp(t, at, at + .9), g = ramp(t, gone, gone + .35) ** 2;
-  el.style.opacity = clamp(k * 4) * (1 - g);
-  el.style.transform = `perspective(900px) scale(${lerp(.86, 1, spring(k))}) rotateX(${(1 - clamp(k * 2.5)) * 24}deg)`;
-  el.style.filter = "var(--depth,)";
+/** A line that tilts up out of the floor, in 3D. */
+function rise(el, t, at, cut = 1e9) {
+  if (!win(t, at, cut)) { el.style.opacity = 0; return; }
+  const k = out(ramp(t, at, at + .7));
+  el.style.opacity = clamp(k * 1.6);
+  el.style.transform = `perspective(900px) translateY(${(1 - k) * 30}px) rotateX(${(1 - k) * 38}deg)`;
 }
-/** Drapes at p (0 open, 1 closed): panes, their frost held still against the screen, the wands. */
-function drapesAt(root, p) {
-  const [l, r] = $$(":scope > i", root);
-  l.style.transform = `translateX(${(1 - p) * -102}%)`; r.style.transform = `translateX(${(1 - p) * 102}%)`;
-  $(".frost", l).style.transform = `translateX(${(1 - p) * 51}%)`; $(".frost", r).style.transform = `translateX(${(1 - p) * -51}%)`;
-  for (const w of $$(".wand", root)) { w.style.height = `${lerp(16, 58, p)}%`; w.style.rotate = `${Math.sin(p * 6) * 1.2}deg`; }
-}
-/** A 1920 × 1080 drape set scaled onto the screen it closes over. */
-$$(".desk .drapes").forEach((d) => { const b = d.parentElement; d.style.transform = `scale(${b.clientWidth / 1920},${b.clientHeight / 1080})`; });
+const show = (id, v) => { $(id).style.opacity = v; };
 
-// ── scene 4's places, in the monitor's points ────────────────────────────────────────────────
-const ci = $("#ci"), menu = $("#menu4");
-const icon = { x: ci.offsetLeft + 15, y: 15 };
-const M = { x: icon.x - 260, y: 36 };
-menu.style.left = `${M.x}px`; menu.style.top = `${M.y}px`;
-const turnOff = { x: M.x + 304, y: M.y + 225 };   // the MacBook row's Turn off (render 608, 450 at 2x)
-const tile = { x: M.x + 269, y: M.y + 95 };       // the MacBook's tile on the map
-const CLICK1 = 12.3, HOVER = 14.1, CLICK2 = 15.1;
-const ptrPath = [[11.4, icon.x - 220, 260], [12.15, icon.x + 2, icon.y + 2], [13.1, icon.x + 2, icon.y + 2], [14.0, turnOff.x, turnOff.y], [20, turnOff.x, turnOff.y]];
-// camera: [t, focus x, focus y, scale, tilt x, tilt y]
-const cam4 = [[11.2, icon.x - 120, 140, 1.7, 10, -8], [12.3, icon.x - 60, 60, 2.3, 9, -8], [13.0, icon.x - 60, 140, 2.0, 9, -7],
-  [14.2, M.x + 230, M.y + 220, 2.6, 8, -7], [15.4, M.x + 230, M.y + 200, 2.6, 8, -7], [16.6, tile.x, tile.y, 5.5, 4, -3]];
-
-// desk cameras: [t, focus x, focus y, scale]
-const MACSCR = { x: 1080 + 300, y: 531 + 160 };
-const cam1 = [[0, 960, 600, .86], [5.0, 985, 600, .9], [6.2, MACSCR.x, MACSCR.y, 1.7]];
-// The banner's Turn back on, in the desk's units (the real banner is 698 × 88 at 2x; its button at 390, 44)
-const d6 = $("#d6"), ban = $(".banner", d6), monScr = $(".mon .scr", d6), monFace = $(".mon .face", d6), mon6 = $(".mon", d6);
-const BTN = { x: mon6.offsetLeft + monFace.offsetLeft + monScr.offsetLeft + ban.offsetLeft + ban.offsetWidth * (390 / 698),
-  y: mon6.offsetTop + monFace.offsetTop + monScr.offsetTop + ban.offsetTop + ban.offsetHeight * .5 };
-const cam6 = [[21.4, MACSCR.x, MACSCR.y, 3.4], [23.2, 990, 560, .98], [27.6, 980, 560, 1.0], [28.6, BTN.x, BTN.y - 10, 3.6], [30.2, BTN.x, BTN.y - 10, 3.6], [31.5, 990, 560, 1.0]];
-const ptr6 = [[28.6, BTN.x + 60, BTN.y + 40], [29.5, BTN.x, BTN.y], [40, BTN.x, BTN.y]];
-const CLICK3 = 29.9;
-const camT = ([fx, fy, s]) => `translate(960px,540px) scale(${s}) translate(${-fx}px,${-fy}px)`;
-
-function render(t) {
-  const show = (id, a, b, fin = .5, fout = .5) => { $(id).style.opacity = ramp(t, a, a + fin) * (1 - ramp(t, b - fout, b)); return t > a - .1 && t < b + .1; };
-
-  // 1 · two lights: the desk in the dark; the monitor cool, the MacBook warm
-  if (show("#s1", -1, 6.2, .01, .6)) {
-    $("#d1").style.transform = camT(keys(cam1, t));
-    rise($("#a1"), t, .5, 2.6);
-    rise($("#b1"), t, 3.0, 5.4);
-    $$("#c1 .w").forEach((w, i) => pop(w, t, 3.7 + i * .32, 5.4));
-    $("#d1").style.filter = `brightness(${1 - .55 * ramp(t, 5.0, 6.4)})`;
-    drapesAt($("#d1 .drapes"), 0);
-  }
-  // 2 · "But its screen" … "stays on.": dim, then bright, a pop, then it blows up into light
-  if (show("#s2", 5.9, 8.1, .3, .4)) {
-    rise($("#a2"), t, 6.0, 7.1);
-    const b = $("#b2"), lit = ramp(t, 6.4, 7.1), blow = inOut(ramp(t, 7.3, 8.2));
-    b.style.opacity = ramp(t, 6.25, 6.55);
-    b.style.filter = `saturate(${lerp(.15, 1.25, lit)}) brightness(${lerp(.5, 1.18, lit)}) drop-shadow(0 2px 0 rgb(60 10 30 / .6)) drop-shadow(0 0 ${lit * 50}px rgb(255 110 140 / ${lit * .55}))`;
-    b.style.transform = `scale(${(lerp(.94, 1, spring(ramp(t, 6.9, 7.6)))) * (1 + blow * 22)})`;
-  }
-  // 3 · inside the MacBook's light: "All day."
-  if (show("#s3", 7.7, 10.6, .5, .5)) {
-    pop($("#a3"), t, 8.2, 10.0);
-    rise($("#b3"), t, 9.0, 10.0);
-    $("#s3 .light").style.transform = `scale(${1.15 - .1 * ramp(t, 7.7, 10.6)})`;
-  }
-  // 4 · "There's a curtain for that." then the real menu: the icon, the MacBook's Turn off
-  if (show("#s4", 10.2, 17.2, .3, .5)) {
-    $$("#a4 .w").forEach((w, i) => rise(w, t, 10.3 + i * .28, 11.3));
-    const [fx, fy, s, rx, ry] = keys(cam4, t);
-    $("#cam4").style.transform = `translate(960px,500px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${s}) translate(${-fx}px,${-fy}px)`;
-    $("#cam4").style.opacity = ramp(t, 11.65, 12.05);
-    const [px, py] = keys(ptrPath, t), p = $("#ptr4");
-    const press = (c) => Math.sin(Math.PI * ramp(t, c - .06, c + .1));
-    p.style.opacity = ramp(t, 11.75, 12.0);
-    p.style.transform = `translate(${px}px,${py}px) scale(${1 - .12 * (press(CLICK1) + press(CLICK2))})`;
-    $("#ci .hl").style.opacity = ramp(t, CLICK1 - .04, CLICK1);
-    const o = ramp(t, CLICK1 + .05, CLICK1 + .25);
-    menu.style.opacity = o; menu.style.transform = `translateY(${(1 - o) * -4}px)`;
-    $("#m-pre").style.opacity = ramp(t, HOVER, HOVER + .2) * (1 - ramp(t, CLICK2 + .3, CLICK2 + .5));
-    $("#m-off").style.opacity = ramp(t, CLICK2 + .05, CLICK2 + .5);
-  }
-  // 5 · the MacBook's screen, close: the drapes close, then the screen behind them goes dark
-  if (show("#s5", 16.7, 21.9, .5, .6)) {
-    const d = $("#dr5"); drapesAt(d, drape(ramp(t, 17.2, 19.4)));
-    $("#black5").style.opacity = ramp(t, 19.6, 20.4);
-    d.style.filter = `brightness(${1 - .55 * ramp(t, 19.6, 20.4)})`;
-  }
-  // 6 · pull back to the desk, lit: the MacBook dark behind its drapes. "off." goes out.
-  if (show("#s6", 21.3, 33.6, .6, .5)) {
-    $("#d6").style.transform = camT(keys(cam6, t));
-    const back = ramp(t, CLICK3 + .5, CLICK3 + .9), open = drape(ramp(t, CLICK3 + .9, CLICK3 + 2.0));
-    drapesAt($("#d6 .drapes"), 1 - open);
-    $(".moff", d6).style.opacity = 1 - back;   // the small menu: MacBook off until it's turned back on
-    $("#d6 .mac .black").style.opacity = 1 - back;
-    $("#d6 .mac .drapes").style.filter = `brightness(${.5 + .5 * back})`;
-    $$("#a6 .w").forEach((w, i) => rise(w, t, 23.0 + i * .35, 27.5));
-    const bi = out(ramp(t, 26.6, 27.2));
-    ban.style.opacity = bi * (1 - ramp(t, CLICK3 + .15, CLICK3 + .4)); ban.style.transform = `translateY(${(1 - bi) * 30}%)`;
-    const [px, py] = keys(ptr6, t), p6 = $(".ptr", d6), pr = Math.sin(Math.PI * ramp(t, CLICK3 - .06, CLICK3 + .1));
-    p6.style.opacity = ramp(t, 28.6, 28.9) * (1 - ramp(t, 30.6, 30.9)); p6.style.transform = `translate(${px}px,${py}px) scale(${1 - .12 * pr})`;
-    rise($("#b6"), t, 31.2, 33.0); rise($("#c6"), t, 31.8, 33.0);
-    const off = ramp(t, 25.0, 25.9);
-    $("#off6").style.filter = `saturate(${1 - off}) brightness(${1 - .45 * off}) var(--depth)`;
-  }
-  // 9 · ⌃⌥C: the keys come in, then press one after another; the warm glow under each
-  if (show("#s9", 33.4, 38.4, .4, .5)) {
-    rise($("#a9"), t, 33.6);
-    $$("#s9 .k").forEach((k, i) => {
-      const inK = ramp(t, 33.9 + i * .18, 34.8 + i * .18), down = ramp(t, 35.0 + i * .35, 35.1 + i * .35) * (1 - ramp(t, 36.9, 37.05));
-      k.style.opacity = clamp(inK * 3);
-      k.style.transform = `translateY(${(1 - spring(inK)) * 60 + down * 12}px) rotateX(${(1 - clamp(inK * 2)) * 40}deg)`;
-      k.style.boxShadow = `inset 0 2px 0 rgb(255 255 255 / .16),inset 0 -8px 14px rgb(0 0 0 / .45),0 ${16 - down * 12}px 0 #0B0B0D,0 ${34 - down * 18}px 60px rgb(0 0 0 / .75)`;
-      $(".glow", k).style.opacity = down;
-    });
-    rise($("#b9"), t, 36.0);
-  }
-  // 8 · the menu beside the MacBook: dim, brighten, disconnect, reconnect
-  if (show("#s8", 38.2, 49.0, .5, .5)) {
-    const m = (n) => $(`#m8 [data-m=${n}]`);
-    const dim = ramp(t, 39.3, 39.9), bright = ramp(t, 40.9, 41.5), pdis = ramp(t, 43.4, 43.6), disc = ramp(t, 44.3, 44.7), prec = ramp(t, 46.1, 46.3), rec = ramp(t, 47.0, 47.4);
-    m("dim").style.opacity = dim * (1 - bright);
-    m("bright").style.opacity = bright * (1 - pdis);
-    m("pdis").style.opacity = pdis * (1 - disc);
-    m("disc").style.opacity = disc * (1 - prec);
-    m("prec").style.opacity = prec * (1 - rec);
-    const lvl = lerp(lerp(lerp(1, .34, inOut(ramp(t, 39.0, 40.0))), 1.22, inOut(ramp(t, 40.6, 41.6))), 1, ramp(t, 43.2, 43.5));
-    $(".mac8 .scr").style.filter = `brightness(${lvl})`;
-    $(".mac8 .glow").style.opacity = clamp((lvl - 1) * 4);
-    $(".mac8 .black").style.opacity = ramp(t, 44.3, 44.6) * (1 - ramp(t, 47.0, 47.5));
-    const P = (x, y) => [200 + x * 1.3, 160 + y * 1.3];
-    const path = [[38.6, ...P(250, 300)], [38.9, ...P(250, 259)], [39.0, ...P(250, 259)], [40.0, ...P(105, 259)], [40.6, ...P(105, 259)], [41.6, ...P(331, 259)],
-      [42.6, ...P(331, 259)], [43.3, ...P(208, 224)], [45.4, ...P(208, 224)], [46.0, ...P(298, 224)], [49, ...P(298, 224)]];
-    const [px, py] = keys(path, t), p = $("#ptr8"), pr = (c) => Math.sin(Math.PI * ramp(t, c - .06, c + .1));
-    p.style.opacity = ramp(t, 38.6, 38.9);
-    p.style.transform = `translate(${px}px,${py}px) scale(${1 - .12 * (pr(38.95) + pr(40.55) + pr(44.2) + pr(46.9))})`;
-    rise($("#w8a"), t, 39.1, 40.5); pop($("#w8b"), t, 40.8, 42.6); rise($("#w8c"), t, 43.0, 45.4); rise($("#w8d"), t, 45.8, 48.4);
-  }
-  // 10 · the promise, a word at a time
-  if (show("#s10", 48.9, 52.6, .3, .4)) { pop($("#p1"), t, 49.1, 49.95); pop($("#p2"), t, 50.1, 50.95); pop($("#p3"), t, 51.1); }
-  // 7 · end
-  if (show("#s7", 52.4, 57, .7, .01)) [...$("#s7").children].forEach((el, i) => rise(el, t, 52.6 + i * .2));
-}
-
-// ── sound: effects only, no music (owner). [t, name, seconds, gain]; sounds.mjs makes each from noise.
-const CUES = [[.2, "settle", 3, .45], [6.4, "riser", 1.1, .55], [7.3, "whoosh", 1.0, .8], [8.2, "settle", 2.4, .7],
-  [11.7, "whoosh", .8, .35], [CLICK1, "click", 0, .9], [CLICK2, "click", 0, .9], [16.6, "whoosh", .9, .5],
-  [17.2, "swish", 2.2, .9], [19.6, "settle", 2, .45], [21.4, "whoosh", 1.2, .55], [26.6, "whoosh", .6, .3],
-  [CLICK3, "click", 0, .9], [CLICK3 + .9, "swish", 1.4, .7], [33.9, "whoosh", .7, .35], [35.0, "key", 0, 1], [35.35, "key", 0, 1],
-  [35.7, "key", 0, 1], [36.9, "key", 0, .5], [38.95, "click", 0, .6], [40.55, "click", 0, .6], [44.2, "click", 0, .9],
-  [46.9, "click", 0, .9], [49.1, "whoosh", .6, .4], [50.1, "whoosh", .6, .4], [51.1, "whoosh", .6, .4], [52.5, "settle", 3, .6]];
-
-// ── playing, and stills ───────────────────────────────────────────────────────────────────────
-const film = (msg) => window.__film?.(msg);
-let stop = false;
-window.__seek = (t) => { stop = true; render(t); };
-window.__go = async () => {
-  await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
-  const t0 = performance.now();
-  film({ type: "start", wall: window.__realNow?.() ?? Date.now() });
-  for (const [ct, name, dur, gain] of CUES) film({ type: "cue", name, t: ct, ...(dur ? { dur } : {}), gain });
-  const tick = () => {
-    if (stop) return;
-    const t = (performance.now() - t0) / 1000;
-    render(Math.min(t, END));
-    if (t >= END) { film({ type: "end", t: END }); return; }
-    requestAnimationFrame(tick);
+// ── WebGL: one full-screen triangle and a fragment shader ────────────────────────────────────
+function glPass(canvas, w, h, frag) {
+  canvas.width = w; canvas.height = h;
+  const gl = canvas.getContext("webgl2", { premultipliedAlpha: true, preserveDrawingBuffer: true, alpha: true, antialias: false });
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, "#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0,1);}"));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, "#version 300 es\nprecision highp float;\n" + frag));
+  gl.linkProgram(prog); gl.useProgram(prog);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const U = {}; const u = (n) => U[n] ??= gl.getUniformLocation(prog, n);
+  return {
+    gl, set(vals) { for (const [n, v] of Object.entries(vals)) Array.isArray(v) ? gl[`uniform${v.length}f`](u(n), ...v) : gl.uniform1f(u(n), v); },
+    texture(src, unit = 0, name = "tx") {
+      const tx = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tx);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.uniform1i(u(name), unit); return tx;
+    },
+    update(tx, src, unit = 0) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tx);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D); },
+    draw() { gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3); },
   };
-  tick();
-};
-render(0);
+}
+
+// Film grain over everything.
+const grain = glPass($("#grain"), 960, 540, `
+uniform float t; out vec4 o;
+float h(vec2 p){ p = fract(p*vec2(443.897,441.423)); p += dot(p, p.yx+19.19); return fract((p.x+p.y)*p.x); }
+void main(){ vec2 p = gl_FragCoord.xy; float n = h(p + floor(t*24.0)*vec2(17.3,9.1)) + h(p*1.7 - floor(t*24.0)*3.1) - 1.0;
+  o = vec4(vec3(.5 + n*.5), 1.0); }`);
+
+// LED letters: text drawn on a 2D canvas, shown as lit diodes, each cell red, green and blue, with bloom.
+const ledSrc = Object.assign(document.createElement("canvas"), { width: 1600, height: 900 });
+const lctx = ledSrc.getContext("2d");
+const led = glPass($("#led"), 1600, 900, `
+uniform sampler2D tx; uniform vec2 res; uniform float t, cell; out vec4 o;
+float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
+void main(){
+  vec2 px = gl_FragCoord.xy, c = (floor(px/cell)+.5)*cell, uv = px/res;
+  float a = texture(tx, c/res).r;
+  float bloom = textureLod(tx, uv, 3.5).r*.55 + textureLod(tx, uv, 5.5).r*.75 + textureLod(tx, uv, 7.0).r*.5;
+  vec2 f = fract(px/cell);
+  float sub = f.x*3.0; vec3 m = vec3(step(sub,1.0), step(1.0,sub)*step(sub,2.0), step(2.0,sub));
+  float dotm = smoothstep(.06,.22,f.y)*smoothstep(.94,.78,f.y);
+  float flick = .92 + .08*h(floor(px/cell) + floor(t*12.0));
+  vec3 col = a*m*dotm*2.1*flick*vec3(1.0,.96,1.08) + bloom*vec3(.42,.5,.85)*.9 + a*.12;
+  float al = clamp(max(max(col.r,col.g),col.b), 0.0, 1.0);
+  o = vec4(col, al); }`);
+const ledTx = led.texture(ledSrc);
+led.set({ res: [1600, 900], cell: 7 });
+function drawLED(words, t) {
+  lctx.clearRect(0, 0, 1600, 900); lctx.fillStyle = "#fff"; lctx.textBaseline = "alphabetic";
+  for (const w of words) { lctx.globalAlpha = w.a; lctx.font = `${w.weight ?? 760} ${w.size}px Inter`; lctx.textAlign = "left"; lctx.fillText(w.text, w.x, w.y); }
+  led.update(ledTx, ledSrc); led.set({ t }); led.draw();
+}
+
+// The drapes: two panes of fluted, frosted glass hung by eyelets from a hem, closing over a screen.
+// Folds are uneven (each its own depth and lean), pinched tight at the eyelets and loosening lower
+// down, bunched while drawn and spreading as they close; a breath of sway; the screen behind is
+// bent through each fold. p 0 open, 1 closed.
+const DRAPE_FRAG = `
+uniform sampler2D tx; uniform vec2 res; uniform vec4 box; uniform float p, t, dim, sc, mov; out vec4 o;
+float h1(float n){ return fract(sin(n*127.1+.7)*43758.5453); }
+float hh(vec2 q){ return fract(sin(dot(q, vec2(12.9898,78.233)))*43758.5453); }
+const float N = NFOLDS;
+float W(){ return .5*p; }
+float H(float x, float y, float seed){
+  float w = max(W()*res.x, 1.0), u = clamp(x / w, 0.0, 1.0), yy = y/res.y;
+  float s = u*N;
+  float i0 = floor(s);
+  s += .32*yy*sin(i0*1.7 + seed + yy*4.2 + t*.45) * (.5 + .5*h1(i0+seed)) + .12*yy*sin(yy*11.0 + i0*2.3 + seed);
+  float i = floor(s), f = fract(s);
+  float a = .55 + .45*h1(i + seed*3.1);
+  f = clamp(f + (h1(i+seed+5.0)-.5)*.35*(1.0-f)*f*4.0, 0.0, 1.0);
+  float g = .5 - .5*cos(6.2831853*f);
+  float pinch = 1.0 - smoothstep(0.0, 60.0*sc, y);
+  g = mix(g, pow(g, .45), pinch);
+  float crease = .14*sin((s*.8 + yy*7.0*(h1(floor(s*.5)+seed)-.5))*6.2831853) * smoothstep(.15, 1.0, yy);
+  float period = w / N;
+  float depth = period * .3 * mix(1.8, 1.0, clamp(W()/.5, 0.0, 1.0));
+  return (a*g + crease*a) * depth;
+}
+vec4 pane(float x, float y, float seed){
+  float w = W()*res.x;
+  float edge = w + sin(y/res.y*3.0 + t*1.7 + seed)*5.0*sc*mov + (y/res.y)*(y/res.y)*8.0*sc*mov;
+  if (x > edge) {
+    float d = x - edge; float sh = .38*exp(-d/(16.0*sc))*smoothstep(0.0,.02,p);
+    return vec4(0.0, 0.0, 0.0, sh);
+  }
+  float e = 1.2;
+  float dx = (H(x+e,y,seed) - H(x-e,y,seed))/(2.0*e), dy = (H(x,y+e,seed) - H(x,y-e,seed))/(2.0*e);
+  float rib = sin(x/(22.0*sc)*6.2831853);
+  vec3 n = normalize(vec3(-dx*1.4 - rib*.18, -dy*1.4, 1.0));
+  vec3 L = normalize(vec3(-.45, -.55, .7));
+  float dif = clamp(dot(n, L), 0.0, 1.0);
+  float spec = pow(clamp(dot(reflect(-L, n), vec3(0,0,1)), 0.0, 1.0), 26.0);
+  vec2 suv = vec2(x/res.x, y/res.y);
+  if (seed > 50.0) suv.x = 1.0 - suv.x;
+  vec2 ruv = suv + n.xy*vec2(.05, .03) + vec2(rib*.004, 0.0);
+  vec3 img = textureLod(tx, box.xy + vec2(ruv.x, 1.0 - ruv.y)*box.zw, 4.6).rgb;
+  vec3 tint = mix(vec3(.933,.945,.973), vec3(.824,.851,.918), suv.y);
+  vec3 col = mix(img*1.05, tint, .4) * (.7 + .42*dif) + spec*.22 + rib*.02;
+  col *= 1.0 - .2*smoothstep(w-10.0*sc, w, x);
+  col += (hh(vec2(x,y) + floor(t*24.0)) - .5)*.035;
+  float hem = 1.0 - smoothstep(34.0*sc, 40.0*sc, y);
+  col = mix(col, col*1.12 + .04, hem*.7);
+  col *= 1.0 - .18*(smoothstep(36.0*sc, 38.0*sc, y) - smoothstep(39.0*sc, 41.0*sc, y));
+  float al = .95;
+  float s = x / max(w, 1.0) * N; float fi = floor(s);
+  float ex = (fi + .5)/N * w, ey = 17.0*sc, d = length(vec2(x-ex, y-ey));
+  if (d < 9.6*sc) {
+    if (d < 4.6*sc) { al = 0.0; col = vec3(0.0); }
+    else { float r = (d - 4.6*sc)/(5.0*sc); vec2 q = normalize(vec2(x-ex, y-ey));
+      col = mix(vec3(.94,.95,.97), vec3(.45,.48,.56), clamp(.5 + .6*q.y + .3*q.x, 0.0, 1.0)) * (1.0 - .35*abs(r-.5)); al = 1.0; }
+  }
+  float ang = sin(p*6.0)*.02;
+  float top = 21.0*sc, bot = mix(.16, .58, p)*res.y;
+  float xr = edge - 29.0*sc + (y-top)*ang;
+  if (y > top && y < bot && abs(x - xr) < 4.0*sc) { float k = (x - xr)/(4.0*sc);
+    col = mix(col, vec3(.98) - .35*abs(k) + .15*sin(k*3.0), .75); al = max(al, .95); }
+  float rr = length(vec2(x - xr, y - (top - 7.0*sc)));
+  if (abs(rr - 4.5*sc) < 1.4*sc) { col = vec3(.82,.84,.88); al = 1.0; }
+  float ty = (y - bot)/(48.0*sc);
+  if (ty > 0.0 && ty < 1.0 && abs(x - xr) < mix(3.0, 13.0, ty)*sc) {
+    col = vec3(.93,.94,.97) * (.75 + .25*sin((x-xr)/(1.6*sc))); al = 1.0; }
+  return vec4(col*dim, al);
+}
+void main(){
+  float x = gl_FragCoord.x, y = res.y - gl_FragCoord.y;
+  vec4 c = x < res.x*.5 ? pane(x, y, 1.0) : pane(res.x - x, y, 71.0);
+  o = vec4(c.rgb*c.a, c.a);
+}`;
+class Drapes {
+  constructor(canvas, w, h, img) {
+    const sc = h / 1080, n = Math.max(6, Math.round((w * .5) / (66 * sc)));
+    this.pass = glPass(canvas, w, h, DRAPE_FRAG.replace("NFOLDS", n.toFixed(1)));
+    this.pass.texture(img);
+    const ia = img.naturalWidth / img.naturalHeight, ca = w / h;   // cover, like the desktop behind (50% 58%)
+    const box = ia > ca ? [(1 - ca / ia) * .5, 0, ca / ia, 1] : [0, (1 - ia / ca) * .58, 1, ia / ca];
+    this.pass.set({ res: [w, h], sc, box: [box[0], 1 - box[1] - box[3], box[2], box[3]] });
+    this.last = null;
+  }
+  draw(p, t, dim = 1, mov = 0) {
+    const key = `${p.toFixed(4)}|${dim.toFixed(3)}|${p > 0 ? t.toFixed(3) : 0}`;
+    if (key === this.last) return; this.last = key;
+    this.pass.set({ p, t, dim, mov }); this.pass.draw();
+  }
+}
+
+// ── the world's places ───────────────────────────────────────────────────────────────────────
+const K = 846 / 1920, KB = 491.6 / 1512;
+const ICON = [1690, 12], MENU = [1430, 27];
+const TURNOFF = [MENU[0] + 304, MENU[1] + 225], DISC = [MENU[0] + 208, MENU[1] + 224], RECON = [MENU[0] + 298, MENU[1] + 224];
+const BANBTN = [785.5 + 349 * (390 / 698), 988];
+$("#dtM").style.transform = `scale(${K})`; $("#dtB").style.transform = `scale(${KB})`;
+const MACC = [1134.5 + 245.8, 541.4 + 159];
+
+// the floor grid, cool under the monitor and warm under the MacBook, running away to the horizon
+{ const g = $("#grid"), vx = 2590, lines = [];
+  for (let i = -40; i <= 40; i++) lines.push(`<line x1="${vx + i * 14}" y1="0" x2="${vx + i * 210}" y2="1400"/>`);
+  for (let j = 1; j < 26; j++) { const y = 1400 * (j / 26) ** 2.1; lines.push(`<line x1="0" y1="${y}" x2="5120" y2="${y}"/>`); }
+  g.innerHTML = `<defs><linearGradient id="gc" x1="0" x2="1"><stop offset=".3" stop-color="#7F95FF"/><stop offset=".56" stop-color="#C9C2FF"/><stop offset=".72" stop-color="#FF8FA6"/></linearGradient>
+    <linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <mask id="gm"><rect width="5120" height="1400" fill="url(#gf)"/></mask></defs>
+    <g mask="url(#gm)" stroke="url(#gc)" stroke-opacity=".35" stroke-width="1.4">${lines.join("")}</g>`; }
+
+// the keyboard: the MacBook's lower-left corner, black keys with lit legends
+const KEYS = [
+  { x: 0, y: 0, w: 2.3, tl: "⇧", bl: "shift" }, { x: 2.3, y: 0, c: "Z" }, { x: 3.3, y: 0, c: "X" }, { x: 4.3, y: 0, c: "C", id: "kC" }, { x: 5.3, y: 0, c: "V" },
+  { x: 6.3, y: 0, c: "B" }, { x: 7.3, y: 0, c: "N" }, { x: 8.3, y: 0, c: "M" }, { x: 9.3, y: 0, c: "<" },
+  { x: 0, y: 1, tr: "fn" }, { x: 1, y: 1, tr: "⌃", bl: "control", id: "kCtl" }, { x: 2, y: 1, tr: "⌥", bl: "option", id: "kOpt" },
+  { x: 3, y: 1, w: 1.3, tr: "⌘", bl: "command" }, { x: 4.3, y: 1, w: 5.7 }];
+$("#kbd").innerHTML = KEYS.map((k) => `<span class="key" ${k.id ? `id="${k.id}"` : ""} style="left:${30 + k.x * 164}px;top:${30 + k.y * 164}px;width:${(k.w ?? 1) * 164 - 14}px">
+  <i class="lit"></i>${k.tr ? `<span class="tr">${k.tr}</span>` : ""}${k.tl ? `<span class="tl">${k.tl}</span>` : ""}${k.bl ? `<span class="bl">${k.bl}</span>` : ""}${k.c ? `<span class="c">${k.c}</span>` : ""}</span>`).join("");
+
+// the big menu's brightness steps (render-menu: film-b10 … film-b98, film-b100, film-b72)
+const STEPS = [...Array(23)].map((_, i) => 10 + 4 * i).concat([100, 72]);
+$("#bigMenu").innerHTML = STEPS.map((v) => `<img data-v="${v}" src="/renders/film-b${v}-dark.png" alt="">`).join("");
+const knob = (v) => [105 + (v - 22) * 2.9, 259];   // the MacBook slider's knob, in menu points
+
+// ── the camera through the film: [t, focus x, focus y, scale, turn] ──────────────────────────
+const C = [[0, 990, 560, .85, 0], [6.0, 990, 560, .85, 0], [8.2, 990, 575, .92, -5], [12.8, 1010, 590, 1.0, 4],
+  [14.2, ...MACC, 2.4, 0], [16.4, ...MACC, 2.7, 0], [16.41, 1190, 700, 1.55, 0], [25.4, 1210, 700, 1.62, 0],
+  [25.41, 1000, 300, 4.27, 0], [28.4, 1000, 300, 4.27, 0], [29.4, 1020, 335, 4.27, 0], [30.5, 1020, 335, 4.27, 0],
+  [33.6, 700, 560, .85, 0], [37.3, 690, 560, .87, 2], [38.8, 739, 640, 4.0, 0], [39.35, 739, 640, 4.0, 0],
+  [41.6, 990, 600, .9, 0], [48.0, 990, 600, .92, 0], [53.8, 990, 600, .96, -2], [54.8, 990, 600, .96, -2],
+  [54.81, 1150, 680, 1.7, 0], [61.0, 1130, 680, 1.72, 0], [61.8, 990, 600, .92, 0], [65.6, 990, 600, .95, 2],
+  [66.6, 1000, 300, 4.27, 0], [67.3, 1020, 335, 4.27, 0], [68.25, 1020, 335, 4.27, 0], [70.0, 990, 600, .92, 0], [70.8, 990, 600, .92, 0],
+  [71.6, 1000, 300, 4.27, 0], [72.2, 1020, 335, 4.27, 0], [72.85, 1020, 335, 4.27, 0], [74.4, 990, 600, .92, 0], [75.8, 990, 600, .95, 2],
+  [75.81, 990, 820, .55, 0], [92, 990, 800, .6, 0]];
+
+// the pointer on the monitor's desktop: [t, x, y] in its points, and when it shows
+const P = [[27.5, 1480, 300], [28.2, ICON[0], ICON[1] + 2], [29.0, ICON[0], ICON[1] + 2], [29.7, ...TURNOFF], [30.9, ...TURNOFF],
+  [38.3, 1120, 900], [39.0, ...BANBTN], [40.0, ...BANBTN], [61.2, 700, 560], [62.0, 860, 520], [65.6, 860, 520],
+  [66.0, 1480, 320], [66.5, ICON[0], ICON[1] + 2], [66.9, ICON[0], ICON[1] + 2], [67.5, ...DISC], [68.9, ...DISC],
+  [71.0, 1480, 320], [71.5, ICON[0], ICON[1] + 2], [71.8, ICON[0], ICON[1] + 2], [72.3, ...RECON], [74, ...RECON]];
+const PTR_ON = [[27.5, 31.0], [38.3, 40.0], [61.2, 65.6], [66.0, 69.0], [71.0, 74.0]];
+const CLICKS = [28.3, 30.4, 39.2, 66.6, 68.2, 71.6, 72.8];
+const MENU_OPEN = [[28.3, 32.4], [66.6, 69.6], [71.6, 74.2]];
+
+// the MacBook's drapes over time: [t, closed 0…1]
+const D = [[0, 0], [30.75, 0], [33.3, 1], [39.65, 1], [41.6, 0], [48.0, 0], [48.9, 1], [50.7, 1], [51.6, 0]];
+
+let drapes;
+function render(t) {
+  // ── layers ──
+  show("#Lled", t < 6.4 ? 1 - ramp(t, 5.7, 6.4) : 0);
+  const worldOn = win(t, 6.0, 16.45) ? ramp(t, 6.0, 6.5) : win(t, 19.45, 23.35) ? 1 : win(t, 26.85, 75.8) ? ramp(t, 26.85, 27.2) : t >= 82 ? ramp(t, 82, 82.8) : 0;
+  show("#Lworld", worldOn);
+  show("#Llight", win(t, 16.2, 19.45) ? ramp(t, 16.2, 16.55) : 0);
+  show("#Lname", win(t, 23.2, 27.9) ? 1 : 0);
+  show("#Lkeys", win(t, 44.8, 48.0) ? ramp(t, 44.8, 45.2) : 0);
+  show("#Lbright", win(t, 54.8, 61.0) ? 1 - ramp(t, 60.7, 61.0) : 0);
+  show("#Lfkey", win(t, 62.0, 65.6) ? 1 : 0);
+  show("#Lpromise", win(t, 75.8, 82.0) ? 1 : 0);
+  $("#grain").style.opacity = t < 6.4 || win(t, 75.8, 82) ? .3 : .1;
+  grain.set({ t }); grain.draw();
+
+  // ── A · LED open ──
+  if (t < 6.4) {
+    const tilt = lerp(-26, -14, t / 6.4);
+    $("#led").style.transform = `perspective(1300px) rotateY(${tilt}deg) rotateX(12deg) scale(${1.02 + .1 * ramp(t, 5.6, 6.4) ** 2})`;
+    const lines = [[1.5, 2.85, ["Big ", "monitor."]], [3.0, 4.3, ["Little ", "MacBook."]], [4.45, 5.9, ["One ", "desk."]]];
+    const words = [];
+    lctx.font = "760 220px Inter";
+    for (const [at, cut, ws] of lines) if (win(t, at, cut)) {
+      lctx.font = "760 220px Inter"; const size = Math.min(220, 220 * 1180 / lctx.measureText(ws.join("")).width);
+      lctx.font = `760 ${size}px Inter`;
+      let x = 800 - lctx.measureText(ws.join("")).width / 2;
+      ws.forEach((w, i) => { const wa = at + i * .28; if (t >= wa) words.push({ text: w, x, y: 520, size, a: clamp((t - wa) / .06) }); x += lctx.measureText(w).width; });
+    }
+    drawLED(words, t);
+    const sk = ramp(t, .2, 1.9), s = $("#streak"), f = $("#flare");
+    const hx = lerp(-200, 1250, out(sk)), hy = lerp(980, 420, out(sk));
+    s.style.opacity = f.style.opacity = sk > 0 && sk < 1 ? Math.sin(Math.PI * sk) : 0;
+    s.style.transform = `translate(${hx - 1100}px,${hy - 23}px) rotate(-21deg)`; f.style.transform = `translate(${hx}px,${hy}px) scale(${.8 + .6 * Math.sin(Math.PI * sk)})`;
+  }
+
+  // ── the world ──
+  if (worldOn > 0) {
+    const [fx, fy, s, ry] = keys(C, t);
+    $("#cam").style.transform = `translate(960px,540px) rotateY(${ry}deg) scale(${s}) translate(${-fx}px,${-fy}px)`;
+    // B · fly in from either side and meet; a flash where they touch; then a gentle float
+    const fly = out(ramp(t, 6.0, 7.7)), bob = Math.sin(t * .9) * 3, bob2 = Math.sin(t * .9 + 1.3) * 3;
+    $("#monW").style.transform = `perspective(1600px) translate3d(${(1 - fly) * -1300}px,${bob}px,${(1 - fly) * -500}px) rotateY(${(1 - fly) * 55}deg)`;
+    $("#mac").style.transform = `perspective(1600px) translate3d(${(1 - fly) * 1300}px,${bob2}px,${(1 - fly) * -500}px) rotateY(${(1 - fly) * -55}deg)`;
+    $("#shM").style.opacity = $("#shB").style.opacity = fly;
+    $("#grid").style.opacity = .9 * ramp(t, 7.3, 8.6);
+    const flash = Math.exp(-(((t - 7.55) / .14) ** 2));
+    $("#bg").style.filter = `brightness(${1 + flash * 1.6})`;
+    // words on the screens themselves
+    $$("#sayM .w").forEach((w, i) => say(w, t, 8.4 + i * .3, 9.9));
+    $$("#sayB .w").forEach((w, i) => say(w, t, 10.1 + i * .32, 12.9));
+    [["#chip1", 1700, 520, 11.0], ["#chip2", 1730, 640, 11.3], ["#chip3", 1710, 760, 11.6]].forEach(([id, x, y, at]) => {
+      const el = $(id); el.style.left = `${x}px`; el.style.top = `${y + Math.sin(t * 1.3 + x) * 4}px`; say(el, t, at, 12.9); });
+    // the MacBook: lid, black, brightness, drapes
+    const lidA = 88 * (inOut(ramp(t, 20.4, 21.1)) - inOut(ramp(t, 22.6, 23.2)));
+    $("#lid").style.transform = `rotateX(${-lidA}deg)`;
+    const black = Math.max(ramp(t, 33.3, 33.9) * (1 - ramp(t, 39.35, 39.7)), ramp(t, 48.8, 49.1) * (1 - ramp(t, 50.5, 50.7)),
+      ramp(t, 69.3, 69.8) * (1 - ramp(t, 73.2, 73.6)));
+    $("#macBlack").style.opacity = black;
+    const lvl = win(t, 54.8, 61) ? .25 + (brightV(t) / 100) * 1.05 : 1;
+    const blink = Math.max(Math.sin(Math.PI * ramp(t, 68.3, 68.6)), Math.sin(Math.PI * ramp(t, 73.0, 73.3)));
+    $("#dtB").style.filter = `brightness(${lvl * (1 - .7 * blink)})`;
+    $("#glowB").style.opacity = (1 - black) * clamp(.6 + (lvl - 1) * 2) * (1 - lidA / 88);
+    const pD = keys(D, t, drape)[0], moving = pD > 0 && pD < 1 ? 1 : 0;
+    if (drapes && pD > 0) drapes.draw(pD, t, 1 - .55 * black, moving);
+    $("#drapeCv").style.opacity = pD > 0 ? 1 : 0;
+    // the monitor: brightness keys step it up; it blinks on Disconnect and Reconnect
+    const mb = win(t, 61, 66) ? [.62, .62, .62, .78, .78, .94, .94, 1.1][clamp(Math.floor((t - 62.4) / .3) + 2, 0, 7)] : 1;
+    $("#dtM").style.filter = `brightness(${mb * (1 - .7 * blink)})`;
+    $("#glowM").style.opacity = .5 + .5 * mb;
+    // the menu on the monitor: open after a click on its icon, closing as the camera leaves
+    const open = MENU_OPEN.find(([a, b]) => win(t, a, b));
+    const menuK = open ? ramp(t, open[0], open[0] + .18) * (1 - ramp(t, open[1] - .4, open[1])) : 0;
+    $("#menu").style.opacity = menuK; $("#menu").style.transform = `translateY(${(1 - Math.min(1, ramp(t, open?.[0] ?? 0, (open?.[0] ?? 0) + .18))) * -5}px)`;
+    const state = t < 29.8 ? "on" : t < 30.45 ? "pre" : t < 33 ? "off" : t < 67.6 ? "on" : t < 68.25 ? "pdis" : t < 72.3 ? "disc" : t < 72.85 ? "prec" : "on";
+    $$("#menu img").forEach((im) => { im.style.opacity = im.dataset.m === state ? 1 : 0; });
+    $("#ciHl").style.opacity = open ? 1 : 0;
+    // the Turn back on banner
+    const bIn = out(ramp(t, 31.0, 31.5)), bOut = ramp(t, 39.3, 39.5);
+    $("#banner").style.opacity = win(t, 31, 39.6) ? bIn * (1 - bOut) : 0; $("#banner").style.transform = `translateY(${(1 - bIn) * 30}px)`;
+    // the pointer
+    const pOn = PTR_ON.some(([a, b]) => win(t, a, b)), [px, py] = keys(P, t);
+    const press = Math.max(...CLICKS.map((c) => Math.sin(Math.PI * ramp(t, c - .06, c + .1))));
+    $("#ptr").style.opacity = pOn ? 1 : 0; $("#ptr").style.transform = `translate(${px}px,${py}px) scale(${1 - .14 * press})`;
+    // K · the windows: on the MacBook, then across to the monitor
+    const wk = inOut(ramp(t, 68.5, 69.7));
+    const wA = [lerp(1160, 470, wk), lerp(585, 330, wk)], wB = [lerp(1330, 720, wk), lerp(665, 420, wk)];
+    for (const [id, [x, y]] of [["#winA", wA], ["#winB", wB]]) { const el = $(id); el.style.opacity = win(t, 61, 76) ? 1 : 0;
+      el.style.transform = `translate(${x}px,${y}px) scale(${1 + .12 * Math.sin(Math.PI * wk)})`; el.style.filter = `brightness(${1 - .7 * blink})`; }
+  }
+
+  // ── C · "But its screen" "stays on." then the light ──
+  say($("#c1"), t, 13.6, 15.6);
+  { const b = $("#stays"), lit = ramp(t, 14.5, 15.2), blow = inOut(ramp(t, 15.6, 16.5));
+    $("#c2").style.opacity = win(t, 14.1, 16.6) ? 1 : 0;
+    b.style.filter = `saturate(${lerp(.1, 1.25, lit)}) brightness(${lerp(.45, 1.2, lit)}) drop-shadow(0 0 ${lit * 60}px rgb(255 110 140 / ${lit * .6}))`;
+    b.style.transform = `scale(${lerp(.95, 1, spring(ramp(t, 15.1, 15.8))) * (1 + blow * 24)})`; }
+  if (win(t, 16, 19.6)) {
+    $("#lightBg").style.transform = `scale(${1.15 - .1 * ramp(t, 16.2, 19.4)})`;
+    say($("#c3"), t, 16.6, 18.35); say($("#c4"), t, 17.05, 18.35);
+    $$("#c5 .w").forEach((w, i) => say(w, t, 17.5 + i * .25, 18.35));
+    say($("#c6"), t, 18.4, 19.45);
+  }
+  // ── D · the lid ──
+  $$("#d1 .w").forEach((w, i) => say(w, t, 19.9 + i * .25, 22.6));
+  ["#d2", "#d3", "#d4"].forEach((id, i) => { say($(id), t, 21.3 + i * .3, 22.6);
+    $(id).style.textDecoration = t > 21.5 + i * .3 ? "line-through #FF7A8A 5px" : "none"; });
+  // ── D/E · what you need; the name; it flies to the menu bar ──
+  $$("#e1 .w").forEach((w, i) => say(w, t, 23.4 + i * .3, 25.3));
+  if (win(t, 25.5, 27.9)) {
+    const fly = inOut(ramp(t, 26.8, 27.75)), icon = $("#e2"), es = 30 / 132;
+    icon.style.opacity = clamp((t - 25.6) / .1) * (1 - ramp(t, 27.5, 27.8));
+    icon.style.transform = `translate(${fly * (1180 - 960)}px,${fly * (272 - 396)}px) scale(${lerp(.8, 1, spring(ramp(t, 25.6, 26.4))) * lerp(1, es, fly)})`;
+  } else $("#e2").style.opacity = 0;
+  say($("#e3"), t, 25.85, 26.75);
+  // ── F · Turn any screen off ──
+  say($("#f1"), t, 33.6, 37.35); say($("#f2"), t, 33.85, 37.35); say($("#f3"), t, 34.15, 37.35); rise($("#f4"), t, 35.7, 37.35);
+  { const o = ramp(t, 35.0, 35.7); $("#off").style.filter = `saturate(${1 - o}) brightness(${1 - .5 * o}) drop-shadow(0 2px 0 rgb(70 10 35 / .6))`; }
+  // ── G · back ──
+  $$("#g1 .w").forEach((w, i) => say(w, t, 41.4 + i * .3, 44.7)); rise($("#g2"), t, 42.2, 44.7);
+  // ── H · ⌃⌥C ──
+  if (win(t, 44.6, 48.2)) {
+    const kin = out(ramp(t, 44.8, 45.7));
+    $("#kbd").style.transform = `translateY(${(1 - kin) * 300}px) rotateX(${lerp(62, 48, kin)}deg) scale(1.12)`;
+    [["#kCtl", 46.2], ["#kOpt", 46.6], ["#kC", 47.0]].forEach(([id, at]) => { const k = $(id), d = ramp(t, at, at + .08) * (1 - ramp(t, 47.6, 47.7));
+      k.style.transform = `translateY(${d * 8}px)`; $(".lit", k).style.opacity = d; k.style.color = d ? "#fff" : ""; });
+  }
+  $$("#h1 .w").forEach((w, i) => say(w, t, 46.2 + i * .4, 48.0));
+  const blurW = win(t, 44.6, 48.0) ? ramp(t, 44.6, 45.2) : 0;
+  const dimC = win(t, 13.3, 16.5) ? .62 * ramp(t, 13.3, 13.9) : 0;
+  $("#world").style.filter = blurW ? `blur(${10 * blurW}px) brightness(${1 - .55 * blurW})` : dimC ? `brightness(${1 - dimC})` : "";
+  $("#monW").style.filter = win(t, 16.4, 23.4) || win(t, 54.8, 61.2) ? "brightness(.22)" : "";
+  $$("#h4 .w").forEach((w, i) => say(w, t, 48.3 + i * .45, 50.2));
+  $$("#h5 .w").forEach((w, i) => say(w, t, 50.4 + i * .3, 53.9));
+  // ── I · brightness: the real slider dragged, a render per step ──
+  if (win(t, 54.8, 61.0)) {
+    const v = brightV(t), step = STEPS.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a);
+    $$("#bigMenu img").forEach((im) => { im.style.opacity = +im.dataset.v === step ? 1 : 0; });
+    const mi = out(ramp(t, 54.8, 55.5));
+    $("#bigMenu").style.transform = `perspective(1800px) translateX(${(1 - mi) * -120}px) rotateY(${lerp(20, 9, mi)}deg)`;
+    $("#bigMenu").style.opacity = mi;
+    const [kx, ky] = knob(clamp(v, 10, 100)), S = 612 / 372;
+    $("#bigPtr").style.transform = `translate(${150 + kx * S}px,${62 + ky * S}px) scale(${1 - .14 * Math.sin(Math.PI * ramp(t, 55.85, 56.0))})`;
+    $("#bigPtr").style.opacity = ramp(t, 55.3, 55.6);
+    const d1 = $("#i1"), d2 = $("#i2"), dimK = ramp(t, 56.0, 57.6), brK = ramp(t, 58.6, 60.2);
+    d1.style.opacity = win(t, 56.0, 58.3) ? 1 : 0; d1.style.fontSize = `${lerp(150, 96, dimK)}px`; d1.style.color = `rgb(255 255 255 / ${lerp(.9, .3, dimK)})`;
+    d2.style.opacity = win(t, 58.5, 61) ? 1 : 0; d2.style.fontSize = `${lerp(110, 190, out(brK))}px`;
+    d2.style.filter = `brightness(${lerp(.7, 1.25, brK)}) drop-shadow(0 0 ${brK * 40}px rgb(255 190 150 / ${brK * .6}))`;
+  }
+  // ── J · brightness keys ──
+  $$("#j1 .w").forEach((w, i) => say(w, t, 61.9 + i * .4, 65.6));
+  { const fk = $("#fk"), pr = Math.max(...[62.4, 62.7, 63.0].map((c) => Math.sin(Math.PI * ramp(t, c - .04, c + .14))));
+    fk.style.transform = `translateY(${pr * 8}px)`; fk.style.boxShadow = pr ? `0 0 30px 6px rgb(255 220 160 / ${pr * .5}),0 30px 60px rgb(0 0 0 / .7)` : ""; }
+  // ── K · disconnect, reconnect ──
+  $$("#k1 .w").forEach((w, i) => say(w, t, 69.6 + i * .35, 71.0));
+  $$("#k2 .w").forEach((w, i) => say(w, t, 74.0 + i * .35, 75.8));
+  // ── L · the promise ──
+  say($("#l1"), t, 76.2, 82); say($("#l2"), t, 76.85, 82);
+  $$("#l3 .w").forEach((w, i) => say(w, t, 77.5 + i * .3, 82));
+  // ── M · end ──
+  [...$("#endCard").children].forEach((el, i) => rise(el, t, 83.0 + i * .22));
+}
+/** The MacBook's brightness through scene I: 72 → 10, a pause, 10 → 100. */
+function brightV(t) { return t < 57.7 ? lerp(72, 10, inOut(ramp(t, 56.0, 57.6))) : lerp(10, 100, inOut(ramp(t, 58.6, 60.2))); }
+
+// ── ready, stills ────────────────────────────────────────────────────────────────────────────
+window.__END = END;
+window.__ready = (async () => {
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
+  const img = new Image(); img.src = "/wallpapers/tatra-1440.avif"; await img.decode();
+  drapes = new Drapes($("#drapeCv"), Math.round(491.6 * 2.6), Math.round(318.1 * 2.6), img);
+  render(0);
+})();
+window.__seek = (t) => render(t);
 </script>
 </body></html>
