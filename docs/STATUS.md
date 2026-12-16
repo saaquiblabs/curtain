@@ -7,6 +7,9 @@ owner's Mac (M2 MacBook Air, macOS 27.2, Lenovo L27h-4A over a USB-C/HDMI cable)
 
 ## Handoff (2026-12-16, night): 0.5.3 released
 
+- **The launch video lives in `docs/launch-video.md`:** the owner's rules, the tools, the three
+  reference videos studied, the storyboard, the plan and a "Where we are" log. Read it first when
+  working on the video, on any computer.
 - **0.5.3** (PR #92; tag, GitHub release, cask 0.5.3 in saaquiblabs/homebrew-tap 13a6d2f): the desk
   map shows each screen's real wallpaper when it has one fixed picture (`Sources/Wallpaper.swift`),
   and the map follows the brightness slider while dragging. Deploy `main` after it, or /changelog
