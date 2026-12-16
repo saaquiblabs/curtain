@@ -50,15 +50,17 @@ const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, colorScheme: "light" });
 await context.addInitScript(shim);
 // The monitor's foot stands 135 units below its face (the page's stand, src/devices.ts).
+// <!--MACBOOK:id--> and <!--STAND:id:drop--> become the page's own drawings (src/devices.ts).
 const html = (await readFile(new URL("./launch.html", import.meta.url), "utf8"))
-  .replace("<!--MACBOOK-->", macbookSVG("film-mb"))
-  .replace("<!--STAND-->", lenovoStandSVG("film-st", 135))
-  .replace('<span class="stand">', `<span class="stand" style="height:${(135 + 14) * 0.9}px">`)
-  .replace("/*SCREENBOX*/", Object.entries(macScreenBox).map(([k, v]) => `${k}:${v}`).join(";"));
+  .replace(/<!--MACBOOK:([\w-]+)-->/g, (_, id) => macbookSVG(id))
+  .replace(/<!--STAND:([\w-]+):(\d+)-->/g, (_, id, drop) => lenovoStandSVG(id, +drop))
+  .replaceAll("/*SCREENBOX*/", Object.entries(macScreenBox).map(([k, v]) => `${k}:${v}`).join(";"));
 await context.route(`${SITE}/**`, async (route) => {
   const path = decodeURIComponent(new URL(route.request().url()).pathname);
   if (path === "/__film/") return route.fulfill({ contentType: "text/html", body: html });
-  const file = path.startsWith("/renders/") ? join(ROOT, "../build", normalize(path)) : join(ROOT, "public", normalize(path));
+  const file = path.startsWith("/renders/") ? join(ROOT, "../build", normalize(path))
+    : path.startsWith("/film-fonts/") ? join(ROOT, "scripts/film/fonts", normalize(path.slice(12)))
+    : join(ROOT, "public", normalize(path));
   try { route.fulfill({ body: await readFile(file), contentType: TYPES[extname(file)] ?? "application/octet-stream" }); }
   catch { console.log(`missing: ${path}`); route.fulfill({ status: 404, body: "" }); }
 });

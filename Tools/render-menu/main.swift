@@ -44,8 +44,8 @@ extension Fixture {
 
 // The owner's desk as macOS arranges it (CGDisplayBounds, points): the L27h-4A on the left, the
 // MacBook to its right, 198 points lower. Curtain names the built-in screen "MacBook".
-func macBook(_ brightness: Double = 0.72) -> Screen {
-  .preview(name: "MacBook", isBuiltin: true, control: .apple, brightness: brightness,
+func macBook(_ brightness: Double = 0.72, blackedOut: Bool = false) -> Screen {
+  .preview(name: "MacBook", isBuiltin: true, control: .apple, brightness: brightness, blackedOut: blackedOut,
            bounds: CGRect(x: 2560, y: 198, width: 1710, height: 1112))
 }
 
@@ -97,17 +97,17 @@ let fixtures: [Fixture] = [
   // One screen, no map: the line sits above the row.
   Fixture(name: "preview-one-screen", screens: { Screens(preview: [macBook()]) }, result: { _ in .quit }),
   // The launch film (#70): the menu as it opens with each screen's own wallpaper on the map, the
-  // pointer over the L27h-4A's Turn off, and after the click.
+  // pointer over the MacBook's Turn off (you work on the monitor), and after the click.
   Fixture(name: "film-on", screens: { Screens(preview: [macBook(), lenovo()]) }, walls: true),
   Fixture(name: "film-preview-turn-off", screens: { Screens(preview: [macBook(), lenovo()]) },
-          pointing: pointing(at: .turnOff) { $0.all.last! }, walls: true),
-  Fixture(name: "film-off", screens: { Screens(preview: [macBook(), lenovo(blackedOut: true)]) }, walls: true),
+          pointing: pointing(at: .turnOff) { $0.all.first! }, walls: true),
+  Fixture(name: "film-off", screens: { Screens(preview: [macBook(blackedOut: true), lenovo()]) }, walls: true),
 ]
 
-/// The page's wallpapers (site/public/wallpapers) for the film's renders: Ranges on the
-/// MacBook, Tatra on the L27h-4A, as the menu reads them, through `Wallpaper.thumbnail`.
+/// The page's wallpapers (site/public/wallpapers) for the film's renders: Tatra (warm) on the
+/// MacBook, Ranges (cool) on the L27h-4A, as the menu reads them, through `Wallpaper.thumbnail`.
 func filmWalls(_ screens: Screens) -> Wallpapers {
-  let pick = { (s: Screen) in URL(fileURLWithPath: "site/public/wallpapers/\(s.isBuiltin ? "ranges" : "tatra")-1440.avif") }
+  let pick = { (s: Screen) in URL(fileURLWithPath: "site/public/wallpapers/\(s.isBuiltin ? "tatra" : "ranges")-1440.avif") }
   return Wallpapers(preview: Dictionary(uniqueKeysWithValues: screens.all.compactMap { s in
     Wallpaper.thumbnail(at: pick(s)).map { (s.id, $0) }
   }))
