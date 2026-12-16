@@ -547,13 +547,16 @@ struct BrightnessSlider: View {
       .animation(Theme.Motion.hover, value: hovered)
       .gesture(DragGesture(minimumDistance: 0).onChanged { drag in
         let target = max(minimum, min(1, (drag.location.x - height / 2) / max(1, travel)))
+        // While the button is down macOS sends drags, not hover: keep the tile's glow following
+        // the knob, or it would wait for the release (#70).
+        pointing(target)
         // Only the first touch glides (a click away from the knob); dragging follows the pointer.
         if drag.translation == .zero && abs(target - value) > Theme.Motion.sliderJump && !reduceMotion {
           withAnimation(Theme.Motion.slider) { value = target }
         } else {
           value = target
         }
-      })
+      }.onEnded { _ in if !hover.isHovered { pointing(nil) } }) // let go off the bar: no glow left behind
     }
     .frame(height: Theme.Size.slider)
     // VoiceOver sees an ordinary slider: its screen's name, the percent the bar shows, and

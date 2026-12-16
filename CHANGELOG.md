@@ -7,6 +7,8 @@
   (a folder, a dynamic or aerial one) keeps the dusk gradient: macOS doesn't tell apps which
   picture is showing. Read on your Mac as a small copy in memory; nothing is stored or sent, and a
   picture in Desktop, Documents, Downloads or iCloud Drive isn't opened, so macOS never asks (#70).
+- **The map follows the brightness slider as you drag.** A screen's tile on the map now dims and
+  brightens with the knob while you drag it, instead of catching up when you let go (#70).
 
 ## 0.5.2 — 2026-12-14
 
