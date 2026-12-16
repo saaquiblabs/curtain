@@ -336,17 +336,30 @@
   #star::after{content:"";position:absolute;right:-14px;top:-14px;width:42px;height:42px;border-radius:50%;background:radial-gradient(closest-side,#fff,rgb(255 200 215 / .8) 35%,transparent)}
 
   /* v13 · the closing summary */
-  #Lbento .tile{position:absolute;border-radius:32px;overflow:hidden;background:linear-gradient(180deg,#16161A,#0E0E11);
-    box-shadow:inset 0 0 0 1px rgb(255 255 255 / .07),inset 0 1px 0 rgb(255 255 255 / .06),0 30px 60px rgb(0 0 0 / .45);opacity:0}
-  #Lbento .tile.hole{background:none;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .09)}
-  #Lbento .cap{position:absolute;left:40px;right:40px;top:36px;font:700 36px/1.1 Inter,sans-serif;letter-spacing:-.03em;color:#F5F5F7}
-  #Lbento .cap .g{color:#86868B}
-  #Lbento .cap.big{top:auto;bottom:34px;font-size:64px;font-weight:800;letter-spacing:-.045em;line-height:1}
-  #Lbento .shot{position:absolute;left:50%;top:150px;width:330px;translate:-50% 0;border-radius:14px;box-shadow:0 0 0 1px rgb(255 255 255 / .1),0 20px 40px rgb(0 0 0 / .6)}
-  #Lbento .ico{position:absolute;right:36px;top:36px;width:48px;height:48px;-webkit-mask:var(--i) center/contain no-repeat;background:#F5F5F7}
-  #Lbento .kc3{position:absolute;left:40px;bottom:36px;display:flex;gap:12px}
-  #Lbento .kc3 b{width:78px;height:78px;border-radius:14px;display:grid;place-items:center;font:500 36px/1 Inter,sans-serif;color:#fff;
-    background:linear-gradient(180deg,#2E2F33,#1F2023);box-shadow:inset 0 1px 0 rgb(255 255 255 / .12),0 0 0 1px #000,0 10px 20px rgb(0 0 0 / .5),0 0 24px rgb(255 255 255 / .08)}
+  /* v15 · the summary as Apple closes an event: a grey page, black tiles cut into it, one story per tile
+     told by a picture first and a short centred caption, colour and light inside the tiles, the hero in
+     the middle with the name in chrome behind the devices */
+  #bbg{position:absolute;inset:0;opacity:0;background:radial-gradient(80% 70% at 50% 50%,#1D1D20,#141416);
+    clip-path:path(evenodd,"M0 0H1920V1080H0Z M530 302H1390A28 28 0 0 1 1418 330V786A28 28 0 0 1 1390 814H530A28 28 0 0 1 502 786V330A28 28 0 0 1 530 302Z")}
+  #Lbento .tile{position:absolute;border-radius:28px;overflow:hidden;background:#050506;opacity:0;
+    box-shadow:0 0 0 1px rgb(255 255 255 / .05),0 24px 50px -10px rgb(0 0 0 / .7)}
+  #Lbento .tile::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 1px 0 rgb(255 255 255 / .07)}
+  #Lbento .tile.hole{background:none;box-shadow:none}
+  #Lbento .tile.hole::after{box-shadow:inset 0 0 0 1px rgb(255 255 255 / .06)}
+  #Lbento .cap{position:absolute;left:0;right:0;bottom:24px;text-align:center;font:500 25px/1.2 Inter,sans-serif;letter-spacing:-.01em;color:#F5F5F7;text-shadow:0 2px 10px rgb(0 0 0 / .8)}
+  #Lbento .big{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:600 76px/1.02 Inter,sans-serif;letter-spacing:-.04em;
+    background:linear-gradient(180deg,#FFFFFF,#C9CBD1 55%,#8D9098);-webkit-background-clip:text;background-clip:text;color:transparent}
+  #Lbento .eyebrow{position:absolute;left:0;right:0;text-align:center;font:500 24px/1 Inter,sans-serif;color:#D2D2D7}
+  #Lbento .shot{position:absolute;left:50%;translate:-50% 0;border-radius:16px;box-shadow:0 0 0 1px rgb(255 255 255 / .12),0 30px 60px rgb(0 0 0 / .8)}
+  #Lbento .fadeb{position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(transparent,#050506 78%)}
+  #Lbento .ico{display:block;-webkit-mask:var(--i) center/contain no-repeat;background:#F5F5F7}
+  #Lbento .kc3{display:flex;gap:12px}
+  #Lbento .kc3 b{width:70px;height:70px;border-radius:13px;display:grid;place-items:center;font:500 32px/1 Inter,sans-serif;color:#fff;
+    background:linear-gradient(180deg,#36373C,#1E1F22);box-shadow:inset 0 1px 0 rgb(255 255 255 / .18),0 0 0 1px #000,0 10px 18px rgb(0 0 0 / .6),0 0 26px rgb(255 160 190 / .18)}
+  #Lbento .glow{position:absolute;border-radius:50%;filter:blur(30px)}
+  #heroW{position:absolute;left:502px;width:916px;top:332px;text-align:center;opacity:0;font:400 230px/1 Newsreader,serif;font-style:italic;letter-spacing:-.03em;
+    background:linear-gradient(100deg,#6E7380 0%,#F4F5F8 18%,#9AA0AC 30%,#FFE1EA 44%,#C3C8D2 52%,#7A8090 64%,#F2F4F7 78%,#A9B0BD 90%,#5E6370);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 30px rgb(255 255 255 / .12))}
   /* v14 · the MacBook stands in front of the words: a soft shade it throws back onto them, and the words
      falling a little into the dark towards the desk */
   #macShade{position:absolute;left:960px;top:400px;width:840px;height:560px;opacity:0;pointer-events:none;
@@ -358,6 +371,7 @@
 
 <!-- v11 · words set behind the devices: the MacBook stands in front of them -->
 <div class="layer" id="Lback">
+  <div id="heroW">Curtain</div>
   <div class="abs" id="i1" style="left:600px;right:0;top:262px;text-align:center;font-weight:300;letter-spacing:-.04em;opacity:0">Dimmer.</div>
   <div class="abs h" id="i2" style="left:600px;right:0;top:262px;text-align:center;font-weight:880;letter-spacing:-.05em;opacity:0">Brighter.</div>
   <div class="abs h" id="k2" style="left:600px;right:0;top:300px;text-align:center;font-size:206px;font-weight:860;letter-spacing:-.05em"><span class="w">Bring it </span><span class="w warm">back.</span></div>
@@ -479,7 +493,7 @@
 
 <!-- v13 · the summary, Apple's way: the desk in the middle, everything the film showed coming in from
      every side as tiles until the frame is full, then packed away into the end card -->
-<div class="layer" id="Lbento"></div>
+<div class="layer" id="Lbento"><div id="bbg"></div></div>
 
 <!-- L · the promise -->
 <div class="layer" id="Lpromise" style="perspective:1400px;perspective-origin:960px 540px">
@@ -775,7 +789,7 @@ const C = [[0, 990, 560, .85, 0], [6.0, 990, 520, .86, 0], [8.2, 990, 520, .9, -
   [55.7, 1110, 592, 1.15, 0], [61.0, 1105, 592, 1.17, 0], [61.8, 990, 400, 1.0, 0], [65.6, 990, 400, 1.03, 2],
   [66.6, 1000, 300, 4.27, 0], [67.3, 1020, 335, 4.27, 0], [68.25, 1020, 335, 4.27, 0], [70.0, 990, 400, 1.0, 0], [70.8, 990, 400, 1.0, 0],
   [71.6, 1110, 592, 1.15, 0], [75.8, 1105, 592, 1.18, 0],
-  [75.81, 990, 552, .56, 0], [88.2, 990, 552, .585, 0], [89.4, 990, 820, .55, 0], [98, 990, 800, .6, 0]];
+  [75.81, 990, 330, .42, 0], [88.2, 990, 330, .435, 0], [89.4, 990, 820, .55, 0], [98, 990, 800, .6, 0]];
 
 // the pointer on the monitor's desktop: [t, x, y] in its points, and when it shows
 const P = [[27.5, 1480, 300], [28.2, ICON[0], ICON[1] + 2], [29.0, ICON[0], ICON[1] + 2], [29.7, ...TURNOFF], [30.9, ...TURNOFF],
@@ -802,7 +816,7 @@ function renderMain(t) {
   show("#Ldrape", 0);
   show("#Lkeys", win(t, 44.8, 48.0) ? ramp(t, 44.8, 45.2) : 0);
   show("#Lbright", win(t, 54.8, 61.0) ? 1 - ramp(t, 60.7, 61.0) : 0);
-  show("#Lback", win(t, 54.8, 61.0) ? 1 - ramp(t, 60.7, 61.0) : win(t, 70.8, 75.8) ? 1 - ramp(t, 75.4, 75.8) : 0);
+  show("#Lback", win(t, 54.8, 61.0) ? 1 - ramp(t, 60.7, 61.0) : win(t, 70.8, 75.8) ? 1 - ramp(t, 75.4, 75.8) : win(t, 82, 89.2) ? 1 : 0);
   show("#Lapp", win(t, 27.2, 31.1) ? ramp(t, 27.2, 27.45) * (1 - ramp(t, 30.8, 31.1)) : 0);
   show("#Lrec", win(t, 70.8, 75.8) ? ramp(t, 70.8, 71.1) * (1 - ramp(t, 75.4, 75.8)) : 0);
   show("#Lfkey", win(t, 62.0, 65.6) ? 1 : 0);
@@ -1018,6 +1032,10 @@ function renderMain(t) {
   [...$("#endCard").children].forEach((el, i) => rise(el, t, 89.6 + i * .22));
   // ── v13 · the summary: tiles fly in from their own side, nearest the middle last; then pack away ──
   show("#Lbento", win(t, 82, 89.2) ? 1 : 0);
+  if (win(t, 82, 89.2)) { const pg = ramp(t, 82.1, 82.7) * (1 - inOut(ramp(t, 88.0, 88.8)));
+    $("#bbg").style.opacity = pg; const hw = out(ramp(t, 83.1, 84.2)) * (1 - inOut(ramp(t, 87.9, 88.6)));
+    $("#heroW").style.opacity = hw; $("#heroW").style.transform = `translateY(${(1 - hw) * 30}px) scale(${lerp(.94, 1, hw)})`; }
+  if (!win(t, 82, 89.2)) $("#heroW").style.opacity = 0;
   if (win(t, 82, 89.2)) for (const el of $$("#Lbento .tile")) {
     const [x, y, w, h] = el.dataset.r.split(",").map(Number), cx = x + w / 2 - 960, cy = y + h / 2 - 540, d = Math.hypot(cx, cy);
     const at = 82.3 + (1 - d / 1100) * .7 + (el.classList.contains("hole") ? .9 : 0), k = out(ramp(t, at, at + .9)), g = inOut(ramp(t, 88.0 + d / 4000, 88.8 + d / 4000));
@@ -1148,19 +1166,38 @@ function render(t) {
 function brightV(t) { return t < 57.7 ? lerp(72, 10, inOut(ramp(t, 56.0, 57.6))) : lerp(10, 100, inOut(ramp(t, 58.6, 60.2))); }
 
 // v13 · the summary's tiles: [x, y, w, h, html]; the middle one is a window onto the desk itself
-{ const T = [   // margin 48, gutter 16; the middle a window onto the desk
-    [48, 48, 420, 480, '<div class="cap">Turn any screen <span class="warm" style="font-size:inherit">off.</span></div><img class="shot" src="/renders/film-off-dark.png" alt="">'],
-    [48, 544, 420, 488, '<div class="cap">Your MacBook<br><span class="g">stays open.</span></div><i class="ico" style="--i:url(/sf/touchid.svg);left:40px;right:auto;top:auto;bottom:40px;width:150px;height:150px;background:linear-gradient(160deg,#FF8DAE,#FF3B6B)"></i>'],
-    [484, 48, 468, 232, '<i class="ico" style="--i:url(/sf/sun.max.fill.svg)"></i><div class="cap big"><span class="g" style="font-weight:300">Dimmer.</span><br>Brighter.</div>'],
-    [968, 48, 468, 232, '<div class="cap">One shortcut.</div><div class="kc3"><b>⌃</b><b>⌥</b><b>C</b></div>'],
-    [484, 296, 952, 504, ''],
-    [484, 816, 300, 216, '<div class="cap big">Free.</div>'],
-    [800, 816, 636, 216, '<div class="cap big">Open source.</div>'],
-    [1452, 48, 420, 480, '<div class="cap">Disconnect.<br><span class="g">Reconnect.</span></div><img class="shot" src="/renders/film-disconnected-dark.png" alt="" style="top:176px">'],
-    [1452, 544, 420, 232, '<i class="ico" style="--i:url(/sf/keyboard.fill.svg)"></i><div class="cap" style="top:auto;bottom:36px">Brightness keys<br><span class="g">follow the pointer.</span></div>'],
-    [1452, 792, 420, 240, '<i class="ico" style="--i:url(/sf/hand.raised.fill.svg)"></i><div class="cap big" style="font-size:56px">Sends<br><span class="warm" style="font-size:inherit">nothing.</span></div>'],
+{ const sym = (n, w, extra = "") => `<i class="ico" style="--i:url(/sf/${n}.svg);width:${w}px;height:${w}px;${extra}"></i>`;
+  const T = [   // margin 24, gutter 18; the middle a window onto the desk
+    [24, 24, 460, 320, '<img class="shot" src="/renders/film-off-dark.png" alt="" style="width:400px;top:-58px"><div class="fadeb"></div><div class="cap">Turn any screen off</div>'],
+    [24, 362, 460, 120, '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:26px"><div class="kc3"><b>⌃</b><b>⌥</b><b>C</b></div><span style="font:500 25px/1.2 Inter,sans-serif;color:#F5F5F7">One shortcut</span></div>'],
+    [24, 500, 460, 170, `<div style="position:absolute;inset:0;background:radial-gradient(90% 120% at 20% 0%,#7A3448,#3A1824 60%,#1E0E14)"></div>
+      <div style="position:absolute;left:40px;right:40px;top:34px;height:62px;border-radius:31px;background:#0A0A0C;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .08),0 10px 24px rgb(0 0 0 / .5);display:flex;align-items:center;gap:16px;padding:0 20px">
+        ${sym("sun.min.fill", 26, "background:#FFB86B")}<span style="flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#FFB86B,#FF6F91 62%,#3A3A40 62%)"></span>${sym("sun.max.fill", 32, "background:#FFE0A3")}</div>
+      <div class="cap">Dimmer. Brighter.</div>`],
+    [24, 688, 460, 368, `<div class="glow" style="left:130px;top:40px;width:200px;height:200px;background:rgb(255 70 120 / .45)"></div>
+      <div style="position:absolute;left:0;right:0;top:56px;display:grid;place-items:center">${sym("touchid", 170, "background:linear-gradient(160deg,#FFB3C7,#FF3B6B 60%,#C8174A);filter:drop-shadow(0 0 18px rgb(255 80 130 / .6))")}</div>
+      <div class="cap" style="bottom:34px">Your MacBook stays open</div>`],
+    [502, 24, 290, 260, '<div class="big" style="font-size:96px">Free.</div>'],
+    [810, 24, 290, 260, '<div class="big" style="font-size:62px">Open<br>source.</div>'],
+    [1118, 24, 300, 260, `<div style="position:absolute;left:24px;right:24px;top:70px;height:44px;border-radius:12px;background:linear-gradient(180deg,#E9D9DC,#D9C7CC);box-shadow:0 10px 24px rgb(0 0 0 / .5);display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:0 16px;font:600 15px/1 Inter,sans-serif;color:#1D1D1F">
+        <span style="padding:6px 8px;border-radius:7px;background:rgb(0 0 0 / .14)">${sym("curtains.open", 20, "background:#1D1D1F")}</span>${sym("wifi", 18, "background:#1D1D1F")}${sym("switch.2", 18, "background:#1D1D1F")}<span>11:59 PM</span></div>
+      <div class="cap">Lives in the menu bar</div>`],
+    [502, 302, 916, 512, ''],
+    [502, 832, 540, 224, `<div style="position:absolute;left:36px;top:50%;translate:0 -50%;display:flex;gap:12px;scale:.84;transform-origin:0 50%">
+        <b style="width:96px;height:96px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(180deg,#36373C,#1E1F22);box-shadow:inset 0 1px 0 rgb(255 255 255 / .18),0 0 0 1px #000,0 12px 22px rgb(0 0 0 / .6)">${sym("sun.min.fill", 34)}</b>
+        <b style="width:96px;height:96px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(180deg,#36373C,#1E1F22);box-shadow:inset 0 1px 0 rgb(255 255 255 / .18),0 0 0 1px #000,0 12px 22px rgb(0 0 0 / .6),0 0 40px rgb(255 200 120 / .35)">${sym("sun.max.fill", 40, "background:#FFE0A3")}</b></div>
+      <div class="big" style="left:236px;font-size:37px;text-align:left;place-items:center start;white-space:nowrap">Brightness keys<br>follow the pointer</div>`],
+    [1060, 832, 358, 224, `<div style="position:absolute;left:28px;right:28px;top:48px;padding:18px 20px;border-radius:14px;background:#111114;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .08);font:500 17px/1.3 ui-monospace,Menlo,monospace;color:#E6E6EA;white-space:nowrap"><span style="color:#7EE0A1">❯</span> brew install<br>&nbsp;&nbsp;saaquiblabs/tap/curtain</div>
+      <div class="cap">One line to install</div>`],
+    [1436, 24, 460, 260, '<div class="eyebrow" style="top:58px">One menu for</div><div class="big" style="font-size:78px;padding-top:40px">Every screen</div>'],
+    [1436, 302, 460, 320, '<img class="shot" src="/renders/film-disconnected-dark.png" alt="" style="width:400px;top:-58px"><div class="fadeb"></div><div class="cap">Disconnect. Reconnect.</div>'],
+    [1436, 640, 221, 174, `<div style="position:absolute;left:0;right:0;top:34px;display:grid;place-items:center">${sym("macwindow", 54)}</div><div class="cap" style="font-size:21px;bottom:22px">Windows<br>stay put</div>`],
+    [1675, 640, 221, 174, `<div style="position:absolute;left:0;right:0;top:34px;display:flex;justify-content:center;gap:8px">${sym("laptopcomputer", 54)}${sym("display", 50)}</div><div class="cap" style="font-size:21px;bottom:22px">Monitors<br>follow the Mac</div>`],
+    [1436, 832, 460, 224, `<div class="glow" style="left:180px;top:20px;width:100px;height:100px;background:rgb(255 130 170 / .35)"></div>
+      <div style="position:absolute;left:0;right:0;top:36px;display:grid;place-items:center"><span style="width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#2A2A2F,#0D0D10);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .14),0 0 30px rgb(255 120 160 / .3)">${sym("hand.raised.fill", 46)}</span></div>
+      <div class="cap">Sends nothing</div>`],
   ];
-  $("#Lbento").innerHTML = T.map(([x, y, w, h, html]) => `<div class="tile${html ? "" : " hole"}" data-r="${x},${y},${w},${h}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${html}</div>`).join(""); }
+  $("#Lbento").innerHTML = '<div id="bbg"></div>' + T.map(([x, y, w, h, html]) => `<div class="tile${html ? "" : " hole"}" data-r="${x},${y},${w},${h}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${html}</div>`).join(""); }
 
 // ── ready, stills ────────────────────────────────────────────────────────────────────────────
 window.__END = END;
