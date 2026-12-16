@@ -20,14 +20,16 @@
 
   /* 1 · cold open */
   #s1{background:#000;opacity:1}
-  #glow{position:absolute;left:50%;top:50%;width:1180px;height:664px;margin:-332px 0 0 -590px;opacity:0}
-  #glow i{position:absolute;inset:0;border-radius:28px}
-  #glow .face{background:linear-gradient(160deg,#8FA0D6,#5F70A8 55%,#36406A);filter:blur(46px);opacity:.55}
-  #glow .bloom{inset:-220px;border-radius:50%;background:radial-gradient(closest-side,rgb(140 160 230 / .32),transparent);filter:blur(30px)}
-  #words{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#F5F5F7;font-family:Newsreader,serif;
-    font-size:118px;line-height:1.14;letter-spacing:-.02em}
-  #words em{font-style:italic;color:#C9D3F2}
-  #words .l2{margin-top:10px}
+  /* the other screen: the L27h-4A, lit, out of focus across a dark room (the same Tatra as scene 3) */
+  #glow{position:absolute;left:50%;top:150px;width:760px;height:427px;margin-left:-380px;opacity:0}
+  #glow .face{position:absolute;inset:0;border-radius:10px;border:9px solid #0B0B0D;background:url(/wallpapers/tatra-1440.avif) 50% 58%/cover no-repeat;
+    box-shadow:0 0 0 1px rgb(255 255 255 / .06);filter:blur(3.5px) saturate(1.08)}
+  #glow .bloom{position:absolute;inset:-200px -260px;border-radius:50%;background:radial-gradient(closest-side,rgb(200 120 160 / .26),rgb(110 100 170 / .1) 60%,transparent);filter:blur(24px)}
+  #glow .spill{position:absolute;left:-10%;right:-10%;top:104%;height:170px;border-radius:50%;background:radial-gradient(closest-side,rgb(210 140 170 / .13),transparent);filter:blur(16px)}
+  /* one line at a time, centred, quiet: Newsreader at 76 px, a touch of tracking taken out */
+  .line{position:absolute;left:0;right:0;top:50%;margin-top:-46px;text-align:center;color:#F4F4F7;font:400 76px/92px Newsreader,serif;
+    letter-spacing:-.012em;font-feature-settings:"kern","liga";text-shadow:0 1px 30px rgb(0 0 0 / .45);-webkit-font-smoothing:antialiased}
+  .line em{font-style:italic;color:#D6DDF6}
 
   /* 2 · the menu bar, close up. The MacBook's desktop in points (1470 × 956), tilted under a camera. */
   #s2{background:#0B0C10;perspective:1700px;perspective-origin:960px 470px}
@@ -95,11 +97,9 @@
 </style></head>
 <body>
   <section class="scene" id="s1">
-    <div id="glow"><i class="bloom"></i><i class="face"></i></div>
-    <div id="words">
-      <div class="l1" data-at="0.5">You’re working on one screen.</div>
-      <div class="l2"><span data-at="2.25">The other one</span> <span data-at="3.25">is <em>still on.</em></span></div>
-    </div>
+    <div id="glow"><i class="bloom"></i><i class="face"></i><i class="spill"></i></div>
+    <div class="line" id="l1" data-at="0.6">You’re working on one screen.</div>
+    <div class="line" id="l2" data-at="3.0" style="top:auto;bottom:205px;margin:0">The other one is <em>still on.</em></div>
   </section>
 
   <section class="scene" id="s2">
@@ -171,6 +171,13 @@ function keys(frames, t) {
   }
   return frames.at(-1).slice(1);
 }
+/** Scene 1's words: a 12 px rise and a hint of softness, sharp well before they're read. */
+function quiet(el, t, at, gone) {
+  const k = 1 - (1 - ramp(t, at, at + .75)) ** 4, g = ramp(t, gone, gone + .45) ** 2;
+  el.style.opacity = k * (1 - g);
+  el.style.filter = `blur(${(1 - k) * 5 + g * 3}px)`;
+  el.style.transform = `translateY(${(1 - k) * 12 - g * 8}px)`;
+}
 /** A word rising out of a blur at `at` (or lifting away into one after `gone`). */
 function word(el, t, at, gone = 1e9, dur = .9) {
   const k = out(ramp(t, at, at + dur)), g = ramp(t, gone, gone + .6);
@@ -180,7 +187,7 @@ function word(el, t, at, gone = 1e9, dur = .9) {
 }
 
 // Split each timed line into words, staggered.
-for (const line of $$("#words [data-at]")) {
+for (const line of $$("#s1 [data-at]")) {
   const at = +line.dataset.at; let i = 0;
   const walk = (node) => {
     for (const n of [...node.childNodes]) {
@@ -189,7 +196,7 @@ for (const line of $$("#words [data-at]")) {
         for (const part of n.textContent.split(/(\s+)/)) {
           if (!part) continue;
           if (/^\s+$/.test(part)) { frag.append(part); continue; }
-          const w = document.createElement("span"); w.className = "w"; w.textContent = part; w.dataset.t = at + i++ * .13; frag.append(w);
+          const w = document.createElement("span"); w.className = "w"; w.textContent = part; w.dataset.t = at + i++ * .075; frag.append(w);
         }
         n.replaceWith(frag);
       } else walk(n);
@@ -197,7 +204,7 @@ for (const line of $$("#words [data-at]")) {
   };
   walk(line);
 }
-const words1 = $$("#words .w");
+const words1 = $$("#s1 .w");
 
 // ── scene 2's places, in the MacBook's points ────────────────────────────────────────────────
 const mac = $("#mac"), ci = $("#ci"), menu = $("#menu2");
@@ -231,12 +238,12 @@ const L = lapScr();
 const cam3 = [[11.8, L.x, L.y, 4.2], [13.4, 1030, 570, 1]];
 
 function render(t) {
-  // 1 · cold open
-  for (const w of words1) word(w, t, +w.dataset.t, 4.2 + (+w.dataset.t - .5) * .02);
-  const g = out(ramp(t, 2.35, 3.8)), gOut = ramp(t, 4.6, 5.5);
-  $("#glow").style.opacity = g * (1 - gOut);
-  $("#glow").style.transform = `scale(${lerp(.92, 1, g) + gOut * .5})`;
-  $("#s1").style.opacity = 1 - ramp(t, 4.9, 5.4);
+  // 1 · cold open: one line, then the other screen lights up behind the second
+  for (const w of words1) quiet(w, t, +w.dataset.t, w.closest("#l1") ? 2.45 : 4.5);
+  const g = 1 - (1 - ramp(t, 2.6, 4.0)) ** 3, push = inOut(ramp(t, 4.6, 5.5));
+  $("#glow").style.opacity = g * (1 - push);
+  $("#glow").style.transform = `scale(${lerp(.97, 1, g) + push * .35})`;
+  $("#s1").style.opacity = 1 - ramp(t, 5.0, 5.5);
 
   // 2 · the menu bar
   const in2 = out(ramp(t, 4.95, 5.9)), out2 = ramp(t, 11.6, 12.15);
