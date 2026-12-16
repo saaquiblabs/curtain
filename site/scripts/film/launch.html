@@ -1,5 +1,6 @@
 <!doctype html>
-<!-- The r/macapps launch film (#70), storyboard v3 with the owner's v6 notes (2026-12-17,
+<!-- The r/macapps launch film (#70): v9 = a 12 s cold open with no words (0 · glass meets, the work,
+     Touch ID keeps the MacBook open, its glare), then storyboard v3 with the owner's v6–v8 notes (2026-12-17,
      docs/launch-video.md): about 92 s, silent (sound is added later, by hand). One desk in a 3D world
      that the camera moves through, so nothing sits still: the L27h-4A and the MacBook fly in and meet,
      float on a studio sweep (charcoal above, grey light rising from below: the sixth film), the words
@@ -145,6 +146,64 @@
     background:rgb(255 255 255 / .07);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .12)}
   #endCard .url{margin-top:18px;font-size:22px;font-weight:500;color:#8A8A90}
   #endCard>*{opacity:0}
+
+  /* ── 0 · the cold open (v9): no words, the pictures tell it ── */
+  /* two slabs of frosted, fluted glass, extruded in 3D: the monitor's face (cool), the MacBook's lid (warm) */
+  .slab{position:absolute;transform-style:preserve-3d;opacity:0}
+  /* faded by its faces (--o): opacity on the box itself would flatten it */
+  .slab>i{position:absolute;display:block;opacity:var(--o,0)}
+  .slab .fr,.slab .bk{inset:0;border-radius:9px;
+    background:linear-gradient(118deg,rgb(255 255 255 / .26),rgb(255 255 255 / .06) 38%,rgb(255 255 255 / .03) 62%,rgb(255 255 255 / .16)),
+      repeating-linear-gradient(90deg,rgb(255 255 255 / .05) 0 2px,transparent 2px 13px),rgb(var(--tint) / .14);
+    box-shadow:inset 0 0 0 1.5px rgb(255 255 255 / .5),inset 0 0 70px rgb(var(--tint) / .38),0 0 90px rgb(var(--tint) / .22)}
+  .slab .fr{transform:translateZ(16px)}
+  .slab .bk{transform:translateZ(-16px) rotateY(180deg);opacity:calc(var(--o,0) * .55)}
+  .slab .fr::after{content:"";position:absolute;inset:0;border-radius:9px;background:linear-gradient(105deg,transparent 38%,rgb(255 255 255 / .34) 48%,transparent 58%) var(--sx,0%) 0/260% 100% no-repeat}
+  .slab .sl,.slab .sr,.slab .st,.slab .sb{background:linear-gradient(90deg,rgb(255 255 255 / .55),rgb(var(--tint) / .35) 50%,rgb(255 255 255 / .2))}
+  .slab .sl{left:-16px;top:0;width:32px;height:100%;transform:rotateY(-90deg)}
+  .slab .sr{left:calc(100% - 16px);top:0;width:32px;height:100%;transform:rotateY(90deg)}
+  .slab .st{left:0;top:-16px;width:100%;height:32px;transform:rotateX(90deg)}
+  .slab .sb{left:0;top:calc(100% - 16px);width:100%;height:32px;transform:rotateX(-90deg)}
+  #gM{left:300px;top:225px;width:860px;height:492px;--tint:150 175 255}
+  #gB{left:1124px;top:531px;width:512px;height:349px;--tint:255 150 150}
+  #meet{position:absolute;left:1150px;top:600px;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;opacity:0;
+    background:radial-gradient(closest-side,#fff,rgb(230 225 255 / .6) 18%,rgb(200 180 255 / .18) 45%,transparent)}
+  /* the late-night work on the monitor: an editor in dark mode, scrolling */
+  #work{position:absolute;left:250px;top:92px;width:1180px;height:860px;border-radius:14px;overflow:hidden;opacity:0;
+    background:#1E1F24;box-shadow:0 0 0 1px rgb(255 255 255 / .1),0 30px 70px rgb(0 0 0 / .55)}
+  #work .tb{position:absolute;left:0;right:0;top:0;height:52px;background:#26272D;border-bottom:1px solid #111;
+    background-image:radial-gradient(circle at 24px 26px,#FF5F57 6px,transparent 6.6px),radial-gradient(circle at 46px 26px,#FEBC2E 6px,transparent 6.6px),radial-gradient(circle at 68px 26px,#28C840 6px,transparent 6.6px)}
+  #work .side{position:absolute;left:0;top:52px;bottom:0;width:230px;background:#191A1E;border-right:1px solid #111;padding:22px 18px}
+  #work .side b{display:block;height:9px;border-radius:4px;background:#4A4C55;margin:0 0 17px}
+  #work .side b.on{background:#7C8CFF}
+  #work .code{position:absolute;left:230px;right:0;top:52px;bottom:0;overflow:hidden}
+  #lines{position:absolute;left:0;right:0;top:0;padding:22px 0}
+  #lines p{height:28px;display:flex;align-items:center;gap:9px;padding-left:28px}
+  #lines p em{flex:none;width:26px;height:7px;border-radius:3px;background:#3A3C44;margin-right:14px}
+  #lines p b{height:9px;border-radius:4px}
+  #lines p.cur{background:rgb(255 255 255 / .05)}
+  /* the Touch ID prompt, a macOS sheet */
+  #tid{position:absolute;left:700px;top:210px;width:520px;height:330px;border-radius:24px;opacity:0;text-align:center;color:#fff;
+    background:rgb(42 42 48 / .97);box-shadow:0 0 0 1px rgb(255 255 255 / .14),0 40px 90px rgb(0 0 0 / .6);font:500 17px/1.35 -apple-system,system-ui,sans-serif}
+  #tid .fp{display:block;width:76px;height:76px;margin:34px auto 16px;background:linear-gradient(160deg,#FF6A88,#FF3B5C);-webkit-mask:url(/sf/touchid.svg) center/contain no-repeat}
+  #tid h3{font-size:24px;font-weight:700;letter-spacing:-.01em}
+  #tid p{margin:8px 50px 0;color:#A9A9B2;font-size:17px}
+  #tid .bt{position:absolute;left:24px;right:24px;bottom:22px;display:flex;gap:12px}
+  #tid .bt span{flex:1;height:40px;line-height:40px;border-radius:999px;background:rgb(255 255 255 / .12);font-weight:600}
+  #wash{position:absolute;inset:0;opacity:0;mix-blend-mode:screen;pointer-events:none;
+    background:linear-gradient(270deg,rgb(255 190 185 / .85),rgb(255 170 190 / .35) 45%,rgb(255 200 210 / .12))}
+  /* the MacBook's Touch ID key, close: the keyboard's top-right corner */
+  #kbd2{position:absolute;left:50%;top:330px;width:1056px;height:520px;margin-left:-640px;border-top-left-radius:0;border-bottom-left-radius:0;transform-origin:50% 40%;
+    background:linear-gradient(180deg,#2A2B2F,#1B1C1F);border-radius:26px;box-shadow:inset 0 1px 0 rgb(255 255 255 / .08),0 60px 120px rgb(0 0 0 / .8)}
+  #kbd2 .key i{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;background:#C9CEDC;-webkit-mask:var(--i) center/contain no-repeat}
+  #tkey .ring{position:absolute;inset:7px;border-radius:12px;box-shadow:inset 0 0 0 1.5px rgb(255 255 255 / .1)}
+  #tkey .lit{box-shadow:0 0 34px 10px rgb(255 150 170 / .5)}
+  #finger{position:absolute;left:0;top:0;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;opacity:0;
+    background:radial-gradient(closest-side,rgb(255 236 228 / .95),rgb(255 205 195 / .55) 45%,rgb(255 170 170 / .15) 75%,transparent)}
+  #glare{position:absolute;left:0;top:0;width:2400px;height:2400px;margin:-1200px 0 0 -1200px;border-radius:50%;mix-blend-mode:screen;
+    background:radial-gradient(closest-side,rgb(255 236 230 / .95),rgb(255 170 175 / .55) 16%,rgb(255 120 150 / .22) 40%,rgb(200 90 140 / .06) 70%,transparent)}
+  #glareStreak{position:absolute;left:0;top:0;width:3000px;height:70px;margin:-35px 0 0 -1500px;border-radius:50%;mix-blend-mode:screen;filter:blur(10px);
+    background:linear-gradient(90deg,transparent,rgb(255 170 190 / .25) 30%,rgb(255 240 240 / .8) 50%,rgb(255 170 190 / .25) 70%,transparent)}
 </style></head>
 <body>
 <div id="bg"></div>
@@ -160,7 +219,9 @@
     <span class="stand"><!--STAND:st:185--></span>
     <div class="face"><div class="scr" id="monScr"><div class="dt" id="dtM">
       <div class="bar"><b style="left:16px">Safari</b><span style="left:76px">File</span><span style="left:116px">Edit</span><span style="left:158px">View</span><span style="left:206px">History</span>
-        <i id="ciHl"></i><i class="sf" style="left:1682px;--i:url(/sf/curtains.open.svg)"></i><i class="sf" style="left:1722px;--i:url(/sf/wifi.svg)"></i><i class="sf" style="left:1756px;--i:url(/sf/switch.2.svg)"></i><span style="left:1790px">Wed 16 Dec&nbsp;&nbsp;9:41</span></div>
+        <i id="ciHl"></i><i class="sf" style="left:1682px;--i:url(/sf/curtains.open.svg)"></i><i class="sf" style="left:1722px;--i:url(/sf/wifi.svg)"></i><i class="sf" style="left:1756px;--i:url(/sf/switch.2.svg)"></i><span style="left:1790px" id="clkM">Wed 11:59 PM</span></div>
+      <div id="work"><i class="tb"></i><div class="side"></div><div class="code"><div id="lines"></div></div></div>
+      <div id="tid"><i class="fp"></i><h3>Touch ID to unlock</h3><p>Safari wants to fill your saved password.</p><div class="bt"><span>Cancel</span><span>Use Password…</span></div></div>
       <div class="say" id="sayM" style="top:420px"><span class="w">You work </span><span class="w">here.</span></div>
       <div id="menu">
         <img data-m="on" src="/renders/film-on-dark.png" alt=""><img data-m="pre" src="/renders/film-preview-turn-off-dark.png" alt="">
@@ -171,19 +232,26 @@
       <i class="bfx" id="bfxGlow"></i><i class="bfx" id="bfxTint"></i><i class="bfx" id="bfxFill"></i><i class="bfx" id="bfxLift"></i><i class="bfx" id="bfxPress"></i>
       <svg id="hand" viewBox="0 0 32 37"></svg>
       <svg id="ptr" viewBox="0 0 26 36"><path d="M3 2.5v26.8l6.4-6.2 4 9.2 4.6-2-4-9H23L3 2.5z" fill="#000" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>
-    </div></div></div>
+    </div><i id="wash"></i></div></div>
   </div>
   <div id="mac" class="reflect">
       <div class="scr" id="macScr" style="/*SCREENBOX*/"><div class="dt" id="dtB">
-        <div class="bar"><b style="left:20px">Finder</b><span style="left:90px">File</span><span style="left:132px">Edit</span><span style="left:176px">View</span><span style="left:1440px">9:41</span></div>
+        <div class="bar"><b style="left:20px">Finder</b><span style="left:90px">File</span><span style="left:132px">Edit</span><span style="left:176px">View</span><span style="left:1420px" id="clkB">11:59 PM</span></div>
         <div class="say" id="sayB" style="top:380px;font-size:132px"><span class="w">This one </span><span class="w">stays open.</span></div>
       </div><i id="macBlack"></i><canvas id="drapeCv"></canvas></div>
       <!--MACBOOK:mbk-->
   </div>
   <div class="win" id="winA" style="width:200px;height:132px"><i></i><b style="width:60%"></b><b style="width:80%"></b><b style="width:45%"></b><b style="width:70%"></b></div>
   <div class="win" id="winB" style="width:170px;height:118px"><i></i><b style="width:75%"></b><b style="width:50%"></b><b style="width:65%"></b></div>
+  <div class="slab" id="gM"><i class="bk"></i><i class="sl"></i><i class="sr"></i><i class="st"></i><i class="sb"></i><i class="fr"></i></div>
+  <div class="slab" id="gB"><i class="bk"></i><i class="sl"></i><i class="sr"></i><i class="st"></i><i class="sb"></i><i class="fr"></i></div>
+  <i id="meet"></i>
   <span class="chip" id="chip1">Touch ID</span><span class="chip" id="chip2">Trackpad</span><span class="chip" id="chip3">Mic</span>
 </div></div></div></div>
+
+<!-- 0 · the cold open: the MacBook's glare over the monitor; its Touch ID key, close -->
+<div class="layer" id="Lglare"><i id="glare"></i><i id="glareStreak"></i></div>
+<div class="layer" id="Ltid" style="perspective:1400px;perspective-origin:960px 380px;background:radial-gradient(70% 60% at 50% 45%,#17171C,#050506)"><div id="kbd2"></div><i id="finger"></i></div>
 
 <!-- E · the drapes arrive in a close-up: the fabric and eyelets fill the frame, then pull out -->
 <div class="layer" id="Ldrape"><canvas id="drapeClose"></canvas></div>
@@ -256,7 +324,8 @@
 <script type="module">
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const END = 92;
+const OPEN = 12;          // v9: a 12 s cold open, no words, before v8 (which runs on, shifted by OPEN)
+const END = OPEN + 92;
 
 // ── time ─────────────────────────────────────────────────────────────────────────────────────
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -510,7 +579,7 @@ const MENU_OPEN = [[28.3, 32.4], [66.6, 69.6], [71.6, 74.2]];
 const D = [[0, 0], [30.75, 0], [33.3, 1], [39.65, 1], [41.6, 0], [48.0, 0], [48.9, 1], [50.7, 1], [51.6, 0]];
 
 let drapes, closeUp;
-function render(t) {
+function renderMain(t) {
   // ── layers ──
   show("#Lled", t < 6.4 ? 1 - ramp(t, 5.7, 6.4) : 0);
   const worldOn = win(t, 6.0, 16.45) ? ramp(t, 6.0, 6.5) : win(t, 19.45, 23.35) ? 1 : win(t, 26.85, 75.8) ? ramp(t, 26.85, 27.2) : t >= 82 ? ramp(t, 82, 82.8) : 0;
@@ -688,6 +757,106 @@ function render(t) {
   // ── M · end ──
   [...$("#endCard").children].forEach((el, i) => rise(el, t, 83.0 + i * .22));
 }
+// ── 0 · the cold open, 0–12 s, no words (v9, docs/launch-video.md): two slabs of glass meet and
+// become the desk; the late-night work on the monitor; a Touch ID prompt, so the MacBook has to stay
+// open, its key pressed; then its glare blooms over the monitor and the light snaps off ──
+const COLD_IDS = ["#gM", "#gB", "#meet", "#work", "#tid", "#wash"];
+// the editor's lines: indents and tokens as coloured bars (too small to read, like any code at a distance)
+{ const cols = ["#FF7AB2", "#6BDFFF", "#D0BF69", "#A3A3AB", "#E9E9EE", "#B281EB", "#E9E9EE"];
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let ind = 0, html = "";
+  for (let i = 0; i < 90; i++) {
+    if (rnd() < .12) { html += "<p><em></em></p>"; continue; }
+    ind = clamp(ind + (rnd() < .3 ? 1 : rnd() < .3 ? -1 : 0), 0, 4);
+    const n = 1 + Math.floor(rnd() * 5);
+    html += `<p${i === 31 ? ' class="cur"' : ""}><em></em><b style="width:${ind * 34}px"></b>` +
+      [...Array(n)].map(() => `<b style="width:${30 + Math.floor(rnd() * 130)}px;background:${cols[Math.floor(rnd() * cols.length)]};opacity:.85"></b>`).join("") + "</p>";
+  }
+  $("#lines").innerHTML = html;
+  $("#work .side").innerHTML = [70, 120, 95, 140, 80, 110, 60, 130, 100].map((w, i) => `<b class="${i === 3 ? "on" : ""}" style="width:${w}px;margin-left:${i % 3 ? 18 : 0}px"></b>`).join(""); }
+// the keyboard's top-right corner: the function row ending in Touch ID, then - = delete
+{ const fk = [["F9", "forward.fill"], ["F10", "speaker.slash.fill"], ["F11", "speaker.fill"], ["F12", "speaker.wave.3.fill"]];
+  const U = 196, kh = 118;
+  $("#kbd2").innerHTML = fk.map(([n, ic], i) => `<span class="key" style="left:${40 + i * U}px;top:40px;width:${U - 18}px;height:${kh}px"><i style="--i:url(/sf/${ic}.svg)"></i></span>`).join("") +
+    `<span class="key" id="tkey" style="left:${40 + 4 * U}px;top:40px;width:${U - 18}px;height:${kh}px"><i class="lit"></i><i class="ring" style="position:absolute"></i></span>` +
+    [["9", "("], ["0", ")"], ["-", "_"], ["=", "+"]].map(([c, u], i) => `<span class="key" style="left:${40 + i * U - 60}px;top:${40 + kh + 20}px;width:${U - 18}px;height:${U - 18}px"><span class="tl">${u}</span><span class="c" style="font-size:48px;padding-top:30px">${c}</span></span>`).join("") +
+    `<span class="key" style="left:${40 + 4 * U - 60}px;top:${40 + kh + 20}px;width:${U + 42}px;height:${U - 18}px"><span class="bl" style="right:16px;left:auto">delete</span></span>`; }
+const CC = [[0, 1000, 520, .78, -3], [2.9, 990, 555, .85, 0], [3.6, 990, 560, .86, 0], [6.0, 800, 470, 1.32, -3],
+  [6.9, 735, 410, 1.75, -1], [8.45, 735, 410, 1.75, -1], [9.0, 745, 430, 1.6, 0], [10.2, 760, 470, 1.42, 1], [12, 772, 478, 1.5, 2]];
+const PC = [[3.6, 1300, 760], [4.4, 1040, 560], [5.0, 1080, 470], [5.8, 980, 440], [6.4, 920, 470], [8.45, 900, 480], [9.2, 1010, 600], [9.8, 1020, 610]];
+/** A point of the world (desk units), where the cold open's camera puts it on screen. */
+function camPt(x, y, [fx, fy, s, ry]) { const c = Math.cos(ry * Math.PI / 180); return [960 + (x - fx) * s * c, 540 + (y - fy) * s]; }
+function renderCold(t) {
+  $$(".layer").forEach((l) => { l.style.opacity = 0; });
+  const tid = win(t, 6.9, 8.5), black = t >= 11.7;
+  show("#Lworld", tid || black ? 0 : 1); show("#Ltid", tid ? 1 : 0); show("#Lglare", 0);
+  $("#grain").style.opacity = .16; grain.set({ t }); grain.draw();
+  const cam = keys(CC, t), [fx, fy, s, ry] = cam;
+  $("#cam").style.transform = `translate(960px,540px) rotateY(${ry}deg) scale(${s}) translate(${-fx}px,${-fy}px)`;
+  $("#world").style.filter = "";
+  // 1 · the glass drifts in, turning, and meets; a flash where the edges touch; it becomes the desk
+  const r = ramp(t, 0, 2.95), k = 1 - (1 - r) ** 2.4, turn = (1 - k);
+  const glassOn = clamp(t / .7) * (1 - ramp(t, 3.0, 3.6));
+  for (const id of ["#gM", "#gB"]) { $(id).style.opacity = glassOn > 0 ? 1 : 0; $(id).style.setProperty("--o", glassOn); }
+  $("#gM").style.transform = `perspective(1600px) translate3d(${-980 * turn}px,${-50 * turn}px,${-650 * turn}px) rotateY(${72 * turn}deg) rotateX(${12 * turn}deg) rotateZ(${-7 * turn}deg)`;
+  $("#gB").style.transform = `perspective(1600px) translate3d(${900 * turn}px,${60 * turn}px,${-520 * turn}px) rotateY(${-80 * turn}deg) rotateX(${-10 * turn}deg) rotateZ(${9 * turn}deg)`;
+  $("#gM").style.setProperty("--sx", `${lerp(140, -40, r)}%`); $("#gB").style.setProperty("--sx", `${lerp(-40, 140, r)}%`);
+  const flash = Math.exp(-(((t - 2.95) / .16) ** 2));
+  $("#meet").style.opacity = flash; $("#meet").style.transform = `scale(${.4 + 1.4 * ramp(t, 2.7, 3.4)})`;
+  $("#bg").style.filter = `brightness(${1 + flash * .5})`;
+  const dev = ramp(t, 2.95, 3.5);
+  $("#monW").style.opacity = $("#mac").style.opacity = dev;
+  $("#monW").style.transform = `perspective(1600px) translate3d(0,${Math.sin(t * .9) * 3}px,0)`;
+  $("#mac").style.transform = `perspective(1600px) translate3d(0,${Math.sin(t * .9 + 1.3) * 3}px,0)`;
+  $("#monW").style.filter = ""; $("#shM").style.opacity = $("#shB").style.opacity = dev;
+  // 2 · the screens light; the late-night work on the monitor; the MacBook lit and unused beside it
+  const litM = ramp(t, 3.1, 3.9), litB = ramp(t, 3.35, 4.15);
+  const glare = ramp(t, 9.3, 11.4), g = inOut(glare);
+  $("#dtM").style.filter = `brightness(${litM * (1 + .1 * g)}) contrast(${1 - .42 * g}) saturate(${1 - .35 * g})`;
+  $("#dtB").style.filter = `brightness(${litB * (1 + .3 * g)})`;
+  $("#glowM").style.opacity = .3 + .5 * litM * (1 - .5 * g);
+  $("#glowB").style.opacity = litB * (1 + .6 * g);
+  $("#wash").style.opacity = .85 * g;
+  $("#work").style.opacity = ramp(t, 3.1, 3.5);
+  $("#lines").style.transform = `translateY(${-(inOut(ramp(t, 4.0, 4.7)) * 280 + inOut(ramp(t, 5.0, 5.5)) * 140)}px)`;
+  $("#clkM").textContent = "Wed 11:58 PM"; $("#clkB").textContent = "11:58 PM";
+  // 3 · Touch ID: the sheet drops in on the monitor, the key is pressed on the MacBook, the sheet goes
+  const sIn = out(ramp(t, 6.05, 6.45)), sOut = ramp(t, 8.6, 8.95);
+  $("#tid").style.opacity = sIn * (1 - sOut);
+  $("#tid").style.transform = `translateY(${(1 - sIn) * -40}px) scale(${1 - .04 * sOut})`;
+  $(".fp", $("#tid")).style.filter = t > 8.45 ? "hue-rotate(110deg) saturate(.9)" : "";
+  if (tid) {
+    const sw = out(ramp(t, 6.9, 7.45)), lv = inOut(ramp(t, 8.2, 8.5));
+    $("#kbd2").style.transform = `translateX(${(1 - sw) * 520 - lv * 300}px) rotateX(${lerp(58, 44, sw)}deg) rotateZ(${(1 - sw) * -9}deg) scale(1.42)`;
+    $("#kbd2").style.filter = `blur(${(1 - sw) * 14 + lv * 12}px)`;
+    const tk = $("#tkey"), pr = ramp(t, 7.75, 7.85) * (1 - ramp(t, 8.15, 8.25)), read = Math.sin(Math.PI * ramp(t, 7.8, 8.35));
+    tk.style.transform = `translateY(${pr * 6}px)`; $(".lit", tk).style.opacity = read;
+    const fr = tk.getBoundingClientRect(), fd = ramp(t, 7.2, 7.8);
+    const fe = $("#finger"); fe.style.opacity = fd * (1 - ramp(t, 8.2, 8.4));
+    fe.style.transform = `translate(${fr.x + fr.width / 2}px,${fr.y + fr.height / 2 - (1 - fd) * 60}px) scale(${lerp(1.7, .95, out(fd)) - .05 * pr})`;
+  }
+  // the pointer: working, then still while the glare washes over
+  const pOn = win(t, 3.6, 6.9) || win(t, 8.45, 11.7), [px, py] = keys(PC, t);
+  $("#ptr").style.opacity = pOn ? ramp(t, 3.6, 3.8) : 0; $("#ptr").style.transform = `translate(${px}px,${py}px)`;
+  // 4 · the MacBook's glare creeps in at the frame's edge and blooms over the monitor
+  if (glare > 0 && !black) {
+    show("#Lglare", 1);
+    const [gx, gy] = camPt(1380, 690, cam);
+    $("#glare").style.transform = `translate(${gx}px,${gy}px) scale(${lerp(.25, 1.05, g)})`; $("#glare").style.opacity = lerp(.25, .95, g);
+    $("#glareStreak").style.transform = `translate(${gx}px,${gy}px) scaleX(${lerp(.2, 1, g)})`; $("#glareStreak").style.opacity = g;
+  }
+  // everything the film's later scenes draw stays hidden
+  for (const id of ["#menu", "#ciHl", "#banner", "#hand", "#macBlack", "#drapeCv", "#winA", "#winB", "#chip1", "#chip2", "#chip3", "#bfxGlow", "#bfxTint", "#bfxFill", "#bfxLift", "#bfxPress"]) show(id, 0);
+  $$("#sayM .w, #sayB .w").forEach((w) => { w.style.opacity = 0; });
+}
+function render(t) {
+  if (t < OPEN) return renderCold(t);
+  COLD_IDS.forEach((id) => show(id, 0)); show("#Lglare", 0); show("#Ltid", 0); show("#Lwords", 1); show("#Lend", 1);
+  $("#mac").style.opacity = ""; $("#bg").style.filter = "";
+  $("#clkM").textContent = "Wed 11:59 PM"; $("#clkB").textContent = "11:59 PM";
+  renderMain(t - OPEN);
+}
+
 /** The MacBook's brightness through scene I: 72 → 10, a pause, 10 → 100. */
 function brightV(t) { return t < 57.7 ? lerp(72, 10, inOut(ramp(t, 56.0, 57.6))) : lerp(10, 100, inOut(ramp(t, 58.6, 60.2))); }
 
