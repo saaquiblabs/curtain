@@ -11,7 +11,7 @@ session, can continue from here: read this file, then `docs/STATUS.md`, then iss
 ## The owner's rules for this video
 
 - **No music, no instruments (drums included).** Sound is plain effects only: soft clicks, gentle
-  whooshes, a quiet fabric "drape". Silent is fine too. (Salafi methodology; owner, 2026-12-14.)
+  whooshes, a quiet fabric "drape". Silent is fine too. (Owner, 2026-12-14.)
 - **No voice** for now: Reddit plays muted, so the words on screen carry it (owner may revisit).
 - **Real app, not a mock.** The menu shown is the real one (`make renders` or a real screenshot).
   Drawn devices are fine as illustrations, like the references; a fake Mac page pretending to be
