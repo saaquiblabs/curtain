@@ -44,8 +44,8 @@ extension Fixture {
 
 // The owner's desk as macOS arranges it (CGDisplayBounds, points): the L27h-4A on the left, the
 // MacBook to its right, 198 points lower. Curtain names the built-in screen "MacBook".
-func macBook(_ brightness: Double = 0.72, blackedOut: Bool = false) -> Screen {
-  .preview(name: "MacBook", isBuiltin: true, control: .apple, brightness: brightness, blackedOut: blackedOut,
+func macBook(_ brightness: Double = 0.72, blackedOut: Bool = false, curtained: Bool = false) -> Screen {
+  .preview(name: "MacBook", isBuiltin: true, control: .apple, brightness: brightness, blackedOut: blackedOut, curtained: curtained,
            bounds: CGRect(x: 2560, y: 198, width: 1710, height: 1112))
 }
 
@@ -102,6 +102,14 @@ let fixtures: [Fixture] = [
   Fixture(name: "film-preview-turn-off", screens: { Screens(preview: [macBook(), lenovo()]) },
           pointing: pointing(at: .turnOff) { $0.all.first! }, walls: true),
   Fixture(name: "film-off", screens: { Screens(preview: [macBook(blackedOut: true), lenovo()]) }, walls: true),
+  // The rest of the film: the MacBook dimmed and brightened, disconnected and reconnected.
+  Fixture(name: "film-dim", screens: { Screens(preview: [macBook(0.22), lenovo()]) }, lit: { $0.all.first }, walls: true),
+  Fixture(name: "film-bright", screens: { Screens(preview: [macBook(1), lenovo()]) }, lit: { $0.all.first }, walls: true),
+  Fixture(name: "film-preview-disconnect", screens: { Screens(preview: [macBook(), lenovo()]) },
+          pointing: pointing(at: .disconnect) { $0.all.first! }, walls: true),
+  Fixture(name: "film-disconnected", screens: { Screens(preview: [macBook(curtained: true), lenovo()]) }, walls: true),
+  Fixture(name: "film-preview-reconnect", screens: { Screens(preview: [macBook(curtained: true), lenovo()]) },
+          pointing: pointing(at: .reconnect) { $0.all.first! }, walls: true),
 ]
 
 /// The page's wallpapers (site/public/wallpapers) for the film's renders: Tatra (warm) on the
@@ -232,7 +240,7 @@ MainActor.assumeIsolated {
     }
   }
   // The Turn back on banner after Turn off (#27): one screen named, and two (a third monitor).
-  for (name, names) in [("banner", ["L27h-4A"]), ("banner-two", ["L27h-4A", "Dell U2723QE"])] {
+  for (name, names) in [("banner", ["L27h-4A"]), ("banner-two", ["L27h-4A", "Dell U2723QE"]), ("film-banner", ["MacBook"])] {
     for (label, appearance) in appearances {
       let url = out.appendingPathComponent("\(name)-\(label).png")
       Theme.previewIncreaseContrast = false

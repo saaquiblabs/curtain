@@ -92,6 +92,7 @@ if (stillsAt) {
   for (const t of stillsAt) {
     await page.evaluate((t) => window.__seek(t), t);
     const file = join(OUT, `still-${t.toFixed(2)}.png`);
+    if (process.env.PROBE) console.log(await page.evaluate(process.env.PROBE));
     await page.screenshot({ path: file });
     console.log(file);
   }
