@@ -1,9 +1,25 @@
 # Status — 2026-12-16
 
-Curtain 0.5.2 is on GitHub (saaquiblabs/curtain, public, tags v0.1.0 → v0.5.2, GitHub releases from
-0.5.0) and in Homebrew (`brew install saaquiblabs/tap/curtain`, cask 0.5.2, released 2026-12-14), and running on the
+Curtain 0.5.3 is on GitHub (saaquiblabs/curtain, public, tags v0.1.0 → v0.5.3, GitHub releases from
+0.5.0) and in Homebrew (`brew install saaquiblabs/tap/curtain`, cask 0.5.3, released 2026-12-16), and running on the
 owner's Mac (M2 MacBook Air, macOS 27.2, Lenovo L27h-4A over a USB-C/HDMI cable). Read
 `CHANGELOG.md` for what each version did and `README.md` for the features.
+
+## Handoff (2026-12-16, night): 0.5.3 released
+
+- **0.5.3** (PR #92; tag, GitHub release, cask 0.5.3 in saaquiblabs/homebrew-tap 13a6d2f): the desk
+  map shows each screen's real wallpaper when it has one fixed picture (`Sources/Wallpaper.swift`),
+  and the map follows the brightness slider while dragging. Deploy `main` after it, or /changelog
+  lags.
+- **Downloads are counted:** every brew install fetches the release's `curtain-X.Y.Z.tar.gz`, and
+  GitHub counts it: `gh api repos/saaquiblabs/curtain/releases --jq '.[] | {tag: .tag_name,
+  n: [.assets[].download_count]}'`.
+- **Lost menu bar icon (macOS 27):** after ⌘-dragging Curtain's icon out, MenuBarAgent logged
+  `isAllowed: false` even with System Settings → Menu Bar showing it on. Restarting MenuBarAgent
+  (not ControlCenter) brought it back.
+- **The r/macapps clip:** recorded in Cap (open source, Studio mode) at the monitor's normal
+  2560x1440 (the HiDPI 1280x720 mode made the menu fill the screen). The owner wants a story-style
+  clip after three r/macapps posts (links on #70); Reddit needs a sign-in to download them.
 
 ## Handoff (2026-12-16): start here
 
