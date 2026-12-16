@@ -6,7 +6,7 @@
 // pictures (`make renders`, build/renders) at /renders/, Inter at /film-fonts/, and the page's device
 // drawings filled in from src/devices.ts. Run in site/:
 //   node scripts/film/record.mjs --stills 1,6.5,10   still frames at those seconds (PNG, no video)
-//   node scripts/film/record.mjs --draft             854×480 at 30 fps, quick, to check the cut
+//   node scripts/film/record.mjs --draft             854×480 at 30 fps, quick, to check the cut (FPS=60 for the final smoothness)
 //   node scripts/film/record.mjs                     1920×1080 at 60 fps
 // Writes to OUT (default: the system's temp folder), and never into the repo.
 import { chromium } from "playwright";
@@ -23,7 +23,8 @@ const SITE = "http://film.local";
 const stillsAt = process.argv.includes("--stills") ? process.argv[process.argv.indexOf("--stills") + 1].split(",").map(Number) : null;
 const ROOT = fileURLToPath(new URL("../../", import.meta.url)); // site/
 const OUT = process.env.OUT ?? join(tmpdir(), "curtain-film");
-const [W, H, FPS] = draft ? [854, 480, 30] : [1920, 1080, 60];
+const [W, H, FPS0] = draft ? [854, 480, 30] : [1920, 1080, 60];
+const FPS = Number(process.env.FPS ?? FPS0);   // FPS=60 with --draft: small, but as smooth as the final
 const name = draft ? "curtain-film-draft.mp4" : "curtain-film-1080p.mp4";
 const frames = join(OUT, "frames");
 const TYPES = { ".png": "image/png", ".avif": "image/avif", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
