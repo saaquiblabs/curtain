@@ -35,7 +35,7 @@ let symbols: [(String, Font.Weight)] = [
   // the launch film's pointer over a button (#70): the pointing hand, as macOS shows it over links and buttons
   ("hand.point.up.left.fill", .regular),
   // the film's cold open (#70 v9): the Touch ID prompt on the monitor
-  ("touchid", .regular),
+  ("touchid", .regular), ("mic.fill", .regular), ("rectangle.3.group", .regular),
 ]
 
 let out = URL(fileURLWithPath: CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : NSTemporaryDirectory() + "sf-pdf")
