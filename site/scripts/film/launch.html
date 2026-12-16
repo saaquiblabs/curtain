@@ -43,19 +43,23 @@
   /* v7: a photographer's paper sweep, white paper rolled down the wall and over the floor, a soft
      light from above, darker in the corners; in the world it moves with the camera (#paper) */
   /* v8: v5's dark stage; a glossy floor with a soft pool of light under the desk, no grid */
-  #bg{position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 38%,#17171C 0%,#0B0B0E 55%,#050506 100%)}
-  #paper{position:absolute;left:-2500px;top:893px;width:6900px;height:2400px;
-    background:radial-gradient(14% 9% at 50% 0%,rgb(190 200 255 / .10),transparent 100%),radial-gradient(30% 14% at 50% 0%,rgb(255 255 255 / .06),transparent 100%),
-      linear-gradient(#101015,#08080A 30%,#050506)}
+  /* v10: a studio: a seamless grey backdrop, softly lit from above and a little blurred, the floor
+     running into the wall without a line; the devices stand on it and cast real shadows */
+  #bg{position:absolute;inset:0;background:radial-gradient(90% 75% at 50% 62%,#47474D 0%,#36363B 45%,#222226 100%)}
+  #paper{position:absolute;left:-2500px;top:560px;width:6900px;height:2600px;
+    background:radial-gradient(9% 5.5% at 50% 12.5%,rgb(255 255 255 / .16),transparent 100%),
+      radial-gradient(22% 10% at 50% 13%,rgb(255 255 255 / .07),transparent 100%),
+      linear-gradient(180deg,rgb(80 80 86 / 0) 0,rgb(84 84 90 / .55) 120px,#56565C 230px,#505056 420px,#3E3E43 900px,#2C2C30 1700px)}
   #grain{position:absolute;inset:0;width:1920px;height:1080px;mix-blend-mode:overlay;opacity:.16;z-index:50;pointer-events:none}
 
   /* ── the world: the desk the camera moves through ── */
   #stage{position:absolute;inset:0;perspective:2400px;perspective-origin:960px 540px}
   #cam{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
   #world{position:absolute;left:0;top:0;width:1920px;height:1080px}
-  .shadow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgb(0 0 0 / .85),rgb(0 0 0 / .4) 55%,transparent);filter:blur(8px)}
+  .shadow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgb(0 0 0 / .55),rgb(0 0 0 / .25) 55%,transparent);filter:blur(10px)}
+  .contact{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgb(0 0 0 / .8),rgb(0 0 0 / .45) 60%,transparent);filter:blur(2.5px)}
   .glow{position:absolute;border-radius:50%;filter:blur(60px)}
-  .reflect{-webkit-box-reflect:below 0 linear-gradient(transparent 62%,rgb(255 255 255 / .13))}
+  /* v10: no mirror floor, no reflections */
   /* the L27h-4A: a thin black bezel almost even all round (the bottom ~28% more), no name on it, the
      white shell's edge; its stand */
   #monW{position:absolute;left:300px;top:225px;width:860px;height:663px}
@@ -117,16 +121,41 @@
   /* ── C · inside the MacBook's light ── */
   #lightBg{position:absolute;inset:-80px;background:url(/wallpapers/tatra-1440.avif) 50% 58%/cover;filter:blur(46px) saturate(1.25) brightness(1.1)}
 
-  /* ── H · the MacBook's keyboard, lit from below ── */
-  #kbd{position:absolute;left:50%;top:470px;width:1660px;height:370px;margin-left:-830px;transform-origin:50% 0;
-    background:linear-gradient(180deg,#2A2B2F,#1B1C1F);border-radius:22px;box-shadow:inset 0 1px 0 rgb(255 255 255 / .08),0 60px 120px rgb(0 0 0 / .8)}
-  .key{position:absolute;width:150px;height:150px;border-radius:14px;background:linear-gradient(180deg,#141416,#0C0C0E);
-    box-shadow:inset 0 1px 0 rgb(255 255 255 / .1),inset 0 -2px 3px rgb(0 0 0 / .6),0 0 0 1px #050506;font:500 24px/1 Inter,sans-serif;color:#C9CEDC}
-  .key .tr{position:absolute;right:16px;top:14px;font-size:30px}
-  .key .bl{position:absolute;left:16px;bottom:16px}
-  .key .tl{position:absolute;left:16px;top:14px;font-size:30px}
-  .key .c{position:absolute;inset:0;display:grid;place-items:center;font-size:60px;font-weight:400}
-  .key .lit{position:absolute;inset:-3px;border-radius:16px;box-shadow:0 0 26px 8px rgb(190 210 255 / .55);opacity:0}
+  /* ── H, 0 · the MacBook's keyboard, ported from the site (src/components/Desk.astro .kbd-shot, round 9:
+     a Sky Blue MacBook Air's keyboard, sampled): the aluminium deck (#A4B0B8, #929EA6 in shade) between
+     the keys; each key a flat black cap in a hole cut into the deck, a thin dark edge round the cap, the
+     deck's lip lit above it and in shade just over the cap; ⌃ ⌥ C lit as a backlit key is ── */
+  .kb{--u:150px;position:absolute;display:grid;gap:calc(var(--u) * .16);padding:calc(var(--u) * .45);border-radius:30px;align-content:start;
+    background:linear-gradient(180deg,#A9B5BD,#A0ACB4 55%,#93A0A8);box-shadow:inset 0 1px 0 rgb(255 255 255 / .55),inset 0 0 0 1px rgb(0 0 0 / .08),0 0 0 1px rgb(0 0 0 / .2),0 70px 110px -40px rgb(0 0 0 / .75)}
+  .kb .krow{position:relative;display:flex;gap:calc(var(--u) * .16)}
+  .kb .k{position:relative;flex:none;box-sizing:border-box;width:var(--u);height:var(--u);border-radius:calc(var(--u) * .11);
+    box-shadow:0 0 0 calc(var(--u) * .018) #0E1114,0 calc(var(--u) * -.03) 0 calc(var(--u) * .02) rgb(208 218 225 / .75),0 calc(var(--u) * .025) 0 calc(var(--u) * .018) rgb(110 122 130 / .55)}
+  .kb .kc{position:absolute;inset:0;display:grid;place-items:center;border-radius:calc(var(--u) * .1);
+    font:400 calc(var(--u) * .27)/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Inter,sans-serif;color:rgb(242 242 244 / .92);
+    background:linear-gradient(180deg,#2A2B2E,#252629 30%,#242528);box-shadow:inset 0 calc(var(--u) * .035) calc(var(--u) * .025) rgb(0 0 0 / .35),inset 0 0 0 calc(var(--u) * .01) rgb(255 255 255 / .04)}
+  .kb .w125{width:calc(var(--u) * 1.27)}.kb .w15{width:calc(var(--u) * 1.5)}.kb .w18{width:calc(var(--u) * 1.82)}.kb .w235{width:calc(var(--u) * 2.37)}.kb .w5{width:calc(var(--u) * 5.5)}
+  .kb .kc b,.kb .kc i{position:absolute;font-style:normal;font-weight:400;font-size:calc(var(--u) * .17);line-height:1}
+  .kb .lb b{left:13%;top:15%;font-size:calc(var(--u) * .21)}.kb .lb i{left:13%;bottom:14%}
+  .kb .rb b{right:13%;top:15%;font-size:calc(var(--u) * .21)}.kb .rb i{right:13%;bottom:14%}
+  .kb .rb .globe{right:auto;left:13%;filter:grayscale(1) brightness(3)}
+  .kb .led{width:calc(var(--u) * .07);height:calc(var(--u) * .07);border-radius:50%;background:#45474D}
+  .kb .hot .kc{color:#fff;text-shadow:0 0 calc(var(--u) * .05) rgb(255 255 255 / .9),0 0 calc(var(--u) * .2) rgb(255 255 255 / .55);
+    box-shadow:inset 0 calc(var(--u) * .035) calc(var(--u) * .025) rgb(0 0 0 / .35),0 0 calc(var(--u) * .14) rgb(255 255 255 / .3)}
+  .kb .hot b.big{position:static;font-size:calc(var(--u) * .38);font-weight:500}
+  .kb .rb.hot b.big{position:absolute;right:auto;left:50%;top:17%;translate:-50% 0;font-size:calc(var(--u) * .36)}
+  .kb .rb.hot i{right:auto;left:50%;translate:-50% 0;bottom:13%;font-size:calc(var(--u) * .17);font-weight:600}
+  .kb .k[data-down] .kc{translate:0 calc(var(--u) * .025);box-shadow:inset 0 calc(var(--u) * .05) calc(var(--u) * .03) rgb(0 0 0 / .45)}
+  .kb .hot[data-down] .kc{text-shadow:0 0 calc(var(--u) * .07) #fff,0 0 calc(var(--u) * .3) rgb(255 255 255 / .85);
+    box-shadow:inset 0 calc(var(--u) * .05) calc(var(--u) * .03) rgb(0 0 0 / .45),0 0 calc(var(--u) * .28) rgb(255 255 255 / .45)}
+  /* two legends, shifted above, the key's own below (the number row) */
+  .kb .two b{left:50%;top:17%;translate:-50% 0;font-size:calc(var(--u) * .2)}.kb .two i{left:50%;bottom:17%;translate:-50% 0;font-size:calc(var(--u) * .24)}
+  /* the function row: the symbol, its F-number under it */
+  .kb .fk{width:calc(var(--u) * 1.075)}
+  .kb .fk .kc>u{position:absolute;left:50%;top:26%;width:calc(var(--u) * .24);height:calc(var(--u) * .24);translate:-50% 0;background:rgb(242 242 244 / .92);-webkit-mask:var(--i) center/contain no-repeat}
+  .kb .fk i{left:50%;bottom:15%;translate:-50% 0;font-size:calc(var(--u) * .13)}
+  /* Touch ID: a plain cap with its sensor's ring; reading, the ring lights */
+  .kb .tid .kc::after{content:"";position:absolute;left:19%;top:19%;width:62%;height:62%;border-radius:50%;
+    box-shadow:inset 0 0 0 calc(var(--u) * .014) rgb(255 255 255 / calc(.12 + .7 * var(--read,0))),0 0 0 calc(var(--u) * .012) rgb(0 0 0 / .45),0 0 calc(var(--u) * .25 * var(--read,0)) rgb(255 140 165 / calc(.8 * var(--read,0)))}
 
   /* ── I · the real menu, big, beside the MacBook ── */
   #bigMenu{position:absolute;left:150px;top:62px;width:612px;height:951px;border-radius:22px;transform-origin:0 50%;
@@ -183,7 +212,7 @@
   #lines p b{height:9px;border-radius:4px}
   #lines p.cur{background:rgb(255 255 255 / .05)}
   /* the Touch ID prompt, a macOS sheet */
-  #tid{position:absolute;left:700px;top:210px;width:520px;height:330px;border-radius:24px;opacity:0;text-align:center;color:#fff;
+  #tid{position:absolute;left:700px;top:240px;scale:1.45;width:520px;height:330px;border-radius:24px;opacity:0;text-align:center;color:#fff;
     background:rgb(42 42 48 / .97);box-shadow:0 0 0 1px rgb(255 255 255 / .14),0 40px 90px rgb(0 0 0 / .6);font:500 17px/1.35 -apple-system,system-ui,sans-serif}
   #tid .fp{display:block;width:76px;height:76px;margin:34px auto 16px;background:linear-gradient(160deg,#FF6A88,#FF3B5C);-webkit-mask:url(/sf/touchid.svg) center/contain no-repeat}
   #tid h3{font-size:24px;font-weight:700;letter-spacing:-.01em}
@@ -192,14 +221,17 @@
   #tid .bt span{flex:1;height:40px;line-height:40px;border-radius:999px;background:rgb(255 255 255 / .12);font-weight:600}
   #wash{position:absolute;inset:0;opacity:0;mix-blend-mode:screen;pointer-events:none;
     background:linear-gradient(270deg,rgb(255 190 185 / .85),rgb(255 170 190 / .35) 45%,rgb(255 200 210 / .12))}
-  /* the MacBook's Touch ID key, close: the keyboard's top-right corner */
-  #kbd2{position:absolute;left:50%;top:330px;width:1056px;height:520px;margin-left:-640px;border-top-left-radius:0;border-bottom-left-radius:0;transform-origin:50% 40%;
-    background:linear-gradient(180deg,#2A2B2F,#1B1C1F);border-radius:26px;box-shadow:inset 0 1px 0 rgb(255 255 255 / .08),0 60px 120px rgb(0 0 0 / .8)}
-  #kbd2 .key i{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;background:#C9CEDC;-webkit-mask:var(--i) center/contain no-repeat}
-  #tkey .ring{position:absolute;inset:7px;border-radius:12px;box-shadow:inset 0 0 0 1.5px rgb(255 255 255 / .1)}
-  #tkey .lit{box-shadow:0 0 34px 10px rgb(255 150 170 / .5)}
-  #finger{position:absolute;left:0;top:0;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;opacity:0;
-    background:radial-gradient(closest-side,rgb(255 236 228 / .95),rgb(255 205 195 / .55) 45%,rgb(255 170 170 / .15) 75%,transparent)}
+  /* the MacBook's Touch ID key, close: the keyboard's top-right corner, the lid's lower edge above it
+     (black glass, the hinge, the screen's warm light), as Apple shows Touch ID */
+  #kbd{--u:118px;left:60px;top:300px;transform-origin:50% 0;-webkit-mask:linear-gradient(90deg,#000 80%,transparent);mask:linear-gradient(90deg,#000 80%,transparent)}
+  #rig{position:absolute;right:250px;top:380px;transform-style:preserve-3d;transform-origin:70% 0}
+  #kbd2{position:relative;--u:178px;border-top-left-radius:0;border-bottom-left-radius:0;-webkit-mask:linear-gradient(90deg,transparent,#000 22%);mask:linear-gradient(90deg,transparent,#000 22%)}
+  #lid{position:absolute;left:0;right:0;bottom:100%;height:330px;transform-origin:50% 100%;transform:rotateX(-104deg);background:#08080A;border-radius:26px 26px 0 0;
+    box-shadow:inset 0 0 0 3px #4A555E;-webkit-mask:linear-gradient(90deg,transparent,#000 22%);mask:linear-gradient(90deg,transparent,#000 22%)}
+  #lid::before{content:"";position:absolute;left:34px;right:34px;top:30px;bottom:52px;background:url(/wallpapers/tatra-1440.avif) 50% 70%/cover;filter:saturate(1.15)}
+  #lid::after{content:"";position:absolute;left:3px;right:3px;bottom:0;height:30px;background:linear-gradient(#262628,#0E0E0F)}
+  #fprint{position:absolute;left:0;top:0;width:120px;height:120px;margin:-60px 0 0 -60px;opacity:0;
+    background:linear-gradient(160deg,#FF7AA0,#FF3B6B 55%,#C9306A);-webkit-mask:url(/sf/touchid.svg) center/contain no-repeat;filter:drop-shadow(0 0 18px rgb(255 90 130 / .7))}
   #glare{position:absolute;left:0;top:0;width:2400px;height:2400px;margin:-1200px 0 0 -1200px;border-radius:50%;mix-blend-mode:screen;
     background:radial-gradient(closest-side,rgb(255 236 230 / .95),rgb(255 170 175 / .55) 16%,rgb(255 120 150 / .22) 40%,rgb(200 90 140 / .06) 70%,transparent)}
   #glareStreak{position:absolute;left:0;top:0;width:3000px;height:70px;margin:-35px 0 0 -1500px;border-radius:50%;mix-blend-mode:screen;filter:blur(10px);
@@ -213,8 +245,10 @@
   <i id="paper"></i>
   <i class="glow" id="glowM" style="left:250px;top:170px;width:960px;height:620px;background:radial-gradient(closest-side,rgb(110 135 210 / .28),transparent)"></i>
   <i class="glow" id="glowB" style="left:1040px;top:430px;width:700px;height:560px;background:radial-gradient(closest-side,rgb(255 115 140 / .32),transparent)"></i>
-  <i class="shadow" id="shM" style="left:520px;top:880px;width:420px;height:38px"></i>
-  <i class="shadow" id="shB" style="left:1050px;top:888px;width:660px;height:34px"></i>
+  <i class="shadow" id="shM" style="left:470px;top:866px;width:520px;height:44px"></i>
+  <i class="shadow" id="shB" style="left:1050px;top:880px;width:660px;height:40px"></i>
+  <i class="contact" id="ctM" style="left:522px;top:864px;width:416px;height:14px"></i>
+  <i class="contact" id="ctB1" style="left:1100px;top:892px;width:48px;height:9px"></i><i class="contact" id="ctB2" style="left:1612px;top:892px;width:48px;height:9px"></i>
   <div id="monW" class="reflect">
     <span class="stand"><!--STAND:st:185--></span>
     <div class="face"><div class="scr" id="monScr"><div class="dt" id="dtM">
@@ -251,7 +285,7 @@
 
 <!-- 0 · the cold open: the MacBook's glare over the monitor; its Touch ID key, close -->
 <div class="layer" id="Lglare"><i id="glare"></i><i id="glareStreak"></i></div>
-<div class="layer" id="Ltid" style="perspective:1400px;perspective-origin:960px 380px;background:radial-gradient(70% 60% at 50% 45%,#17171C,#050506)"><div id="kbd2"></div><i id="finger"></i></div>
+<div class="layer" id="Ltid" style="perspective:1500px;perspective-origin:960px 300px;background:radial-gradient(80% 70% at 50% 40%,#47474D,#2A2A2E 70%,#1E1E22)"><div id="rig"><div id="lid"></div><div class="kb" id="kbd2"></div></div><i id="fprint"></i></div>
 
 <!-- E · the drapes arrive in a close-up: the fabric and eyelets fill the frame, then pull out -->
 <div class="layer" id="Ldrape"><canvas id="drapeClose"></canvas></div>
@@ -294,7 +328,7 @@
 <!-- H · the keyboard -->
 <div class="layer" id="Lkeys" style="perspective:1500px;perspective-origin:960px 300px">
   <div class="abs h" id="h1" style="left:0;right:0;top:110px;text-align:center;font-size:150px"><span class="w">Control. </span><span class="w">Option. </span><span class="w warm">C.</span></div>
-  <div id="kbd"></div>
+  <div class="kb" id="kbd"></div>
 </div>
 
 <!-- I · brightness, the real menu big -->
@@ -541,14 +575,19 @@ const BTN = {
 // the drapes' own size on the MacBook (4 px a point, so the close-up can hand over to the desk sharply)
 const DW = Math.round(491.6 * 4), DH = Math.round(318.1 * 4);
 
-// the keyboard: the MacBook's lower-left corner, black keys with lit legends
-const KEYS = [
-  { x: 0, y: 0, w: 2.3, tl: "⇧", bl: "shift" }, { x: 2.3, y: 0, c: "Z" }, { x: 3.3, y: 0, c: "X" }, { x: 4.3, y: 0, c: "C", id: "kC" }, { x: 5.3, y: 0, c: "V" },
-  { x: 6.3, y: 0, c: "B" }, { x: 7.3, y: 0, c: "N" }, { x: 8.3, y: 0, c: "M" }, { x: 9.3, y: 0, c: "<" },
-  { x: 0, y: 1, tr: "fn" }, { x: 1, y: 1, tr: "⌃", bl: "control", id: "kCtl" }, { x: 2, y: 1, tr: "⌥", bl: "option", id: "kOpt" },
-  { x: 3, y: 1, w: 1.3, tr: "⌘", bl: "command" }, { x: 4.3, y: 1, w: 5.7 }];
-$("#kbd").innerHTML = KEYS.map((k) => `<span class="key" ${k.id ? `id="${k.id}"` : ""} style="left:${30 + k.x * 164}px;top:${30 + k.y * 164}px;width:${(k.w ?? 1) * 164 - 14}px">
-  <i class="lit"></i>${k.tr ? `<span class="tr">${k.tr}</span>` : ""}${k.tl ? `<span class="tl">${k.tl}</span>` : ""}${k.bl ? `<span class="bl">${k.bl}</span>` : ""}${k.c ? `<span class="c">${k.c}</span>` : ""}</span>`).join("");
+// the keyboards, built as the site builds its own (src/components/Desk.astro): a key is a well in the
+// deck (.k) and a cap in it (.kc), legends on the cap
+const key = (cap, cls = "", id = "") => `<span class="k ${cls}"${id ? ` id="${id}"` : ""}><span class="kc">${cap}</span></span>`;
+const row = (keys) => `<span class="krow">${keys.join("")}</span>`;
+const plain = (ks) => [...ks].map((k) => key(k));
+// H · ⌃⌥C: the lower-left corner, ⌃ ⌥ C lit
+$("#kbd").innerHTML = [
+  row([key("<b>⇥</b><i>tab</i>", "w15 lb"), ...plain("QWERTYUIOP")]),
+  row([key('<b class="led"></b><i>caps lock</i>', "w18 lb"), ...plain("ASDFGHJKL")]),
+  row([key("<b>⇧</b><i>shift</i>", "w235 lb"), ...plain("ZX"), key('<b class="big">C</b>', "hot", "kC"), ...plain("VBNM")]),
+  row([key('<b>fn</b><i class="globe">🌐︎</i>', "rb"), key('<b class="big">⌃</b><i>control</i>', "rb hot", "kCtl"), key('<b class="big">⌥</b><i>option</i>', "rb hot", "kOpt"),
+    key("<b>⌘</b><i>command</i>", "w125 rb"), key("", "w5"), key("<b>⌘</b><i>command</i>", "w125 lb")]),
+].join("");
 
 // the big menu's brightness steps (render-menu: film-b10 … film-b98, film-b100, film-b72)
 const STEPS = [...Array(23)].map((_, i) => 10 + 4 * i).concat([100, 72]);
@@ -591,7 +630,7 @@ function renderMain(t) {
   show("#Lbright", win(t, 54.8, 61.0) ? 1 - ramp(t, 60.7, 61.0) : 0);
   show("#Lfkey", win(t, 62.0, 65.6) ? 1 : 0);
   show("#Lpromise", win(t, 75.8, 82.0) ? 1 : 0);
-  $("#grain").style.opacity = t < 6.4 || win(t, 75.8, 82) ? .3 : .1;
+  $("#grain").style.opacity = t < 6.4 ? .3 : win(t, 75.8, 82) ? .16 : .06;
   grain.set({ t }); grain.draw();
 
   // ── A · LED open ──
@@ -620,10 +659,10 @@ function renderMain(t) {
     $("#cam").style.transform = `translate(960px,540px) rotateY(${ry}deg) scale(${s}) translate(${-fx}px,${-fy}px)`;
     // B · fly in from either side and meet; a flash where they touch; then a gentle float
     const still = 1 - ramp(t, 29, 30.4) + ramp(t, 34, 36);   // the MacBook holds still for the close-up's hand-over
-    const fly = out(ramp(t, 6.0, 7.7)), bob = Math.sin(t * .9) * 3, bob2 = Math.sin(t * .9 + 1.3) * 3 * clamp(still);
+    const fly = out(ramp(t, 6.0, 7.7)), bob = 0, bob2 = 0;   // v10: they stand on the floor
     $("#monW").style.transform = `perspective(1600px) translate3d(${(1 - fly) * -1300}px,${bob}px,${(1 - fly) * -500}px) rotateY(${(1 - fly) * 55}deg)`;
     $("#mac").style.transform = `perspective(1600px) translate3d(${(1 - fly) * 1300}px,${bob2}px,${(1 - fly) * -500}px) rotateY(${(1 - fly) * -55}deg)`;
-    $("#shB").style.opacity = fly;
+    $("#shB").style.opacity = $("#ctB1").style.opacity = $("#ctB2").style.opacity = fly;
     const flash = Math.exp(-(((t - 7.55) / .14) ** 2));
     $("#bg").style.filter = `brightness(${1 + flash * .55})`;
     // words on the screens themselves
@@ -632,7 +671,7 @@ function renderMain(t) {
     [["#chip1", 1700, 520, 11.0], ["#chip2", 1730, 640, 11.3], ["#chip3", 1710, 760, 11.6]].forEach(([id, x, y, at]) => {
       const el = $(id); el.style.left = `${x}px`; el.style.top = `${y + Math.sin(t * 1.3 + x) * 4}px`; say(el, t, at, 12.9); });
     // D · the other screen steps aside while the MacBook is asked about
-    $("#monW").style.opacity = win(t, 16.41, 23.4) ? 0 : 1; $("#shM").style.opacity = win(t, 16.41, 23.4) ? 0 : fly;
+    $("#monW").style.opacity = win(t, 16.41, 23.4) ? 0 : 1; $("#shM").style.opacity = $("#ctM").style.opacity = win(t, 16.41, 23.4) ? 0 : fly;
     // the MacBook: black, brightness, drapes
     const black = Math.max(ramp(t, 33.3, 33.9) * (1 - ramp(t, 39.35, 39.7)), ramp(t, 48.8, 49.1) * (1 - ramp(t, 50.5, 50.7)),
       ramp(t, 69.3, 69.8) * (1 - ramp(t, 73.2, 73.6)));
@@ -716,9 +755,8 @@ function renderMain(t) {
   // ── H · ⌃⌥C ──
   if (win(t, 44.6, 48.2)) {
     const kin = out(ramp(t, 44.8, 45.7));
-    $("#kbd").style.transform = `translateY(${(1 - kin) * 300}px) rotateX(${lerp(62, 48, kin)}deg) scale(1.12)`;
-    [["#kCtl", 46.2], ["#kOpt", 46.6], ["#kC", 47.0]].forEach(([id, at]) => { const k = $(id), d = ramp(t, at, at + .08) * (1 - ramp(t, 47.6, 47.7));
-      k.style.transform = `translateY(${d * 8}px)`; $(".lit", k).style.opacity = d; k.style.color = d ? "#fff" : ""; });
+    $("#kbd").style.transform = `translateY(${(1 - kin) * 300}px) rotateX(${lerp(52, 34, kin)}deg) scale(1.02)`;
+    [["#kCtl", 46.2], ["#kOpt", 46.6], ["#kC", 47.0]].forEach(([id, at]) => { const d = t >= at && t < 47.65; $(id).toggleAttribute("data-down", d); });
   }
   $$("#h1 .w").forEach((w, i) => say(w, t, 46.2 + i * .4, 48.0));
   const blurW = win(t, 44.6, 48.0) ? ramp(t, 44.6, 45.2) : 0;
@@ -774,15 +812,17 @@ const COLD_IDS = ["#gM", "#gB", "#meet", "#work", "#tid", "#wash"];
   }
   $("#lines").innerHTML = html;
   $("#work .side").innerHTML = [70, 120, 95, 140, 80, 110, 60, 130, 100].map((w, i) => `<b class="${i === 3 ? "on" : ""}" style="width:${w}px;margin-left:${i % 3 ? 18 : 0}px"></b>`).join(""); }
-// the keyboard's top-right corner: the function row ending in Touch ID, then - = delete
-{ const fk = [["F9", "forward.fill"], ["F10", "speaker.slash.fill"], ["F11", "speaker.fill"], ["F12", "speaker.wave.3.fill"]];
-  const U = 196, kh = 118;
-  $("#kbd2").innerHTML = fk.map(([n, ic], i) => `<span class="key" style="left:${40 + i * U}px;top:40px;width:${U - 18}px;height:${kh}px"><i style="--i:url(/sf/${ic}.svg)"></i></span>`).join("") +
-    `<span class="key" id="tkey" style="left:${40 + 4 * U}px;top:40px;width:${U - 18}px;height:${kh}px"><i class="lit"></i><i class="ring" style="position:absolute"></i></span>` +
-    [["9", "("], ["0", ")"], ["-", "_"], ["=", "+"]].map(([c, u], i) => `<span class="key" style="left:${40 + i * U - 60}px;top:${40 + kh + 20}px;width:${U - 18}px;height:${U - 18}px"><span class="tl">${u}</span><span class="c" style="font-size:48px;padding-top:30px">${c}</span></span>`).join("") +
-    `<span class="key" style="left:${40 + 4 * U - 60}px;top:${40 + kh + 20}px;width:${U + 42}px;height:${U - 18}px"><span class="bl" style="right:16px;left:auto">delete</span></span>`; }
-const CC = [[0, 1000, 520, .78, -3], [2.9, 990, 555, .85, 0], [3.6, 990, 560, .86, 0], [6.0, 800, 470, 1.32, -3],
-  [6.9, 735, 410, 1.75, -1], [8.45, 735, 410, 1.75, -1], [9.0, 745, 430, 1.6, 0], [10.2, 760, 470, 1.42, 1], [12, 772, 478, 1.5, 2]];
+// 0 · the top-right corner: the function row ending in Touch ID, the number row, the top letter row
+{ const fk = [["F6", "moon.fill"], ["F7", "backward.fill"], ["F8", "play.fill"], ["F9", "forward.fill"], ["F10", "speaker.slash.fill"], ["F11", "speaker.fill"], ["F12", "speaker.wave.3.fill"]];
+  $("#kbd2").innerHTML = [
+    row([...fk.map(([n, ic]) => key(`<u style="--i:url(/sf/${ic}.svg)"></u><i>${n}</i>`, "fk")), key("", "fk tid", "tkey")]),
+    row([..."6^7&8*9(0)-_=+".match(/../g).map(([a, b]) => key(`<b>${b}</b><i>${a}</i>`, "two")), key("<b>⌫</b>", "w15 rb")]),
+    row([...plain("YUIOP"), key("<b>{</b><i>[</i>", "two"), key("<b>}</b><i>]</i>", "two"), key("<b>|</b><i>\\</i>", "two w125")]),
+  ].join(""); }
+
+// the Touch ID prompt is seen with the whole desk (the monitor asks, the MacBook beside it answers)
+const CC = [[0, 1000, 520, .78, -3], [2.9, 990, 555, .85, 0], [3.6, 990, 560, .86, 0], [5.9, 960, 540, 1.0, -2],
+  [6.9, 950, 535, 1.06, -1], [8.45, 950, 535, 1.06, -1], [9.2, 800, 480, 1.3, 0], [10.2, 760, 470, 1.42, 1], [12, 772, 478, 1.5, 2]];
 const PC = [[3.6, 1300, 760], [4.4, 1040, 560], [5.0, 1080, 470], [5.8, 980, 440], [6.4, 920, 470], [8.45, 900, 480], [9.2, 1010, 600], [9.8, 1020, 610]];
 /** A point of the world (desk units), where the cold open's camera puts it on screen. */
 function camPt(x, y, [fx, fy, s, ry]) { const c = Math.cos(ry * Math.PI / 180); return [960 + (x - fx) * s * c, 540 + (y - fy) * s]; }
@@ -790,7 +830,7 @@ function renderCold(t) {
   $$(".layer").forEach((l) => { l.style.opacity = 0; });
   const tid = win(t, 6.9, 8.5), black = t >= 11.7;
   show("#Lworld", tid || black ? 0 : 1); show("#Ltid", tid ? 1 : 0); show("#Lglare", 0);
-  $("#grain").style.opacity = .16; grain.set({ t }); grain.draw();
+  $("#grain").style.opacity = .06; grain.set({ t }); grain.draw();
   const cam = keys(CC, t), [fx, fy, s, ry] = cam;
   $("#cam").style.transform = `translate(960px,540px) rotateY(${ry}deg) scale(${s}) translate(${-fx}px,${-fy}px)`;
   $("#world").style.filter = "";
@@ -806,9 +846,9 @@ function renderCold(t) {
   $("#bg").style.filter = `brightness(${1 + flash * .5})`;
   const dev = ramp(t, 2.95, 3.5);
   $("#monW").style.opacity = $("#mac").style.opacity = dev;
-  $("#monW").style.transform = `perspective(1600px) translate3d(0,${Math.sin(t * .9) * 3}px,0)`;
-  $("#mac").style.transform = `perspective(1600px) translate3d(0,${Math.sin(t * .9 + 1.3) * 3}px,0)`;
-  $("#monW").style.filter = ""; $("#shM").style.opacity = $("#shB").style.opacity = dev;
+  $("#monW").style.transform = `perspective(1600px) translate3d(0,0,0)`;
+  $("#mac").style.transform = `perspective(1600px) translate3d(0,0,0)`;
+  $("#monW").style.filter = ""; for (const id of ["#shM", "#shB", "#ctM", "#ctB1", "#ctB2"]) show(id, dev);
   // 2 · the screens light; the late-night work on the monitor; the MacBook lit and unused beside it
   const litM = ramp(t, 3.1, 3.9), litB = ramp(t, 3.35, 4.15);
   const glare = ramp(t, 9.3, 11.4), g = inOut(glare);
@@ -827,13 +867,14 @@ function renderCold(t) {
   $(".fp", $("#tid")).style.filter = t > 8.45 ? "hue-rotate(110deg) saturate(.9)" : "";
   if (tid) {
     const sw = out(ramp(t, 6.9, 7.45)), lv = inOut(ramp(t, 8.2, 8.5));
-    $("#kbd2").style.transform = `translateX(${(1 - sw) * 520 - lv * 300}px) rotateX(${lerp(58, 44, sw)}deg) rotateZ(${(1 - sw) * -9}deg) scale(1.42)`;
-    $("#kbd2").style.filter = `blur(${(1 - sw) * 14 + lv * 12}px)`;
-    const tk = $("#tkey"), pr = ramp(t, 7.75, 7.85) * (1 - ramp(t, 8.15, 8.25)), read = Math.sin(Math.PI * ramp(t, 7.8, 8.35));
-    tk.style.transform = `translateY(${pr * 6}px)`; $(".lit", tk).style.opacity = read;
-    const fr = tk.getBoundingClientRect(), fd = ramp(t, 7.2, 7.8);
-    const fe = $("#finger"); fe.style.opacity = fd * (1 - ramp(t, 8.2, 8.4));
-    fe.style.transform = `translate(${fr.x + fr.width / 2}px,${fr.y + fr.height / 2 - (1 - fd) * 60}px) scale(${lerp(1.7, .95, out(fd)) - .05 * pr})`;
+    $("#rig").style.transform = `translateX(${(1 - sw) * 420 - lv * 260}px) translateY(${(1 - sw) * 60}px) rotateX(${lerp(52, 40, sw)}deg) rotateZ(${(1 - sw) * -6}deg)`;
+    $("#Ltid").style.filter = `blur(${(1 - sw) * 12 + lv * 10}px)`;   // on the layer: a filter on the rig would flatten its lid
+    const tk = $("#tkey"), read = Math.sin(Math.PI * ramp(t, 7.7, 8.35));
+    tk.toggleAttribute("data-down", win(t, 7.65, 8.15)); tk.style.setProperty("--read", read.toFixed(3));
+    // the fingerprint, as Apple marks Touch ID: it rises off the key while it reads
+    const fr = tk.getBoundingClientRect(), fp = $("#fprint"), up = out(ramp(t, 7.7, 8.1));
+    fp.style.opacity = up * (1 - ramp(t, 8.2, 8.45));
+    fp.style.transform = `translate(${fr.x + fr.width / 2}px,${fr.y - 40 - up * 90}px) scale(${.7 + .3 * up})`;
   }
   // the pointer: working, then still while the glare washes over
   const pOn = win(t, 3.6, 6.9) || win(t, 8.45, 11.7), [px, py] = keys(PC, t);
