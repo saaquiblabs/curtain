@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.3 — unreleased
+## 0.5.3 — 2026-12-16
 
 - **Your own wallpapers on the map.** Each screen on the menu's map shows its real wallpaper when it
   has one fixed picture, so you can tell the screens apart at a glance. A wallpaper that changes
