@@ -1,0 +1,299 @@
+<!doctype html>
+<!-- The r/macapps launch film (#70), scenes 1–3 (docs/launch-video.md):
+       1. a cold open on black: the words, and a monitor's glow behind them;
+       2. a tilted close-up of the MacBook's menu bar: Curtain's icon, the real menu (`make renders`,
+          the film-* pictures), Turn off on the L27h-4A;
+       3. the pull back to the desk: the monitor's drapes close, "Turn any screen off."
+     Every frame is a function of the film's time t (render(t)): no CSS transitions, so a frame can be
+     drawn alone (record.mjs --stills) and the slowed clock gives the same film every run.
+     record.mjs serves this page, the site's public files and build/renders, and fills in the device
+     drawings from src/devices.ts. -->
+<html><head><meta charset="utf-8">
+<style>
+  @font-face{font-family:'Manrope';font-weight:200 800;src:url(/fonts/Manrope-normal-400-700.woff2) format('woff2')}
+  @font-face{font-family:'Newsreader';font-style:normal;src:url(/fonts/Newsreader-normal-400.woff2) format('woff2')}
+  @font-face{font-family:'Newsreader';font-style:italic;src:url(/fonts/Newsreader-italic-400.woff2) format('woff2')}
+  *{box-sizing:border-box}
+  html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+  .scene{position:absolute;inset:0;opacity:0;overflow:hidden}
+  .w{display:inline-block;white-space:pre;will-change:transform,filter,opacity}
+
+  /* 1 · cold open */
+  #s1{background:#000;opacity:1}
+  #glow{position:absolute;left:50%;top:50%;width:1180px;height:664px;margin:-332px 0 0 -590px;opacity:0}
+  #glow i{position:absolute;inset:0;border-radius:28px}
+  #glow .face{background:linear-gradient(160deg,#8FA0D6,#5F70A8 55%,#36406A);filter:blur(46px);opacity:.55}
+  #glow .bloom{inset:-220px;border-radius:50%;background:radial-gradient(closest-side,rgb(140 160 230 / .32),transparent);filter:blur(30px)}
+  #words{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#F5F5F7;font-family:Newsreader,serif;
+    font-size:118px;line-height:1.14;letter-spacing:-.02em}
+  #words em{font-style:italic;color:#C9D3F2}
+  #words .l2{margin-top:10px}
+
+  /* 2 · the menu bar, close up. The MacBook's desktop in points (1470 × 956), tilted under a camera. */
+  #s2{background:#0B0C10;perspective:1700px;perspective-origin:960px 470px}
+  #cam2{position:absolute;left:0;top:0;transform-origin:0 0;transform-style:flat}
+  #mac{position:relative;width:1470px;height:956px;background:url(/wallpapers/ranges-2560.avif) 50% 40%/cover no-repeat,#8E9AB8;overflow:hidden;
+    font:500 13px/37px -apple-system,system-ui,sans-serif;color:rgb(0 0 0 / .86)}
+  .mb{position:absolute;left:0;right:0;top:0;height:37px;display:flex;align-items:center;padding:0 14px;
+    background:linear-gradient(rgb(255 255 255 / .16),rgb(255 255 255 / .04));text-shadow:0 0 6px rgb(255 255 255 / .35)}
+  .mb .l{display:flex;gap:22px;align-items:center}
+  .mb .l b{font-weight:700}
+  .mb .r{margin-left:auto;display:flex;gap:16px;align-items:center}
+  .sf{display:inline-block;width:17px;height:17px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat}
+  .sf.apple{width:15px;height:17px;margin-right:2px}
+  .notch{position:absolute;left:50%;top:0;width:160px;height:32px;margin-left:-80px;background:#000;border-radius:0 0 11px 11px}
+  .notch::before,.notch::after{content:"";position:absolute;top:0;width:8px;height:8px;background:radial-gradient(circle at 0 100%,transparent 7.5px,#000 8px)}
+  .notch::before{left:-8px}.notch::after{right:-8px;transform:scaleX(-1)}
+  #ci{position:relative;width:30px;height:24px;display:grid;place-items:center;border-radius:6px}
+  #ci .sf{width:19px;height:17px}
+  #ci .hl{position:absolute;inset:0;border-radius:6px;background:rgb(0 0 0 / .13);opacity:0}
+  .menu{position:absolute;width:372px;height:578px;border-radius:14px;opacity:0}
+  .menu img{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+  .menu img.base{opacity:1}
+  .menu.shadow{box-shadow:0 0 0 .5px rgb(0 0 0 / .14),0 18px 50px -10px rgb(20 28 50 / .45),0 4px 12px rgb(20 28 50 / .12)}
+  .ptr{position:absolute;left:0;top:0;width:26px;height:36px;margin:-2px 0 0 -3px;opacity:0;filter:drop-shadow(0 2px 3px rgb(0 0 0 / .3));transform-origin:3px 2px}
+  /* shallow focus: everything but a band through the middle of the frame sits behind frosted air */
+  #dof{position:absolute;inset:0;pointer-events:none;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
+    -webkit-mask:radial-gradient(ellipse 62% 22% at 50% 43.5%,transparent 38%,#000 100%);mask:radial-gradient(ellipse 62% 22% at 50% 43.5%,transparent 35%,#000 100%)}
+  #vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgb(5 6 10 / .55))}
+
+  /* 3 · the desk: a light floor, the L27h-4A and the MacBook, drawn as on the page (src/devices.ts) */
+  #s3{background:linear-gradient(#FBFBF8 0%,#F4F3EE 58%,#E8E6DE 82%,#E2E0D7 100%)}
+  #cam3{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+  .floor{position:absolute;left:120px;right:120px;top:860px;height:110px;
+    background:radial-gradient(48% 30% at 50% 40%,rgb(30 36 52 / .16),transparent 75%)}
+  #mon{position:absolute;left:250px;top:246px;width:900px}
+  #mon .stand{position:absolute;left:50%;width:423px;translate:-50% 0;top:calc(100% - 4px);z-index:-1}
+  #mon .stand svg,#lap .frame svg{display:block;width:100%;height:100%;overflow:visible}
+  #mon .body{position:relative;padding:8px;border-radius:9px;background:#0B0B0D;
+    box-shadow:0 0 0 1.5px #A9ADB5,0 0 0 3px #E4E6EA,0 6px 12px rgb(20 24 32 / .12),0 36px 60px -24px rgb(20 24 32 / .32)}
+  #mon .cam{position:absolute;top:3px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#2A3040}
+  .scr{position:relative;overflow:hidden;background:#3A2C44}
+  #mon .scr{aspect-ratio:16/9;border-radius:2px;background:url(/wallpapers/tatra-1440.avif) 50% 58%/cover no-repeat,#3A2C44}
+  .mini{position:absolute;left:0;right:0;top:0;height:3.2%;display:flex;align-items:center;gap:1.6%;padding:0 1.4%;color:#fff;
+    font:600 9px/1 -apple-system,system-ui,sans-serif;background:rgb(255 255 255 / .06)}
+  .mini span{font-weight:500;opacity:.9}
+  .mini .rt{margin-left:auto;font-weight:500}
+  #lap .mini{color:rgb(0 0 0 / .8);font-size:7px;height:3.9%}
+  #mon .shade{position:absolute;inset:0;background:#000;opacity:0;z-index:3}
+  .dl,.dr{--rib:22px;--drape-a:#EEF1F8;--drape-b:#D2D9EA;position:absolute;top:0;bottom:0;width:50%;z-index:4;
+    background:repeating-linear-gradient(90deg,rgb(255 255 255 / .22) 0,rgb(255 255 255 / .05) calc(var(--rib) * .09),rgb(255 255 255 / 0) calc(var(--rib) * .32),rgb(0 0 0 / .06) calc(var(--rib) * .64),rgb(0 0 0 / .22) calc(var(--rib) * .955),rgb(255 255 255 / .22) var(--rib)),
+      linear-gradient(180deg,rgb(255 255 255 / .12),transparent 32%,rgb(0 0 0 / .14)),
+      linear-gradient(color-mix(in srgb,var(--drape-a) 52%,transparent),color-mix(in srgb,var(--drape-b) 66%,transparent)),
+      color-mix(in srgb,var(--drape-b) 45%,transparent);
+    -webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2)}
+  .dl{left:0;box-shadow:inset -1px 0 0 rgb(255 255 255 / .4)}
+  .dr{right:0;box-shadow:inset 1px 0 0 rgb(255 255 255 / .4)}
+  #lap{position:absolute;left:1090px;top:520px;width:660px;aspect-ratio:979/600}
+  #lap .scr{position:absolute;background:url(/wallpapers/ranges-1440.avif) 50% 40%/cover no-repeat,#8E9AB8;border-radius:1.2% 1.2% 0 0 / 1.9% 1.9% 0 0}
+  #lap .frame{position:absolute;inset:0}
+  #lap .menu{width:24%;height:auto;aspect-ratio:744/1156;right:3%;top:6.5%;opacity:1;border-radius:4px;box-shadow:0 4px 14px -4px rgb(20 28 50 / .45)}
+  #lap .menu img{position:static;display:block;width:100%;height:auto;opacity:1}
+  #h3{position:absolute;left:0;right:0;top:92px;margin:0;text-align:center;font:400 104px/1.05 Newsreader,serif;letter-spacing:-.02em;color:#20242E}
+  #h3 em{font-style:italic;color:#4E5F93}
+  #black{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+</style></head>
+<body>
+  <section class="scene" id="s1">
+    <div id="glow"><i class="bloom"></i><i class="face"></i></div>
+    <div id="words">
+      <div class="l1" data-at="0.5">You’re working on one screen.</div>
+      <div class="l2"><span data-at="2.25">The other one</span> <span data-at="3.25">is <em>still on.</em></span></div>
+    </div>
+  </section>
+
+  <section class="scene" id="s2">
+    <div id="cam2">
+      <div id="mac">
+        <div class="mb">
+          <span class="l"><i class="sf apple" style="--i:url(/sf/apple.logo.svg)"></i><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span><span>Help</span></span>
+          <span class="notch"></span>
+          <span class="r">
+            <span id="ci"><i class="hl"></i><i class="sf" id="ci-icon" style="--i:url(/sf/curtains.open.svg)"></i></span>
+            <i class="sf" style="--i:url(/sf/wifi.svg)"></i>
+            <i class="sf" style="--i:url(/sf/switch.2.svg)"></i>
+            <span>Wed 16 Dec&nbsp;&nbsp;9:41</span>
+          </span>
+        </div>
+        <div class="menu shadow" id="menu2">
+          <img class="base" src="/renders/film-on-light.png" alt="">
+          <img id="m-pre" src="/renders/film-preview-turn-off-light.png" alt="">
+          <img id="m-off" src="/renders/film-off-light.png" alt="">
+        </div>
+        <svg class="ptr" id="ptr2" viewBox="0 0 26 36"><path d="M3 2.5v26.8l6.4-6.2 4 9.2 4.6-2-4-9H23L3 2.5z" fill="#000" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+    <div id="dof"></div>
+    <div id="vig"></div>
+  </section>
+
+  <section class="scene" id="s3">
+    <div id="cam3">
+      <span class="floor"></span>
+      <div id="mon">
+        <span class="stand"><!--STAND--></span>
+        <div class="body"><i class="cam"></i>
+          <div class="scr"><div class="mini"><b></b><b>Safari</b><span>File</span><span>Edit</span><span>View</span><span class="rt">Wed 16 Dec 9:41</span></div><i class="shade"></i><i class="dl"></i><i class="dr"></i></div>
+        </div>
+      </div>
+      <div id="lap">
+        <div class="scr" style="/*SCREENBOX*/"><div class="mini"><b>Finder</b><span>File</span><span>Edit</span><span class="rt">9:41</span></div>
+          <div class="menu"><img src="/renders/film-off-light.png" alt=""></div></div>
+        <div class="frame"><!--MACBOOK--></div>
+      </div>
+    </div>
+    <h1 id="h3"><span class="w">Turn</span> <span class="w">any</span> <span class="w">screen</span> <em class="w">off.</em></h1>
+  </section>
+  <div id="black"></div>
+
+<script type="module">
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const END = 16.2;
+
+// ── time helpers ──────────────────────────────────────────────────────────────────────────────
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ramp = (t, a, b) => clamp((t - a) / (b - a));                     // 0 before a, 1 after b
+const inOut = (k) => k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;  // cubic
+const out = (k) => 1 - (1 - k) ** 3;
+const drape = (k) => { // cubic-bezier(.65,0,.35,1), the app's drapes (Theme.swift)
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2, x = 3 * .65 * m * (1 - m) ** 2 + 3 * .35 * m * m * (1 - m) + m ** 3; x < k ? lo = m : hi = m; }
+  const m = (lo + hi) / 2; return 3 * m * m * (1 - m) + m ** 3;
+};
+/** Keyframes [t, ...values] → values at t, eased in and out between each pair. */
+function keys(frames, t) {
+  if (t <= frames[0][0]) return frames[0].slice(1);
+  for (let i = 1; i < frames.length; i++) {
+    const [a, b] = [frames[i - 1], frames[i]];
+    if (t <= b[0]) { const k = inOut(ramp(t, a[0], b[0])); return a.slice(1).map((v, j) => lerp(v, b[j + 1], k)); }
+  }
+  return frames.at(-1).slice(1);
+}
+/** A word rising out of a blur at `at` (or lifting away into one after `gone`). */
+function word(el, t, at, gone = 1e9, dur = .9) {
+  const k = out(ramp(t, at, at + dur)), g = ramp(t, gone, gone + .6);
+  el.style.opacity = k * (1 - g);
+  el.style.filter = `blur(${(1 - k) * 16 + g * 14}px)`;
+  el.style.transform = `translateY(${(1 - k) * .32 - g * .22}em)`;
+}
+
+// Split each timed line into words, staggered.
+for (const line of $$("#words [data-at]")) {
+  const at = +line.dataset.at; let i = 0;
+  const walk = (node) => {
+    for (const n of [...node.childNodes]) {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        for (const part of n.textContent.split(/(\s+)/)) {
+          if (!part) continue;
+          if (/^\s+$/.test(part)) { frag.append(part); continue; }
+          const w = document.createElement("span"); w.className = "w"; w.textContent = part; w.dataset.t = at + i++ * .13; frag.append(w);
+        }
+        n.replaceWith(frag);
+      } else walk(n);
+    }
+  };
+  walk(line);
+}
+const words1 = $$("#words .w");
+
+// ── scene 2's places, in the MacBook's points ────────────────────────────────────────────────
+const mac = $("#mac"), ci = $("#ci"), menu = $("#menu2");
+const icon = { x: ci.offsetLeft + ci.offsetWidth / 2, y: 18.5 };
+menu.style.left = `${1470 - 10 - 372}px`; menu.style.top = "42px";
+const M = { x: 1470 - 10 - 372, y: 42 };
+const turnOff = { x: M.x + 304, y: M.y + 319 };   // the L27h-4A row's Turn off (render: 608, 638 at 2x)
+const tile = { x: M.x + 130, y: M.y + 92 };      // the L27h-4A's tile on the map
+
+/** The pointer's path: [t, x, y]. */
+const ptrPath = [
+  [6.0, icon.x - 330, 250], [7.05, icon.x + 2, icon.y + 2], [8.05, icon.x + 2, icon.y + 2],
+  [9.0, turnOff.x, turnOff.y], [12, turnOff.x, turnOff.y],
+];
+const CLICK1 = 7.2, OPEN = 7.26, HOVER = 9.05, CLICK2 = 10.25;
+
+// The camera: [t, focus x, focus y, scale, tilt x, tilt y, roll] (degrees)
+const cam2 = [
+  [4.9, icon.x - 190, 20, 4.3, 24, -13, -1.8],
+  [7.1, icon.x - 10, 22, 4.5, 22, -12, -1.5],
+  [7.8, icon.x - 30, 70, 4.0, 21, -12, -1.5],
+  [9.3, M.x + 215, M.y + 250, 2.5, 16, -11, -1.2],
+  [11.5, M.x + 230, M.y + 285, 2.7, 14, -10, -1],
+  [12.5, M.x + 225, M.y + 300, 1.5, 4, -4, 0],
+];
+
+// Scene 3's camera starts on the MacBook's screen (as scene 2 left it) and pulls back.
+const lap = $("#lap");
+const lapScr = () => { const r = lap.querySelector(".scr"); return { x: lap.offsetLeft + r.offsetLeft + r.offsetWidth * .86, y: lap.offsetTop + r.offsetTop + r.offsetHeight * .3 }; };
+const L = lapScr();
+const cam3 = [[11.8, L.x, L.y, 4.2], [13.4, 1030, 570, 1]];
+
+function render(t) {
+  // 1 · cold open
+  for (const w of words1) word(w, t, +w.dataset.t, 4.2 + (+w.dataset.t - .5) * .02);
+  const g = out(ramp(t, 2.35, 3.8)), gOut = ramp(t, 4.6, 5.5);
+  $("#glow").style.opacity = g * (1 - gOut);
+  $("#glow").style.transform = `scale(${lerp(.92, 1, g) + gOut * .5})`;
+  $("#s1").style.opacity = 1 - ramp(t, 4.9, 5.4);
+
+  // 2 · the menu bar
+  const in2 = out(ramp(t, 4.95, 5.9)), out2 = ramp(t, 11.6, 12.15);
+  const s2 = $("#s2");
+  s2.style.opacity = in2 * (1 - out2);
+  s2.style.filter = `blur(${(1 - in2) * 18 + out2 * 14}px)`;
+  if (t > 4.5 && t < 12.6) {
+    const [fx, fy, s, rx, ry, rz] = keys(cam2, t);
+    $("#cam2").style.transform = `translate(960px,470px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${s}) translate(${-fx}px,${-fy}px)`;
+    $("#dof").style.opacity = 1 - ramp(t, 11.6, 12.4);
+    const [px, py] = keys(ptrPath, t), p = $("#ptr2");
+    const press = (c) => Math.sin(Math.PI * ramp(t, c - .06, c + .1));
+    p.style.opacity = ramp(t, 6.0, 6.3);
+    p.style.transform = `translate(${px}px,${py}px) scale(${1.25 * (1 - .12 * (press(CLICK1) + press(CLICK2)))})`;
+    ci.querySelector(".hl").style.opacity = ramp(t, CLICK1 - .04, CLICK1);
+    $("#ci-icon").style.setProperty("--i", t >= CLICK2 + .1 ? "url(/sf/curtains.closed.svg)" : "url(/sf/curtains.open.svg)");
+    const o = ramp(t, OPEN, OPEN + .18);
+    menu.style.opacity = o;
+    menu.style.transform = `translateY(${(1 - o) * -4}px)`;
+    $("#m-pre").style.opacity = ramp(t, HOVER, HOVER + .2) * (1 - ramp(t, CLICK2 + .3, CLICK2 + .5));
+    $("#m-off").style.opacity = ramp(t, CLICK2 + .05, CLICK2 + .5);
+  }
+
+  // 3 · the desk
+  const in3 = out(ramp(t, 11.75, 12.35));
+  const s3 = $("#s3");
+  s3.style.opacity = in3;
+  s3.style.filter = `blur(${(1 - in3) * 16}px)`;
+  if (t > 11.5) {
+    const [fx, fy, s] = keys(cam3, t);
+    $("#cam3").style.transform = `translate(960px,540px) scale(${s}) translate(${-fx}px,${-fy}px)`;
+    const d = drape(ramp(t, 13.0, 13.72));
+    $("#mon .dl").style.transform = `translateX(${(1 - d) * -102}%)`;
+    $("#mon .dr").style.transform = `translateX(${(1 - d) * 102}%)`;
+    $("#mon .shade").style.opacity = .55 * ramp(t, 13.4, 14.2);
+    $$("#h3 .w").forEach((w, i) => word(w, t, 13.55 + i * .13));
+  }
+  $("#black").style.opacity = ramp(t, 15.4, 16.1);
+}
+
+// ── playing, and stills ───────────────────────────────────────────────────────────────────────
+const film = (msg) => window.__film?.(msg);
+let stop = false;
+window.__seek = (t) => { stop = true; render(t); };
+window.__go = async () => {
+  await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
+  const t0 = performance.now();
+  film({ type: "start", wall: window.__realNow?.() ?? Date.now() });
+  const tick = () => {
+    if (stop) return;
+    const t = (performance.now() - t0) / 1000;
+    render(Math.min(t, END));
+    if (t >= END) { film({ type: "end", t: END }); return; }
+    requestAnimationFrame(tick);
+  };
+  tick();
+};
+render(0);
+</script>
+</body></html>

@@ -18,6 +18,8 @@ struct Fixture {
   var lit: ((Screens) -> Screen?)? = nil
   /// The control under the pointer: its result previewed on the map and said under it (#26).
   var result: ((Screens) -> HoverResult?)? = nil
+  /// Show each screen's own wallpaper on the map (#70's film): the page's pictures, not this Mac's.
+  var walls = false
 }
 
 /// The pointer over a row's button: its tile previews the result, its row lights up (#26).
@@ -35,8 +37,8 @@ extension Fixture {
     var result: (Screens) -> HoverResult?
   }
 
-  init(name: String, screens: @escaping () -> Screens, pointing: Pointing) {
-    self.init(name: name, screens: screens, lit: pointing.lit, result: pointing.result)
+  init(name: String, screens: @escaping () -> Screens, pointing: Pointing, walls: Bool = false) {
+    self.init(name: name, screens: screens, lit: pointing.lit, result: pointing.result, walls: walls)
   }
 }
 
@@ -94,7 +96,22 @@ let fixtures: [Fixture] = [
           result: { _ in .quit }),
   // One screen, no map: the line sits above the row.
   Fixture(name: "preview-one-screen", screens: { Screens(preview: [macBook()]) }, result: { _ in .quit }),
+  // The launch film (#70): the menu as it opens with each screen's own wallpaper on the map, the
+  // pointer over the L27h-4A's Turn off, and after the click.
+  Fixture(name: "film-on", screens: { Screens(preview: [macBook(), lenovo()]) }, walls: true),
+  Fixture(name: "film-preview-turn-off", screens: { Screens(preview: [macBook(), lenovo()]) },
+          pointing: pointing(at: .turnOff) { $0.all.last! }, walls: true),
+  Fixture(name: "film-off", screens: { Screens(preview: [macBook(), lenovo(blackedOut: true)]) }, walls: true),
 ]
+
+/// The page's wallpapers (site/public/wallpapers) for the film's renders: Ranges on the
+/// MacBook, Tatra on the L27h-4A, as the menu reads them, through `Wallpaper.thumbnail`.
+func filmWalls(_ screens: Screens) -> Wallpapers {
+  let pick = { (s: Screen) in URL(fileURLWithPath: "site/public/wallpapers/\(s.isBuiltin ? "ranges" : "tatra")-1440.avif") }
+  return Wallpapers(preview: Dictionary(uniqueKeysWithValues: screens.all.compactMap { s in
+    Wallpaper.thumbnail(at: pick(s)).map { (s.id, $0) }
+  }))
+}
 
 let appearances: [(String, NSAppearance.Name)] = [("light", .aqua), ("dark", .darkAqua)]
 
@@ -177,7 +194,7 @@ func voiceOver(_ any: Any) -> [String] {
   return lines + children.flatMap(voiceOver)
 }
 
-enum RenderError: Error { case bitmap, png, voiceOver([String]) }
+enum RenderError: Error { case bitmap, png, wallpapers, voiceOver([String]) }
 
 let out = URL(fileURLWithPath: CommandLine.arguments.dropFirst().first ?? "build/renders", isDirectory: true)
 try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
@@ -202,7 +219,9 @@ MainActor.assumeIsolated {
         let screens = fixture.screens(), lit = LitScreen()
         lit.id = fixture.lit?(screens)?.id
         lit.result = fixture.result?(screens)
-        try render(PopoverView(screens: screens, keys: fixture.keys(), lit: lit).environment(\.hoverPreview, fixture.hover),
+        let walls = fixture.walls ? filmWalls(screens) : Wallpapers()
+        if fixture.walls, walls.images.count != screens.all.count { throw RenderError.wallpapers }
+        try render(PopoverView(screens: screens, keys: fixture.keys(), lit: lit, wallpapers: walls).environment(\.hoverPreview, fixture.hover),
                    appearance: appearance, to: url,
                    spoken: label == "light" && !fixture.hover && !fixture.contrast ? out.appendingPathComponent("\(fixture.name)-voiceover.txt") : nil)
         print("rendered \(url.path)")
