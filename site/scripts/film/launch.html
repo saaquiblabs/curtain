@@ -313,12 +313,13 @@
   <div class="abs calm" id="dG" style="top:130px"><span class="w">macOS can’t turn <span class="warm">just one</span> screen off.</span></div>
   <div class="abs calm" id="dK" style="top:96px"><span class="w">Keep it <span class="warm">open.</span></span></div>
   <div class="abs calm sub" id="dK2" style="top:204px"><span class="w">Just turn its <span class="warm">screen off.</span></span></div>
-  <div class="abs h" id="f0" style="left:0;right:0;top:70px;text-align:center;font-size:150px"><span class="w" id="f1">Turn </span><span class="w" id="f2">any screen </span><span class="w warm" id="off">off.</span></div>
-  <div class="abs" id="f4" style="left:0;right:0;top:252px;text-align:center;font-size:50px;font-weight:620;letter-spacing:-.02em;color:#D2D2D8;opacity:0">Its windows stay put. Hidden.</div>
-  <div class="abs h" id="g1" style="left:130px;top:60px;font-size:150px"><span class="w">Back </span><span class="w">in one click.</span></div>
-  <div class="abs" id="g2" style="left:136px;top:240px;font-size:50px;font-weight:620;letter-spacing:-.02em;color:#D2D2D8;opacity:0">Every window, right where it was.</div>
-  <div class="abs h" id="h4" style="right:130px;top:60px;text-align:right;font-size:140px"><span class="w">Every other screen. </span><span class="w warm">Off.</span></div>
-  <div class="abs h" id="h5" style="left:130px;top:60px;font-size:140px"><span class="w">Again, </span><span class="w">and it’s back.</span></div>
+  <!-- v37 · batch 3 in the problem's calm type (it was v16's big chrome titles), written left to right -->
+  <div class="abs calm" id="f0" style="top:96px"><span class="w">Turn any screen <span class="warm" id="off">off.</span></span></div>
+  <div class="abs calm sub" id="f4" style="top:204px"><span class="w">Its windows stay put. Hidden.</span></div>
+  <div class="abs calm" id="g1" style="top:96px"><span class="w">Back in <span class="warm">one click.</span></span></div>
+  <div class="abs calm sub" id="g2" style="top:204px"><span class="w">Every window, right where it was.</span></div>
+  <div class="abs calm" id="h4" style="top:96px"><span class="w">Every other screen. <span class="warm">Off.</span></span></div>
+  <div class="abs calm" id="h5" style="top:96px"><span class="w">Again, and it’s <span class="warm">back.</span></span></div>
   <div class="abs h" id="j1" style="left:130px;top:40px;font-size:128px;line-height:1.02"><span class="w">Your brightness keys</span><br><span class="w warm">follow the pointer.</span></div>
   <div class="abs h" id="k1" style="left:0;right:0;top:64px;text-align:center;font-size:112px"><span class="w">Disconnect. </span><span class="w grey" style="font-size:64px">Its windows move over.</span></div>
 </div>
@@ -372,7 +373,7 @@
 
 <!-- H · the keyboard -->
 <div class="layer" id="Lkeys" style="perspective:1500px;perspective-origin:960px 300px">
-  <div class="abs h" id="h1" style="left:0;right:0;top:80px;text-align:center;font-size:170px"><span class="w">Control. </span><span class="w">Option. </span><span class="w warm">C.</span></div>
+  <div class="abs calm" id="h1" style="top:300px"><span class="w">Control.</span> <span class="w">Option.</span> <span class="w warm">C.</span></div>
   <div id="keys3"><span class="cap" id="kCtl"><b>⌃</b><i>control</i></span><span class="cap" id="kOpt"><b>⌥</b><i>option</i></span><span class="cap one" id="kC"><b>C</b></span></div>
 </div>
 
@@ -874,7 +875,7 @@ const C = [[0, 990, 520, .97, 0], [6.0, 990, 520, .97, 0], [8.0, 900, 500, .95, 
   [23.61, 1052, 250, 9.0, -16], [27.4, 1040, 262, 7.2, -10], [28.4, 1000, 300, 4.27, -3], 
   ...[29.8, 31.1].map((k) => { const c = CAM4.find((c) => c[0] === k), [, x, y, s] = c; return Object.assign([k, ...mon(x, y), s / MON[2], 0], { e: c.e }); }),   // v16: the app's last frame, in the world
   Object.assign([33.6, 990, 400, 1.0, 0], { e: easeOut2 }), [35.6, 990, 400, 1.02, 0], [37.3, 990, 400, 1.02, 2], [38.8, 739, 640, 4.0, 0], [39.35, 739, 640, 4.0, 0],
-  [41.6, 990, 400, 1.0, 0], [43.6, 990, 400, 1.03, 0], [45.0, 990, 430, 1.12, 0], [47.6, 990, 430, 1.14, 0], [48.6, 990, 400, 1.02, 0], [53.8, 990, 410, 1.0, -2], [54.8, 990, 410, 1.0, -2],
+  [41.6, 990, 400, 1.0, 0], [43.6, 990, 400, 1.03, 0], [45.0, 990, 430, 1.12, 0], [47.6, 990, 430, 1.14, 0], [48.6, 990, 400, 1.02, 0], [53.8, 990, 408, 1.01, -1.5], [54.8, 990, 412, 1.0, -2.5],
   [55.7, 1110, 592, 1.15, 0], [61.0, 1105, 592, 1.17, 0], [61.8, 990, 400, 1.0, 0], [63.2, 960, 450, 1.14, 0], [65.0, 960, 450, 1.17, 2],
   [66.6, 1000, 300, 4.27, 0], [67.3, 1020, 335, 4.27, 0], [68.25, 1020, 335, 4.27, 0], [70.0, 990, 400, 1.0, 0], [70.8, 990, 400, 1.0, 0],
   [71.6, 1110, 592, 1.15, 0], [75.3, 1105, 592, 1.18, 0],
@@ -901,7 +902,7 @@ function renderMain(t) {
   show("#Llight", win(t, 15.9, 19.8) ? ramp(t, 15.9, 16.5) * (1 - ramp(t, 19.15, 19.8)) : 0);
   show("#Lname", win(t, 23.2, 27.9) ? 1 : 0);
   show("#Ldrape", 0);
-  show("#Lkeys", win(t, 44.8, 48.0) ? ramp(t, 44.8, 45.2) * (1 - ramp(t, 47.7, 48.0)) : 0);
+  show("#Lkeys", win(t, 44.8, 54.9) ? ramp(t, 44.8, 45.2) : 0);   // v37: the keys stay, small, under the lines
   show("#Lbright", win(t, 54.8, 61.3) ? 1 - ramp(t, 60.7, 61.3) : 0);
   show("#Lback", win(t, 54.8, 61.3) ? 1 - ramp(t, 60.7, 61.3) : win(t, 70.8, 75.8) ? 1 - ramp(t, 75.2, 75.8) : win(t, 77.0, 82.9) ? 1 : 0);
   show("#Lapp", win(t, 27.0, 31.1) ? ramp(t, 27.0, 27.55) * (1 - ramp(t, 30.8, 31.1)) : 0);
@@ -1053,27 +1054,32 @@ function renderMain(t) {
     icon.style.opacity = inB * (1 - ramp(t, 27.55, 27.8)); icon.style.filter = inB < 1 ? `blur(${16 * (1 - inB)}px) brightness(${1 + 1.5 * (1 - inB)})` : "";
     icon.style.transform = `translate(${fly * (tx - 960)}px,${fly * (ty - 480)}px) scale(${lerp(1.12, 1, inB) * lerp(1, end, fly)})`;
   } else $("#e2").style.opacity = 0;
-  // ── F · Turn any screen off ──
-  say($("#f1"), t, 33.9, 37.35); say($("#f2"), t, 34.15, 37.35); say($("#off"), t, 34.5, 37.35); rise($("#f4"), t, 35.6, 37.35);
-  { const o = ramp(t, 35.2, 35.8); $("#off").style.filter = `saturate(${1 - o}) brightness(${1 - .5 * o}) drop-shadow(0 2px 0 rgb(70 10 35 / .6))`; }
+  // ── F · Turn any screen off ── (v37: calm, written; the line and its sub lift out together before the dive)
+  writeIn($("#f0 .w"), t, 33.9, .95, 36.9); writeIn($("#f4 .w"), t, 35.55, .8, 36.9);
+  { const o = ramp(t, 35.2, 35.8); $("#off").style.filter = o ? `saturate(${1 - o}) brightness(${1 - .5 * o})` : ""; }
   // ── G · back ──
-  $$("#g1 .w").forEach((w, i) => say(w, t, 41.4 + i * .3, 44.7, -70, 0)); rise($("#g2"), t, 42.2, 44.7);
-  // ── H · ⌃⌥C: v16, three keycaps rise in, centred; each pressed in turn sinks and lights, then they let go ──
-  if (win(t, 44.6, 48.2)) ["#kCtl", "#kOpt", "#kC"].forEach((id, i) => {
-    const el = $(id), k = out(ramp(t, 44.85 + i * .12, 45.55 + i * .12)), at = 46.2 + i * .4;
-    const p = ramp(t, at, at + .08) * (1 - ramp(t, 47.65, 47.75)), lit = ramp(t, at, at + .12) * (1 - ramp(t, 47.7, 48.0));
-    el.style.opacity = clamp(k * 1.4);
+  writeIn($("#g1 .w"), t, 41.45, .8, 44.2); writeIn($("#g2 .w"), t, 42.25, .8, 44.2);
+  // ── H · ⌃⌥C: three keycaps rise in over the softened desk; each pressed in turn sinks and lights. v37: then they
+  // don't vanish: they shrink up under the next line as the desk comes back sharp and the drapes close, stay
+  // there, and press again at "Again," (the drapes open); they lift out with the line.
+  const kS = inOut(ramp(t, 47.7, 48.45)), kOut = inOut(ramp(t, 54.45, 54.9));
+  $("#keys3").style.transform = `translateY(${-300 * kS - 12 * kOut}px) scale(${lerp(1, .34, kS)})`;
+  $("#keys3").style.filter = kOut ? `blur(${4 * kOut}px)` : "";
+  if (win(t, 44.6, 54.9)) ["#kCtl", "#kOpt", "#kC"].forEach((id, i) => {
+    const el = $(id), k = out(ramp(t, 44.85 + i * .12, 45.55 + i * .12)), at = 46.2 + i * .4, at2 = 50.3 + i * .12;
+    const p = Math.max(ramp(t, at, at + .08) * (1 - ramp(t, 47.65, 47.75)), ramp(t, at2, at2 + .06) * (1 - ramp(t, 50.75, 50.85)));
+    const lit = Math.max(ramp(t, at, at + .12) * (1 - ramp(t, 47.7, 48.0)), ramp(t, at2, at2 + .1) * (1 - ramp(t, 50.8, 51.2)));
+    el.style.opacity = clamp(k * 1.4) * (1 - kOut);
     el.style.transform = `translateY(${(1 - k) * 90 + p * 7}px) scale(${lerp(.88, 1, k) * lerp(1, .97, p)})`;
     el.style.filter = k < .7 ? `blur(${(1 - k / .7) * 8}px)` : "";
     el.style.setProperty("--p", p.toFixed(3)); el.style.setProperty("--lit", lit.toFixed(3));
   });
-  $$("#h1 .w").forEach((w, i) => say(w, t, 46.2 + i * .4, 48.0));
-  const blurW = win(t, 44.6, 48.0) ? ramp(t, 44.6, 45.2) : 0;
+  $$("#h1 .w").forEach((w, i) => say(w, t, 46.2 + i * .4, 47.78));
+  const blurW = win(t, 44.6, 48.4) ? ramp(t, 44.6, 45.2) * (1 - inOut(ramp(t, 47.7, 48.4))) : 0;
   const dimC = win(t, 13.3, 16.5) ? ramp(t, 13.3, 13.9) : win(t, 19.1, 20.2) ? 1 - inOut(ramp(t, 19.3, 20.1)) : 0;
   $("#world").style.filter = blurW ? `blur(${10 * blurW}px) brightness(${1 - .55 * blurW})` : dimC ? `blur(${7 * dimC}px) brightness(${1 - .72 * dimC})` : "";
   $("#monW").style.filter = "";
-  $$("#h4 .w").forEach((w, i) => say(w, t, 48.3 + i * .45, 50.2, 80, 0));
-  $$("#h5 .w").forEach((w, i) => say(w, t, 50.4 + i * .3, 53.9, 0, 70));
+  writeIn($("#h4 .w"), t, 48.3, .85, 49.95); writeIn($("#h5 .w"), t, 50.45, .85, 54.45);   // out as the brightness menu comes in
   // ── I · brightness: the real slider dragged, a render per step ──
   if (!win(t, 54.8, 61.0)) { $("#i1").style.opacity = 0; $("#i2").style.opacity = 0; }
   if (win(t, 54.8, 61.0)) {
@@ -1224,6 +1230,15 @@ function curLetters() {
   return CURL = { L, cx: all.x + all.width / 2, cy: all.y + all.height * .55 };
 }
 /** A line written in left to right (the star's soft edge, without the star), out by lifting and fading. */
+/** v37 · a calm line written left to right over its whole width (inkShow's edge follows only its first text
+ *  node, so a line with a gradient word at its end would pop that word in), then lifted out at `off`. */
+function writeIn(el, t, at, dur, off) {
+  if (t < at || (off != null && t > off + .45)) { el.style.opacity = 0; return; }
+  const k = inkEase(ramp(t, at, at + dur)), o = off != null ? 1 - inOut(ramp(t, off, off + .45)) : 1, e = lerp(-4, el.offsetWidth + 30, k);
+  el.style.opacity = o;
+  el.style.webkitMaskImage = el.style.maskImage = k >= 1 ? "none" : `linear-gradient(90deg,#000 ${e - 30}px,transparent ${e + 4}px)`;
+  el.style.transform = o < 1 ? `translateY(${-(1 - o) * 12}px)` : ""; el.style.filter = o < 1 ? `blur(${(1 - o) * 4}px)` : "";
+}
 function calm(el, p, at, dur, off) {
   const o = off != null ? 1 - inOut(ramp(p, off, off + .45)) : 1;
   inkShow(el, inkEase(ramp(p, at, at + dur)), p < at ? 0 : o);
