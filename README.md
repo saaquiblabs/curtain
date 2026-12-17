@@ -13,7 +13,7 @@
 
 <p align="center"><a href="https://curtain.saaquiblabs.com"><b>curtain.saaquiblabs.com</b></a></p>
 
-https://github.com/user-attachments/assets/401f5fa5-d8e6-4ec5-8c07-c9ff12fce162
+<p align="center"><a href="https://curtain.saaquiblabs.com"><img src="docs/img/social-preview.png" width="840" alt="Curtain's menu by day, with both screens on, and at night, with the L27h-4A monitor turned off behind drapes, over a mountain at dusk."></a></p>
 
 ## Install
 
@@ -36,6 +36,12 @@ Then open **Curtain** from Spotlight and look for the curtain in your menu bar.
 - **Never leaves you in the dark:** your last screen can’t be switched off, and quitting brings every screen back.
 
 <p align="center"><a href="https://curtain.saaquiblabs.com/#keys"><img src="docs/img/readme-desk.webp" width="840" alt="Every screen but yours goes dark. One key. After ⌃⌥C on a desk of three screens: the two monitors behind drapes, the MacBook still lit with “You're here”. Their windows are still there."></a></p>
+
+## See it work
+
+The whole app in under two minutes: turn a screen off, dim it, disconnect it and bring it back. No sound.
+
+https://github.com/user-attachments/assets/401f5fa5-d8e6-4ec5-8c07-c9ff12fce162
 
 ## Free, all of it
 
