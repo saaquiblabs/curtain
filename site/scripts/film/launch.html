@@ -137,20 +137,23 @@
   /* ── H · v16: ⌃ ⌥ C as three keycaps on their own, centred (owner: the cropped keyboard was "out of
      proportion"): the MacBook's black cap, lit from above; pressed, each sinks and glows ── */
   #keys3{position:absolute;left:0;right:0;top:450px;display:flex;justify-content:center;gap:40px}
-  #keys3 .cap{position:relative;width:200px;height:200px;border-radius:30px;--p:0;--lit:0;
+  .capRow .cap{position:relative;width:200px;height:200px;border-radius:30px;--p:0;--lit:0;
     background:linear-gradient(180deg,#323337,#26272A 40%,#1F2023);color:#F2F2F5;
     box-shadow:inset 0 1.5px 0 rgb(255 255 255 / .17),inset 0 -6px 10px rgb(0 0 0 / .45),0 0 0 1.5px #050506,
       0 calc(10px - 7px * var(--p)) 0 1.5px #121315,0 calc(34px - 18px * var(--p)) 60px rgb(0 0 0 / .7),0 0 70px rgb(255 120 160 / calc(.45 * var(--lit)))}
-  #keys3 .cap b{position:absolute;left:50%;top:20%;translate:-50% 0;font:400 84px/1 -apple-system,"SF Pro Text",Inter,sans-serif;
+  .capRow .cap b{position:absolute;left:50%;top:20%;translate:-50% 0;font:400 84px/1 -apple-system,"SF Pro Text",Inter,sans-serif;
     text-shadow:0 0 calc(22px * var(--lit)) rgb(255 255 255 / calc(.85 * var(--lit)))}
-  #keys3 .cap i{position:absolute;left:50%;bottom:17%;translate:-50% 0;font:500 27px/1 -apple-system,"SF Pro Text",Inter,sans-serif;font-style:normal;color:#BDBEC4}
-  #keys3 .cap.one b{top:50%;translate:-50% -50%;font-size:104px;font-weight:500}
+  .capRow .cap i{position:absolute;left:50%;bottom:17%;translate:-50% 0;font:500 27px/1 -apple-system,"SF Pro Text",Inter,sans-serif;font-style:normal;color:#BDBEC4}
+  .capRow .cap.one b{top:50%;translate:-50% -50%;font-size:104px;font-weight:500}
 
   /* ── I · the real menu, big, beside the MacBook ── */
   #bigMenu{position:absolute;left:110px;top:62px;width:612px;height:951px;border-radius:22px;transform-origin:0 50%;
     box-shadow:0 0 0 .5px rgb(255 255 255 / .14),0 50px 100px -20px rgb(0 0 0 / .85)}
   #bigMenu img{position:absolute;inset:0;width:100%;height:100%;border-radius:22px;opacity:0}
   #bigPtr{position:absolute;left:0;top:0;width:43px;height:60px;margin:-3px 0 0 -5px;filter:drop-shadow(0 3px 4px rgb(0 0 0 / .4));transform-origin:5px 3px;opacity:0}
+  /* v37 · the brightness keys as the same caps as ⌃⌥C, small under the line: F1 (dimmer) and F2 (brighter) */
+  #keysF{position:absolute;left:0;right:0;top:204px;display:flex;justify-content:center;gap:40px;transform-origin:50% 0}
+  .capRow .cap u{position:absolute;left:50%;top:22%;translate:-50% 0;width:70px;height:70px;background:#F2F2F5;-webkit-mask:var(--i) center/contain no-repeat}
   .fkey{position:absolute;width:170px;height:110px;border-radius:16px;background:linear-gradient(180deg,#151517,#0C0C0E);
     box-shadow:inset 0 1px 0 rgb(255 255 255 / .1),0 0 0 1px #050506,0 30px 60px rgb(0 0 0 / .7);display:grid;place-items:center}
   .fkey i{width:44px;height:44px;background:#E9ECF5;-webkit-mask:var(--i) center/contain no-repeat}
@@ -252,7 +255,7 @@
 <div class="layer" id="Lback">
   <div id="heroW">Curtain</div>
   <div class="abs" id="i1" style="left:600px;right:0;top:262px;text-align:center;font-weight:300;letter-spacing:-.04em;opacity:0">Dimmer.</div>
-  <div class="abs h" id="i2" style="left:600px;right:0;top:262px;text-align:center;font-weight:880;letter-spacing:-.05em;opacity:0">Brighter.</div>
+  <div class="abs" id="i2" style="left:600px;right:0;top:262px;text-align:center;opacity:0"><span class="warm" style="font-weight:820;letter-spacing:-.05em">Brighter.</span></div>
   <div class="abs h" id="k2" style="left:600px;right:0;top:300px;text-align:center;font-size:206px;font-weight:860;letter-spacing:-.05em"><span class="w">Bring it </span><span class="w warm">back.</span></div>
 </div>
 
@@ -320,7 +323,7 @@
   <div class="abs calm sub" id="g2" style="top:204px"><span class="w">Every window, right where it was.</span></div>
   <div class="abs calm" id="h4" style="top:96px"><span class="w">Every other screen. <span class="warm">Off.</span></span></div>
   <div class="abs calm" id="h5" style="top:96px"><span class="w">Again, and it’s <span class="warm">back.</span></span></div>
-  <div class="abs h" id="j1" style="left:130px;top:40px;font-size:128px;line-height:1.02"><span class="w">Your brightness keys</span><br><span class="w warm">follow the pointer.</span></div>
+  <div class="abs calm" id="j1" style="top:96px"><span class="w">Your brightness keys <span class="warm">follow the pointer.</span></span></div>
   <div class="abs h" id="k1" style="left:0;right:0;top:64px;text-align:center;font-size:112px"><span class="w">Disconnect. </span><span class="w grey" style="font-size:64px">Its windows move over.</span></div>
 </div>
 
@@ -374,7 +377,7 @@
 <!-- H · the keyboard -->
 <div class="layer" id="Lkeys" style="perspective:1500px;perspective-origin:960px 300px">
   <div class="abs calm" id="h1" style="top:300px"><span class="w">Control.</span> <span class="w">Option.</span> <span class="w warm">C.</span></div>
-  <div id="keys3"><span class="cap" id="kCtl"><b>⌃</b><i>control</i></span><span class="cap" id="kOpt"><b>⌥</b><i>option</i></span><span class="cap one" id="kC"><b>C</b></span></div>
+  <div id="keys3" class="capRow"><span class="cap" id="kCtl"><b>⌃</b><i>control</i></span><span class="cap" id="kOpt"><b>⌥</b><i>option</i></span><span class="cap one" id="kC"><b>C</b></span></div>
 </div>
 
 <!-- I · brightness, the real menu big -->
@@ -382,7 +385,7 @@
   <div id="bigMenu"></div>
   <svg class="hnd" id="bigHand" viewBox="0 0 32 37" style="width:36px;height:42px"></svg><svg id="bigPtr" viewBox="0 0 26 36"><path d="M3 2.5v26.8l6.4-6.2 4 9.2 4.6-2-4-9H23L3 2.5z" fill="#000" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>
 </div>
-<div class="layer" id="Lfkey"><span class="fkey" id="fk" style="left:120px;top:820px"><i style="--i:url(/sf/sun.max.fill.svg)"></i></span></div>
+<div class="layer" id="Lfkey"><div id="keysF" class="capRow"><span class="cap" id="fk1"><u style="--i:url(/sf/sun.min.fill.svg)"></u><i>F1</i></span><span class="cap" id="fk"><u style="--i:url(/sf/sun.max.fill.svg)"></u><i>F2</i></span></div></div>
 
 <!-- v13 · the summary, Apple's way: the desk in the middle, everything the film showed coming in from
      every side as tiles until the frame is full, then packed away into the end card -->
@@ -876,7 +879,7 @@ const C = [[0, 990, 520, .97, 0], [6.0, 990, 520, .97, 0], [8.0, 900, 500, .95, 
   ...[29.8, 31.1].map((k) => { const c = CAM4.find((c) => c[0] === k), [, x, y, s] = c; return Object.assign([k, ...mon(x, y), s / MON[2], 0], { e: c.e }); }),   // v16: the app's last frame, in the world
   Object.assign([33.6, 990, 400, 1.0, 0], { e: easeOut2 }), [35.6, 990, 400, 1.02, 0], [37.3, 990, 400, 1.02, 2], [38.8, 739, 640, 4.0, 0], [39.35, 739, 640, 4.0, 0],
   [41.6, 990, 400, 1.0, 0], [43.6, 990, 400, 1.03, 0], [45.0, 990, 430, 1.12, 0], [47.6, 990, 430, 1.14, 0], [48.6, 990, 400, 1.02, 0], [53.8, 990, 408, 1.01, -1.5], [54.8, 990, 412, 1.0, -2.5],
-  [55.7, 1110, 592, 1.15, 0], [61.0, 1105, 592, 1.17, 0], [61.8, 990, 400, 1.0, 0], [63.2, 960, 450, 1.14, 0], [65.0, 960, 450, 1.17, 2],
+  [55.7, 1110, 592, 1.15, 0], [61.0, 1105, 592, 1.17, 0], [61.8, 990, 400, 1.0, 0], [63.2, 960, 430, 1.07, 0], [65.0, 960, 430, 1.1, 2],   // v37: a little wider, room for the keys under the line
   [66.6, 1000, 300, 4.27, 0], [67.3, 1020, 335, 4.27, 0], [68.25, 1020, 335, 4.27, 0], [70.0, 990, 400, 1.0, 0], [70.8, 990, 400, 1.0, 0],
   [71.6, 1110, 592, 1.15, 0], [75.3, 1105, 592, 1.18, 0],
   [77.6, 990, 330, .42, 0], [81.2, 990, 330, .432, 0], [82.7, 990, 820, .55, 0], [85.6, 990, 805, .58, 0]];   // v16: out to the summary in one move
@@ -890,6 +893,7 @@ const PTR_ON = [[30.9, 31.0], [38.3, 40.0], [61.2, 65.6], [66.0, 69.0]];
 const CLICKS = [28.3, 30.4, 39.2, 66.6, 68.2, 71.6, 72.8];
 const MENU_OPEN = [[28.3, 32.4], [66.6, 69.6]];
 
+const FPRESS = [62.95, 63.4, 63.85];   // v37: F2, three presses
 // the MacBook's drapes over time: [t, closed 0…1]
 const D = [[0, 0], [30.75, 0], [33.3, 1], [39.65, 1], [41.6, 0], [48.0, 0], [48.9, 1], [50.7, 1], [51.6, 0]];
 
@@ -907,7 +911,7 @@ function renderMain(t) {
   show("#Lback", win(t, 54.8, 61.3) ? 1 - ramp(t, 60.7, 61.3) : win(t, 70.8, 75.8) ? 1 - ramp(t, 75.2, 75.8) : win(t, 77.0, 82.9) ? 1 : 0);
   show("#Lapp", win(t, 27.0, 31.1) ? ramp(t, 27.0, 27.55) * (1 - ramp(t, 30.8, 31.1)) : 0);
   show("#Lrec", win(t, 70.8, 75.8) ? ramp(t, 70.8, 71.1) * (1 - ramp(t, 75.4, 75.8)) : 0);
-  show("#Lfkey", win(t, 62.0, 65.6) ? 1 : 0);
+  show("#Lfkey", win(t, 61.9, 65.7) ? 1 : 0);
   // v17: the desk comes up through static, as Leafy's page does (7.3 s there)
   $("#grain").style.opacity = F < OHAND[0] ? .24 : lerp(.24, .06, ramp(F, ...OHAND));
   grain.set({ t: F }); grain.draw();   // on the film's clock: it keeps moving while a scene holds
@@ -960,7 +964,7 @@ function renderMain(t) {
       closeUp.draw(pD, t, 1 - .55 * black, moving, [cx - 960 / z, cy - 540 / z, z], 1 - black);
     }
     // the monitor: brightness keys step it up; it blinks on Disconnect and Reconnect
-    const mb = win(t, 61, 66) ? [.62, .62, .62, .78, .78, .94, .94, 1.1][clamp(Math.floor((t - 62.4) / .3) + 2, 0, 7)] : 1;
+    const mb = win(t, 61, 66) ? .62 + .16 * FPRESS.reduce((a, c) => a + out(ramp(t, c, c + .15)), 0) : 1;   // v37: a step at each F2 press
     $("#dtM").style.filter = `brightness(${mb * (1 - .7 * blink)})`;
     $("#glowM").style.opacity = .5 + .5 * mb;
     // the menu on the monitor: open after a click on its icon, closing as the camera leaves
@@ -1104,9 +1108,18 @@ function renderMain(t) {
   { const sh = Math.max(inOut(ramp(t, 54.8, 55.7)) * (1 - inOut(ramp(t, 61.0, 61.8))), inOut(ramp(t, 70.8, 71.6)) * (1 - inOut(ramp(t, 75.4, 76.2))));
     $("#macShade").style.opacity = sh; }
   // ── J · brightness keys ──
-  $$("#j1 .w").forEach((w, i) => say(w, t, 61.9 + i * .4, 65.6));
-  { const fk = $("#fk"), pr = Math.max(...[62.4, 62.7, 63.0].map((c) => Math.sin(Math.PI * ramp(t, c - .04, c + .14))));
-    fk.style.transform = `translateY(${pr * 8}px)`; fk.style.boxShadow = pr ? `0 0 30px 6px rgb(255 220 160 / ${pr * .5}),0 30px 60px rgb(0 0 0 / .7)` : ""; }
+  // v37: the calm line, and under it F1 and F2 as the ⌃⌥C caps; F2 pressed three times, the screen under the
+  // pointer (the monitor) a step brighter at each press; the caps lift out with the line
+  writeIn($("#j1 .w"), t, 61.85, .95, 65.15);
+  if (win(t, 61.9, 65.7)) { const kOut = inOut(ramp(t, 65.15, 65.6));
+    $("#keysF").style.transform = `translateY(${-12 * kOut}px) scale(.42)`; $("#keysF").style.filter = kOut ? `blur(${4 * kOut}px)` : "";
+    ["#fk1", "#fk"].forEach((id, i) => { const el = $(id), k = out(ramp(t, 62.1 + i * .12, 62.8 + i * .12));
+      const p = i ? Math.max(...FPRESS.map((c) => ramp(t, c - .04, c + .04) * (1 - ramp(t, c + .16, c + .24)))) : 0;
+      const lit = i ? Math.max(...FPRESS.map((c) => ramp(t, c - .04, c + .06) * (1 - ramp(t, c + .2, c + .4)))) : 0;
+      el.style.opacity = clamp(k * 1.4) * (1 - kOut);
+      el.style.transform = `translateY(${(1 - k) * 90 + p * 7}px) scale(${lerp(.88, 1, k) * lerp(1, .97, p)})`;
+      el.style.filter = k < .7 ? `blur(${(1 - k / .7) * 8}px)` : "";
+      el.style.setProperty("--p", p.toFixed(3)); el.style.setProperty("--lit", lit.toFixed(3)); }); }
   // ── the app's lines, above the screen ──
 
   // ── K · disconnect, reconnect ──
