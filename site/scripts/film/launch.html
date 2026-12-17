@@ -976,9 +976,13 @@ function renderMain(t) {
     const c = ws[2], wk = inOut(ramp(t, 23.55, 24.25)), st = $("#star");
     c.style.opacity = win(t, 23.55, 25.3) ? 1 : 0; c.style.transform = ""; c.style.filter = "";
     c.style.clipPath = `inset(-20% ${(1 - wk) * 100}% -20% 0)`;
-    const r = c.getBoundingClientRect();
+    // v29 (owner): the star runs along the letters themselves and stops on the dot (the span's box has padding past it)
+    const rg = document.createRange(), tn = c.firstChild; rg.selectNodeContents(c); const r0 = rg.getBoundingClientRect();
+    rg.setStart(tn, tn.length - 1); rg.setEnd(tn, tn.length); const rd = rg.getBoundingClientRect(), dot = [rd.x + rd.width * .22, rd.y + rd.height * .69];   // the dot itself
+    const r = { x: r0.x, y: r0.y, width: dot[0] - r0.x, height: r0.height };
     if (t > 13) { st.style.opacity = win(t, 23.5, 24.4) ? ramp(t, 23.5, 23.55) * (1 - ramp(t, 24.23, 24.37)) : 0;   // v28: with the word, no longer   // v21: the desk's star is its own before this
-      st.style.transform = `translate(${r.x + r.width * wk}px,${r.y + r.height * (.55 - .1 * Math.sin(wk * 9))}px) rotate(${-8 + 16 * Math.sin(wk * 9)}deg)`; } }
+      const land = inOut(ramp(wk, .82, 1)), y = lerp(r.y + r.height * (.55 - .1 * Math.sin(wk * 9)), dot[1], land);   // it comes down onto the dot and stops there
+      st.style.transform = `translate(${r.x + r.width * wk}px,${y}px) rotate(${lerp(-8 + 16 * Math.sin(wk * 9), 0, land)}deg)`; } }
   if (win(t, 25.5, 27.9)) {
     // v16: it lands on Curtain's own icon in the menu bar of the close-up, wherever that camera has it
     const fly = inOut(ramp(t, 26.8, 27.75)), icon = $("#e2"), [fx, fy, s4, , ry] = keys(CAM4, Math.max(t, 27.2)), r = ry * .3 * Math.PI / 180;
