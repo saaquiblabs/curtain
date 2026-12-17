@@ -845,13 +845,18 @@ const easeIn2 = (k) => k * k, easeOut2 = (k) => 1 - (1 - k) * (1 - k);
 // the slant holds while the camera moves (the film's clock holds at APP_HOLD, see render()), then slowly straight
 const CAM4 = [[27.0, 1690, 30, 3.0, 16, -24, -3], [28.3, 1660, 90, 2.4, 15, -22, -2.5], [28.55, 1630, 190, 1.8, 13, -20, -2],
   [29.1, 1520, 290, 1.4, 7, -11, -1], [29.8, 1203, 542, .86, 0, 0, 0], Object.assign([31.1, 1195, 545, .76, 0, 0, 0], { e: easeIn2 })];
-const APP_HOLD = 28.55, APP_H = 2.5, APP_SLOW = [28.55, 29.8], APP_SX = .75;   // a 2.5 s hold in the slant; the way straight takes 2.0 s, not 1.25
+const APP_HOLD = 28.55, APP_H = 3.0, APP_SLOW = [28.55, 29.8], APP_SX = .75;   // a 3 s hold in the slant; the way straight takes 2.0 s, not 1.25
 let AH = 0;   // seconds into the hold (render() sets it)
+// v36 (owner on the v35 clip: the pointer stuck on the icon until the view was straight): the clicks happen in the
+// slant. The app's own events (the pointer down to Turn off, its hover, the click: main 28.55 → 30.6) play during
+// the hold; once it is over they stay done until main time catches up.
+const APP_EV = 30.6;
+function appEv(t) { return t < APP_HOLD ? t : AH < APP_H ? APP_HOLD + (APP_EV - APP_HOLD) * AH / APP_H : Math.max(t, APP_EV); }
 /** The close-up's camera at main time t: the keys, plus the hold's own slow move (out again on the way straight). */
 function cam4At(t) {
   const [fx, fy, s4, rx, ry, rl] = keys(CAM4, t), d = inOut(clamp(AH / APP_H)), fade = 1 - inOut(ramp(t, ...APP_SLOW));
   const k = t >= APP_HOLD ? (t > APP_HOLD ? d * fade : d) : 0, sw = Math.sin(Math.PI * d) * (t > APP_HOLD ? fade : 1);
-  return [fx - 60 * k, fy + 150 * k, s4 * (1 + .1 * k), rx - 3 * k + 1.5 * sw, ry + 6 * k - 3 * sw, rl + 1.2 * k];
+  return [fx + 70 * k, fy + 70 * k, s4 * (1 + .1 * k), rx - 3 * k + 1.5 * sw, ry + 6 * k - 3 * sw, rl + 1.2 * k];   // v36: drifts toward Turn off, with the pointer
 }
 function setCam4(t) {
   const [fx, fy, s4, rx, ry, rl] = cam4At(t);
@@ -961,15 +966,15 @@ function renderMain(t) {
     const open = MENU_OPEN.find(([a, b]) => win(t, a, b));
     const menuK = open ? ramp(t, open[0], open[0] + .18) * (1 - ramp(t, open[1] - .4, open[1])) : 0;
     $("#menu").style.opacity = menuK; $("#menu").style.transform = `translateY(${(1 - Math.min(1, ramp(t, open?.[0] ?? 0, (open?.[0] ?? 0) + .18))) * -5}px)`;
-    const state = t < 29.8 ? "on" : t < 30.45 ? "pre" : t < 33 ? "off" : t < 67.6 ? "on" : t < 68.25 ? "pdis" : t < 72.3 ? "disc" : t < 72.85 ? "prec" : "on";
+    const e = appEv(t), state = e < 29.8 ? "on" : e < 30.45 ? "pre" : t < 33 ? "off" : t < 67.6 ? "on" : t < 68.25 ? "pdis" : t < 72.3 ? "disc" : t < 72.85 ? "prec" : "on";
     $$("#menu img").forEach((im) => { im.style.opacity = im.dataset.m === state ? 1 : 0; });
     $("#ciHl").style.opacity = open ? 1 : 0;
     // the Turn back on banner
     const bIn = out(ramp(t, 31.0, 31.5)), bOut = ramp(t, 39.3, 39.5);
     $("#banner").style.opacity = win(t, 31, 39.6) ? bIn * (1 - bOut) : 0; $("#banner").style.transform = `translateY(${(1 - bIn) * 30}px)`;
     // the pointer
-    const pOn = PTR_ON.some(([a, b]) => win(t, a, b)), [px, py] = keys(P, t);
-    const press = Math.max(...CLICKS.map((c) => Math.sin(Math.PI * ramp(t, c - .06, c + .1))));
+    const pOn = PTR_ON.some(([a, b]) => win(t, a, b)), [px, py] = keys(P, e);
+    const press = Math.max(...CLICKS.map((c) => Math.sin(Math.PI * ramp(e, c - .06, c + .1))));
     const over = Object.values(BTN).find((b) => win(t, ...b.on) && px >= b.x - 2 && px <= b.x + b.w + 2 && py >= b.y - 2 && py <= b.y + b.h + 2);
     const ptrK = `translate(${px}px,${py}px) scale(${1 - .14 * press})`;
     $("#ptr").style.opacity = pOn && !over ? 1 : 0; $("#ptr").style.transform = ptrK;
@@ -1104,12 +1109,12 @@ function renderMain(t) {
   if (win(t, 26.8, 31.1)) {   // v33: set before the layer shows (it was set only from 27.2: a snap); v34: in 3D, the slant
     const s4 = setCam4(t);
     $("#Lapp").style.filter = t < 27.55 ? `blur(${lerp(6, 0, out(ramp(t, 27.0, 27.55)))}px)` : "";
-    const o = ramp(t, 28.3, 28.48), st = t < 29.8 ? "on" : t < 30.45 ? "pre" : "off";
+    const e = appEv(t), o = ramp(t, 28.3, 28.48), st = e < 29.8 ? "on" : e < 30.45 ? "pre" : "off";
     $("#menu4").style.opacity = o; $("#menu4").style.transform = `translateY(${(1 - o) * -5}px)`;
     $$("#menu4 img").forEach((im) => { im.style.opacity = im.dataset.m === st ? 1 : 0; });
     $("#ci4").style.opacity = t > 28.3 ? 1 : 0;
-    const [px, py] = keys(P, t), pr = Math.max(...[28.3, 30.4].map((c) => Math.sin(Math.PI * ramp(t, c - .06, c + .1))));
-    const onBtn = t > 29.55, tf = `translate(${px}px,${py}px) scale(${(1 - .14 * pr) * 1.2 / s4})`;   // the cursor stays a cursor's size whatever the zoom
+    const [px, py] = keys(P, e), pr = Math.max(...[28.3, 30.4].map((c) => Math.sin(Math.PI * ramp(e, c - .06, c + .1))));
+    const onBtn = e > 29.55, tf = `translate(${px}px,${py}px) scale(${(1 - .14 * pr) * 1.2 / s4})`;   // the cursor stays a cursor's size whatever the zoom
     $("#ptr4").style.opacity = onBtn ? 0 : ramp(t, 27.5, 27.7); $("#ptr4").style.transform = tf;
     $("#hand4").style.opacity = onBtn ? 1 : 0; $("#hand4").style.transform = tf;
   }
