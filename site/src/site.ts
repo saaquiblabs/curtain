@@ -16,10 +16,10 @@ export const mailto = `mailto:${email}`;
 export const studio: Link = { label: "Saaquib Labs", href: "https://saaquiblabs.com" };
 export const needs = "macOS 13 Ventura or newer";
 
-/** Self-hosted Umami (saaquiblabs ADR 0007), cookieless. The tag stays out until `websiteId` is
- * filled in (a [HUMAN] step: make the website in analytics.saaquiblabs.com). */
+/** Self-hosted Umami (saaquiblabs ADR 0007), cookieless: the "Curtain" website in
+ * analytics.saaquiblabs.com. With `websiteId` empty the tag stays out and /privacy says so. */
 export const analytics = {
   src: "https://analytics.saaquiblabs.com/script.js",
-  websiteId: "",
+  websiteId: "76bbf605-543c-47bb-84ef-43bd8726d2eb",
   domains: "curtain.saaquiblabs.com",
 };
