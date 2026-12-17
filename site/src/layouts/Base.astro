@@ -88,5 +88,10 @@ const canonical = noindex ? null : urlOf(Astro.url.pathname.replace(/\/$/, "") |
         });
       })();
     </script>
+    <script>
+      // the drapes' cloth, on every page that has drapes (src/cloth.ts, #68)
+      import { cloth } from "../cloth";
+      cloth();
+    </script>
   </body>
 </html>

@@ -180,9 +180,9 @@ struct Corners: InsettableShape {
   func inset(by amount: CGFloat) -> Corners { Corners(top: top, bottom: bottom, inset: inset + amount) }
 }
 
-/// The drapes across a screen that's off, on its row and its tile: two pleated panels that close
-/// from the edges and meet in the middle, their folds opening as they go, and gather back when the
-/// screen comes on (a fade with Reduce Motion). Each is one flattened layer so it moves smoothly.
+/// The drapes across a screen that's off, on its row and its tile: two panels of cloth hung by
+/// eyelets that close from the edges and meet in the middle, their folds spreading as they go, and
+/// gather back when the screen comes on (a fade with Reduce Motion). The cloth is Cloth.swift.
 /// On a tile they can stop halfway, previewing Turn off or Turn on (#26).
 struct Drapes: View {
   /// How far closed: 0 open, 1 closed, half while a button's result is previewed.
@@ -209,24 +209,21 @@ struct Drapes: View {
   }
 
   private func drape(half: CGFloat, from edge: HorizontalAlignment, shadow: Theme.Shadow) -> some View {
-    Pleats(folds: folds, alignment: edge == .leading ? .leading : .trailing)
-      .drawingGroup()
+    Cloth(closed: reduceMotion ? 1 : closed, folds: folds, leading: edge == .leading)
       .frame(width: half)
-      .modifier(Gather(closed: closed, reduceMotion: reduceMotion,
-                       anchor: edge == .leading ? .leading : .trailing, shadow: shadow))
+      .shadow(shadow)
+      .modifier(Shown(closed: closed, reduceMotion: reduceMotion))
       .animation(reduceMotion ? Theme.Motion.reduced : Theme.Motion.drapes, value: real)
       .frame(maxWidth: .infinity, alignment: edge == .leading ? .leading : .trailing)
   }
 
-  /// One drape gathered to how far it's closed. Solid while it moves, and gone the moment it has
-  /// fully opened, whichever motion carries it: the drapes' 720 ms for a real Turn on, the
-  /// preview's 0.2 s when the pointer leaves a button (#26: it used to linger, then cut). With
-  /// Reduce Motion it doesn't move, it fades (halfway for a preview).
-  private struct Gather: ViewModifier, Animatable {
+  /// A drape is there while it's closed at all, and gone the moment it has fully opened,
+  /// whichever motion carries it: the drapes' 720 ms for a real Turn on, the preview's 0.2 s when
+  /// the pointer leaves a button (#26: it used to linger, then cut). The cloth itself draws how far
+  /// it's drawn (Cloth.swift). With Reduce Motion it doesn't move, it fades (halfway for a preview).
+  private struct Shown: ViewModifier, Animatable {
     var closed: Double
     var reduceMotion: Bool
-    var anchor: UnitPoint
-    var shadow: Theme.Shadow
 
     var animatableData: Double {
       get { closed }
@@ -234,36 +231,7 @@ struct Drapes: View {
     }
 
     func body(content: Content) -> some View {
-      if reduceMotion {
-        content.shadow(shadow).opacity(closed)
-      } else {
-        content
-          .scaleEffect(x: max(Theme.Size.gathered, closed), anchor: anchor)
-          .shadow(shadow)
-          .opacity(closed > 0.001 ? 1 : 0)
-      }
-    }
-  }
-
-  /// Folds side by side, each lit on its left and shaded on its right, gathered at the drape's edge.
-  private struct Pleats: View {
-    var folds: CGFloat
-    var alignment: Alignment
-
-    var body: some View {
-      GeometryReader { geo in
-        let widths = Theme.Size.folds.map { $0 * folds }
-        HStack(spacing: 0) {
-          ForEach(0..<Int((geo.size.width / widths.min()!).rounded(.up)), id: \.self) { index in
-            Rectangle()
-              .fill(LinearGradient(colors: [Theme.pleatDark, Theme.pleatLight, Theme.pleatLight, Theme.pleatDark],
-                                   startPoint: .leading, endPoint: .trailing))
-              .frame(width: widths[index % widths.count])
-          }
-        }
-        .frame(width: geo.size.width, height: geo.size.height, alignment: alignment)
-        .clipped()
-      }
+      content.opacity(reduceMotion ? closed : (closed > 0.001 ? 1 : 0))
     }
   }
 }
