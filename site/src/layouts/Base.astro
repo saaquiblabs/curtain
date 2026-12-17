@@ -164,10 +164,17 @@ const canonical = noindex ? null : urlOf(Astro.url.pathname.replace(/\/$/, "") |
       })();
     </script>
     <script>
-      // the drapes' cloth, on every page that has drapes (src/cloth.ts, #68), from the start: the
-      // opening is the first thing a visitor sees (owner, #70: the CSS drapes on load looked old)
-      import { cloth } from "../cloth";
-      cloth();
+      // the drapes' cloth, on every page that has drapes (src/cloth.ts, #68). On a computer from the
+      // start, so the opening is the new cloth (owner, #70: the CSS drapes on load looked old). On a
+      // phone at the first scroll, tap or key: there the opening keeps the CSS drapes, so a phone's
+      // first second stays light (owner's call, 2026-12-17).
+      const start = () => import("../cloth").then((m) => m.cloth());
+      if (matchMedia("(min-width: 768px)").matches) start();
+      else {
+        const go = ["scroll", "touchstart", "pointerdown", "keydown"] as const;
+        const once = () => { for (const ev of go) removeEventListener(ev, once, true); start(); };
+        for (const ev of go) addEventListener(ev, once, { passive: true, capture: true, once: true });
+      }
     </script>
   </body>
 </html>
