@@ -677,9 +677,10 @@ function lensAt(t) {
 }
 function drawInk(t) {
   INK ??= buildInk();
-  const L = lensAt(t), Wi = W_.findIndex(([a, b]) => t >= a - .05 && t < b + .12), ws = Wi < 0 ? t : W_[Wi][0];
+  // v32 (owner on the v31 clip): the film opens on the comet coming up out of the dark into "Big monitor."
+  const L = lensAt(t), Wi = t < W_[0][0] ? 0 : W_.findIndex(([a, b]) => t >= a - .05 && t < b + .12), ws = Wi === 0 ? 0 : Wi < 0 ? t : W_[Wi][0];
   // v28 (owner): the star only while it writes: it starts with the phrase and is gone when the phrase is written
-  const on = Wi < 0 ? 0 : ramp(t, ws - .05, ws) * (1 - ramp(t, W_[Wi][1] - .02, W_[Wi][1] + .12));
+  const on = Wi < 0 ? 0 : (Wi === 0 ? clamp(t / .12) : ramp(t, ws - .05, ws)) * (1 - ramp(t, W_[Wi][1] - .02, W_[Wi][1] + .12));
   // the type, uncovered by the star's strokes
   otx.setTransform(1, 0, 0, 1, 0, 0); omk.setTransform(1, 0, 0, 1, 0, 0); otx.clearRect(0, 0, SW, SH); omk.clearRect(0, 0, SW, SH);
   otx.font = `500 ${FS}px Inter`; otx.fillStyle = "#fff"; omk.strokeStyle = omk.fillStyle = "#fff"; omk.lineCap = omk.lineJoin = "round"; omk.lineWidth = .22 * FS;
@@ -702,7 +703,7 @@ function drawInk(t) {
       g.addColorStop(0, "#fff"); g.addColorStop(.4, "rgba(255,255,255,.85)"); g.addColorStop(1, "rgba(255,255,255,0)");
       c.globalAlpha = on; c.fillStyle = g; c.beginPath(); c.arc(hx, hy, 18, 0, 7); c.fill(); c.fillStyle = "#fff";
       for (let i = 0; i < 70; i++) { const tb = .2 + (OS.w3[1] - .2) * hsh(i), age = t - tb, life = .5 + .6 * hsh(i + 50);
-        if (age < 0 || age > life || !W_.some(([a, b]) => tb >= a && tb <= b)) continue;   // dust only where it wrote
+        if (age < 0 || age > life || !(tb < OS.w1[0] || W_.some(([a, b]) => tb >= a && tb <= b))) continue;   // dust only where it came up and wrote
         const [x, y] = penAt(tb); c.globalAlpha = (1 - age / life) * .75;
         c.beginPath(); c.arc(x + (hsh(i + 100) - .5) * 40 * age, y + (5 + 25 * hsh(i + 150)) * age, 1 + 1.4 * hsh(i + 200), 0, 7); c.fill(); }
       c.globalAlpha = 1;
@@ -984,18 +985,22 @@ function renderMain(t) {
   // ── D · the lid: v26, drawn by renderProblem ──
   for (const id of ["#d1 .w", "#d2", "#d3", "#d4", "#dG .w", "#dK .w", "#dK2 .w"]) $(id).style.opacity = 0;
   // ── D/E · what you need; the name; it flies to the menu bar ──
-  { const ws = $$("#e1 .w"); say(ws[0], t, 23.4, 25.3); say(ws[1], t, 23.75, 25.3);
-    // "curtain." written by a shooting star: the word uncovered behind a bright head running along it
-    const c = ws[2], wk = inOut(ramp(t, 23.55, 24.25)), st = $("#star");
-    c.style.opacity = win(t, 23.55, 25.3) ? 1 : 0; c.style.transform = ""; c.style.filter = "";
-    c.style.clipPath = `inset(-20% ${(1 - wk) * 100}% -20% 0)`;
-    // v29 (owner): the star runs along the letters themselves and stops on the dot (the span's box has padding past it)
-    const rg = document.createRange(), tn = c.firstChild; rg.selectNodeContents(c); const r0 = rg.getBoundingClientRect();
-    rg.setStart(tn, tn.length - 1); rg.setEnd(tn, tn.length); const rd = rg.getBoundingClientRect(), dot = [rd.x + rd.width * .22, rd.y + rd.height * .69];   // the dot itself
-    const r = { x: r0.x, y: r0.y, width: dot[0] - r0.x, height: r0.height };
-    if (t > 13) { st.style.opacity = win(t, 23.5, 24.4) ? ramp(t, 23.5, 23.55) * (1 - ramp(t, 24.23, 24.37)) : 0;   // v28: with the word, no longer   // v21: the desk's star is its own before this
-      const land = inOut(ramp(wk, .82, 1)), y = lerp(r.y + r.height * (.55 - .1 * Math.sin(wk * 9)), dot[1], land);   // it comes down onto the dot and stops there
-      st.style.transform = `translate(${r.x + r.width * wk}px,${y}px) rotate(${lerp(-8 + 16 * Math.sin(wk * 9), 0, land)}deg)`; } }
+  { // v32 (owner on the v31 clip): the star writes the whole line, "What you need is a curtain.", in one pass at
+    // one speed (it used to pop the first words in and write only "curtain."), and comes down onto the dot
+    const ws = $$("#e1 .w"), c = ws[2], st = $("#star"), on = win(t, 23.45, 25.3), ex = inOut(ramp(t, 25.02, 25.3));
+    ws.forEach((w, i) => { w.style.transform = i < 2 ? `translateY(${-ex * 16}px)` : ""; w.style.filter = i < 2 && ex > 0 ? `blur(${ex * 4}px)` : ""; w.style.clipPath = ""; });
+    if (on) {
+      const box = (el, a = 0, b = el.firstChild.length) => { const rg = document.createRange(); rg.setStart(el.firstChild, a); rg.setEnd(el.firstChild, b); return rg.getBoundingClientRect(); };
+      const g0 = box(ws[0]), cr = box(c, 0, c.firstChild.length - 1), rd = box(c, c.firstChild.length - 1), dot = [rd.x + rd.width * .22, rd.y + rd.height * .69];
+      const k = inkEase(ramp(t, 23.5, 24.8)), x = lerp(g0.x, dot[0], k), land = inOut(ramp(k, .9, 1));
+      const up = inOut(ramp(x, cr.x - 70, cr.x + 30)), mid = lerp(g0.y + g0.height * .56, cr.y + cr.height * .55, up), amp = lerp(g0.height, cr.height, up) * .1;
+      const y = lerp(mid - amp * Math.sin((x - g0.x) / 38), dot[1], land);
+      ws.forEach((w, i) => { const r = w.getBoundingClientRect(), e = (x - r.x) * w.offsetWidth / r.width;
+        w.style.opacity = i < 2 ? 1 - ex : 1;
+        w.style.webkitMaskImage = w.style.maskImage = k >= 1 ? "none" : `linear-gradient(90deg,#000 ${e - 30}px,transparent ${e + 4}px)`; });
+      if (t > 13) { st.style.opacity = ramp(t, 23.45, 23.5) * (1 - ramp(t, 24.78, 24.92));   // v28: with the line, no longer
+        st.style.transform = `translate(${x}px,${y}px) rotate(${lerp(-8 * Math.cos((x - g0.x) / 38), 0, land)}deg)`; }
+    } else { ws.forEach((w) => { w.style.opacity = 0; }); if (t > 13) st.style.opacity = 0; } }
   if (win(t, 25.5, 27.9)) {
     // v16: it lands on Curtain's own icon in the menu bar of the close-up, wherever that camera has it
     const fly = inOut(ramp(t, 26.8, 27.75)), icon = $("#e2"), [fx, fy, s4, , ry] = keys(CAM4, Math.max(t, 27.2)), r = ry * .3 * Math.PI / 180;
