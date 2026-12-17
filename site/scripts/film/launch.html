@@ -292,7 +292,7 @@
 <div class="layer" id="Ldrape"><canvas id="drapeClose"></canvas></div>
 
 <!-- A · LED letters -->
-<div class="layer" id="Lled" style="background:radial-gradient(80% 70% at 50% 45%,#121317,#060608)"><div id="ledPlane"><canvas id="led"></canvas><svg id="ink" viewBox="0 0 1920 1080"><g id="inkMeasure" style="visibility:hidden"></g><g id="inkTail"></g><g id="inkDust" fill="#E6F3FF"></g><g id="inkRing"></g></svg><i class="flare" id="flare"></i><i id="penCore"></i><i id="inkDot"></i></div></div>
+<div class="layer" id="Lled" style="background:#0B0B0D;transform-origin:0 0"><div id="ledPlane"><canvas id="led"></canvas><svg id="ink" viewBox="0 0 1920 1080"><g id="inkMeasure" style="visibility:hidden"></g><g id="inkTail"></g><g id="inkDust" fill="#E6F3FF"></g><g id="inkRing"></g></svg><i class="flare" id="flare"></i><i id="penCore"></i><i id="inkDot"></i></div></div>
 
 <!-- C, D, F, G, H, J, K · words over the world -->
 <div class="layer" id="Lwords" style="opacity:1">
@@ -372,7 +372,7 @@
 <script type="module">
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const END = 85.6 + 1.9 + 1.6;   // v16: main time ends 3 s into the end card; + the beat (BEAT) set into the middle
+let END = 85.6 + 1.9;   // + the opening's extra length (OPEN_D, below)   // v16: main time ends 3 s into the end card; + the beat (BEAT) set into the middle
 
 // ── time ─────────────────────────────────────────────────────────────────────────────────────
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -461,7 +461,7 @@ void main(){ vec2 p = gl_FragCoord.xy; float n = h(p + floor(t*24.0)*vec2(17.3,9
 // ray meets the screen and how far away that is. Distance from the focus sets the blur (a disk of
 // taps), so focus falls off along the line as in Leafy's macro shot; the screen's red, green and blue
 // stripes are worked out on the screen itself, so they foreshorten and melt into the blur.
-const SW = 2400, SH = 1200;
+const SW = 2400, SH = 1350;   // v19: the monitor's screen, 16:9
 const ledSrc = Object.assign(document.createElement("canvas"), { width: SW, height: SH });
 const lctx = ledSrc.getContext("2d");
 const led = glPass($("#led"), 1440, 810, `
@@ -484,12 +484,11 @@ void main(){
     float ph = hp.x/cell, w = fwidth(ph);
     float con = clamp(1.0 - rad/(cell*3.0), 0.0, 1.0) * clamp(1.0 - (w - .25)/.35, 0.0, 1.0) * (1.0 - clamp(streak/200.0, 0.0, 1.0));
     vec3 m = pow(max(vec3(0.0), cos(6.2832*(fract(ph) - vec3(1.0/6.0, .5, 5.0/6.0)))), vec3(1.3))*1.6;
-    m = mix(vec3(1.0), m, con);
+    m = mix(vec3(1.0), m * 1.55, con);   // v19: as bright where the stripes show
     float bloom = textureLod(tx, uv, lod + 3.0).r*.45 + textureLod(tx, uv, lod + 4.6).r*.55 ;
     float flick = .95 + .05*h(floor(hp.xy/cell) + floor(t*12.0));
-    col = a*m*flick*vec3(.84,.94,1.0)*1.15 + a*a*.25 + bloom*vec3(.24,.46,.7)*1.1;
+    col = a*m*flick*vec3(.9,.95,1.0)*1.1 + a*a*.18 + bloom*vec3(.5,.6,.72)*.32;   // v19: no blue halo; light on the same black
     float e = smoothstep(0.0, .2, uv.x)*smoothstep(1.0, .85, uv.x)*smoothstep(0.0, .22, uv.y)*smoothstep(1.0, .85, uv.y);
-    col *= e;
   }
   o = vec4(col, clamp(max(max(col.r, col.g), col.b)*1.2, 0.0, 1.0)); }`);
 const ledTx = led.texture(ledSrc);
@@ -517,15 +516,23 @@ function drawLED(paint, t, u = {}) {
 // Sheldon B. Michaels, SVG by Windell H. Oskay; from the hersheytext package, MIT), drawn thick so they
 // read as bold lit letters: only the glyphs the line uses, in font units, y up.
 const READ = {"B":[602,"M 129 28.4 L 129 646 L 312 646 L 365 643 L 419 621 L 463 580 L 476 532 L 476 476 L 454 425 L 406 391 L 365 372 L 309 362 L 135 362 L 312 362 L 365 353 L 428 337 L 479 302 L 507 271 L 517 227 L 517 164 L 491 104 L 447 66.1 L 369 34.6 L 312 28.4 L 135 28.4"],"i":[252,"M 126 15.8 L 126 479 M 97.6 671 L 97.6 621 L 148 621 L 148 671 L 97.6 671"],"g":[510,"M 170 40.9 L 123 -3.1 L 91.4 -56.7 L 85 -113 L 129 -161 L 202 -192 L 287 -202 L 362 -183 L 438 -132 L 466 -85 L 463 -31.5 L 435 18.9 L 365 37.8 L 173 37.8 L 132 66.1 L 113 110 L 123 151 L 176 211 L 211 189 L 265 180 L 331 202 L 378 246 L 400 299 L 400 362 L 375 419 L 356 444 L 312 472 L 463 472 L 312 472 L 265 482 L 192 476 L 142 435 L 113 378 L 110 315 L 123 265 L 148 233 L 176 208"]," ":[378,""],"m":[835,"M 123 15.8 L 123 479 L 123 375 L 167 413 L 208 447 L 246 472 L 293 485 L 334 479 L 362 466 L 394 435 L 416 381 L 422 315 L 422 15.8 L 422 365 L 435 391 L 501 450 L 551 476 L 592 488 L 636 476 L 665 460 L 699 419 L 715 337 L 715 18.9"],"o":[561,"M 287 18.9 L 290 18.9 L 353 34.6 L 413 75.6 L 450 139 L 466 208 L 469 274 L 460 334 L 438 387 L 406 428 L 362 466 L 315 482 L 271 485 L 220 476 L 173 447 L 132 400 L 110 356 L 91.4 290 L 91.4 239 L 97.6 180 L 113 126 L 151 75.6 L 195 40.9 L 243 22.1 L 287 18.9"],"n":[558,"M 126 15.8 L 126 482 L 126 369 L 170 413 L 211 450 L 243 469 L 290 482 L 321 485 L 369 472 L 397 454 L 419 422 L 438 378 L 438 15.8"],"t":[334,"M 299 37.8 L 265 22.1 L 220 22.1 L 180 34.6 L 145 75.6 L 139 145 L 139 469 L 47.2 469 L 290 469 L 139 469 L 139 611"],"r":[340,"M 129 18.9 L 129 482 L 129 340 L 158 397 L 202 454 L 249 476 L 293 482 L 321 479"],".":[249,"M 97.6 72.4 L 97.6 22.1 L 148 22.1 L 148 72.4 L 97.6 72.4"],"L":[491,"M 132 655 L 132 31.5 L 447 31.5"],"l":[265,"M 129 715 L 129 63 L 135 40.9 L 145 28.4 L 161 18.9 L 183 18.9"],"e":[504,"M 88.2 265 L 435 265 L 435 321 L 419 394 L 372 450 L 324 482 L 258 485 L 192 466 L 135 419 L 113 372 L 88.2 312 L 81.9 249 L 97.6 173 L 126 104 L 183 47.2 L 236 22.1 L 302 15.8 L 359 31.5 L 413 59.9"],"M":[731,"M 129 15.8 L 129 655 L 161 655 L 365 97.6 L 570 652 L 592 652 L 592 18.9"],"a":[520,"M 117 428 L 183 466 L 239 482 L 296 488 L 340 472 L 378 438 L 403 387 L 406 318 L 406 107 L 406 22.1 L 403 107 L 362 78.8 L 318 47.2 L 268 25.2 L 211 15.8 L 164 31.5 L 126 56.7 L 97.6 97.6 L 97.6 158 L 120 205 L 170 246 L 220 265 L 280 284 L 337 293 L 372 296 L 400 296"],"c":[472,"M 413 72.4 L 362 34.6 L 287 18.9 L 217 28.4 L 145 75.6 L 104 142 L 88.2 220 L 88.2 302 L 113 378 L 164 438 L 224 472 L 290 482 L 346 472 L 384 454 L 400 435"],"k":[485,"M 123 15.8 L 123 718 M 400 479 L 126 148 M 255 306 L 435 15.8"],"O":[677,"M 334 22.1 L 416 34.6 L 498 88.2 L 554 173 L 583 284 L 583 387 L 567 472 L 536 542 L 485 608 L 416 649 L 346 662 L 287 652 L 220 627 L 158 573 L 110 482 L 94.5 410 L 91.4 302 L 104 220 L 135 145 L 180 85.1 L 230 44.1 L 284 25.2 L 334 22.1"],"d":[567,"M 438 715 L 438 22.1 L 438 117 L 394 72.4 L 334 31.5 L 274 15.8 L 224 25.2 L 173 47.2 L 123 101 L 91.4 173 L 85 261 L 107 365 L 161 444 L 236 482 L 296 488 L 359 466 L 400 441 L 441 403"],"s":[428,"M 66.1 78.8 L 123 40.9 L 186 22.1 L 236 15.8 L 299 37.8 L 346 75.6 L 362 132 L 350 189 L 293 236 L 214 268 L 142 299 L 101 340 L 91.4 387 L 107 432 L 158 476 L 220 485 L 284 472 L 337 441"]};
-// v17 · one line, one shot, as in Leafy's film (second.mp4, 5.0–7.4 s): the star comes down out of the
-// dark, writes all three phrases on one tilted line while the camera follows it (the letters behind it
-// fall out of focus), then the line smears into a streak, thins to a point, rings out, and the desk
-// comes up through static.
-const OP = { a: .75, b: 6.35, streak: [6.35, 6.8], line: [6.75, 7.25], ring: [7.15, 7.75] };
-const INK = (() => {
-  const NS = "http://www.w3.org/2000/svg", strokes = [], S = .48, base = 700;
-  let x = 0;
-  for (const c of "Big monitor.  Little MacBook.  One desk.") {
+// v19 · the opening, after Leafy's film and the owner's notes on v18: the screen is the monitor's own.
+// Each phrase is written close up (the lens low over it, shallow focus), then the lens draws back so
+// the whole phrase reads, then dives to where the next one starts. After "One desk." it squares up to
+// the whole screen, the three lines on it, and pulls back until that screen is the monitor on the desk.
+const OPEN_X = 2400 / 2, OPEN_Y = 1350 / 2;
+const PH = [["Big monitor.", 380], ["Little MacBook.", 690], ["One desk.", 1000]];
+const OS = (() => {   // the schedule: [write from, write to, read until, move until]
+  const per = .13, out = []; let t = .7;
+  for (const [text] of PH) { const w = text.length * per + .3; out.push([t, t + w, t + w + .85, t + w + .85 + .55]); t += w + .85 + .55; }
+  return out;
+})();
+const OEND = OS.at(-1)[2];   // the last phrase read; then the screen and the desk
+const OFLAT = [OEND, OEND + .8], OHAND = [OEND + .7, OEND + 1.7];
+const INK = PH.map(([text, base]) => {
+  const NS = "http://www.w3.org/2000/svg", strokes = [], S = .27, wU = [...text].reduce((w, c) => w + READ[c][0], 0);
+  let x = OPEN_X - wU * S / 2; const x0 = x;
+  for (const c of text) {
     for (const sub of READ[c][1].split("M").map((v) => v.trim()).filter(Boolean)) {
       const P = [...sub.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(([, px, py]) => [x + px * S, base - py * S]);
       let d = `M ${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}`;   // smoothed through its points (Catmull-Rom as cubic Béziers)
@@ -537,73 +544,70 @@ const INK = (() => {
     }
     x += READ[c][0] * S;
   }
-  let off = 0;   // each stroke's place on the line's clock; a pen lift costs half its distance in the air
+  let off = 0;   // each stroke's place on the phrase's clock; a pen lift costs half its distance in the air
   strokes.forEach((st, i) => { if (i) off += Math.hypot(st.p0.x - strokes[i - 1].p1.x, st.p0.y - strokes[i - 1].p1.y) * .5; st.off = off; off += st.L; });
-  return { strokes, total: off, W: 110 * S, base, S, width: x };
-})();
+  return { strokes, total: off, W: 105 * S, mid: [(x0 + x) / 2, base - 120 * S * 2.2], width: x - x0 };
+});
 const inkEase = (k) => lerp(k, inOut(k), .25);
-/** Where the pen is at t, on the line (its own coordinates): coming down out of the dark, then writing. */
+/** Where the pen is at t: coming up out of the near dark, writing a phrase, resting, or crossing to the next. */
 function penAt(t) {
-  const s0 = INK.strokes[0].p0;
-  if (t < OP.a) { const k = out(ramp(t, 0, OP.a)), u = 1 - k;   // a curve: down from above, bending right into the first stroke
-    return [u * u * (s0.x - 760) + 2 * u * k * (s0.x - 200) + k * k * s0.x, u * u * (s0.y + 520) + 2 * u * k * (s0.y + 180) + k * k * s0.y]; }
-  const u = inkEase(ramp(t, OP.a, OP.b)) * INK.total, ss = INK.strokes;
-  for (let j = 0; j < ss.length; j++) { const st = ss[j];
-    if (u < st.off) { const pv = ss[j - 1], e = pv.p1, k = 1 - (st.off - u) / (st.off - pv.off - pv.L); return [lerp(e.x, st.p0.x, k), lerp(e.y, st.p0.y, k)]; }
-    if (u <= st.off + st.L) { const q = st.el.getPointAtLength(u - st.off); return [q.x, q.y]; } }
-  const e = ss.at(-1).p1; return [e.x, e.y];
-}
-/** The camera's window on the line: its left edge, following the pen a little behind it. */
-const TX = 1450;   // where on the window the lens is aimed
-function camX(t) {
-  const c0 = INK.strokes[0].p0.x - TX + 260;
-  let s = 0; for (let i = 0; i < 9; i++) s += penAt(Math.max(OP.a, Math.min(t, OP.b) - i * .08))[0];
-  return Math.max(c0, s / 9 - TX + 150);
+  const s0 = INK[0].strokes[0].p0;
+  if (t < OS[0][0]) { const k = out(ramp(t, 0, OS[0][0])), u = 1 - k;
+    return [u * u * (s0.x - 420) + 2 * u * k * (s0.x - 110) + k * k * s0.x, u * u * (s0.y + 300) + 2 * u * k * (s0.y + 100) + k * k * s0.y]; }
+  for (let i = 0; i < INK.length; i++) {
+    const [a, b, , m] = OS[i], ph = INK[i], ss = ph.strokes;
+    if (t <= b) { const u = inkEase(ramp(t, a, b)) * ph.total;
+      for (let j = 0; j < ss.length; j++) { const st = ss[j];
+        if (u < st.off) { const pv = ss[j - 1], e = pv.p1, k = 1 - (st.off - u) / (st.off - pv.off - pv.L); return [lerp(e.x, st.p0.x, k), lerp(e.y, st.p0.y, k)]; }
+        if (u <= st.off + st.L) { const q = st.el.getPointAtLength(u - st.off); return [q.x, q.y]; } } }
+    if (t <= m && i < INK.length - 1) { const e = ss.at(-1).p1, s = INK[i + 1].strokes[0].p0, k = inOut(ramp(t, OS[i][2], m)); return [lerp(e.x, s.x, k), lerp(e.y, s.y, k)]; }
+  }
+  const e = INK.at(-1).strokes.at(-1).p1; return [e.x, e.y];
 }
 const hsh = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+/** The lens at t: close and low over the pen while it writes; drawn back over the phrase to read it;
+ *  diving to the next; at the end square on to the whole screen. */
+const MACRO = { dist: 430, el: 64, az: 118, roll: -9, ap: 85 }, READS = { dist: 1250, el: 30, az: 100, roll: -6, ap: 8 };
+const FLAT = { dist: 2400 * 825 / 1440, el: 1, az: 90, roll: 0, ap: 0 };
+const mixLens = (A, B, k) => Object.fromEntries(Object.keys(A).map((n) => [n, lerp(A[n], B[n], k)]));
+function lensAt(t) {
+  const macroT = (tt) => { let x = 0, y = 0; for (let i = 0; i < 8; i++) { const [px, py] = penAt(tt - i * .07); x += px; y += py; } return [x / 8, y / 8]; };
+  let i = OS.findIndex((s) => t < s[3]); if (i < 0) i = INK.length - 1;
+  const [a, b, r, m] = OS[i], ph = INK[i];
+  const writing = { ...MACRO, T: macroT(Math.min(t, b)) }, reading = { ...READS, T: ph.mid };
+  let L;
+  if (t < b) L = writing;
+  else if (t < r || i === INK.length - 1) L = mixInto(writing, reading, inOut(ramp(t, b, b + .6)));
+  else { const nx = INK[i + 1], next = { ...MACRO, T: [nx.strokes[0].p0.x + 40, nx.strokes[0].p0.y - 60] };
+    L = mixInto(reading, next, inOut(ramp(t, r, m))); }
+  if (t > OFLAT[0]) L = mixInto(L, { ...FLAT, T: [OPEN_X, OPEN_Y] }, inOut(ramp(t, ...OFLAT)));
+  return L;
+}
+function mixInto(A, B, k) { return { ...mixLens({ dist: A.dist, el: A.el, az: A.az, roll: A.roll, ap: A.ap }, { dist: B.dist, el: B.el, az: B.az, roll: B.roll, ap: B.ap }, k), T: [lerp(A.T[0], B.T[0], k), lerp(A.T[1], B.T[1], k)] }; }
 function drawInk(t) {
-  const cx = camX(t), mid = INK.base - 110, T = [TX, mid];
-  const sk = inOut(ramp(t, ...OP.streak)), ln = ramp(t, ...OP.line), on = clamp(t / .15) * (1 - ramp(t, OP.b, OP.b + .25));
+  const L = lensAt(t);
+  // the star shows while it writes (and as it comes in); between phrases it is gone
+  const on = Math.max(...OS.map(([a, b], i) => ramp(t, i ? a - .12 : 0, i ? a : .12) * (1 - ramp(t, b, b + .2))));
+  const mv = OS.slice(0, -1).reduce((v, [, , r, m]) => Math.max(v, Math.sin(Math.PI * clamp((t - r) / (m - r)))), 0);   // a whip between phrases
   drawLED((c) => {
     c.lineCap = c.lineJoin = "round";
-    if (t < OP.line[0] + .05) {   // the letters, squashed to their middle line as they streak away
-      c.save(); c.translate(-cx, mid); c.scale(1, 1 - .93 * sk); c.translate(0, -mid);
-      const u = inkEase(ramp(t, OP.a, OP.b)) * INK.total; c.lineWidth = INK.W;
-      for (const st of INK.strokes) { const d = clamp(u - st.off, 0, st.L); if (d <= 0) continue;
-        c.setLineDash([d, st.L + 1]); c.stroke(st.path); }
-      c.setLineDash([]);
-      // the star: a beam along the path it just took (long as it comes in, short while it writes), a hot head
-      const n = 26, span = lerp(.9, .22, ramp(t, OP.a - .1, OP.a + .3));
+    INK.forEach((ph, i) => { const u = inkEase(ramp(t, OS[i][0], OS[i][1])) * ph.total; c.lineWidth = ph.W;
+      for (const st of ph.strokes) { const d = clamp(u - st.off, 0, st.L); if (d <= 0) continue; c.setLineDash([d, st.L + 1]); c.stroke(st.path); } });
+    c.setLineDash([]);
+    if (on > 0) {   // the star: a beam along the path it just took, and a hot head
+      const n = 22, span = t < OS[0][0] + .2 ? .7 : .18;
       for (let i = 0; i < n; i++) { const [ax, ay] = penAt(t - i * span / n), [bx, by] = penAt(t - (i + 1) * span / n), k = 1 - i / n;
-        c.globalAlpha = on * k ** 1.2 * .95; c.lineWidth = lerp(6, 30, k);
-        c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke(); }
-      const [hx, hy] = penAt(t), [px, py] = penAt(t - .03), ang = Math.atan2(hy - py, hx - px);
-      c.globalAlpha = on; c.save(); c.translate(hx, hy); c.rotate(ang); c.scale(1.7, 1);
-      const g = c.createRadialGradient(0, 0, 0, 0, 0, 40); g.addColorStop(0, "#fff"); g.addColorStop(.35, "rgba(255,255,255,.9)"); g.addColorStop(1, "rgba(255,255,255,0)");
-      c.fillStyle = g; c.beginPath(); c.arc(0, 0, 40, 0, 7); c.fill(); c.restore(); c.fillStyle = "#fff";
-      // dust shed by the star
-      for (let i = 0; i < 70; i++) { const tb = .25 + (OP.b - .25) * hsh(i), age = t - tb, life = .5 + .7 * hsh(i + 50);
-        if (age < 0 || age > life) continue;
-        const [x, y] = penAt(tb); c.globalAlpha = (1 - age / life) * .9;
-        c.beginPath(); c.arc(x + (hsh(i + 100) - .5) * 90 * age, y + (10 + 50 * hsh(i + 150)) * age, 2 + 3 * hsh(i + 200), 0, 7); c.fill(); }
-      c.globalAlpha = 1; c.restore();
+        c.globalAlpha = on * k ** 1.2 * .9; c.lineWidth = lerp(3, 16, k); c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke(); }
+      const [hx, hy] = penAt(t);
+      const g = c.createRadialGradient(hx, hy, 0, hx, hy, 24); g.addColorStop(0, "#fff"); g.addColorStop(.4, "rgba(255,255,255,.85)"); g.addColorStop(1, "rgba(255,255,255,0)");
+      c.globalAlpha = on; c.fillStyle = g; c.beginPath(); c.arc(hx, hy, 24, 0, 7); c.fill(); c.fillStyle = "#fff";
+      for (let i = 0; i < 60; i++) { const tb = .2 + (OEND - .2) * hsh(i), age = t - tb, life = .5 + .6 * hsh(i + 50);   // dust it sheds
+        if (age < 0 || age > life || !OS.some(([a, b]) => tb > a && tb < b)) continue;
+        const [x, y] = penAt(tb); c.globalAlpha = (1 - age / life) * .8;
+        c.beginPath(); c.arc(x + (hsh(i + 100) - .5) * 50 * age, y + (6 + 30 * hsh(i + 150)) * age, 1.2 + 1.8 * hsh(i + 200), 0, 7); c.fill(); }
+      c.globalAlpha = 1;
     }
-    if (ln > 0 && ln < 1) {   // the streak, now a bright line that thins and draws in to a point
-      const k = inOut(ln), half = 1400 * (1 - k), px = TX + 40 * k;
-      c.lineWidth = lerp(22, 5, k); c.beginPath(); c.moveTo(px - half, mid); c.lineTo(px + half * .5, mid); c.stroke();
-    }
-    // the point rings out: a dot, then two thin circles on the screen, the outer one quicker
-    const dk = ramp(t, OP.line[1] - .1, OP.ring[0] + .25);
-    if (dk > 0 && dk < 1) { c.globalAlpha = Math.sin(dk * Math.PI); c.beginPath(); c.arc(TX + 40, mid, 9, 0, 7); c.fill(); }
-    for (let i = 0; i < 2; i++) { const k = ramp(t, OP.ring[0] + i * .06, OP.ring[1]); if (k <= 0 || k >= 1) continue;
-      c.globalAlpha = (1 - k ** 2) * (i ? .55 : .9); c.lineWidth = i ? 4 : 6; c.beginPath(); c.arc(TX + 40, mid, (i ? 260 : 700) * out(k), 0, 7); c.stroke(); }
-  }, t, { streak: sk * 1100 * (1 - inOut(ramp(t, OP.line[0], OP.line[0] + .3))),
-    // the lens: low over the screen from the near left, drifting round as the line goes on; after the
-    // last word it rises and squares up (Leafy's line and ring are seen from almost straight on)
-    ...lens(T, { dist: lerp(lerp(760, 900, ramp(t, 0, OP.b)), 1500, inOut(ramp(t, OP.b, OP.line[1]))),
-      el: lerp(lerp(66, 60, ramp(t, 0, OP.b)), 38, inOut(ramp(t, OP.b, OP.line[1]))),
-      az: lerp(lerp(128, 118, ramp(t, 0, OP.b)), 100, inOut(ramp(t, OP.b, OP.line[1]))),
-      roll: lerp(-9, -5, ramp(t, 0, OP.line[1])), ap: lerp(150, 40, inOut(ramp(t, OP.b, OP.line[1]))) }) });
+  }, t, { streak: mv * 260, ...lens(L.T, L) });
 }
 
 // The drapes: two panes of fluted, frosted glass hung by eyelets from a hem, closing over a screen.
@@ -767,7 +771,7 @@ const D = [[0, 0], [30.75, 0], [33.3, 1], [39.65, 1], [41.6, 0], [48.0, 0], [48.
 let drapes, closeUp;
 function renderMain(t) {
   // ── layers ──
-  show("#Lled", F < 7.9 ? 1 - ramp(F, 7.5, 7.9) : 0);
+  show("#Lled", F < OHAND[1] + .5 ? 1 - ramp(F, OHAND[1] - .15, OHAND[1] + .45) : 0);
   const worldOn = win(t, 6.0, 16.45) ? ramp(t, 6.0, 6.5) : win(t, 19.1, 23.6) ? ramp(t, 19.1, 19.7) * (1 - inOut(ramp(t, 23.3, 23.6))) : t >= 29.6 ? 1 : 0;   // v16: the desk comes back only under the app's close-up, framed as it is
   show("#Lworld", worldOn);
   show("#Llight", win(t, 15.9, 19.8) ? ramp(t, 15.9, 16.5) * (1 - ramp(t, 19.15, 19.8)) : 0);
@@ -780,15 +784,17 @@ function renderMain(t) {
   show("#Lrec", win(t, 70.8, 75.8) ? ramp(t, 70.8, 71.1) * (1 - ramp(t, 75.4, 75.8)) : 0);
   show("#Lfkey", win(t, 62.0, 65.6) ? 1 : 0);
   // v17: the desk comes up through static, as Leafy's page does (7.3 s there)
-  const stat = F < 7.35 ? 0 : F < 7.6 ? ramp(F, 7.35, 7.6) : 1 - out(ramp(F, 7.6, 8.4));
-  $("#grain").style.opacity = F < 7.35 ? .3 : lerp(.06, .95, stat);
-  $("#grain").style.mixBlendMode = stat > .02 ? "hard-light" : "overlay";
+  $("#grain").style.opacity = F < OHAND[0] ? .24 : lerp(.24, .06, ramp(F, ...OHAND));
   grain.set({ t: F }); grain.draw();   // on the film's clock: it keeps moving while a scene holds
 
   // ── A · v16: the star writes the words, then they glow and fall back as the desk arrives ──
-  if (F < 7.9) {
-    drawInk(F);   // v17: on the film's own clock; a macro view of a tilted screen, drifting the whole time
-    $("#ledPlane").style.transform = "none";   // v18: the lens is in the shader
+  if (F < OHAND[1] + .5) {
+    drawInk(F);   // on the film's own clock; the lens is in the shader
+    $("#ledPlane").style.transform = "none";
+    // v19: the screen we have been filming is the monitor's: it settles into the monitor on the desk
+    const [fx, fy, s] = keys(C, Math.max(F - OPEN_D, 6.0)), k = inOut(ramp(F, ...OHAND));
+    const x0 = 960 + (MON[0] - fx) * s, y0 = 540 + (MON[1] - fy) * s, sc = MON[2] * s;
+    $("#Lled").style.transform = k > 0 ? `translate(${x0 * k}px,${y0 * k}px) scale(${lerp(1, sc, k)})` : "";
   }
 
   // ── the world ──
@@ -1008,7 +1014,8 @@ const warp = (f) => f < BEAT[0] ? f : f < BEAT[0] + BEAT[1] ? BEAT[0] : f - BEAT
 let F = 0;   // the film's own time, for what must not stop while the scene holds (grain, the beat)
 { $("#gmini").innerHTML = ['<span class="t-g">❯</span> make run', '<span class="t-d">==> Building</span>', '<span class="t-d">==> Signing</span>', '<span class="t-p">==> Opening Curtain</span>', '<span class="t-g">❯</span> git push', "To github.com:saaquiblabs/curtain", "   4f2c9e1  main -> main", '<span class="t-g">❯</span> '].join("\n"); }
 // v17: the opening is its own shot, 1.6 s longer than the old one: main time 6.0 (the desk) is film 7.6.
-const OPEN_D = 1.6;
+const OPEN_D = OHAND[0] + .55 - 6.0;   // v19: main time 6.0 (the desk) comes as the screen settles
+END += OPEN_D;
 function render(f) {
   F = f; renderMain(warp(f - OPEN_D));
 }
