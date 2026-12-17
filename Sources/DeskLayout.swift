@@ -9,27 +9,34 @@ enum DeskLayout {
   /// tile shares one scale, the largest that fits the whole desk in `maxWidth` × `maxHeight`, with
   /// neighbours `gap` apart. A screen with empty bounds (never seen connected) gets `.zero` and
   /// doesn't move the others.
-  static func tiles(_ bounds: [CGRect], maxWidth: CGFloat, maxHeight: CGFloat, gap: CGFloat) -> [CGRect] {
+  /// `stack`: when given, the room between a screen and one below it (for its stand and its name,
+  /// owner #68: a name hid behind the screen under it), added on top of maxHeight rather than taken
+  /// from it, so stacked screens don't shrink every tile.
+  static func tiles(_ bounds: [CGRect], maxWidth: CGFloat, maxHeight: CGFloat, gap: CGFloat, stack: CGFloat? = nil) -> [CGRect] {
+    let gapY = stack ?? gap
     let known = bounds.filter { !$0.isEmpty }
     guard !known.isEmpty else { return bounds.map { _ in .zero } }
     let minX = known.map(\.minX).min()!, minY = known.map(\.minY).min()!
     // How many screens lie wholly to the left of (or above) each one: that many gaps go before it.
     func gapsBefore(_ r: CGRect) -> (x: CGFloat, y: CGFloat) {
-      (CGFloat(known.filter { $0.maxX <= r.minX }.count), CGFloat(known.filter { $0.maxY <= r.minY }.count))
+      // above: only screens over this one (sharing some of its width), so a screen off to the side
+      // doesn't push it down a row
+      (CGFloat(known.filter { $0.maxX <= r.minX }.count),
+       CGFloat(known.filter { $0.maxY <= r.minY && $0.maxX > r.minX && $0.minX < r.maxX }.count))
     }
     // Each tile's right edge is (r.maxX - minX) * scale + gaps * gap, and its bottom edge likewise:
     // every edge must stay inside the box.
     var scale = CGFloat.greatestFiniteMagnitude
     for r in known {
       let gaps = gapsBefore(r)
-      let across = maxWidth - gaps.x * gap, down = maxHeight - gaps.y * gap
+      let across = maxWidth - gaps.x * gap, down = stack == nil ? maxHeight - gaps.y * gap : maxHeight
       if across > 0 { scale = min(scale, across / (r.maxX - minX)) }
       if down > 0 { scale = min(scale, down / (r.maxY - minY)) }
     }
     return bounds.map { r in
       guard !r.isEmpty else { return .zero }
       let gaps = gapsBefore(r)
-      return CGRect(x: (r.minX - minX) * scale + gaps.x * gap, y: (r.minY - minY) * scale + gaps.y * gap,
+      return CGRect(x: (r.minX - minX) * scale + gaps.x * gap, y: (r.minY - minY) * scale + gaps.y * gapY,
                     width: r.width * scale, height: r.height * scale)
     }
   }
