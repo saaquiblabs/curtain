@@ -154,8 +154,8 @@ const steps = [
   .lap-run .ln{display:none}
   @media (prefers-reduced-motion:reduce){.lap-run .ls{grid-area:auto}}
   @media (prefers-reduced-motion:no-preference){
-    /* the run: 3.6 windows tall; the MacBook sticks under the header while it scrolls by */
-    .lap-run{height:360svh;view-timeline:--lap block}
+    /* the run: 5.2 windows tall; the MacBook sticks under the header while it scrolls by */
+    .lap-run{height:520svh;view-timeline:--lap block}   /* longer (owner, #68): each menu holds, each change takes its time */
     .lap-run .lap-stick{position:sticky;top:0;height:100svh;min-height:600px;overflow:clip}
     /* The captions (owner, #70 round 7: the frosted cards looked off): no card. Set in the page's
        own type at the foot of the window, over a fade into the page that comes up while the view is
@@ -191,8 +191,8 @@ const steps = [
     /* Each move (owner, #68: A's landing with E's turn, made premium): the next menu rises from
        below, tipped back, and turns upright as it lands on the one before, which sinks back into
        the stack and goes once it's covered; a light glints across the new one as it settles */
-    .lap-run .pm0{--a:0;--b:.4}.lap-run .pm1{--a:.3;--b:.6}.lap-run .pm2{--a:.5;--b:.8}.lap-run .pm-glint{--a:.3;--b:.6}
-    .lap-run .ls0{--a:.16;--b:.33}.lap-run .ls1{--a:.33;--b:.53}.lap-run .ls2{--a:.53;--b:.74}.lap-run .ls3{--a:.84;--b:1}
+    .lap-run .pm0{--a:0;--b:.4}.lap-run .pm1{--a:.3;--b:.6}.lap-run .pm2{--a:.5;--b:.8}.lap-run .pm-glint{--a:.3;--b:.7}
+    .lap-run .ls0{--a:.16;--b:.33}.lap-run .ls1{--a:.36;--b:.56}.lap-run .ls2{--a:.56;--b:.76}.lap-run .ls3{--a:.84;--b:1}
     .lap-run .pm0{animation-name:pm-first}.lap-run .pm1{animation-name:pm-step}.lap-run .pm2{animation-name:pm-last}.lap-run .pm-glint{animation-name:pm-glint}
     .lap-run .ls0,.lap-run .ls1,.lap-run .ls2{animation-name:step}.lap-run .ls3{animation-name:step-last}
     /* .8–.97: the MacBook steps back, a little smaller, open and lit, and rises to the middle */
@@ -205,26 +205,27 @@ const steps = [
   /* the stack: the menu showing sinks back (a touch up, smaller, dimmer, softer) as the next lands
      on it, and goes once covered; the next rises from below the menu bar's menu, tipped back in
      depth, turns upright past level and settles, its accent ring lighting and fading */
-  @keyframes pm-first{0%,75%{opacity:1;transform:none;filter:none}
-    92.5%{opacity:1;transform:translateY(-11%) scale(.92);filter:brightness(.74) blur(1.5px)}
-    100%{opacity:0;transform:translateY(-13%) scale(.9);filter:brightness(.7) blur(2px)}}
-  @keyframes pm-step{0%{opacity:0;transform:translateY(58%) rotateX(38deg) rotateY(-12deg) scale(.9);box-shadow:0 0 0 0 rgb(var(--acc-rgb) / 0);animation-timing-function:cubic-bezier(.2,.75,.25,1)}
-    4%{opacity:1}
-    16%{transform:translateY(-1.6%) rotateX(-4deg) rotateY(1deg) scale(1.012)}
-    23%{transform:none;box-shadow:0 0 0 calc(var(--pt) * 7) rgb(var(--acc-rgb) / .75)}
-    36%{box-shadow:0 0 0 calc(var(--pt) * 18) rgb(var(--acc-rgb) / 0)}
-    67%{opacity:1;transform:none;filter:none}
-    90%{opacity:1;transform:translateY(-11%) scale(.92);filter:brightness(.74) blur(1.5px)}
-    100%{opacity:0;transform:translateY(-13%) scale(.9);filter:brightness(.7) blur(2px)}}
-  @keyframes pm-last{0%{opacity:0;transform:translateY(58%) rotateX(38deg) rotateY(-12deg) scale(.9);box-shadow:0 0 0 0 rgb(var(--acc-rgb) / 0);animation-timing-function:cubic-bezier(.2,.75,.25,1)}
-    4%{opacity:1}
-    16%{transform:translateY(-1.6%) rotateX(-4deg) rotateY(1deg) scale(1.012)}
-    23%{transform:none;box-shadow:0 0 0 calc(var(--pt) * 7) rgb(var(--acc-rgb) / .75)}
-    36%{box-shadow:0 0 0 calc(var(--pt) * 18) rgb(var(--acc-rgb) / 0)}
-    85%{opacity:1;transform:none}100%{opacity:0;transform:scale(.96)}}
-  /* the glint, at each landing (.37 and .57 of the run) */
-  @keyframes pm-glint{0%,14%{opacity:0;background-position:120% 0}17%{opacity:1}30%{opacity:0;background-position:-20% 0}
-    30.1%,80%{opacity:0;background-position:120% 0}83%{opacity:1}96%,100%{opacity:0;background-position:-20% 0}}
+  @keyframes pm-first{0%,72%{opacity:1;transform:none;filter:none}
+    92%{opacity:1;transform:translateY(-8%) scale(.95);filter:brightness(.82) blur(.6px)}
+    100%{opacity:0;transform:translateY(-9%) scale(.94);filter:brightness(.8) blur(.8px)}}
+  /* gentle (owner, #68: slower, more subtle): a shallow tilt, a short rise, the least overshoot */
+  @keyframes pm-step{0%{opacity:0;transform:translateY(26%) rotateX(16deg) rotateY(-5deg) scale(.95);box-shadow:0 0 0 0 rgb(var(--acc-rgb) / 0);animation-timing-function:cubic-bezier(.25,.8,.3,1)}
+    8%{opacity:1}
+    32%{transform:translateY(-.6%) rotateX(-1.5deg) scale(1.004)}
+    40%{transform:none;box-shadow:0 0 0 calc(var(--pt) * 5) rgb(var(--acc-rgb) / .5)}
+    52%{box-shadow:0 0 0 calc(var(--pt) * 14) rgb(var(--acc-rgb) / 0)}
+    70%{opacity:1;transform:none;filter:none}
+    92%{opacity:1;transform:translateY(-8%) scale(.95);filter:brightness(.82) blur(.6px)}
+    100%{opacity:0;transform:translateY(-9%) scale(.94);filter:brightness(.8) blur(.8px)}}
+  @keyframes pm-last{0%{opacity:0;transform:translateY(26%) rotateX(16deg) rotateY(-5deg) scale(.95);box-shadow:0 0 0 0 rgb(var(--acc-rgb) / 0);animation-timing-function:cubic-bezier(.25,.8,.3,1)}
+    8%{opacity:1}
+    32%{transform:translateY(-.6%) rotateX(-1.5deg) scale(1.004)}
+    40%{transform:none;box-shadow:0 0 0 calc(var(--pt) * 5) rgb(var(--acc-rgb) / .5)}
+    52%{box-shadow:0 0 0 calc(var(--pt) * 14) rgb(var(--acc-rgb) / 0)}
+    88%{opacity:1;transform:none}100%{opacity:0;transform:scale(.97)}}
+  /* the glint, softer, as each settles (.42 and .62 of the run) */
+  @keyframes pm-glint{0%,20%{opacity:0;background-position:120% 0}24%{opacity:.7}38%{opacity:0;background-position:-20% 0}
+    38.1%,70%{opacity:0;background-position:120% 0}74%{opacity:.7}88%,100%{opacity:0;background-position:-20% 0}}
   /* a caption is gone before the next comes in, so two never overlap */
   @keyframes step{0%,6%{opacity:0;transform:translateX(var(--push,48px))}24%,72%{opacity:1;transform:none}90%,100%{opacity:0;transform:translateX(calc(var(--push,48px) * -.84))}}
   @keyframes step-last{0%{opacity:0;transform:translateY(12px)}35%,100%{opacity:1;transform:none}}

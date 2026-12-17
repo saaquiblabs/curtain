@@ -60,6 +60,19 @@ let fixtures: [Fixture] = [
   Fixture(name: "lit", screens: { Screens(preview: [macBook(), lenovo()]) }, lit: { $0.all.last }),
   // The MacBook alone, as after the Lenovo is unplugged: the panel fits one row (#21), no map.
   Fixture(name: "one-screen", screens: { Screens(preview: [macBook()]) }),
+  // A bigger desk (owner, #68: "how will it look with more than 3 or 4?"): a portrait monitor, a
+  // 4K, an ultrawide and the MacBook under the 4K, as macOS would arrange them; then five.
+  Fixture(name: "four-screens", screens: { Screens(preview: [
+    .preview(name: "Dell U2723QE", isBuiltin: false, control: .ddc, brightness: 0.6, bounds: CGRect(x: -1440, y: -600, width: 1440, height: 2560)),
+    .preview(name: "LG UltraFine", isBuiltin: false, control: .ddc, brightness: 0.7, bounds: CGRect(x: 0, y: 0, width: 2560, height: 1440)),
+    .preview(name: "Odyssey G9", isBuiltin: false, control: .software, brightness: 0.5, blackedOut: true, bounds: CGRect(x: 2560, y: 0, width: 3440, height: 1440)),
+    .preview(name: "MacBook", isBuiltin: true, control: .apple, brightness: 0.72, bounds: CGRect(x: 425, y: 1440, width: 1710, height: 1112))]) }, lit: { $0.all[1] }),
+  Fixture(name: "five-screens", screens: { Screens(preview: [
+    .preview(name: "Dell U2723QE", isBuiltin: false, control: .ddc, brightness: 0.6, bounds: CGRect(x: -1440, y: -600, width: 1440, height: 2560)),
+    .preview(name: "LG UltraFine", isBuiltin: false, control: .ddc, brightness: 0.7, bounds: CGRect(x: 0, y: 0, width: 2560, height: 1440)),
+    .preview(name: "Odyssey G9", isBuiltin: false, control: .software, brightness: 0.5, blackedOut: true, bounds: CGRect(x: 2560, y: 0, width: 3440, height: 1440)),
+    .preview(name: "Sidecar iPad", isBuiltin: false, control: .software, brightness: 0.8, curtained: true, bounds: CGRect(x: 6000, y: 300, width: 1180, height: 820)),
+    .preview(name: "MacBook", isBuiltin: true, control: .apple, brightness: 0.72, bounds: CGRect(x: 425, y: 1440, width: 1710, height: 1112))]) }),
   Fixture(name: "software", screens: { Screens(preview: [macBook(), lenovo(control: .software, brightness: 0.4)]) }),
   Fixture(name: "software-full", screens: { Screens(preview: [macBook(), lenovo(control: .software, brightness: 1)]) }),
   Fixture(name: "off", screens: { Screens(preview: [macBook(), lenovo(blackedOut: true)]) }),

@@ -108,14 +108,14 @@ const canonical = noindex ? null : urlOf(Astro.url.pathname.replace(/\/$/, "") |
           if (!gliding) put();
           rs = setTimeout(() => { if (!gliding) put(); resizing = false; }, 160);
         });
-        // A glide: eased in and out, longer for longer ways (0.9 to 1.8 s), aimed again each frame so
+        // A glide: eased in and out, longer for longer ways (1 to 2.6 s, owner #68: not a rush), aimed again each frame so
         // pictures loading on the way don't throw it off.
         const glide = (el, from = scrollY, dur) => {
           anchor = el;
           if (still()) { scrollTo({ top: spot(el), behavior: 'instant' }); return; }
           const d = Math.abs(spot(el) - from);
           if (d < 2) return;
-          dur ??= Math.min(1800, Math.max(900, d * 0.22));
+          dur ??= Math.min(2600, Math.max(1000, 700 + d * 0.3));
           const t0 = performance.now(), id = ++gliding;
           const step = (now) => {
             if (gliding !== id) return;
@@ -125,14 +125,14 @@ const canonical = noindex ? null : urlOf(Astro.url.pathname.replace(/\/$/, "") |
           };
           requestAnimationFrame(step);
         };
-        // Arriving from another page at a section: the page fades in (the view transition in
-        // site.css) while it settles the last stretch onto the section, so you see it arrive.
+        // Arriving from another page at a section: the page fades in (site.css) a screen and a half
+        // above it and scrolls down onto it, so you see where you've come to.
         const land = () => {
           const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
           if (el) {
             const y = spot(el);
             if (still()) scrollTo({ top: y, behavior: 'instant' });
-            else { const from = Math.max(0, y - innerHeight * 0.35); scrollTo({ top: from, behavior: 'instant' }); glide(el, from, 1100); }
+            else { const from = Math.max(0, y - innerHeight * 1.5); scrollTo({ top: from, behavior: 'instant' }); glide(el, from, 1600); }
             anchor = el;
           }
           if (location.hash || location.search) history.replaceState(history.state, '', location.pathname);
@@ -141,7 +141,7 @@ const canonical = noindex ? null : urlOf(Astro.url.pathname.replace(/\/$/, "") |
           history.scrollRestoration = 'manual';
           // placed near the section at once, before the page first shows (behind the transition)
           const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-          if (el && !still()) scrollTo({ top: Math.max(0, spot(el) - innerHeight * 0.35), behavior: 'instant' });
+          if (el && !still()) scrollTo({ top: Math.max(0, spot(el) - innerHeight * 1.5), behavior: 'instant' });
         }
         addEventListener('load', () => { if (!anchor) note(); });
         // after the page's own scripts, which read a #… or ?v=… first

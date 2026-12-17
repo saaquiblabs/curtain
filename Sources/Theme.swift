@@ -60,7 +60,7 @@ enum Theme {
   /// A screen's row.
   static let row = dynamic(rgb(0xFFFFFF, 0.94), rgb(0xFFFFFF, 0.065))
   static let rowHover = dynamic(rgb(0xFFFFFF), rgb(0xFFFFFF, 0.1))
-  static let rowEdge = dynamic(rgb(ink, 0.1), rgb(0xFFFFFF, 0.1), contrastLight: rgb(ink, 0.35), contrastDark: rgb(0xFFFFFF, 0.35))
+  static let rowEdge = dynamic(rgb(ink, 0.16), rgb(0xFFFFFF, 0.16), contrastLight: rgb(ink, 0.35), contrastDark: rgb(0xFFFFFF, 0.35))
   /// The soft disc behind a screen's icon: accent-tinted while on, plain while off.
   static let badge = dynamic(rgb(duskBlue, 0.12), rgb(duskNight, 0.14))
   static let badgeOff = dynamic(rgb(ink, 0.06), rgb(0xFFFFFF, 0.06))
@@ -220,10 +220,10 @@ enum Theme {
     static let clothFold: CGFloat = 22       // a fold of the drapes' cloth on a row (a tile's: × tileFolds)
     /// Focus on the map (owner, #68): the screen under the pointer comes forward, a touch larger and
     /// brighter, the others go soft; a screen that's off or unplugged stays a little out of focus.
-    static let focusScale: CGFloat = 1.05, focusBlur: CGFloat = 1.4, offBlur: CGFloat = 1.6
+    static let focusScale: CGFloat = 1.05, focusBlur: CGFloat = 0.45, offBlur: CGFloat = 0.5
     static let focusBright: Double = 0.04, focusDim: Double = -0.06
     /// The rows: the chosen card a touch larger with an accent edge; the others dimmer and soft.
-    static let rowFocusScale: CGFloat = 1.015, rowFocusEdge: CGFloat = 1.5, rowDim: Double = 0.62, rowBlur: CGFloat = 0.6
+    static let rowFocusScale: CGFloat = 1.015, rowFocusEdge: CGFloat = 2, rowDim: Double = 0.7, rowBlur: CGFloat = 0.25
     static let clothContrast: Double = 0.45  // the cloth's light and shade in the menu, against the film's (words sit on it)
     static let fillWeaveStep: CGFloat = 9   // slider fill: a 2 pt thread every 9 pt
     static let sliderKnobInset: CGFloat = 2.5 // the slider's knob sits this far inside the track
