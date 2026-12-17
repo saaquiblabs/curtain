@@ -31,6 +31,19 @@ const minifyInline = {
   },
 };
 
+// GLSL ships inside a JS string, comments and indentation and all, which minifiers leave alone.
+// Strip them from the drapes' shader at build (#68: the home page's 400 KB budget); the source keeps
+// its notes. Only line comments and runs of spaces go: the code itself is untouched.
+const minifyGlsl = {
+  name: "minify-glsl",
+  transform(code, id) {
+    if (!id.endsWith("/src/cloth.ts")) return null;
+    return code.replace(/`#version 300 es\n[\s\S]*?`/g, (src) =>
+      src.split("\n").map((l) => l.replace(/\/\/.*$/, "").replace(/\s+/g, " ").trim()).filter(Boolean)
+        .join("\n").replace(/^`#version 300 es/, "`#version 300 es"));
+  },
+};
+
 export default defineConfig({
   site: "https://curtain.saaquiblabs.com",
   output: "static",
@@ -42,7 +55,7 @@ export default defineConfig({
   build: { format: "directory", inlineStylesheets: "always" },
   cacheDir: "./.turbo/cache/astro",
   // Keep /*! … */ licence comments in the bundles: the header lamp is MIT code (src/lamp, #41).
-  vite: { build: { rolldownOptions: { output: { comments: { legal: true } } } } },
+  vite: { plugins: [minifyGlsl], build: { rolldownOptions: { output: { comments: { legal: true } } } } },
   // Every page except the 404 page.
   integrations: [sitemap({ filter: (url) => !/\/404\/?$/.test(url) }), minifyInline],
 });

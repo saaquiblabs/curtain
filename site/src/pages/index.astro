@@ -29,10 +29,10 @@ const promises = [
 ---
 
 <Base {...pages["/"]}>
-  <!-- The opening: the Mac's own drapes, closed from the first frame, part on every load and reload
+  {/* The opening: the Mac's own drapes, closed from the first frame, part on every load and reload
        (hard or not). One curtain, never a second over the page (owner, #70). Skipped going Back,
        coming from another page of this site, and with Reduce Motion; src/desktop.ts ends it early
-       if the page comes back scrolled. -->
+       if the page comes back scrolled. */}
   <script is:inline>
     (() => {
       const nav = performance.getEntriesByType('navigation')[0]?.type;
@@ -43,18 +43,18 @@ const promises = [
   </script>
 
   <section class="hero screen" data-beat="problem">
-    <!-- The Mac stays on screen while you scroll a little further, and Curtain's drapes draw across
-         it; once they meet, the page carries on (owner's pick, 2026-12-11). src/desktop.ts. -->
+    {/* The Mac stays on screen while you scroll a little further, and Curtain's drapes draw across
+         it; once they meet, the page carries on (owner's pick, 2026-12-11). src/desktop.ts. */}
     <div class="mac-run"><Mac /></div>
-    <!-- The hand-off (owner, 2026-12-11: the drapes ending straight onto the strip was abrupt):
+    {/* The hand-off (owner, 2026-12-11: the drapes ending straight onto the strip was abrupt):
          the page's colour has covered the drapes, and a quiet screen follows on the same ground,
-         under openship's aurora (Glow): one line on how it feels, then the promises in the middle. -->
+         under openship's aurora (Glow): one line on how it feels, then the promises in the middle. */}
     <div class="bridge">
       <Glow />
       <p class="br-line">The other screens rest. <em>Your work stays where it is.</em></p>
       <p class="br-sub">Curtain is a small Mac app that turns off every screen you aren’t using, and brings them all back with one key.</p>
-    <!-- The promises (#65): saaquiblabs's logo ticker (from openship's hero), carrying words from
-         src/story.md instead of logos. Two identical sets; the track slides one set's width and loops. -->
+    {/* The promises (#65): saaquiblabs's logo ticker (from openship's hero), carrying words from
+         src/story.md instead of logos. Two identical sets; the track slides one set's width and loops. */}
     <div class="promises">
       <p class="pr-label">Made with care</p>
     <svg class="pr-sprite" aria-hidden="true"><defs>
@@ -77,8 +77,8 @@ const promises = [
     </div>
   </section>
 
-  <!-- One thing at a time (owner, #70): one giant MacBook with Curtain's menu open, the menu's
-       three moves one after another, then the lid closes (src/components/Laptop.astro). -->
+  {/* One thing at a time (owner, #70): one giant MacBook with Curtain's menu open, the menu's
+       three moves one after another, then the lid closes (src/components/Laptop.astro). */}
   <section class="lap-sec screen" id="see" data-beat="menu" data-land="run:.1">
     <Laptop />
   </section>
@@ -89,7 +89,7 @@ const promises = [
     </div>
   </section>
 
-  <!-- A letter (#70 round 9, idea A): the owner's six beats read as one note, the last line lifted out. -->
+  {/* A letter (#70 round 9, idea A): the owner's six beats read as one note, the last line lifted out. */}
   <section class="wrap screen" data-beat="care">
     <figure class="letter">
       <h2 class="kick">Why I built this</h2>
@@ -102,7 +102,7 @@ const promises = [
     </figure>
   </section>
 
-  <!-- At a glance (idea B): four facts, each true of 0.5.2 (README: half a second; /privacy: sends nothing). -->
+  {/* At a glance (idea B): four facts, each true of 0.5.2 (README: half a second; /privacy: sends nothing). */}
   <section class="wrap glance-sec screen" data-beat="glance">
     <h2 class="vh">At a glance</h2>
     <dl class="glance">
@@ -113,9 +113,9 @@ const promises = [
     </dl>
   </section>
 
-  <!-- Install as a real Terminal (idea C). Copy copies, then types the command and what Homebrew
+  {/* Install as a real Terminal (idea C). Copy copies, then types the command and what Homebrew
        prints for it, shortened (saaquiblabs/homebrew-tap Casks/curtain.rb: the build runs here,
-       then Curtain.app moves to /Applications). -->
+       then Curtain.app moves to /Applications). */}
   <script>
     // The ⌃⌥C card fits the window whole (owner, #68: on the MacBook it ran off the bottom, on a
     // monitor it sat right): scaled down, never below 80%, when it's taller than the room under the
@@ -148,8 +148,8 @@ const promises = [
       </div>
       <pre class="tm-body" aria-live="polite"></pre>
     </div>
-    <!-- The three steps, each a corner of a real Mac: the Terminal done, Spotlight finding Curtain,
-         its menu open under the curtain in the menu bar with ⌃⌥C beneath. -->
+    {/* The three steps, each a corner of a real Mac: the Terminal done, Spotlight finding Curtain,
+         its menu open under the curtain in the menu bar with ⌃⌥C beneath. */}
     <ol class="steps" data-lazy>
       <li class="step">
         <div class="scene sc-term" aria-hidden="true">
@@ -179,7 +179,7 @@ const promises = [
         <div class="st-txt"><span class="st-n">3</span><b>Press ⌃⌥C</b><p>Every screen but yours goes dark. Press it again and they’re back. Or use the menu.</p></div>
       </li>
     </ol>
-    <!-- only what the glance above doesn't already say (owner: no duplication), as one quiet row -->
+    {/* only what the glance above doesn't already say (owner: no duplication), as one quiet row */}
     <ul class="ver" aria-label="Before you install">
       <li><span>Also needs</span>Apple’s command line tools</li>
       <li><span>No Homebrew?</span><a href="https://brew.sh">brew.sh</a></li>
@@ -187,11 +187,11 @@ const promises = [
     </ul>
   </section>
 
-  <!-- The closing scene (#70 round 9, idea D; owner: the desk again "is duplicate", end as it
+  {/* The closing scene (#70 round 9, idea D; owner: the desk again "is duplicate", end as it
        began). The page opens with Curtain's drapes parting; it ends with them drawing shut as you
        arrive: frosted fluted glass hung by eyelets, with its wand, the same drapes that close over
        the Mac (Mac.astro, ported), over a night desktop; the icon, the line and the two ways in
-       over them. -->
+       over them. */}
   <section class="close screen" data-beat="close" data-lazy>
     <div class="close-in">
       <i class="cd cd-l" aria-hidden="true"><b class="cd-frost"></b><b class="cd-wand"></b></i><i class="cd cd-r" aria-hidden="true"><b class="cd-frost"></b><b class="cd-wand"></b></i>
