@@ -362,14 +362,26 @@ struct ScreenRow: View {
         Drapes(closed: screen.isOff ? 1 : 0, real: screen.isOff, reduceMotion: reduceMotion).clipShape(shape)
       }
     )
-    .overlay(shape.strokeBorder(isLit && linked ? Theme.rowEdgeLit : Theme.rowEdge, lineWidth: 1))
+    .overlay(shape.strokeBorder(isLit && linked ? Theme.tileRing : Theme.rowEdge, lineWidth: isLit && linked ? Theme.Size.rowFocusEdge : 1))
+    // Selection (owner, #68: the cards should feel chosen too, not only the tiles): the card under
+    // the pointer, or whose tile is, rises a touch in an accent glow; the others step back, dimmer
+    // and a little out of focus, as their tiles do.
+    .shadow(isLit && linked ? Theme.rowGlow : .none)
+    .scaleEffect(isLit && linked && !reduceMotion ? Theme.Size.rowFocusScale : 1)
+    .opacity(dimmed ? Theme.Size.rowDim : 1)
+    .saturation(dimmed ? 0.75 : 1)
+    .blur(radius: dimmed ? Theme.Size.rowBlur : 0)
+    .zIndex(isLit ? 1 : 0)
     .onHover { lit.hover(screen.id, $0) }
+    .animation(Theme.Motion.preview, value: lit.id)
     .animation(Theme.Motion.rowHover, value: isLit)
     .animation(reduceMotion ? Theme.Motion.reduced : Theme.Motion.swap, value: screen.isOff)
   }
 
   /// Under the pointer, or its tile is.
   private var isLit: Bool { lit.id == screen.id }
+  /// Another screen is chosen: this card steps back.
+  private var dimmed: Bool { linked && lit.id != nil && !isLit }
 
   private var otherName: String {
     screens.all.first { $0.id != screen.id && !$0.isOff }?.name ?? "your other screen"

@@ -79,12 +79,12 @@ const promises = [
 
   <!-- One thing at a time (owner, #70): one giant MacBook with Curtain's menu open, the menu's
        three moves one after another, then the lid closes (src/components/Laptop.astro). -->
-  <section class="lap-sec screen" id="see" data-beat="menu">
+  <section class="lap-sec screen" id="see" data-beat="menu" data-land="run:.1">
     <Laptop />
   </section>
 
   <section class="keys-sec screen" id="keys" data-beat="key">
-    <div class="wrap keys-in plane">
+    <div class="wrap keys-in plane" data-land data-fit>
       <Desk />
     </div>
   </section>
@@ -116,6 +116,22 @@ const promises = [
   <!-- Install as a real Terminal (idea C). Copy copies, then types the command and what Homebrew
        prints for it, shortened (saaquiblabs/homebrew-tap Casks/curtain.rb: the build runs here,
        then Curtain.app moves to /Applications). -->
+  <script>
+    // The ⌃⌥C card fits the window whole (owner, #68: on the MacBook it ran off the bottom, on a
+    // monitor it sat right): scaled down, never below 80%, when it's taller than the room under the
+    // header, and again whenever the window changes size.
+    const fit = document.querySelector<HTMLElement>("[data-fit]")!;
+    const refit = () => {
+      const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const z = parseFloat(fit.style.zoom) || 1, h = fit.getBoundingClientRect().height / z;
+      const k = Math.max(0.8, Math.min(1, (innerHeight - pad - 24) / h));
+      fit.style.zoom = k < 0.999 ? k.toFixed(3) : "";
+    };
+    refit();
+    addEventListener("resize", refit);
+    new ResizeObserver(refit).observe(fit);
+  </script>
+
   <section class="wrap install screen" id="install" data-beat="install">
     <header class="sec-h centre">
       <p class="kick">Install</p>
