@@ -1,11 +1,23 @@
-# Status — 2026-12-16
+# Status — 2026-12-17
 
-Curtain 0.5.3 is on GitHub (saaquiblabs/curtain, public, tags v0.1.0 → v0.5.3, GitHub releases from
-0.5.0) and in Homebrew (`brew install saaquiblabs/tap/curtain`, cask 0.5.3, released 2026-12-16), and running on the
+Curtain 0.5.5 is on GitHub (saaquiblabs/curtain, public, tags v0.1.0 → v0.5.5, GitHub releases from
+0.5.0) and in Homebrew (`brew install saaquiblabs/tap/curtain`, cask 0.5.5, released 2026-12-17), and running on the
 owner's Mac (M2 MacBook Air, macOS 27.2, Lenovo L27h-4A over a USB-C/HDMI cable). Read
 `CHANGELOG.md` for what each version did and `README.md` for the features.
 
-## Handoff (2026-12-16, night): 0.5.3 released
+## Handoff (2026-12-17): 0.5.5 released, the version for r/macapps
+
+- **0.5.5** (PR #100; tag, GitHub release, cask 0.5.5 in saaquiblabs/homebrew-tap 34c08d4): the #68
+  app work (new drapes, focus on the map, monitors on real stands, the map with just the MacBook).
+  There is no 0.5.4: the owner named this one 0.5.5. `make test` not run (ask-first rule).
+- **Site** (PR #99, deployed by the owner): the drapes' cloth is painted once and moved by CSS, the
+  opening waits on plain glass for it, and the glass follows the wallpaper. Deploy `main` again
+  after 0.5.5, or /changelog lags.
+- **Order from here (owner):** the r/macapps post and the launch film (../curtain-70, branch
+  `70-video-scenes`), then tidying the codebase (codebase-design skill), then the README and repo
+  layout for open source.
+
+## Earlier handoff (2026-12-16, night): 0.5.3 released
 
 - **The launch video lives in `docs/launch-video.md`:** the owner's rules, the tools, the three
   reference videos studied, the storyboard, the plan and a "Where we are" log. Read it first when
