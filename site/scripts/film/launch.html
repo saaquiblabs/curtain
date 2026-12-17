@@ -987,7 +987,7 @@ function renderMain(t) {
   // ── D/E · what you need; the name; it flies to the menu bar ──
   { // v32 (owner on the v31 clip): the star writes the whole line, "What you need is a curtain.", in one pass at
     // one speed (it used to pop the first words in and write only "curtain."), and comes down onto the dot
-    const ws = $$("#e1 .w"), c = ws[2], st = $("#star"), on = win(t, 23.45, 25.3), ex = inOut(ramp(t, 25.02, 25.3));
+    const ws = $$("#e1 .w"), c = ws[2], st = $("#star"), on = win(t, 23.45, 26.0), ex = inOut(ramp(t, 25.15, 25.45));
     ws.forEach((w, i) => { w.style.transform = i < 2 ? `translateY(${-ex * 16}px)` : ""; w.style.filter = i < 2 && ex > 0 ? `blur(${ex * 4}px)` : ""; w.style.clipPath = ""; });
     if (on) {
       const box = (el, a = 0, b = el.firstChild.length) => { const rg = document.createRange(); rg.setStart(el.firstChild, a); rg.setEnd(el.firstChild, b); return rg.getBoundingClientRect(); };
@@ -1000,15 +1000,23 @@ function renderMain(t) {
         w.style.webkitMaskImage = w.style.maskImage = k >= 1 ? "none" : `linear-gradient(90deg,#000 ${e - 30}px,transparent ${e + 4}px)`; });
       if (t > 13) { st.style.opacity = ramp(t, 23.45, 23.5) * (1 - ramp(t, 24.78, 24.92));   // v28: with the line, no longer
         st.style.transform = `translate(${x}px,${y}px) rotate(${lerp(-8 * Math.cos((x - g0.x) / 38), 0, land)}deg)`; }
+      // v33: no cut to black: "curtain." glides down into the name, "Curtain", as the icon rises above it
+      const nm = $("#e3"); nm.style.transform = ""; c.style.transformOrigin = nm.style.transformOrigin = "50% 50%";
+      const tb = (el) => { const rg = document.createRange(); rg.selectNodeContents(el); return rg.getBoundingClientRect(); };
+      const a0 = tb(c), b0 = tb(nm), dx = b0.x + b0.width / 2 - (a0.x + a0.width / 2), dy = b0.y + b0.height / 2 - (a0.y + a0.height / 2), sc = 150 / 220;
+      const gl = inOut(ramp(t, 25.4, 26.0)), xf = out(ramp(t, 25.65, 25.95));
+      c.style.transform = `translate(${dx * gl}px,${dy * gl}px) scale(${lerp(1, sc, gl)})`; c.style.opacity = 1 - xf;
+      nm.style.opacity = xf; nm.style.filter = ""; nm.style.transform = `translate(${-dx * (1 - gl)}px,${-dy * (1 - gl)}px) scale(${lerp(1 / sc, 1, gl)})`;
     } else { ws.forEach((w) => { w.style.opacity = 0; }); if (t > 13) st.style.opacity = 0; } }
   if (win(t, 25.5, 27.9)) {
     // v16: it lands on Curtain's own icon in the menu bar of the close-up, wherever that camera has it
     const fly = inOut(ramp(t, 26.8, 27.75)), icon = $("#e2"), [fx, fy, s4, , ry] = keys(CAM4, Math.max(t, 27.2)), r = ry * .3 * Math.PI / 180;
     const dx = (ICON[0] - fx) * s4, dy = (ICON[1] - fy) * s4, tx = 960 + dx * Math.cos(r) - dy * Math.sin(r), ty = 540 + dx * Math.sin(r) + dy * Math.cos(r);
-    icon.style.opacity = clamp((t - 25.6) / .1) * (1 - ramp(t, 27.55, 27.8));
-    icon.style.transform = `translate(${fly * (tx - 960)}px,${fly * (ty - 396)}px) scale(${lerp(.8, 1, spring(ramp(t, 25.6, 26.4))) * lerp(1, 17 * s4 / 132, fly)})`;
+    icon.style.opacity = clamp((t - 25.75) / .12) * (1 - ramp(t, 27.55, 27.8));
+    icon.style.transform = `translate(${fly * (tx - 960)}px,${fly * (ty - 396)}px) scale(${lerp(.8, 1, spring(ramp(t, 25.75, 26.55))) * lerp(1, 17 * s4 / 132, fly) * (1 + .05 * inOut(ramp(t, 26.0, 27.4)) * (1 - fly))})`;
   } else $("#e2").style.opacity = 0;
-  say($("#e3"), t, 25.85, 27.2);
+  if (t >= 26.0) { say($("#e3"), t, 25.6, 27.2); $("#e3").style.transform += ` scale(${1 + .05 * inOut(ramp(t, 26.0, 27.4))})`; }   // a slow push: never still
+  else if (t < 23.45) $("#e3").style.opacity = 0;   // v33: in by the glide above; out as before
   // ── F · Turn any screen off ──
   say($("#f1"), t, 33.9, 37.35); say($("#f2"), t, 34.15, 37.35); say($("#off"), t, 34.5, 37.35); rise($("#f4"), t, 35.6, 37.35);
   { const o = ramp(t, 35.2, 35.8); $("#off").style.filter = `saturate(${1 - o}) brightness(${1 - .5 * o}) drop-shadow(0 2px 0 rgb(70 10 35 / .6))`; }
@@ -1062,7 +1070,7 @@ function renderMain(t) {
   // ── K · disconnect, reconnect ──
   $$("#k1 .w").forEach((w, i) => say(w, t, 69.6 + i * .35, 71.0));
   // ── v11 · the app, close (v4's entrance): tilted and soft on the menu bar, then straight on the menu ──
-  if (win(t, 27.2, 31.1)) {
+  if (win(t, 27.0, 31.1)) {   // v33: from 27.0, when the layer starts to show (it was set only from 27.2: a snap)
     const [fx, fy, s4, rx, ry] = keys(CAM4, t);
     $("#cam4").style.transform = `translate(960px,540px) rotate(${ry * .3}deg) scale(${s4}) translate(${-fx}px,${-fy}px)`;   // v14: always 2D, so it rasterises sharp at any zoom
     $("#Lapp").style.filter = t < 27.55 ? `blur(${lerp(6, 0, out(ramp(t, 27.2, 27.55)))}px)` : "";

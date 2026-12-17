@@ -7,6 +7,7 @@
 // drawings filled in from src/devices.ts. Run in site/:
 //   node scripts/film/record.mjs --stills 1,6.5,10   still frames at those seconds (PNG, no video)
 //   node scripts/film/record.mjs --draft             854×480 at 30 fps, quick, to check the cut (FPS=60 for the final smoothness)
+//   FROM=35 UNTIL=50 … --draft                       only 35–50 s: a batch, with the last seconds of the one before it
 //   node scripts/film/record.mjs                     1920×1080 at 60 fps
 //   UNTIL=10 (with either): only the film's first 10 seconds, to judge one passage
 // Writes to OUT (default: the system's temp folder), and never into the repo.
@@ -76,21 +77,23 @@ if (stillsAt) {
 // Every frame drawn on purpose: the page is put at each moment (window.__seek) and photographed, so
 // a heavy frame (WebGL drapes, the LED glow, on the CPU) can never make the film stutter or drop.
 const end = Math.min(await page.evaluate(() => window.__END), Number(process.env.UNTIL ?? Infinity));   // UNTIL=10: only the first 10 s
-await page.evaluate(() => window.__seek(0));
-const t0 = Date.now(), total = Math.ceil(end * FPS);
+// FROM=35: start there (one batch: the last seconds of the one before it, then the new part; owner, 2026-12-17)
+const from = Math.max(0, Math.min(Number(process.env.FROM ?? 0), end));
+await page.evaluate((t) => window.__seek(t), from);
+const t0 = Date.now(), total = Math.ceil((end - from) * FPS);
 for (let i = 0; i < total; i++) {
-  await page.evaluate((t) => new Promise((ok) => { window.__seek(t); requestAnimationFrame(() => ok()); }), i / FPS);
+  await page.evaluate((t) => new Promise((ok) => { window.__seek(t); requestAnimationFrame(() => ok()); }), from + i / FPS);
   const { data } = await cdp.send("Page.captureScreenshot", { format: "jpeg", quality: draft ? 88 : 96, clip: { x: 0, y: 0, width: 1920, height: 1080, scale: W / 1920 } });
   await writeFile(join(frames, `f${String(i).padStart(5, "0")}.jpg`), Buffer.from(data, "base64"));
-  if (i % (FPS * 5) === 0) console.log(`${(i / FPS).toFixed(0)} s of ${end.toFixed(0)}`);
+  if (i % (FPS * 5) === 0) console.log(`${(from + i / FPS).toFixed(0)} s of ${end.toFixed(0)}`);
 }
-const cues = await page.evaluate(() => window.__CUES ?? []);
+const cues = (await page.evaluate(() => window.__CUES ?? [])).filter((c) => c.t >= from).map((c) => ({ ...c, t: c.t - from }));
 await browser.close();
-console.log(`film ${end.toFixed(1)} s · ${total} frames at ${FPS} fps · took ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+console.log(`film ${from.toFixed(1)}–${end.toFixed(1)} s · ${total} frames at ${FPS} fps · took ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 
 // Silent when the page calls no cues (owner, 2026-12-17: sound gets added later, by hand).
 const wav = join(OUT, "sound.wav");
-if (cues.length) await writeFile(wav, mix(cues, end));
+if (cues.length) await writeFile(wav, mix(cues, end - from));
 const mp4 = join(OUT, name);
 execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-framerate", String(FPS), "-i", join(frames, "f%05d.jpg"), ...(cues.length ? ["-i", wav] : []), "-vf", `scale=${W}:${H}:flags=lanczos`,
   "-c:v", "libx264", "-preset", draft ? "veryfast" : "slow", "-crf", draft ? "23" : "16", "-pix_fmt", "yuv420p",
