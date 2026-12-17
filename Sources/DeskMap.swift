@@ -2,7 +2,7 @@
 // desk, its wallpaper as bright as the screen, drapes closed over it when it's off, only a dashed
 // outline left when it's unplugged, its name underneath. The owner's pick on #23: bezelled
 // monitors, drapes from both sides. Hovering a tile lights up its row and the other way round;
-// clicking a tile does nothing. Shown with two screens or more. Its look comes from Theme.
+// clicking a tile does nothing. Shown whenever there is a screen, one alone too. Its look comes from Theme.
 
 import SwiftUI
 

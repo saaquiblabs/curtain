@@ -216,6 +216,7 @@ enum Theme {
     static let gathered: CGFloat = 0.001    // how much of each drape stays, gathered at its edge, while the screen is on
     static let folds: [CGFloat] = [15, 19, 13, 17, 14, 20, 16] // curtain pleat widths, repeating: cloth isn't even
     static let clothFold: CGFloat = 22       // a fold of the drapes' cloth on a row (a tile's: × tileFolds)
+    static let clothContrast: Double = 0.45  // the cloth's light and shade in the menu, against the film's (words sit on it)
     static let fillWeaveStep: CGFloat = 9   // slider fill: a 2 pt thread every 9 pt
     static let sliderKnobInset: CGFloat = 2.5 // the slider's knob sits this far inside the track
     static let knobHoverScale: CGFloat = 1.08 // the slider's knob grows this much under the pointer

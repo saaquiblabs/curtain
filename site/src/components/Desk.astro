@@ -50,7 +50,7 @@ const geo = (id: string) => {
 };
 const icon: Record<string, string> = { studio: "display", mac: "laptopcomputer", lenovo: "display" };
 const sf = (name: string) => `--i:url(/sf/${name}.svg)`;
-const dock = ["finder", "safari", "photos", "music", "appstore"];
+const dock = ["finder", "github", "photos", "music", "appstore"];
 // The map in Curtain's menu, laid out from the desk's own bounds (src/playground.mjs), as the app's is.
 const xs = DESK.map((s) => [s.bounds.x, s.bounds.x + s.bounds.w]).flat(), ys = DESK.map((s) => [s.bounds.y, s.bounds.y + s.bounds.h]).flat();
 const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];

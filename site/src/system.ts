@@ -59,6 +59,44 @@ export function system(mac: HTMLElement, opts: { restarted?: () => void }) {
     about.querySelector<HTMLElement>(".l-close")!.focus({ preventScroll: true });
   };
   about.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); closeAbout(); } });
+
+  // The genie (owner, #68): Finder in the Dock opens About This Mac out of its icon, and a second
+  // click pours it back in, as macOS minimises a window into the Dock. The window's sides funnel to
+  // the icon's width, the bottom first, the waist after, then the top, while it slides down into
+  // the icon. Reduce Motion: it just opens and closes.
+  let genieBusy = false;
+  const genie = (icon: HTMLElement, opening: boolean) => {
+    const r = about.getBoundingClientRect(), i = icon.getBoundingClientRect();
+    // where the funnel points: the icon's x inside the window (kept off its very edges)
+    const bx = Math.max(0.12, Math.min(0.88, (i.left + i.width / 2 - r.left) / r.width));
+    const dx = i.left + i.width / 2 - (r.left + bx * r.width), dy = i.top + i.height * 0.3 - r.top;
+    const lean = (Math.atan2(dx, Math.max(1, dy)) * 180) / Math.PI;
+    const pc = (v: number) => `${(v * 100).toFixed(2)}%`;
+    const quad = (tl: number, tr: number, br: number, bl: number) => `polygon(${pc(tl)} 0, ${pc(tr)} 0, ${pc(br)} 100%, ${pc(bl)} 100%)`;
+    const frames: Keyframe[] = [
+      { offset: 0, clipPath: quad(0, 1, 1, 0), transform: "none", opacity: 1 },
+      // the bottom is drawn to the icon first, the window leaning after it
+      { offset: 0.35, clipPath: quad(0, 1, bx + 0.14, bx - 0.14), transform: `translate(${dx * 0.12}px, ${dy * 0.08}px) skewX(${lean * 0.35}deg)`, opacity: 1 },
+      // then the top follows, and it shrinks as it goes
+      { offset: 0.7, clipPath: quad(bx - 0.3, bx + 0.3, bx + 0.06, bx - 0.06), transform: `translate(${dx * 0.6}px, ${dy * 0.62}px) skewX(${lean * 0.2}deg) scale(.55, .45)`, opacity: 1 },
+      { offset: 1, clipPath: quad(bx - 0.05, bx + 0.05, bx + 0.03, bx - 0.03), transform: `translate(${dx}px, ${dy}px) scale(.18, .04)`, opacity: 0 },
+    ];
+    about.style.transformOrigin = `${pc(bx)} 0`;
+    genieBusy = true;
+    const run = about.animate(frames, { duration: opening ? 480 : 520, easing: opening ? "cubic-bezier(.2,.75,.3,1)" : "cubic-bezier(.55,0,.75,.55)", direction: opening ? "reverse" : "normal" });
+    return run.finished.finally(() => { genieBusy = false; about.style.transformOrigin = ""; });
+  };
+  /** Finder in the Dock: About This Mac out of its icon, or back into it. */
+  const toggleAbout = async (icon: HTMLElement) => {
+    if (genieBusy) return;
+    if (!about.hidden) {
+      if (!still.matches) await genie(icon, false).catch(() => {});
+      closeAbout();
+      return;
+    }
+    await openAbout();
+    if (!still.matches) await genie(icon, true).catch(() => {});
+  };
   // Dragged by its top (anywhere but the close button), kept under the menu bar and on the desktop.
   about.addEventListener("pointerdown", (e) => {
     const t = e.target as Element;
@@ -132,6 +170,7 @@ export function system(mac: HTMLElement, opts: { restarted?: () => void }) {
 
   return {
     about: openAbout,
+    toggleAbout,
     lock: () => { since = performance.now(); set("lock"); },
     restart: boot,
   };
