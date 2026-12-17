@@ -362,7 +362,7 @@ const DESKTOP: { id: string; name: string; href?: string; img: string }[] = [];
      moving against them so it stays put while they slide. */
   .mac-desk>.dl,.mac-desk>.dr{position:absolute;top:0;bottom:0;z-index:45;width:50%;overflow:hidden;transition:transform 1.15s var(--drape);background:var(--drape-b)}
   .mac-desk>.dl::after,.mac-desk>.dr::after{content:"";position:absolute;inset:0;background:var(--gd)}
-  .d-frost{position:absolute;top:0;bottom:0;width:200%;background:var(--frost,none) center/100% 100% no-repeat;transition:transform 1.15s var(--drape)}
+  .d-frost{position:absolute;top:0;bottom:0;width:200%;transition:transform 1.15s var(--drape)}
   .mac-desk>.dl{left:0;transform:translateX(-102%);box-shadow:inset -1px 0 0 rgb(255 255 255 / .45),12px 0 30px rgb(0 0 0 / .18)}.mac-desk>.dr{right:0;transform:translateX(102%);box-shadow:inset 1px 0 0 rgb(255 255 255 / .45),-12px 0 30px rgb(0 0 0 / .18)}
   .mac-desk>.dl .d-frost{left:0;transform:translateX(51%)}.mac-desk>.dr .d-frost{right:0;transform:translateX(-51%)}
   .mac-desk[data-state=off]>.dl,.mac-desk[data-state=off]>.dr,.mac-desk[data-state=off] .d-frost{transform:none}
@@ -389,7 +389,11 @@ const DESKTOP: { id: string; name: string; href?: string; img: string }[] = [];
   /* no rod across the Mac (owner, #70: it sat over the menu bar and the notch): the panes hang by
      metal eyelets set in a hem along their top, a ring every few ribs, as premium drapes do */
   .sh-l,.sh-r{top:0 !important;width:50%;overflow:hidden;will-change:transform;background:var(--drape-b)}
-  .sh-frost{position:absolute;top:-2px;bottom:0;width:200%;will-change:transform;background:var(--frost,none) center/100% 100% no-repeat}
+  .sh-frost{position:absolute;top:-2px;bottom:0;width:200%;will-change:transform}
+  /* the frost on its ::after; while the wallpaper changes, the old one underneath (src/desktop.ts
+     fades the new one in over the wallpaper's own change) */
+  :is(.sh-frost,.d-frost){background:var(--frost-was,none) center/100% 100% no-repeat}
+  :is(.sh-frost,.d-frost)::after{content:"";position:absolute;inset:0;background:var(--frost,none) center/100% 100% no-repeat}
   .sh-l .sh-frost{left:0;transform:translateX(51%)}
   .sh-r .sh-frost{right:0;transform:translateX(-51%)}
   .sh-l::before,.sh-r::before{content:"";position:absolute;inset:0;z-index:1;
