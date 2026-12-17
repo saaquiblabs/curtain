@@ -12,10 +12,11 @@
 // box's or its colours change. One WebGL context draws every drape, each copied to its own canvas.
 // Without WebGL2 the CSS drapes stay as they were.
 
-type Kind = { sel: string; rib: number; fold?: number; scaled?: boolean; closed?: number; over?: boolean; solid?: boolean; soft?: number; glass?: number };
+type Kind = { sel: string; rib: number; fold?: number; per?: number; scaled?: boolean; closed?: number; over?: boolean; solid?: boolean; soft?: number; glass?: number };
 
 /** Where drapes hang and their fold width when the element sets no --rib (`fold`, when given, sets
- *  how many folds, and rib then only their eyelets' and hem's size). `over` drapes have their
+ *  how many folds, and rib then only their eyelets' and hem's size; `per` gives each drape that many
+ *  folds whatever its size, eyelets and hem scaled to them). `over` drapes have their
  *  frost, a picture the CSS moves against them, behind the glass: the cloth lets it through. `solid`
  *  drapes are fully opaque glass where the others are 90%. `scaled` drapes gather by scaleX (the menu's): the CSS
  *  squeezes their cloth. `closed` drapes part by width (the pages' heads): their cloth is painted at
@@ -26,6 +27,10 @@ const KINDS: Kind[] = [
   // eyelets close together, as cloth drawn back to the sides is bunched
   { sel: ".head .hd", rib: 58, fold: 30, closed: 0.505, solid: true },
   { sel: ".mac-desk>.dl,.mac-desk>.dr", rib: 66, over: true, solid: true },
+  // the ⌃⌥C desk's screens and their map tiles (#70, owner: they didn't match): a few folds on each,
+  // whatever the screen's size; their --rib is in cqw and em, which the cloth can't read
+  { sel: ".desk .scr .dl,.desk .scr .dr", rib: 0, per: 5, glass: 0.82 },
+  { sel: ".desk .cm-t .dl,.desk .cm-t .dr", rib: 0, per: 2, soft: 0.42, glass: 0.62 },
   // the menu's: words sit on them (owner, #68), so their light and shade at under half the film's
   // (as the app's, Theme.Size.clothContrast) and the cloth clearer, crystal glass more than linen
   { sel: ".pmenu .dl,.pmenu .dr", rib: 0, scaled: true, soft: 0.42, glass: 0.62 },
@@ -193,7 +198,8 @@ function draw(d: Drape): (() => void) | void {
   if (key === d.key) return;
   d.key = key;
   const p = Math.min(1, W / (bw * 0.5)), x0 = d.left ? 0 : bw - W;
-  const sc = d.mean / 66, N = Math.max(2, Math.round((bw * 0.5) / (d.kind.fold ?? d.mean)));
+  const mean = d.kind.per ? (bw * 0.5) / d.kind.per : d.mean;
+  const sc = mean / 66, N = Math.max(2, Math.round((bw * 0.5) / (d.kind.fold ?? mean)));
   const cw = Math.max(1, Math.round(W * full)), ch = Math.max(1, Math.round(H * full));
   if (glCv.width < cw || glCv.height < ch) { glCv.width = Math.max(glCv.width, cw); glCv.height = Math.max(glCv.height, ch); }
   gl.viewport(0, 0, cw, ch);

@@ -139,7 +139,7 @@ const order = ["lenovo", "studio", "mac"].map((id) => DESK.find((s) => s.id === 
                   </span>
                 </span>
                 <span class="here">You’re here</span><span class="go">Work here</span>
-                <span class="dl"></span><span class="dr"></span>
+                <span class="dl"><b class="wand"></b></span><span class="dr"><b class="wand"></b></span>
               </span>
             </span>
             {s.builtin && <span class="frame" aria-hidden="true" set:html={macbookSVG("dmb", true)}></span>}
@@ -187,6 +187,8 @@ const order = ["lenovo", "studio", "mac"].map((id) => DESK.find((s) => s.id === 
   .desk .scr{transition:filter .45s}
   .desk .unit[aria-pressed=false] .scr{filter:brightness(.46) saturate(.65)}
   .desk .unit[aria-pressed=false]:is(:hover,:focus-visible) .scr{filter:brightness(.7) saturate(.85)}
+  /* behind drapes a screen has stepped back already: the glass keeps its own light */
+  .desk .unit[aria-pressed=false] .scr[data-state=off]{filter:none}
   .desk .u-lenovo{z-index:1}.desk .u-studio{z-index:2}.desk .u-mac{z-index:3}
 
   /* A display's body: black glass behind a thin bezel, in a hairline of aluminium */
@@ -291,6 +293,22 @@ const order = ["lenovo", "studio", "mac"].map((id) => DESK.find((s) => s.id === 
   /* frostier than the menu's: a screen behind them must read as covered, its windows only a blur */
   .desk .scr .dl,.desk .scr .dr{--rib:2.4cqw;--gb:1.4cqw;background:var(--gd),color-mix(in srgb,var(--drape-b) 45%,transparent);-webkit-backdrop-filter:blur(var(--gb)) saturate(1.2);backdrop-filter:blur(var(--gb)) saturate(1.2)}
   .desk .cm-t .dl,.desk .cm-t .dr{--rib:.5em;background:var(--gd),var(--drape-b)}
+  /* Once the cloth hangs (src/cloth.ts, five folds a screen), they're the home page's closing
+     drapes, smaller: the same dark glass, eyelets in a hem, and a clear wand with its tassel on
+     each leading eyelet (src/styles/home/closing.css .cd-wand), every size in --u, the closing
+     drape's pixel at this screen's fold width (#70, owner: they didn't match). */
+  .desk .scr .dl,.desk .scr .dr{--drape-a:#9AA1B8;--drape-b:#4A5068;--u:calc(10cqw / 66)}
+  .desk .scr [data-cloth]{background:color-mix(in srgb,var(--drape-b) 40%,transparent)}
+  .desk .wand{position:absolute;z-index:3;top:calc(21 * var(--u));width:calc(6 * var(--u));height:22%;border-radius:calc(3 * var(--u));transform-origin:50% calc(-4 * var(--u));
+    background:linear-gradient(90deg,rgb(255 255 255 / .95),rgb(220 226 238 / .45) 35%,rgb(255 255 255 / .75) 70%,rgb(150 158 178 / .5));
+    box-shadow:0 0 0 .5px rgb(120 128 150 / .5);filter:drop-shadow(calc(6 * var(--u)) calc(4 * var(--u)) calc(4 * var(--u)) rgb(0 0 0 / .45))}
+  .desk .wand::before{content:"";position:absolute;left:50%;top:calc(-12 * var(--u));width:calc(10 * var(--u));height:calc(10 * var(--u));translate:-50% 0;border-radius:50%;border:calc(2.2 * var(--u)) solid #C9CDD8;border-bottom-color:#7D8396}
+  .desk .wand::after{content:"";position:absolute;left:50%;top:calc(100% - 3 * var(--u));width:calc(20 * var(--u));height:calc(36 * var(--u));translate:-50% 0;clip-path:polygon(28% 0,72% 0,100% 100%,0 100%);
+    background:radial-gradient(circle at 50% calc(5 * var(--u)),#F4F6FA 0 calc(3.4 * var(--u)),#9AA0B0 calc(4.6 * var(--u)),transparent calc(5 * var(--u))) 0 0/100% calc(10 * var(--u)) no-repeat,
+      repeating-linear-gradient(90deg,rgb(255 255 255 / .95) 0 1px,rgb(200 206 220 / .5) 1px 1.8px,transparent 1.8px 2.4px) 0 calc(8 * var(--u))/100% calc(100% - 8 * var(--u)) no-repeat}
+  .desk .scr .dl .wand{right:calc(var(--lead,33px) - 3 * var(--u))}.desk .scr .dr .wand{left:calc(var(--lead,33px) - 3 * var(--u))}
+  .desk .scr :not([data-cloth])>.wand{display:none}
+  @media (prefers-reduced-motion:no-preference){.desk .wand{rotate:1.2deg;animation:sw-sway 5.5s ease-in-out infinite alternate}.desk .scr .dr .wand{animation-delay:-2.7s}}
   .desk .dl{left:0;transform:translateX(-102%);box-shadow:inset -1px 0 0 rgb(255 255 255 / .4)}
   .desk .dr{right:0;transform:translateX(102%);box-shadow:inset 1px 0 0 rgb(255 255 255 / .4)}
   .desk [data-state=off]>.dl,.desk [data-state=off]>.dr{transform:none}

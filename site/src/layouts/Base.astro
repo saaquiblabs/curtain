@@ -45,7 +45,7 @@ const canonical = noindex ? null : urlOf(Astro.url.pathname.replace(/\/$/, "") |
     <meta property="og:image:alt" content="Curtain's menu by day and at night, with one screen turned off behind drapes." />
     <meta name="twitter:card" content="summary_large_image" />
     {analytics.websiteId && (
-      <script is:inline defer src={analytics.src} data-website-id={analytics.websiteId} data-domains={analytics.domains}></script>
+      <script is:inline defer src={analytics.src} data-website-id={analytics.websiteId} data-domains={analytics.domains} data-exclude-hash="true"></script>
     )}
     <link rel="preload" href="/fonts/Manrope-normal-400-700.woff2" as="font" type="font/woff2" crossorigin />
     <slot name="head" />
