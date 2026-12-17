@@ -124,6 +124,14 @@ enum Theme {
   /// shadow from its leading edge.
   static let pleatLight = dynamic(rgb(0xEEF1F8, 0.97), rgb(0x4A4A50, 0.96))
   static let pleatDark = dynamic(rgb(sheer, 0.97), rgb(0x28282C, 0.96))
+  /// The cloth's hem along the top, its stitching, the metal eyelets set in it (lit from the upper
+  /// left, the site's and the film's), and the fine bright rim along a drape's leading edge (#68).
+  static let clothHem = dynamic(rgb(0xF4F6FB, 0.98), rgb(0x55555C, 0.97))
+  static let clothStitch = dynamic(rgb(0x7D879F, 0.55), rgb(0x000000, 0.45))
+  static let eyeletLight = dynamic(rgb(0xF4F6FA), rgb(0xB4B8C2))
+  static let eyeletDark = dynamic(rgb(0x8A90A2), rgb(0x3E4046))
+  static let eyeletHole = dynamic(rgb(0x283450, 0.55), rgb(0x000000, 0.7))
+  static let clothRim = dynamic(rgb(0xFFFFFF, 0.6), rgb(0xFFFFFF, 0.18))
   static let curtainShadow = Shadow(color: dynamic(rgb(0x283450, 0.25), rgb(0x000000, 0.5)), radius: 5, y: 0, x: 4)
   /// The smaller drapes on a tile cast a smaller shadow.
   static let tileCurtainShadow = Shadow(color: dynamic(rgb(0x283450, 0.25), rgb(0x000000, 0.5)), radius: 2, y: 0, x: 2)
@@ -211,6 +219,10 @@ enum Theme {
     static let switchWidth: CGFloat = 38, switchHeight: CGFloat = 22, knob: CGFloat = 17, knobInset: CGFloat = 2.5
     static let gathered: CGFloat = 0.001    // how much of each drape stays, gathered at its edge, while the screen is on
     static let folds: [CGFloat] = [15, 19, 13, 17, 14, 20, 16] // curtain pleat widths, repeating: cloth isn't even
+    static let hem: CGFloat = 8              // the cloth's hem, holding its eyelets, on a row (a tile's is smaller)
+    static let hemMinScale: CGFloat = 0.42   // a tile's hem and edge shrink no further than this against a row's
+    static let eyeletRadius: CGFloat = 0.34  // an eyelet's radius, against the hem's height
+    static let clothEdge: CGFloat = 9        // the shade along a drape's leading edge
     static let fillWeaveStep: CGFloat = 9   // slider fill: a 2 pt thread every 9 pt
     static let sliderKnobInset: CGFloat = 2.5 // the slider's knob sits this far inside the track
     static let knobHoverScale: CGFloat = 1.08 // the slider's knob grows this much under the pointer
