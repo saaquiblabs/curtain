@@ -64,7 +64,7 @@
      white shell's edge; its stand */
   #monW{position:absolute;left:298px;top:225px;width:864px;height:663px}
   .stand{position:absolute;left:50%;width:404px;height:171px;translate:-50% 0;top:492px}
-  .stand svg,#mac>svg{display:block;width:100%;height:100%;overflow:visible}
+  .stand svg,#macLid>svg,#macBase>svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}
   /* v13: the bezel as the MacBook draws its own: black glass with a faint sheen at the top, a thin
      machined rim (lit top-left, in shade bottom-right) and a hairline where glass meets metal */
   .face{position:relative;padding:9px 9px 12px;border-radius:9px;background:linear-gradient(180deg,#141518,#08080A 12%,#060607);
@@ -99,15 +99,19 @@
   .say{position:absolute;left:0;right:0;text-align:center;font:500 92px/1 Inter,sans-serif;letter-spacing:-.02em;color:#EEF2F7;text-shadow:0 2px 18px rgb(0 0 0 / .5)}
   .say .ln{display:inline-block;padding:0 .1em .12em}   /* v21: the line the star writes */
   /* v26 · the problem's lines after the pull back, in the opening's type: calm, written in left to right */
-  .calm{left:0;right:0;text-align:center;font:500 76px/1.15 Inter,sans-serif;letter-spacing:-.02em;color:#EEF2F7;text-shadow:0 2px 18px rgb(0 0 0 / .5)}
-  .calm.sub{font-size:40px;color:#C9CED6}
+  .calm{left:0;right:0;text-align:center;font:620 88px/1.15 Inter,sans-serif;letter-spacing:-.03em;color:#F2F4F8;text-shadow:0 2px 18px rgb(0 0 0 / .5)}
+  .calm.sub{font-size:48px;font-weight:580;letter-spacing:-.02em;color:#D9DCE2}
   .calm .w{padding:0 .05em .1em}
-  .calm .strike{margin:0 .45em;background:linear-gradient(#EEF2F7,#EEF2F7) no-repeat 0 54%/0% 2.5px}
+  .calm .warm{font-weight:700}
+  .calm .strike{margin:0 .45em;background:linear-gradient(#FF7A8A,#FF7A8A) no-repeat 0 55%/0% 4px}
   .fw{font-family:Inter,sans-serif;font-size:300px;letter-spacing:-.035em}
   /* the MacBook whole, feet and all (src/devices.ts macbookSVG): its screen under the frame's opening */
   #mac{position:absolute;left:1080px;top:531px;width:600px;height:367.7px}
-  #mac>.scr{position:absolute;border-radius:1.4% 1.4% 0 0/2% 2% 0 0}
-  #mac>svg{position:absolute;inset:0}
+  #macLid>.scr{position:absolute;border-radius:1.4% 1.4% 0 0/2% 2% 0 0}
+  #macLid>svg{position:absolute;inset:0}
+  /* v27 · the lid turns on its hinge (569 of the frame's 600 units); the base stays on the desk */
+  #macLid{position:absolute;inset:0;transform-origin:50% 94.833%;clip-path:inset(-50% -10% 5.167% -10%)}
+  #macBase{position:absolute;inset:0;clip-path:inset(94.833% -10% -10% -10%)}   /* the whole drawing again, only below the hinge */
   #dtB .bar{height:37px;line-height:37px;background:rgb(0 0 0 / .18);color:#fff}
   #macBlack{position:absolute;inset:0;background:#000;opacity:0}
   #drapeCv{position:absolute;left:0;top:0;width:100%;height:100%}
@@ -282,14 +286,14 @@
     </div></div></div>
   </div>
   <i id="macShade"></i>
-  <div id="mac" class="reflect">
+  <div id="mac" class="reflect"><div id="macLid">
       <div class="scr" id="macScr" style="/*SCREENBOX*/"><div class="dt" id="dtB">
         <div class="bar"><b style="left:20px">Finder</b><span style="left:90px">File</span><span style="left:132px">Edit</span><span style="left:176px">View</span><span style="left:1420px" id="clkB">11:59 PM</span></div>
         <div class="say" id="sayB" style="top:400px;font-size:96px"><span class="ln">This one stays open.</span></div>
         <div class="say" id="sayB2" style="top:400px;font-size:96px"><span class="ln" style="opacity:0">But its screen stays on.</span></div>
       </div><i id="macBlack"></i><canvas id="drapeCv"></canvas></div>
       <!--MACBOOK:mbk-->
-  </div>
+  </div><div id="macBase"><!--MACBOOK:mbkb--></div></div>
   <div class="win gwin" id="winA" style="width:200px;height:132px"><i></i><pre id="gmini"></pre></div>
   <div class="win swin" id="winB" style="width:190px;height:118px"><i></i><img src="/og.png" alt=""></div>
   <span class="chip" id="chip1">Touch ID</span><span class="chip" id="chip2">Trackpad</span><span class="chip" id="chip3">Mic</span>
@@ -309,9 +313,9 @@
   <!-- v26 · the problem, calm, in the opening's type -->
   <div class="abs calm" id="d1" style="top:96px"><span class="w">Close the lid?</span></div>
   <div class="abs calm sub" id="dRow" style="top:204px"><span class="w strike" id="d2">No Touch ID.</span><span class="w strike" id="d3">No trackpad.</span><span class="w strike" id="d4">No mic.</span></div>
-  <div class="abs calm" id="dG" style="top:140px"><span class="w">macOS can’t turn just one screen off.</span></div>
-  <div class="abs calm" id="dK" style="top:96px"><span class="w">Keep it open.</span></div>
-  <div class="abs calm sub" id="dK2" style="top:204px"><span class="w">Just turn its screen off.</span></div>
+  <div class="abs calm" id="dG" style="top:130px"><span class="w">macOS can’t turn <span class="warm">just one</span> screen off.</span></div>
+  <div class="abs calm" id="dK" style="top:96px"><span class="w">Keep it <span class="warm">open.</span></span></div>
+  <div class="abs calm sub" id="dK2" style="top:204px"><span class="w">Just turn its <span class="warm">screen off.</span></span></div>
   <div class="abs h" id="f0" style="left:0;right:0;top:70px;text-align:center;font-size:150px"><span class="w" id="f1">Turn </span><span class="w" id="f2">any screen </span><span class="w warm" id="off">off.</span></div>
   <div class="abs" id="f4" style="left:0;right:0;top:252px;text-align:center;font-size:50px;font-weight:620;letter-spacing:-.02em;color:#D2D2D8;opacity:0">Its windows stay put. Hidden.</div>
   <div class="abs h" id="g1" style="left:130px;top:60px;font-size:150px"><span class="w">Back </span><span class="w">in one click.</span></div>
@@ -899,7 +903,7 @@ function renderMain(t) {
     // D · the other screen steps aside while the MacBook is asked about
     $("#monW").style.opacity = 1; $("#shM").style.opacity = $("#ctM").style.opacity = fly * (1 - ap);
     // the MacBook: black, brightness, drapes
-    const black = Math.max(ramp(t, 33.3, 33.9) * (1 - ramp(t, 39.35, 39.7)), ramp(t, 48.8, 49.1) * (1 - ramp(t, 50.5, 50.7)),
+    const black = Math.max(win(t, 23.0, 23.7) ? 1 : 0, ramp(t, 33.3, 33.9) * (1 - ramp(t, 39.35, 39.7)), ramp(t, 48.8, 49.1) * (1 - ramp(t, 50.5, 50.7)),
       ramp(t, 69.3, 69.8) * (1 - ramp(t, 73.2, 73.6)));
     $("#macBlack").style.opacity = black;
     const lvl = win(t, 54.8, 61) ? .25 + (brightV(t) / 100) * 1.05 : 1;
@@ -1089,7 +1093,7 @@ function renderMain(t) {
 // off.", "Keep it open. Just turn its screen off."; then main time picks up at "What you need is a curtain."
 const PS0 = 13.0, PSKIP = 23.3 - PS0;
 const PR = { push: [0, 1.2], line: [.75, 1.85], lineOut: [2.35, 2.7], fly: [2.75, 6.25], pull: [6.25, 8.35],
-  lid: 8.6, row: [9.3, 9.85, 10.4], strike: .5, lidOut: 11.9, gap: 12.5, gapOut: 14.6, keep: 15.1, just: 15.75, keepOut: 17.3 };
+  lid: 8.6, row: [9.5, 10.05, 10.6], strike: .5, lidOut: 12.0, gap: 12.6, gapOut: 15.2, keep: 15.7, just: 16.4, keepOut: 18.6 };
 const PL = PR.keepOut + .45;
 const SCR = [1380.3, 700.4], DESK = [990, 400];   // the MacBook's screen's centre (MACC), the desk's
 let MS = null, WP = null;   // #dtB's box in world points; the wallpaper's own size
@@ -1175,11 +1179,26 @@ function renderProblem(p) {
     $("#dtB").style.filter = `brightness(${1 + .5 * g}) saturate(${1 + .15 * g}) contrast(${1 - .08 * g})`;
     $("#glowB").style.opacity = .6 + .4 * g;
   }
-  // 4–6 · calm: the lid, the gap, the ask
+  // 4–6 · v27: the screens answer the words. The lid starts to close and its screen goes dark; each reason
+  // is struck through and the lid opens again. Both screens go dark together (all or nothing). Keep it
+  // open: the MacBook's glow lifts; just its screen off: the MacBook alone goes dark, the monitor stays on.
+  if (p >= PR.pull[1] - .1) {
+    const close = inOut(ramp(p, PR.lid + .3, PR.lid + 1.5)) * (1 - inOut(ramp(p, PR.row[2] + .75, PR.lidOut + .2)));
+    $("#macLid").style.transform = close ? `perspective(6000px) rotateX(${-68 * close}deg)` : "";   // nearly square on: the lid folds down onto its hinge
+    $("#macLid").style.filter = close ? `brightness(${1 - .35 * close})` : "";
+    const both = inOut(ramp(p, PR.gap + 1.05, PR.gap + 1.45)) * (1 - inOut(ramp(p, PR.gap + 2.05, PR.gap + 2.5)));
+    const mine = inOut(ramp(p, PR.just + .8, PR.just + 1.4)), lift = Math.sin(Math.PI * ramp(p, PR.keep + .2, PR.just + .8));
+    const black = Math.max(close * .9, both, mine);
+    $("#macBlack").style.opacity = black;
+    $("#dtM").style.filter = both ? `brightness(${1 - .93 * both})` : "";
+    $("#glowM").style.opacity = 1 - .9 * both;
+    $("#glowB").style.opacity = (.6 + .5 * lift) * (1 - black);
+    $("#dtB").style.filter = lift ? `brightness(${1 + .12 * lift})` : $("#dtB").style.filter;
+  }
   calm($("#d1 .w"), p, PR.lid, .7, PR.lidOut);
-  ["#d2", "#d3", "#d4"].forEach((id, i) => { const el = $(id), at = PR.row[i];
+  ["#d2", "#d3", "#d4"].forEach((id, i) => { const el = $(id), at = PR.row[i], k = inOut(ramp(p, at + PR.strike, at + PR.strike + .35));
     calm(el, p, at, .45, PR.lidOut);
-    el.style.backgroundSize = `${inOut(ramp(p, at + PR.strike, at + PR.strike + .35)) * 100}% 2.5px`; });
+    el.style.backgroundSize = `${k * 100}% 4px`; el.style.color = `rgb(${lerp(217, 140, k)} ${lerp(220, 142, k)} ${lerp(226, 150, k)})`; });
   calm($("#dG .w"), p, PR.gap, 1.0, PR.gapOut);
   calm($("#dK .w"), p, PR.keep, .6, PR.keepOut);
   calm($("#dK2 .w"), p, PR.just, .7, PR.keepOut);
@@ -1198,6 +1217,7 @@ END += PL - PSKIP;
 // renderProblem(p) for PL seconds, then main time picks up at 23.3 ("What you need is a curtain.").
 function render(f) {
   F = f; const m = f - OPEN_D;
+  $("#macLid").style.transform = "";
   if (m < PS0) renderMain(m);
   else if (m < PS0 + PL) { renderMain(PS0); renderProblem(m - PS0); }
   else { renderMain(m - PL + PSKIP); show("#Lfly", 0); }
