@@ -191,8 +191,8 @@ const steps = [
     /* Each move (owner, #68: A's landing with E's turn, made premium): the next menu rises from
        below, tipped back, and turns upright as it lands on the one before, which sinks back into
        the stack and goes once it's covered; a light glints across the new one as it settles */
-    .lap-run .pm0{--a:0;--b:.4}.lap-run .pm1{--a:.3;--b:.6}.lap-run .pm2{--a:.5;--b:.8}.lap-run .pm-glint{--a:.3;--b:.7}
-    .lap-run .ls0{--a:.16;--b:.33}.lap-run .ls1{--a:.36;--b:.56}.lap-run .ls2{--a:.56;--b:.76}.lap-run .ls3{--a:.84;--b:1}
+    .lap-run .pm0{--a:0;--b:.4}.lap-run .pm1{--a:.32;--b:.62}.lap-run .pm2{--a:.54;--b:.84}.lap-run .pm-glint{--a:.3;--b:.7}
+    .lap-run .ls0{--a:.16;--b:.33}.lap-run .ls1{--a:.36;--b:.56}.lap-run .ls2{--a:.58;--b:.78}.lap-run .ls3{--a:.84;--b:1}
     .lap-run .pm0{animation-name:pm-first}.lap-run .pm1{animation-name:pm-step}.lap-run .pm2{animation-name:pm-last}.lap-run .pm-glint{animation-name:pm-glint}
     .lap-run .ls0,.lap-run .ls1,.lap-run .ls2{animation-name:step}.lap-run .ls3{animation-name:step-last}
     /* .8–.97: the MacBook steps back, a little smaller, open and lit, and rises to the middle */
@@ -202,34 +202,33 @@ const steps = [
   @keyframes lap-zoom{0%{transform:none}16%{transform:translate(-22%,8%) scale(1.5)}45%{transform:translate(-22%,9%) scale(1.58)}72%,86%{transform:translate(-22%,10%) scale(1.66)}100%{transform:none}}
   @keyframes lap-head{0%{opacity:1;transform:none}9%,86%{opacity:0;transform:translateY(-16px)}100%{opacity:1;transform:none}}
   @keyframes lap-settle{to{transform:translateY(-6%) scale(.72)}}
-  /* Each move (owner, #68: A with E's flip): the menu showing turns on its upright axis, and once
-     turned away drops down out of sight; the next comes up from below turning back to face you,
-     and settles, its accent ring lighting and fading. Gentle: it takes a good stretch of scroll. */
+  /* Each move (owner, #68: A with E's flip, in depth): the menu showing tilts back, turns away and
+     sinks into the mist at the foot of the screen, darker and softer the deeper it goes, as into an
+     envelope; the next comes up out of that mist in front of it, solid, turning to face you and
+     sharpening as it rises, and settles with its accent ring. Front and back never share a plane. */
   @keyframes pm-first{
-    0%,75%{opacity:1;transform:none;filter:none}
-    86%{opacity:1;transform:translateY(4%) rotateY(-68deg) scale(.97);filter:brightness(.9)}
-    91%{opacity:0}
-    100%{opacity:0;transform:translateY(72%) rotateY(-90deg) scale(.94);filter:brightness(.85)}}
-  @keyframes pm-step{0%{opacity:0;transform:translateY(72%) rotateY(90deg) scale(.94);box-shadow:0 0 0 0 rgb(var(--acc-rgb) / 0)}
-    9%{opacity:0}
-    15%{opacity:1;transform:translateY(20%) rotateY(68deg) scale(.97);animation-timing-function:cubic-bezier(.25,.8,.3,1)}
-    35%{transform:translateY(-.6%) rotateY(-3deg) scale(1.004)}
-    42%{transform:none;box-shadow:0 0 0 calc(var(--pt) * 5) rgb(var(--acc-rgb) / .5)}
-    54%{box-shadow:0 0 0 calc(var(--pt) * 14) rgb(var(--acc-rgb) / 0)}
-    70%{opacity:1;transform:none;filter:none}
-    82%{opacity:1;transform:translateY(4%) rotateY(-68deg) scale(.97);filter:brightness(.9)}
-    88%{opacity:0}
-    100%{opacity:0;transform:translateY(72%) rotateY(-90deg) scale(.94);filter:brightness(.85)}}
-  @keyframes pm-last{0%{opacity:0;transform:translateY(72%) rotateY(90deg) scale(.94);box-shadow:0 0 0 0 rgb(var(--acc-rgb) / 0)}
-    9%{opacity:0}
-    15%{opacity:1;transform:translateY(20%) rotateY(68deg) scale(.97);animation-timing-function:cubic-bezier(.25,.8,.3,1)}
-    35%{transform:translateY(-.6%) rotateY(-3deg) scale(1.004)}
-    42%{transform:none;box-shadow:0 0 0 calc(var(--pt) * 5) rgb(var(--acc-rgb) / .5)}
-    54%{box-shadow:0 0 0 calc(var(--pt) * 14) rgb(var(--acc-rgb) / 0)}
+    0%,68%{opacity:1;transform:none;filter:none}
+    78%{opacity:1;transform:translateY(24%) translateZ(calc(var(--pt) * -200)) rotateX(10deg) rotateY(-26deg) scale(.92);filter:brightness(.86) blur(.4px)}
+    90%{opacity:1;transform:translateY(64%) translateZ(calc(var(--pt) * -320)) rotateX(18deg) rotateY(-38deg) scale(.82);filter:brightness(.74) blur(3px)}
+    100%{opacity:0;transform:translateY(92%) translateZ(calc(var(--pt) * -380)) rotateX(22deg) rotateY(-42deg) scale(.78);filter:brightness(.7) blur(7px)}}
+  @keyframes pm-step{0%{opacity:0;transform:translateY(92%) translateZ(calc(var(--pt) * 60)) rotateX(-14deg) rotateY(40deg) scale(.86);filter:blur(7px);box-shadow:0 0 0 0 rgb(var(--acc-rgb) / 0)}
+    8%{opacity:1;transform:translateY(62%) translateZ(calc(var(--pt) * 60)) rotateX(-10deg) rotateY(30deg) scale(.9);filter:blur(3px);animation-timing-function:cubic-bezier(.25,.8,.3,1)}
+    32%{transform:translateY(-.5%) rotateY(-2deg) scale(1.003);filter:none}
+    40%{transform:none;box-shadow:0 0 0 calc(var(--pt) * 5) rgb(var(--acc-rgb) / .5)}
+    52%{box-shadow:0 0 0 calc(var(--pt) * 14) rgb(var(--acc-rgb) / 0)}
+    68%{opacity:1;transform:none;filter:none}
+    76%{opacity:1;transform:translateY(24%) translateZ(calc(var(--pt) * -200)) rotateX(10deg) rotateY(-26deg) scale(.92);filter:brightness(.86) blur(.4px)}
+    88%{opacity:1;transform:translateY(64%) translateZ(calc(var(--pt) * -320)) rotateX(18deg) rotateY(-38deg) scale(.82);filter:brightness(.74) blur(3px)}
+    100%{opacity:0;transform:translateY(92%) translateZ(calc(var(--pt) * -380)) rotateX(22deg) rotateY(-42deg) scale(.78);filter:brightness(.7) blur(7px)}}
+  @keyframes pm-last{0%{opacity:0;transform:translateY(92%) translateZ(calc(var(--pt) * 60)) rotateX(-14deg) rotateY(40deg) scale(.86);filter:blur(7px);box-shadow:0 0 0 0 rgb(var(--acc-rgb) / 0)}
+    8%{opacity:1;transform:translateY(62%) translateZ(calc(var(--pt) * 60)) rotateX(-10deg) rotateY(30deg) scale(.9);filter:blur(3px);animation-timing-function:cubic-bezier(.25,.8,.3,1)}
+    32%{transform:translateY(-.5%) rotateY(-2deg) scale(1.003);filter:none}
+    40%{transform:none;box-shadow:0 0 0 calc(var(--pt) * 5) rgb(var(--acc-rgb) / .5)}
+    52%{box-shadow:0 0 0 calc(var(--pt) * 14) rgb(var(--acc-rgb) / 0)}
     88%{opacity:1;transform:none}100%{opacity:0;transform:scale(.97)}}
-  /* the glint, soft, as each settles (.43 and .63 of the run) */
-  @keyframes pm-glint{0%,26%{opacity:0;background-position:120% 0}30%{opacity:.7}42%{opacity:0;background-position:-20% 0}
-    42.1%,76%{opacity:0;background-position:120% 0}80%{opacity:.7}92%,100%{opacity:0;background-position:-20% 0}}
+  /* the glint, soft, as each settles (.44 and .66 of the run) */
+  @keyframes pm-glint{0%,31%{opacity:0;background-position:120% 0}35%{opacity:.7}47%{opacity:0;background-position:-20% 0}
+    47.1%,86%{opacity:0;background-position:120% 0}89%{opacity:.7}99%,100%{opacity:0;background-position:-20% 0}}
   /* a caption is gone before the next comes in, so two never overlap */
   @keyframes step{0%,6%{opacity:0;transform:translateX(var(--push,48px))}24%,72%{opacity:1;transform:none}90%,100%{opacity:0;transform:translateX(calc(var(--push,48px) * -.84))}}
   @keyframes step-last{0%{opacity:0;transform:translateY(12px)}35%,100%{opacity:1;transform:none}}
