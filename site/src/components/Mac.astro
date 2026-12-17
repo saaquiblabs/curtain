@@ -71,17 +71,17 @@ const DESKTOP: { id: string; name: string; href?: string; img: string }[] = [];
     <span class="mb-right">
       <button type="button" class="cicon" aria-label={iconLabel(DESK)} aria-expanded="false" data-opens-menu data-action><i class="sf" style={sf("curtains.open")} aria-hidden="true"></i></button>
       <button type="button" class="mb-look" aria-label="Dark Mode" aria-pressed="false" title="Dark Mode"><i class="sf moon" style={sf("moon.fill")} aria-hidden="true"></i><i class="sf sun" style={sf("sun.max.fill")} aria-hidden="true"></i></button>
-      <!-- the visitor's own battery and connection where the browser tells (src/desktop.ts); no
-           Bluetooth, which a page can't read without asking (owner, 2026-12-11) -->
+      {/* the visitor's own battery and connection where the browser tells (src/desktop.ts); no
+           Bluetooth, which a page can't read without asking (owner, 2026-12-11) */}
       <span class="mb-deco" aria-hidden="true"><span class="mb-batt"><span class="batt-pct"></span><i class="batt" style="--lv:1"><i class="sf" style={sf("battery.0percent")}></i><i class="batt-lv"></i><i class="sf batt-bolt" style={sf("bolt.fill")}></i></i></span><i class="sf mb-net" style={sf("wifi")}></i></span>
       <button type="button" class="mb-cc" aria-label="Control Center" aria-expanded="false" aria-haspopup="dialog"><i class="sf" style={sf("switch.2")} aria-hidden="true"></i></button>
       <span class="clock"><span class="clock-d"></span><span class="clock-t"></span></span>
     </span>
   </div>
 
-  <!-- The notch: by default a live activity (the surah's name left of the camera, bars moving right
+  {/* The notch: by default a live activity (the surah's name left of the camera, bars moving right
        of it; index.astro puts back the surah the visitor last chose); pointed at, focused or tapped,
-       it grows into the player (src/notch.ts fills .n-panel). -->
+       it grows into the player (src/notch.ts fills .n-panel). */}
   <div class="notch" data-play="preview">
     <button type="button" class="n-hit" aria-label="Quran recitation" aria-expanded="false" aria-controls="np"></button>
     <span class="n-now" aria-hidden="true">{SURAHS[0][0]}</span>
@@ -90,20 +90,20 @@ const DESKTOP: { id: string; name: string; href?: string; img: string }[] = [];
     <div class="n-panel" id="np" role="group" aria-label="Quran recitation" hidden></div>
   </div>
 
-  <!-- The desktop: our links. Drag any of them into the Trash (or select one and press ⌘⌫); the
+  {/* The desktop: our links. Drag any of them into the Trash (or select one and press ⌘⌫); the
        Trash puts them back. Click selects, double-click opens, as in the Finder; Return opens from
-       the keyboard. -->
+       the keyboard. */}
 {DESKTOP.length > 0 &&   <ul class="dicons" aria-label="Desktop">
     {DESKTOP.map((d) => <li><a class="di" href={d.href ?? undefined} role={d.href ? undefined : "button"} tabindex="0" data-di={d.id} draggable="false"><img src={`/dock/${d.img}.avif`} alt="" width="56" height="56" draggable="false" /><span>{d.name}</span></a></li>)}
   </ul>}
 
-  <!-- No welcome window and no notification (owner, #70: once gone they're gone, and they added
+  {/* No welcome window and no notification (owner, #70: once gone they're gone, and they added
        little): the screen is the wallpaper, the menu bar, the Dock and Curtain's menu. The page's
-       headline is for search engines and screen readers; the curtain in the menu bar beckons. -->
+       headline is for search engines and screen readers; the curtain in the menu bar beckons. */}
   <h1 class="sr">You’re working on one screen. The other one is still glowing. Curtain turns off every screen but yours, and keeps every window just where it was.</h1>
 
-  <!-- The Dock: the apps' real icons (owner's call, 2026-12-11), exported from macOS by
-       scripts/app-icons.swift. The ones that do something here say so in their name. -->
+  {/* The Dock: the apps' real icons (owner's call, 2026-12-11), exported from macOS by
+       scripts/app-icons.swift. The ones that do something here say so in their name. */}
   <nav class="dock" aria-label="Dock">
     {DOCK.map((d) => d === "-" ? <i class="dk-sep" aria-hidden="true"></i>
       : d.href ? <a class="dk" href={d.href} data-dock={d.id} aria-label={d.label}><img src={`/dock/${d.id}.avif`} alt="" width="57" height="57" draggable="false" /><span class="tip">{d.tip}</span></a>
@@ -112,18 +112,18 @@ const DESKTOP: { id: string; name: string; href?: string; img: string }[] = [];
   </nav>
 
   <i class="dl" aria-hidden="true"><b class="d-frost"></b></i><i class="dr" aria-hidden="true"><b class="d-frost"></b></i>
-  <!-- the glass drapes that close as you scroll on (the page's scroll drives them: styles below;
-       src/desktop.ts where the browser can't), then the Mac settles into the page under them -->
+  {/* the glass drapes that close as you scroll on (the page's scroll drives them: styles below;
+       src/desktop.ts where the browser can't), then the Mac settles into the page under them */}
   <div class="shut" aria-hidden="true"><i class="sh-l"><b class="sh-frost"></b><b class="sh-wand"></b></i><i class="sh-r"><b class="sh-frost"></b><b class="sh-wand"></b></i><span class="sh-name">Curtain</span><i class="sh-floor"></i></div>
-  <!-- What ⌃⌥C (or Turn off) just did, shown as macOS shows a volume change: the desk's three
+  {/* What ⌃⌥C (or Turn off) just did, shown as macOS shows a volume change: the desk's three
        screens in a HUD, drapes closing over the ones turned off and opening as they come back.
        Round 9 (owner: bigger and richer, properly aligned): the three at true proportions on one
        floor, each on its stand (src/devices.ts) with the desktop's wallpaper on its screen, its
-       name and what it's doing under it, then the line, and what Curtain kept. -->
+       name and what it's doing under it, then the line, and what Curtain kept. */}
   <div class="hud" aria-hidden="true"><span class="hud-desk">{HUD.map((d) => <span class={`hud-d ${d.k}`}>
     <span class="hud-dev">{d.id === "mac"
-      ? <span class="hud-mac"><span class="hud-s" data-screen="mac" data-state="on" style={`left:${macScreenBox.left};top:${macScreenBox.top};width:${macScreenBox.width};height:${macScreenBox.height}`}><i class="dl"></i><i class="dr"></i></span><i class="hud-frame" set:html={macbookSVG("hudm")}></i></span>
-      : <><span class="hud-s" data-screen={d.id} data-state="on"><i class="dl"></i><i class="dr"></i></span><i class="hud-st" style={`--drop:${d.drop}`} set:html={lenovoStandSVG(`huds-${d.id}`, d.drop)}></i></>}</span>
+      ? <span class="hud-mac"><span class="hud-s" data-screen="mac" data-state="on" style={`left:${macScreenBox.left};top:${macScreenBox.top};width:${macScreenBox.width};height:${macScreenBox.height}`}><i class="dl"></i><i class="dr"></i></span><i class="hud-frame" set:html={macbookSVG("hudm", true)}></i></span>
+      : <><span class="hud-s" data-screen={d.id} data-state="on"><i class="dl"></i><i class="dr"></i></span><i class="hud-st" style={`--drop:${d.drop}`} set:html={lenovoStandSVG(`huds-${d.id}`, d.drop, true)}></i></>}</span>
     <span class="hud-cap"><b>{d.name}</b><em data-screen={d.id} data-state="on"></em></span>
   </span>)}</span><span class="hud-line"><i class="sf" style={sf("curtains.closed")}></i><b class="hud-t"></b></span><span class="hud-sub"></span></div>
   <div class="tbo" hidden><i class="sf tbo-mark" style={sf("curtains.closed")} aria-hidden="true"></i><b></b><button type="button" class="tbo-on"><i class="sf" style={sf("power")} aria-hidden="true"></i>Turn back on</button><span class="keys" aria-hidden="true"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></span><button type="button" class="tbo-x" aria-label="Close"><i class="sf" style={sf("xmark")} aria-hidden="true"></i></button></div>
