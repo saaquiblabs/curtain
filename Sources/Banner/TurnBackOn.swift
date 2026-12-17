@@ -2,7 +2,7 @@ import Foundation
 
 /// The Turn back on banner (#27): after Turn off (the button or ⌃⌥C), a small banner floats on
 /// the screen you're on for about 6 s, even if the menu closes, with a button to undo it.
-/// This is where it goes, what it names and when it goes; Sources/Banner.swift draws it.
+/// This is where it goes, what it names and when it goes; Sources/Banner/Banner.swift draws it.
 enum TurnBackOn {
   /// How long it shows on its own.
   static let seconds: TimeInterval = 6

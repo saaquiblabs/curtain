@@ -1,5 +1,6 @@
 // Checks which brightness changes macOS reports a screen's row should take
-// (Sources/BrightnessEcho.swift). `make test` builds it with that one source; touches no display.
+// (Sources/Screens/BrightnessEcho.swift). `make test` builds it with that one source; touches no display.
+// Built with: Sources/Screens/BrightnessEcho.swift
 
 import Foundation
 

@@ -1,5 +1,6 @@
 // Checks where Curtain's menu goes when the screen it's open on is turned off
-// (Sources/MenuRefuge.swift). `make test` builds it with that one source; touches no display.
+// (Sources/Menu/MenuRefuge.swift). `make test` builds it with that one source; touches no display.
+// Built with: Sources/Menu/MenuRefuge.swift
 
 import Foundation
 

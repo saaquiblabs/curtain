@@ -69,7 +69,7 @@ struct DeskMap: View {
 private struct DeskTile: View {
   @ObservedObject var screen: Screen
   @ObservedObject var lit: LitScreen
-  /// The screen's own wallpaper when it has one fixed picture (Sources/Wallpaper.swift).
+  /// The screen's own wallpaper when it has one fixed picture (Sources/DeskMap/Wallpaper.swift).
   var wallpaper: CGImage?
   var size: CGSize
   @Environment(\.accessibilityReduceMotion) private var reduceMotion

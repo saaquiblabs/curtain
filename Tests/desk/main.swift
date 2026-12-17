@@ -1,6 +1,7 @@
-// Checks the desk rules (Sources/Desk.swift, #29) on the cases the page's port shares
+// Checks the desk rules (Sources/Screens/Desk.swift, #29) on the cases the page's port shares
 // (Tests/desk/cases.json, also run by site/tests/playground.test.mjs), then the app-only ones.
 // `make test` builds it with that one source; touches no display.
+// Built with: Sources/Screens/Desk.swift
 
 import Foundation
 

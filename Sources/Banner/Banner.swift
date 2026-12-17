@@ -1,7 +1,7 @@
 // The Turn back on banner (#27): after Turn off, a small banner floats for about 6 s on the
 // screen you're on, even if the menu closes: "L27h-4A is off · Turn back on · ⌃⌥C · ×". Esc or the
 // × closes it, and it can be dragged anywhere (owner, after the desk test). Where it goes and when
-// it goes is Sources/TurnBackOn.swift; its look comes from Theme like the menu's.
+// it goes is Sources/Banner/TurnBackOn.swift; its look comes from Theme like the menu's.
 
 import AppKit
 import Combine

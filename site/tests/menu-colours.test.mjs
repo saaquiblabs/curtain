@@ -1,4 +1,4 @@
-// The page's menu (src/styles/playmenu.css) and the app's (Sources/Theme.swift) are one look, token
+// The page's menu (src/styles/playmenu.css) and the app's (Sources/Theme/Theme.swift) are one look, token
 // for token: drift between them is a test failure, not something found by eye (#70). Since
 // 2026-12-12 there are no differences (the owner: "App takes page's"); one would be listed below
 // with its reason.
@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
-const swift = read("../../Sources/Theme.swift");
+const swift = read("../../Sources/Theme/Theme.swift");
 // The menu's own block: its first rule (the ones after it are Increase Contrast's).
 const css = read("../src/styles/playmenu.css").match(/\.pmenu\{([^}]*)\}/)[1];
 

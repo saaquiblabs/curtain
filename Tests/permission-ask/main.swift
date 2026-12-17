@@ -1,5 +1,6 @@
-// Checks how Curtain asks for Accessibility (Sources/PermissionAsk.swift): one window per click.
+// Checks how Curtain asks for Accessibility (Sources/Keys/PermissionAsk.swift): one window per click.
 // `make test` builds it with that one source; touches no setting.
+// Built with: Sources/Keys/PermissionAsk.swift
 
 import Foundation
 

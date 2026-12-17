@@ -1,4 +1,4 @@
-// Which pointer the menu shows over a control (#10). Plain logic, tested in `make test`; UI.swift's
+// Which pointer the menu shows over a control (#10). Plain logic, tested in `make test`; Clickable.swift's
 // `.clickable()` turns it into the real cursor.
 
 enum Pointer: Equatable {

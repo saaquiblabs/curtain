@@ -1,8 +1,8 @@
-/* Curtain's page: the shared look. Tokens are the app's Linen & Dusk (Sources/Theme.swift): frosted
+/* Curtain's page: the shared look. Tokens are the app's Linen & Dusk (Sources/Theme/Theme.swift): frosted
    linen with dusk blue by day, deep graphite with a lighter dusk blue at night. The page itself is always day
    (owner, 2026-12-11, #70: a white page, as openship's); night, from the visitor's Mac or the Mac's
    menu bar moon (#41), darkens only the Mac on the first screen (.mac-desk) and what opens in it.
-   Type is the app's (Sources/Fonts.swift): Manrope for everything you read, Newsreader for the
+   Type is the app's (Sources/Theme/Fonts.swift): Manrope for everything you read, Newsreader for the
    wordmark and headlines, italic for the accent. Self-hosted latin subsets, /fonts/LICENSES.txt.
    Structure (header, footer knock-out, buttons) ported from D-Tox's site/src/styles/site.css. */
 /* Manrope is variable (200–800); Newsreader is two static 400s (optical size 72), which keeps every page

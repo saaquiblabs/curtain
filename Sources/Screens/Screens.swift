@@ -140,7 +140,7 @@ final class Screens: ObservableObject {
     settle()
   }
 
-  /// The desk as the rules see it (Sources/Desk.swift).
+  /// The desk as the rules see it (Sources/Screens/Desk.swift).
   var desk: Desk {
     Desk(seats: all.map { Desk.Seat(id: $0.id, uuid: $0.uuid, isBuiltin: $0.isBuiltin, blackedOut: $0.blackedOut, curtained: $0.curtained) },
          shown: hardware.shown())

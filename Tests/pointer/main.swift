@@ -1,5 +1,6 @@
-// Checks which pointer a control in the menu shows (Sources/Pointer.swift).
+// Checks which pointer a control in the menu shows (Sources/Menu/Pointer.swift).
 // `make test` builds it with that one source; touches no display.
+// Built with: Sources/Menu/Pointer.swift
 
 import Foundation
 

@@ -1,5 +1,6 @@
-// Checks the desk map's layout: from screens' display bounds to tile frames (Sources/DeskLayout.swift,
+// Checks the desk map's layout: from screens' display bounds to tile frames (Sources/DeskMap/DeskLayout.swift,
 // #24). `make test` builds it with that one source; made-up bounds only, no display touched.
+// Built with: Sources/DeskMap/DeskLayout.swift
 
 import CoreGraphics
 import Foundation

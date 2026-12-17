@@ -2,6 +2,7 @@
 // `make test` builds it with every app source except main.swift. Made-up screens only: nothing
 // calls Screens.start(), so no display is read, dimmed or rearranged. The panel sits 10,000
 // points off every screen.
+// Built with: all
 
 import AppKit
 import SwiftUI

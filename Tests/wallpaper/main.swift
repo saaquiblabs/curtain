@@ -1,8 +1,9 @@
-// Checks which wallpapers the desk map shows (Sources/Wallpaper.swift, #70): one fixed picture
+// Checks which wallpapers the desk map shows (Sources/DeskMap/Wallpaper.swift, #70): one fixed picture
 // gives a small thumbnail; a folder, a file that isn't an image, a dynamic wallpaper (many
 // pictures in one file) and a picture behind macOS's privacy prompts give none, so the tile keeps
 // the gradient. `make test` builds it with that one source; touches no display, writes only to a
 // temporary folder.
+// Built with: Sources/DeskMap/Wallpaper.swift
 
 import AppKit
 import ImageIO

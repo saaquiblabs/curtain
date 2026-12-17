@@ -16,7 +16,7 @@ let symbols: [(String, Font.Weight)] = [
   // the desktop, the Dock and the banner
   ("arrow.down", .semibold), ("hand.raised.fill", .medium), ("sparkles", .medium), ("keyboard.fill", .medium),
   ("power", .semibold), ("xmark", .semibold), ("photo.on.rectangle.angled", .medium),
-  // Curtain's menu, as the app draws it (Sources/UI.swift, Banner.swift)
+  // Curtain's menu, as the app draws it (Sources/Menu, Sources/Banner/Banner.swift)
   ("laptopcomputer", .regular), ("display", .regular), ("cable.connector", .medium), ("cable.connector.slash", .medium),
   ("sun.min.fill", .medium),
   // the menu bar's status items, from the visitor's own laptop where the browser says (#69)

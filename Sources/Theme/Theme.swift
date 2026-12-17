@@ -174,7 +174,7 @@ enum Theme {
   /// Links (the Accessibility notice).
   static let link = dynamic(rgb(duskBlueDeep), rgb(duskNightLight), contrastLight: rgb(0x34437A))
 
-  // MARK: Fonts by role: Manrope, with Newsreader Italic for the wordmark (Sources/Fonts.swift, #5)
+  // MARK: Fonts by role: Manrope, with Newsreader Italic for the wordmark (Sources/Theme/Fonts.swift, #5)
 
   /// A role's bundled face, or the system font it falls back to if that face didn't load.
   /// Read only after Fonts.register (the app's launch, the render harness).
