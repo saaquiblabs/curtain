@@ -56,7 +56,7 @@ function markup(desk: P.Desk) {
   };
   return `<div class="pm-in">
 <div class="pm-head">${sf("curtains.open", "pm-mark")}<span class="pm-word">Curtain</span><span class="pm-sum"></span></div>
-<div class="pm-top">${desk.length > 1 ? `<div class="pm-map" role="img" style="width:${MAP_W}px;height:${MAP_H}px">${desk.map((s, i) => tile(s, frames[i])).join("")}</div>` : ""}
+<div class="pm-top">${desk.length > 0 ? `<div class="pm-map" role="img" style="width:${MAP_W}px;height:${MAP_H}px">${desk.map((s, i) => tile(s, frames[i])).join("")}</div>` : ""}
 <p class="pm-line" aria-hidden="true"> </p></div>
 <div class="pm-rows">${desk.map((s) => `<div class="pm-row" role="group" aria-label="${s.name}" data-id="${s.id}"><i class="dl"></i><i class="dr"></i>
 <div class="pm-rh"><span class="pm-badge">${sf(s.builtin ? "laptopcomputer" : "display", "", 12)}</span><span class="pm-name">${s.name}</span><span class="pm-btns"></span></div>
@@ -205,13 +205,19 @@ export function mount(host: Host) {
     const wp = into.querySelector<HTMLImageElement>(".wallpaper .wp.on");
     if (wp?.currentSrc) menu.style.setProperty("--pm-wp", `url("${wp.currentSrc}")`);
     restack();
+    clearTimeout(shut); menu.classList.remove("closing");
     menu.hidden = false; into.dataset.menu = "open"; draw(); place(); draw();
     icon.setAttribute("aria-expanded", "true");
     menu.focus({ preventScroll: true });
   };
+  // Closing plays the opening backwards (.closing, playmenu.css), then hides it; opening meanwhile
+  // takes it straight back.
+  let shut = 0;
   const close = (refocus = false) => {
-    if (menu.hidden) return;
-    menu.hidden = true; delete into.dataset.menu; preview(null);
+    if (menu.hidden || menu.classList.contains("closing")) return;
+    menu.classList.add("closing");
+    shut = window.setTimeout(() => { menu.classList.remove("closing"); menu.hidden = true; }, 180);
+    delete into.dataset.menu; preview(null);
     icon.setAttribute("aria-expanded", "false");
     if (refocus) icon.focus();
   };
@@ -224,5 +230,5 @@ export function mount(host: Host) {
   into.addEventListener("focusout", (e) => { const t = e.relatedTarget as Element | null; if (t && !menu.contains(t) && t !== icon && !t.closest(opener)) close(); });
 
   draw();
-  return { draw, open, toggle: () => (menu.hidden ? open() : close()) };
+  return { draw, open, toggle: () => (menu.hidden || menu.classList.contains("closing") ? open() : close()) };
 }
