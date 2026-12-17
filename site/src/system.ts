@@ -191,7 +191,7 @@ export function system(mac: HTMLElement, opts: { restarted?: () => void }) {
   let since = 0;
   const unlock = (e: Event) => { if (mode !== "lock" || performance.now() - since < 400) return; e.preventDefault(); set(null); };
   sys.addEventListener("pointerdown", unlock);
-  // the lock screen leans a little toward the pointer (Mac.astro: --rx, --ry, each -1 to 1)
+  // the lock screen leans a little toward the pointer (src/styles/mac/system.css: --rx, --ry, each -1 to 1)
   sys.addEventListener("pointermove", (e) => {
     if (mode !== "lock" || still.matches) return;
     const r = sys.getBoundingClientRect();

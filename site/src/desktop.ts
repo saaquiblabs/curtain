@@ -1,6 +1,6 @@
 // The Mac on the first screen (#69): its menu bar's menus, the Curtain window, the Dock, the
 // wallpapers, the look and the clock. Written for this page. Curtain's own menu is src/playmenu.ts;
-// index.astro wires the two together.
+// src/home/play.ts wires the two together.
 //
 // Menus behave as macOS's: click a title to open it, then slide along the bar to switch; arrows,
 // Return and Esc work from the keyboard; a click anywhere else closes. Items are buttons or links
@@ -102,7 +102,7 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
 
   // --- scrolling on: the glass drapes close over the Mac as its run scrolls by (index.astro holds
   // the Mac still while they do), so the desktop is put away before the page carries on. Where the
-  // browser has scroll-driven animations the page's CSS moves them (src/components/Mac.astro), off
+  // browser has scroll-driven animations the page's CSS moves them (src/styles/mac/drapes.css), off
   // the main thread; here we only note when they've closed (data-shut: they catch clicks, and the
   // wallpaper stops changing). Elsewhere (Firefox) this sets the same eased values each frame, on
   // the drapes themselves, never on the whole Mac, so nothing else is restyled as you scroll.
@@ -187,12 +187,12 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
     if (p > 0.4 !== wasShut) { wasShut = !wasShut; mac.toggleAttribute("data-shut", wasShut); }
     if (p > 0.001 !== wasIn) { wasIn = !wasIn; shut.toggleAttribute("data-on", wasIn); if (wasIn && !still.matches) frost(); }
     if (byCss || still.matches) return;
-    // No scroll timelines here: hand Mac.astro the run's progress; its CSS holds each part's
+    // No scroll timelines here: hand the drapes' CSS (src/styles/mac/drapes.css) the run's progress; it holds each part's
     // keyframes at that point, over the same stretches the timelines use.
     shut.style.setProperty("--rp", p.toFixed(4));
     shut.style.setProperty("--floor-a", (span > 0 ? clamp01(1 - 1.4 * mac.offsetHeight / span) : 0).toFixed(4)); // the run's last 1.4 Mac-heights
   };
-  // The opening (index.astro, Mac.astro): these drapes part on load, plain fabric, unfrosted (a
+  // The opening (index.astro, src/styles/mac/drapes.css): these drapes part on load, plain fabric, unfrosted (a
   // frost painted on load counted as the page's largest picture and held a phone's LCP back). Once
   // they're open, or as soon as the page comes back scrolled (a reload keeps its place), scroll has them again.
   const root = document.documentElement;

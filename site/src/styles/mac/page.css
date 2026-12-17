@@ -1,0 +1,18 @@
+/* The site's header waits above the Mac (the Mac's menu bar is the top of the window) and slides
+   in once you scroll past it, or tab into it. */
+body:has(.mac-desk) .hbar{position:fixed;inset:0 0 auto;translate:0 -110%;transition:translate .35s var(--ease)}
+body:has(.mac-desk) .hb-blur{opacity:0;transition:opacity .35s}
+html[data-past] body:has(.mac-desk) .hbar,body:has(.mac-desk) .hbar:focus-within{translate:none}
+html[data-past] body:has(.mac-desk) .hb-blur{opacity:1}
+
+@media (max-width:1100px){.mb-deco{display:none}}
+@media (max-width:1000px){
+  .mbar .mb-more,.dicons{display:none}
+  .mac-desk{--tile:48px}
+  .tbo{bottom:84px;gap:8px;font-size:13px}.tbo .keys{display:none}
+}
+@media (max-width:760px){.notch{display:none}}
+@media (max-width:520px){.clock-d{display:none}.dock [data-dock=finder]{display:none}}
+/* night: the desktop dims a little, as a Mac's dark wallpapers do, so its glass and windows read */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mac-desk .wp{filter:brightness(.8) saturate(.92)}}
+:root[data-theme=dark] .mac-desk .wp{filter:brightness(.8) saturate(.92)}

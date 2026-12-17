@@ -1,5 +1,5 @@
 /* The notch's recitation player (src/notch.ts), inside the notch once it has grown (its shape is
-   the page's CSS, src/components/Mac.astro). Laid out as notch players are: tabs along the top,
+   the page's CSS, src/styles/mac/notch.css). Laid out as notch players are: tabs along the top,
    either side of the camera; the surah's art, its name and the reciter; where it is; then the
    controls. White on black, a lighter dusk blue for what's playing. The content fades in once the notch
    is open and out before it closes; with Reduce Motion it simply fades. */

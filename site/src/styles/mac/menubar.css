@@ -1,0 +1,45 @@
+/* The menu bar: flush on the wallpaper, no band of its own. A soft darkening along the top, as
+   much as each photo needs (--shade), so white text reads; none on a light one. */
+@property --shade{syntax:"<number>";inherits:true;initial-value:0}
+.mac-desk{transition:--shade 1.6s ease-in-out}
+.mbar{position:absolute;inset:0 0 auto;z-index:30;height:var(--mb);display:flex;align-items:center;padding:0 9px 0 12px;color:var(--bar);
+  background:linear-gradient(rgb(0 0 0 / calc(var(--shade) * 1.6)),rgb(0 0 0 / var(--shade)) 50%,transparent);transition:color .6s}
+/* the system's own text rendering (CoreText's, with its stem darkening), not the page's thinner
+   antialiased one: that's what made our menu bar read lighter than the real one */
+.mbar{-webkit-font-smoothing:auto}
+/* No band, no blur (owner, #70 round 9: round 8's frosted bar ended out of line with the notch;
+   back to the original). On a light wallpaper, where the text is black, a soft light fade that
+   has no edge keeps dark branches from sitting behind a letter. */
+.mac-desk[data-ink=dark] .mbar{background:linear-gradient(rgb(255 255 255 / .34),rgb(255 255 255 / .12) 70%,transparent)}
+.mbar>*{text-shadow:var(--bar-shadow)}
+/* the symbols are vectors (public/sf/*.svg), drawn at the screen's own resolution; their shadow
+   is a tight one, as macOS's, not a glow that would blur their edges */
+.mbar .sf{filter:drop-shadow(0 .5px .5px rgb(0 0 0 / calc(var(--shade) + .12)))}
+.mac-desk[data-ink=dark] .mbar .sf{filter:none}
+.mb-menus{display:flex;align-items:center;height:100%}
+.mbar button{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border:0;border-radius:8px;font:inherit;color:inherit;background:none;cursor:default;white-space:nowrap}
+.mbar button[aria-expanded=true],.mbar button:active{background:rgb(255 255 255 / .2)}
+.mac-desk[data-ink=dark] .mbar button:is([aria-expanded=true],:active){background:rgb(0 0 0 / .1)}
+.mb-apple .sf{width:14px;height:17px;margin-top:-1px}
+.mbar .mb-app{font-weight:700}
+.mb-right{margin-left:auto;display:flex;align-items:center;font-variant-numeric:tabular-nums}
+.mb-right .sf{width:16px;height:15px}
+.mb-right button{padding:0 10px}
+.mb-deco{display:flex;align-items:center;gap:21px;padding:0 10px}
+/* the battery, drawn as macOS draws it: the empty outline, filled to the level (--lv, 0…1), and
+   a bolt at its end while it charges (src/desktop.ts) */
+.mb-batt{display:flex;align-items:center;gap:5px}.batt-pct:empty{display:none}
+.batt{position:relative;display:block;width:25px;height:12px}
+.batt>.sf:first-child{position:absolute;inset:0;width:100%;height:100%}
+.batt-lv{position:absolute;left:2.4px;top:2.4px;height:7.2px;width:calc(max(var(--lv),.06) * 17.6px);border-radius:1.6px;background:currentColor}
+.batt>.batt-bolt{display:none;position:absolute;left:calc(100% + 1px);top:50%;width:7px;height:11px;translate:0 -50%}
+.batt[data-charging]>.batt-bolt{display:block}
+.batt[data-charging]{margin-right:6px}
+.mbar .cicon .sf{width:19px;height:15px}
+.mbar .cicon{position:relative}
+.mbar .cicon::after{content:"";position:absolute;inset:-2px 1px;border-radius:9px;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){.mac-desk:not([data-opened]) .cicon::after{animation:beckon 2.4s var(--ease) 2s infinite;border:2px solid currentColor}}
+@keyframes beckon{0%{opacity:0;scale:.92}25%{opacity:.95}70%,100%{opacity:0;scale:1.3}}
+.mb-look .sun{display:none}
+.mac-desk[data-dark] .mb-look .sun{display:block}.mac-desk[data-dark] .mb-look .moon{display:none}
+.clock{display:flex;gap:6px;padding:0 10px 0 11px}

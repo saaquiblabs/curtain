@@ -1,0 +1,65 @@
+---
+// Install: the Terminal, the three steps, and what else it needs. The Terminal's typing is
+// src/home/terminal.ts; styles: src/styles/home/install.css.
+import sharp from "sharp";
+import { brew, repo } from "../../site";
+import { readChangelog } from "../../changelog.mjs";
+const miniMenu = await sharp("public/menu/off-light-640.webp").metadata();   // its own shape, not a guessed one
+const latest = readChangelog(repo)[0];
+---
+
+{/* Install as a real Terminal (idea C). Copy copies, then types the command and what Homebrew
+     prints for it, shortened (saaquiblabs/homebrew-tap Casks/curtain.rb: the build runs here,
+     then Curtain.app moves to /Applications). */}
+<section class="wrap install screen" id="install" data-beat="install">
+  <header class="sec-h centre">
+    <p class="kick">Install</p>
+    <h2>In your menu bar <em>in a minute.</em></h2>
+  </header>
+  <div class="term" data-term data-brew={brew} data-src={`git clone ${repo}.git\ncd curtain\nmake run`}>
+    <div class="tm-bar"><span class="tm-tl" aria-hidden="true"><i></i><i></i><i></i></span><span class="tm-title">Terminal — zsh</span>
+      <button type="button" class="tm-copy" data-action data-umami-event="copy-brew"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button></div>
+    <div class="tm-tabs" role="tablist" aria-label="How to install">
+      <button type="button" role="tab" aria-selected="true" data-tab="brew">Install with Homebrew</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="src">Build from source</button>
+    </div>
+    <pre class="tm-body" aria-live="polite"></pre>
+  </div>
+  {/* The three steps, each a corner of a real Mac: the Terminal done, Spotlight finding Curtain,
+       its menu open under the curtain in the menu bar with ⌃⌥C beneath. */}
+  <ol class="steps" data-lazy>
+    <li class="step">
+      <div class="scene sc-term" aria-hidden="true">
+        <div class="mini-term"><div class="mt-bar"><i></i><i></i><i></i></div>
+          <pre><span class="p">~ %</span> brew install saaquiblabs/tap/curtain
+<span class="d">==> Installing Cask curtain</span>
+<span class="d">==> Moving App 'Curtain.app'</span>
+<span class="y">🍺  curtain was successfully installed!</span></pre></div>
+      </div>
+      <div class="st-txt"><span class="st-n">1</span><b>Paste it in Terminal</b><p>Homebrew builds Curtain on your Mac, signs it for you and puts it in Applications.</p></div>
+    </li>
+    <li class="step">
+      <div class="scene sc-spot" aria-hidden="true">
+        <div class="spot">
+          <div class="spot-q"><i class="sf" style="--i:url(/sf/magnifyingglass.svg)"></i>Curtain<span class="spot-c"></span></div>
+          <div class="spot-r"><img src="/icon-64.webp" width="28" height="28" alt="" /><span><b>Curtain</b><small>Application</small></span><kbd>↩</kbd></div>
+        </div>
+      </div>
+      <div class="st-txt"><span class="st-n">2</span><b>Open it from Spotlight</b><p>⌘ Space, type Curtain, Return. Its curtain appears in your menu bar.</p></div>
+    </li>
+    <li class="step">
+      <div class="scene sc-menu" aria-hidden="true">
+        <div class="mini-bar"><i class="sf" style="--i:url(/sf/apple.logo.svg)"></i><b>Curtain</b><span class="mb-sp"></span><span class="mb-on"><i class="sf" style="--i:url(/sf/curtains.open.svg)"></i></span><i class="sf" style="--i:url(/sf/wifi.svg)"></i><span>9:41</span></div>
+        <img class="mini-menu" src="/menu/off-light-640.webp" width={miniMenu.width} height={miniMenu.height} loading="lazy" decoding="async" alt="" />
+        <div class="mini-keys"><span>⌃</span><span>⌥</span><span>C</span></div>
+      </div>
+      <div class="st-txt"><span class="st-n">3</span><b>Press ⌃⌥C</b><p>Every screen but yours goes dark. Press it again and they’re back. Or use the menu.</p></div>
+    </li>
+  </ol>
+  {/* only what the glance above doesn't already say (owner: no duplication), as one quiet row */}
+  <ul class="ver" aria-label="Before you install">
+    <li><span>Also needs</span>Apple’s command line tools</li>
+    <li><span>No Homebrew?</span><a href="https://brew.sh">brew.sh</a></li>
+    <li><span>Latest</span><span class="v"><a href={`/changelog?v=${latest.version}`}>Curtain {latest.version}</a>, <time datetime={latest.iso}>{latest.date}</time></span></li>
+  </ul>
+</section>

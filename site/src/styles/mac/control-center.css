@@ -1,0 +1,18 @@
+/* Control Center (src/desktop.ts): Tahoe's, cut to what works here: the connection, Dark Mode,
+   what's playing and the wallpaper, as tiles of frosted glass */
+.cc{position:absolute;z-index:36;top:calc(var(--mb) + 6px);right:8px;width:310px;padding:10px;border-radius:22px;color:light-dark(rgb(0 0 0 / .86),rgb(255 255 255 / .92));font:400 12px/1.3 var(--mac);
+  background:light-dark(rgb(251 250 250 / .5),rgb(38 38 42 / .5));-webkit-backdrop-filter:blur(30px) saturate(2);backdrop-filter:blur(30px) saturate(2);
+  box-shadow:inset 0 0 0 .5px light-dark(rgb(255 255 255 / .75),rgb(255 255 255 / .2)),0 0 0 .5px rgb(0 0 0 / .2),0 12px 36px rgb(0 0 0 / .26)}
+.cc[hidden]{display:none}
+@media (prefers-reduced-motion:no-preference){.cc:not([hidden]){animation:mm-in .14s ease-out}}
+.cc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cc-t{display:grid;grid-template-columns:30px 1fr;align-items:center;column-gap:9px;min-height:58px;padding:9px 11px;border:0;border-radius:16px;text-align:left;font:inherit;color:inherit;cursor:default;
+  background:light-dark(rgb(255 255 255 / .55),rgb(255 255 255 / .1));box-shadow:inset 0 0 0 .5px light-dark(rgb(0 0 0 / .06),rgb(255 255 255 / .08))}
+button.cc-t:hover{background:light-dark(rgb(255 255 255 / .75),rgb(255 255 255 / .16))}
+.cc-t b{grid-column:2;font-weight:600;font-size:12.5px}
+.cc-t small{grid-column:2;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-ic{grid-row:span 2;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:light-dark(rgb(0 0 0 / .08),rgb(255 255 255 / .14))}
+.cc-ic .sf{width:15px;height:15px}
+.cc-on .cc-ic,.cc-t[aria-pressed=true] .cc-ic{color:#fff;background:#0A84FF}
+.cc-wide{grid-column:1/-1}
+.mb-cc .sf{width:17px;height:15px}

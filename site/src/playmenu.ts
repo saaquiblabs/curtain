@@ -7,7 +7,7 @@
 // Checked against `make renders` side by side (docs/screenshots).
 //
 // Fetched the first time a visitor points at, focuses or taps a curtain in a menu bar
-// (index.astro), so a page load alone stays inside tests/verify.mjs's budget. Its CSS comes with
+// (src/home/play.ts), so a page load alone stays inside tests/verify.mjs's budget. Its CSS comes with
 // it, as a string: imported plainly, Astro would inline it into the page.
 // Icons: the app's own SF Symbols, exported by scripts/sf-symbols.swift to public/sf, drawn as masks.
 import css from "./styles/playmenu.css?inline";

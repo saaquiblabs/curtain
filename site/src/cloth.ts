@@ -257,7 +257,7 @@ export async function cloth() {
   scan();
   gen++; frame();
 
-  // painted: the drapes may part (Mac.astro and page.css hold them closed on plain glass till now)
+  // painted: the drapes may part (src/styles/mac/drapes.css and page.css hold them closed on plain glass till now)
   document.documentElement.classList.add("draped");
   for (const ev of ["click", "keydown"]) addEventListener(ev, kick, { passive: true, capture: true });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", kick);

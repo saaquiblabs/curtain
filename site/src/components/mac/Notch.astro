@@ -1,0 +1,16 @@
+---
+// The notch and its live activity; src/notch.ts grows it into the Quran player.
+// Styles: src/styles/mac/notch.css (closed) and src/styles/notch.css (the player).
+import { SURAHS } from "../../surahs.mjs";
+---
+
+{/* The notch: by default a live activity (the surah's name left of the camera, bars moving right
+     of it; src/home/play.ts puts back the surah the visitor last chose); pointed at, focused or tapped,
+     it grows into the player (src/notch.ts fills .n-panel). */}
+<div class="notch" data-play="preview">
+  <button type="button" class="n-hit" aria-label="Quran recitation" aria-expanded="false" aria-controls="np"></button>
+  <span class="n-now" aria-hidden="true">{SURAHS[0][0]}</span>
+  <i class="n-cam" aria-hidden="true"></i>
+  <span class="n-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  <div class="n-panel" id="np" role="group" aria-label="Quran recitation" hidden></div>
+</div>

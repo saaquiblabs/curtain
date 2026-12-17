@@ -37,7 +37,7 @@
   --wrap:1200px;--gut:clamp(16px,4vw,40px);--ease:cubic-bezier(.22,.8,.24,1);--drape:cubic-bezier(.65,0,.35,1);
 }
 /* The page's own ground, kept as it is by day inside the Mac at night, where its hand-off rises
-   into the page (Mac.astro .sh-floor): resolved here, so the Mac inherits day's values. */
+   into the page (src/styles/mac/drapes.css .sh-floor): resolved here, so the Mac inherits day's values. */
 :root{--page:var(--bg);--page-thread:var(--thread)}
 /* Night, on the Mac only: the visitor's Mac is dark and they haven't chosen day, or they chose
    night with the menu bar moon (src/theme.mjs sets data-theme). The two blocks are the same tokens; change
@@ -231,7 +231,7 @@ html:not([data-kbd]) .pm-bar:has(input:focus-visible){box-shadow:none !important
    a lens lit from the left: a bright seam, clear glass, then its shadow; under the ribs a soft
    sheen and the drape's tint. Defined on the drape itself (--gd), so a place can set its own rib
    width (--rib) and frost (--gb). The frost is a backdrop blur only on small drapes (a tile, a
-   menu row, a screen on the desk); the big ones carry a painted frost instead (Mac.astro). */
+   menu row, a screen on the desk); the big ones carry a painted frost instead (src/styles/mac/drapes.css). */
 .dl,.dr,.sd{--rib:22px;--gb:6px;
   --gd:repeating-linear-gradient(90deg,rgb(255 255 255 / .22) 0,rgb(255 255 255 / .05) calc(var(--rib) * .09),rgb(255 255 255 / 0) calc(var(--rib) * .32),rgb(0 0 0 / .06) calc(var(--rib) * .64),rgb(0 0 0 / .22) calc(var(--rib) * .955),rgb(255 255 255 / .22) var(--rib)),
     linear-gradient(180deg,rgb(255 255 255 / .12),transparent 32%,rgb(0 0 0 / .14)),

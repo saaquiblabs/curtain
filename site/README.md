@@ -18,6 +18,12 @@ npm run pictures             # refresh public/menu etc. from `make renders` (Mac
 npm run sync-brand           # refresh the Saaquib Labs mark (needs your access to saaquiblabs)
 ```
 
+- **Where things are:** `src/pages/` (one file per page), `src/layouts/Base.astro`,
+  `src/components/` (the home page's big pieces: `Mac.astro` the first screen, `Laptop.astro`,
+  `Desk.astro`; `home/` its other sections; `mac/` the Mac's menu bar, notch, Dock and HUD),
+  `src/styles/` (`site.css` for every page; `home/` and `mac/` split by part, imported by
+  `index.astro` and `Mac.astro` in the order they cascade), `src/home/` (the home page's script),
+  and the rest of `src/` (the desktop, the menu, the notch player, the app's rules ported).
 - **Lead:** Turn off, windows stay (owner's pick on #42, 2026-11-25). The page names no other app.
   Every claim on `/` is in the README: change both together. `tests/facts.test.mjs` checks the
   install line, the macOS it needs, and that the README links here.

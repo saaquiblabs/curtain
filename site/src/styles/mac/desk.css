@@ -1,0 +1,23 @@
+.sf{display:inline-block;width:1em;height:1em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+/* The system font: SF Pro on a Mac (Apple's licence doesn't let a page ship it, so the page asks
+   the Mac for its own), the platform's own elsewhere. */
+.mac-desk{--mb:37px;--mac:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro","Helvetica Neue","Segoe UI",system-ui,sans-serif;--disp-mac:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro","Helvetica Neue","Segoe UI",system-ui,sans-serif;
+  --ink:light-dark(rgb(0 0 0 / .85),#fff);--glass:light-dark(rgb(246 246 248 / .72),rgb(40 40 46 / .66));--glass-edge:light-dark(rgb(255 255 255 / .7),rgb(255 255 255 / .14));
+  --hl:#2F6FE4;--bar:#fff;--bar-shadow:0 0 2px rgb(0 0 0 / .28),0 .5px 1px rgb(0 0 0 / .2);
+  --spring:cubic-bezier(.32,1.28,.48,1);
+  position:relative;isolation:isolate;overflow:hidden;height:100svh;min-height:600px;font:400 13px/1.38 var(--mac);color:var(--ink);-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;cursor:default}
+.mac-desk[data-ink=dark]{--bar:rgb(0 0 0 / .86);--bar-shadow:none}
+.mac-desk :focus-visible{outline:2px solid rgb(47 111 228 / .55);outline-offset:2px}
+
+/* The wallpaper: a photograph or a painting, cropped to the window. A new one fades in over the
+   old over 1.6 s, the old staying whole beneath it until it's covered, so the screen never dips
+   through the two half-seen (a fade, so it stays under Reduce Motion; only the cycle stops). */
+.wallpaper{position:absolute;inset:0;z-index:-1;overflow:hidden;background:#1d1a24}
+/* a press-and-drag on the desktop never lifts the wallpaper out as a picture (owner, #70) */
+.wallpaper img{-webkit-user-drag:none;user-select:none;pointer-events:none}
+.wp{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.wp.on{opacity:1}
+.wp.top{z-index:1}
+.wp:not([src]){visibility:hidden}
+/* the MacBook's brightness dims the whole desktop (gentler than Theme.screenDim, to stay readable) */
+.mac-desk::after{content:"";position:absolute;inset:0;z-index:40;background:#000;opacity:calc((1 - var(--b,1)) * .55);pointer-events:none;transition:opacity .2s}

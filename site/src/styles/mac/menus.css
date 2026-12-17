@@ -1,0 +1,26 @@
+/* The menus (src/desktop.ts builds them), measured on the real Apple menu (Tahoe, at 2×): rich
+   frosted glass that takes the colour of what's under it, a light rim, 14 px corners, 24 px rows
+   of the 13 px system font at its own weight (the system's text rendering, not the page's thinner
+   one). Text starts 15 px in; an item with a symbol has it there and its text at 40 px. The
+   pointed-at item is the accent, in a rounded bar; shortcuts in grey at the end; separators
+   inset as far as the text. */
+.mmenu{position:absolute;z-index:35;min-width:240px;padding:5px;border-radius:14px;color:light-dark(rgb(0 0 0 / .86),rgb(255 255 255 / .9));
+  background:light-dark(rgb(251 250 250 / .58),rgb(38 38 42 / .58));
+  -webkit-backdrop-filter:blur(26px) saturate(2.1) brightness(1.04);backdrop-filter:blur(26px) saturate(2.1) brightness(1.04);
+  box-shadow:inset 0 0 0 .5px light-dark(rgb(255 255 255 / .75),rgb(255 255 255 / .2)),inset 0 1px 0 light-dark(rgb(255 255 255 / .6),rgb(255 255 255 / .1)),0 0 0 .5px rgb(0 0 0 / .2),0 10px 32px rgb(0 0 0 / .24),0 2px 6px rgb(0 0 0 / .08);
+  -webkit-font-smoothing:auto}
+@media (prefers-reduced-motion:no-preference){.mmenu{animation:mm-in .12s ease-out}}
+@keyframes mm-in{from{opacity:0}}
+.mmenu [role^=menuitem]{display:flex;align-items:center;width:100%;height:24px;padding:0 10px;border:0;border-radius:8px;font:400 13px/1 var(--mac);color:inherit;background:none;text-align:left;text-decoration:none;cursor:default;position:relative;white-space:nowrap}
+.mmenu.mm-check [role^=menuitem]{padding-left:24px}
+.mmenu [role^=menuitem]:is(:hover,:focus):not([aria-disabled=true]){background:var(--hl);color:#fff;outline:none}
+.mmenu [aria-disabled=true]{color:light-dark(rgb(0 0 0 / .3),rgb(255 255 255 / .3))}
+.mmenu [aria-checked=true]::before{content:"";position:absolute;left:8px;width:10px;height:10px;background:currentColor;-webkit-mask:url(/sf/checkmark.svg) center/contain no-repeat;mask:url(/sf/checkmark.svg) center/contain no-repeat}
+.mi-ic{width:16px;height:15px;margin-right:9px;opacity:.9}
+.mi-t{flex:1}
+.mi-badge{margin-left:24px;padding:3px 8px;border-radius:999px;font:500 11.5px/1 var(--mac);color:light-dark(rgb(0 0 0 / .62),rgb(255 255 255 / .7));background:light-dark(rgb(0 0 0 / .08),rgb(255 255 255 / .12))}
+.mmenu [role^=menuitem]:is(:hover,:focus) .mi-badge{color:#fff;background:rgb(255 255 255 / .22)}
+.mmenu kbd{margin-left:28px;font:400 13px/1 var(--mac);letter-spacing:.06em;color:light-dark(rgb(0 0 0 / .4),rgb(255 255 255 / .42))}
+.mmenu [role^=menuitem]:is(:hover,:focus) kbd{color:rgb(255 255 255 / .75)}
+.mmenu [aria-haspopup]::after{content:"";margin-left:24px;width:8px;height:11px;background:currentColor;opacity:.75;-webkit-mask:url(/sf/chevron.right.svg) center/contain no-repeat;mask:url(/sf/chevron.right.svg) center/contain no-repeat}
+.mmenu hr{margin:5px 10px;border:0;border-top:1px solid light-dark(rgb(0 0 0 / .1),rgb(255 255 255 / .12))}

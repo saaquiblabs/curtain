@@ -1,0 +1,23 @@
+---
+// The Mac's menu bar: the menus (src/desktop.ts opens them), Curtain's icon, Dark Mode, the
+// visitor's battery and connection, Control Center and the clock. Styles: src/styles/mac/menubar.css.
+import { DESK, iconLabel } from "../../playground.mjs";
+const sf = (name: string) => `--i:url(/sf/${name}.svg)`;
+---
+
+<div class="mbar">
+  <nav class="mb-menus" aria-label="Menu bar">
+    <button type="button" class="mb-m mb-apple" data-m="apple" aria-haspopup="menu" aria-expanded="false" aria-label="Apple"><i class="sf" style={sf("apple.logo")} aria-hidden="true"></i></button>
+    <button type="button" class="mb-m mb-app" data-m="curtain" aria-haspopup="menu" aria-expanded="false">Curtain</button>
+    {["File", "Edit", "View", "Go", "Window", "Help"].map((m) => <button type="button" class="mb-m mb-more" data-m={m.toLowerCase()} aria-haspopup="menu" aria-expanded="false">{m}</button>)}
+  </nav>
+  <span class="mb-right">
+    <button type="button" class="cicon" aria-label={iconLabel(DESK)} aria-expanded="false" data-opens-menu data-action><i class="sf" style={sf("curtains.open")} aria-hidden="true"></i></button>
+    <button type="button" class="mb-look" aria-label="Dark Mode" aria-pressed="false" title="Dark Mode"><i class="sf moon" style={sf("moon.fill")} aria-hidden="true"></i><i class="sf sun" style={sf("sun.max.fill")} aria-hidden="true"></i></button>
+    {/* the visitor's own battery and connection where the browser tells (src/desktop.ts); no
+         Bluetooth, which a page can't read without asking (owner, 2026-12-11) */}
+    <span class="mb-deco" aria-hidden="true"><span class="mb-batt"><span class="batt-pct"></span><i class="batt" style="--lv:1"><i class="sf" style={sf("battery.0percent")}></i><i class="batt-lv"></i><i class="sf batt-bolt" style={sf("bolt.fill")}></i></i></span><i class="sf mb-net" style={sf("wifi")}></i></span>
+    <button type="button" class="mb-cc" aria-label="Control Center" aria-expanded="false" aria-haspopup="dialog"><i class="sf" style={sf("switch.2")} aria-hidden="true"></i></button>
+    <span class="clock"><span class="clock-d"></span><span class="clock-t"></span></span>
+  </span>
+</div>

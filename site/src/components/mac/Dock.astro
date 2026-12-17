@@ -1,0 +1,28 @@
+---
+// The Mac's Dock (src/desktop.ts magnifies it and answers its clicks). Styles: src/styles/mac/dock.css.
+import { repo } from "../../site";
+
+// The Dock, left to right: six apps at most (owner, 2026-12-11), each doing something here, then
+// the Trash. tip: the name over it; run: a dot under it (it's open). What's New and Curtain's menu
+// are on the desktop and in the menu bar, so they don't need a Dock icon too.
+type Dk = "-" | { id: string; tip: string; label?: string; href?: string; run?: boolean };
+const DOCK: Dk[] = [
+  { id: "finder", tip: "About This Mac", label: "Finder: About This Mac", run: true },
+  { id: "github", tip: "Curtain on GitHub", href: repo },   // GitHub, not Safari (owner, #68: Safari misled)
+  { id: "photos", tip: "Next Wallpaper" },
+  { id: "music", tip: "Quran Recitation", label: "Quran recitation" },
+  { id: "appstore", tip: "Install Curtain", href: "/#install" },
+  "-",
+  { id: "curtain", tip: "Curtain", label: "Open Curtain’s menu", run: true },
+  "-",
+];
+---
+
+{/* The Dock: the apps' real icons (owner's call, 2026-12-11), exported from macOS by
+     scripts/app-icons.swift. The ones that do something here say so in their name. */}
+<nav class="dock" aria-label="Dock">
+  {DOCK.map((d) => d === "-" ? <i class="dk-sep" aria-hidden="true"></i>
+    : d.href ? <a class="dk" href={d.href} data-dock={d.id} aria-label={d.label}><img src={`/dock/${d.id}.avif`} alt="" width="57" height="57" draggable="false" /><span class="tip">{d.tip}</span></a>
+    : <button type="button" class="dk" data-dock={d.id} aria-label={d.label ?? d.tip}>{d.id === "curtain" ? <img src="/icon-168.webp" alt="" width="57" height="57" draggable="false" /> : <img src={`/dock/${d.id}.avif`} alt="" width="57" height="57" draggable="false" />}<span class="tip">{d.tip}</span>{d.run && <i class="run" aria-hidden="true"></i>}</button>)}
+  <button type="button" class="dk dk-trash" data-dock="trash" aria-label="Trash, empty" aria-haspopup="dialog"><img class="tr-empty" src="/dock/trash.avif" alt="" width="57" height="57" draggable="false" /><img class="tr-full" src="/dock/trash-full.avif" alt="" width="57" height="57" draggable="false" loading="lazy" /><span class="tip">Trash</span></button>
+</nav>
