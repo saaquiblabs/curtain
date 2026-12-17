@@ -1,125 +1,153 @@
-// The drapes' cloth (#68), drawn the way the launch film draws its drapes (its DRAPE_FRAG shader,
-// scripts/film/launch.html on the 70-video-scenes branch) and the app draws them (Sources/Cloth.swift,
-// the same rules and the same numbers): folds of uneven width and depth, each lit on its left and
-// shaded on its right, the creases leaning a little lower down; pinched tight under a hem of metal
-// eyelets and looser below; bunched (narrower, deeper) while a drape is drawn back and spreading as
-// it closes, the eyelets keeping their size.
+// The drapes' cloth (#68): the launch film's own drapes, ported. Its fragment shader (DRAPE_FRAG in
+// scripts/film/launch.html, branch 70-video-scenes) is used here as it is there: two panes of fluted,
+// frosted glass hung by eyelets from a hem. The eyelets sit evenly along the hem, one on each fold;
+// the folds are pinched tight there and fall freely lower down, each its own depth and lean, so the
+// randomness grows towards the foot. The light comes from the folds' real slope (a height field), and
+// what's behind is bent through each fold and each rib. Bunched while a drape is drawn back,
+// spreading as it closes; a breath of sway while it moves.
 //
-// Every drape on the site keeps moving as it did (its CSS: a slide, a width, a scroll timeline);
-// this only paints its cloth on a canvas inside it, gathered into the part of it that shows. It
-// paints while a drape moves (a scroll, a transition, an animation starts it; it stops a few
-// frames after nothing changes) and never while it's off screen. Without a 2D canvas, the CSS
-// folds stay.
+// Every drape keeps moving as its CSS moves it (a slide, a width, a scroll timeline); this paints
+// its cloth on a canvas inside it, in its parent's coordinates, so the glass stays put over what's
+// behind while the drape slides. One WebGL context draws every drape and each is copied to its own
+// canvas. It paints while something moves and stops a few still frames later, never off screen.
+// Without WebGL2 the CSS drapes stay as they were.
 
-type Kind = { sel: string; rib: number; scaled?: boolean };
+type Kind = { sel: string; rib: number; scaled?: boolean; parted?: boolean; frost?: (el: HTMLElement) => string };
 
-/** Where drapes hang, and their mean fold width when the element sets no --rib. `scaled` drapes
- *  gather by scaleX (the menu's), so their cloth is painted once, closed, and squeezed by the CSS. */
+/** The picture behind a drape (its frost), as a url, when it has one. */
+const urlOf = (bg: string) => bg.match(/url\("?([^")]+)"?\)/)?.[1] ?? "";
+const child = (q: string) => (el: HTMLElement) => { const f = el.querySelector<HTMLElement>(q); return f ? urlOf(getComputedStyle(f).backgroundImage) : ""; };
+
+/** Where drapes hang, their fold width when the element sets no --rib, and their frost. `scaled`
+ *  drapes gather by scaleX (the menu's): their cloth is painted closed and the CSS squeezes it. */
 const KINDS: Kind[] = [
-  { sel: ".sh-l,.sh-r,.cd", rib: 62 },
-  { sel: ".head .hd", rib: 62 },
-  { sel: ".mac-desk>.dl,.mac-desk>.dr", rib: 62 },
+  { sel: ".sh-l,.sh-r", rib: 66, frost: child(".sh-frost") },
+  { sel: ".close .cd", rib: 66, frost: child(".cd-frost") },
+  { sel: ".head .hd", rib: 58, parted: true, frost: (el) => urlOf(getComputedStyle(el, "::after").backgroundImage) },
+  { sel: ".mac-desk>.dl,.mac-desk>.dr", rib: 66, frost: child(".d-frost") },
   { sel: ".pmenu .dl,.pmenu .dr", rib: 0, scaled: true },
   { sel: ".dl,.dr", rib: 0 },
 ];
 
-/** The app's fold widths (Theme.Size.folds), against their mean. */
-const FOLDS = [15, 19, 13, 17, 14, 20, 16].map((w) => w / 16.29);
-
-/** A steady pseudo-random number in 0..1 for n (the film's hash), so the cloth is the same each time. */
-const noise = (n: number) => { const s = Math.sin(n * 127.1 + 0.7) * 43758.5453; return s - Math.floor(s); };
-
-interface Fold { x: number; w: number; depth: number; crest: number; lean: number }
-
-function folds(width: number, mean: number, seed: number): Fold[] {
-  const out: Fold[] = [];
-  for (let x = 0, i = 0; x < width + 1 && i < 400; i++) {
-    const n = i + seed * 3.1, w = FOLDS[i % FOLDS.length] * mean * (0.8 + 0.45 * noise(n + 11));
-    out.push({ x, w, depth: 0.55 + 0.45 * noise(n), crest: 0.5 + (noise(n + 5) - 0.5) * 0.35, lean: (noise(n + 23) - 0.5) * 0.7 * w });
-    x += w;
-  }
-  return out;
+const FRAG = `#version 300 es
+precision highp float;
+uniform sampler2D tx; uniform vec2 res; uniform vec4 box; uniform vec4 view;
+uniform float p, t, sc, mov, side, hasTx, lod, N, alpha; uniform vec3 tintA, tintB; out vec4 o;
+float h1(float n){ return fract(sin(n*127.1+.7)*43758.5453); }
+float hh(vec2 q){ return fract(sin(dot(q, vec2(12.9898,78.233)))*43758.5453); }
+float W(){ return .5*p; }
+float H(float x, float y, float seed){
+  float w = max(W()*res.x, 1.0), u = clamp(x / w, 0.0, 1.0), yy = y/res.y;
+  float s = u*N;
+  float i0 = floor(s);
+  // how far the creases wander, against the film's: less on a drape short for its folds
+  float wd = min(1.0, res.y / (res.x*.5/N*14.0));
+  s += wd*.32*yy*sin(i0*1.7 + seed + yy*4.2 + t*.45) * (.5 + .5*h1(i0+seed)) + wd*.12*yy*sin(yy*11.0 + i0*2.3 + seed);
+  float i = floor(s), f = fract(s);
+  float a = .55 + .45*h1(i + seed*3.1);
+  f = clamp(f + (h1(i+seed+5.0)-.5)*.35*(1.0-f)*f*4.0, 0.0, 1.0);
+  float g = .5 - .5*cos(6.2831853*f);
+  float pinch = 1.0 - smoothstep(0.0, 60.0*sc, y);
+  g = mix(g, pow(g, .45), pinch);
+  float crease = wd*.14*sin((s*.8 + yy*7.0*(h1(floor(s*.5)+seed)-.5))*6.2831853) * smoothstep(.15, 1.0, yy);
+  float period = w / N;
+  float depth = period * .3 * mix(1.8, 1.0, clamp(W()/.5, 0.0, 1.0));
+  return (a*g + crease*a) * depth;
 }
-
-/**
- * Paints one drape, hung from x = 0 (its outer edge), `full` px wide when closed, gathered to `c`
- * (0..1) of that, from `at` across the canvas. h: its height. mean: the mean fold width.
- */
-function paint(g: CanvasRenderingContext2D, at: number, full: number, h: number, c: number, mean: number, seed: number): number {
-  const w = full * Math.max(0.001, c);
-  if (w < 0.5 || h < 0.5) return 0;
-  const hem = Math.max(mean * 0.56, 3), pinchFoot = Math.min(h, Math.max(hem * 3.5, h * 0.32)), r = hem * 0.26;
-  // Folds bunch no tighter than their eyelets, which stop when they touch; past that the rest of
-  // the cloth gathers beyond the outer edge, so the cloth is set from its leading edge.
-  const k = Math.max(0.001, c, r >= 1.6 ? (3.2 * r) / mean : 0), o = w - full * k;
-  const all = folds(full, mean, seed), bunch = 0.85 + 0.55 * (1 - Math.min(c, k));
-  let lead = 0;
-  g.save();
-  g.translate(at, 0);
-  g.beginPath(); g.rect(0, 0, w, h); g.clip();
-  g.translate(o, 0);
-  all.forEach((f, i) => {
-    const x0 = f.x * k, x1 = (f.x + f.w) * k;
-    if (x0 + o > w || x1 + o < -mean) return;
-    const l0 = f.lean * k, l1 = (all[i + 1]?.lean ?? 0) * k;
-    // the fold: its creases straight under the hem, leaning as they fall
-    g.beginPath();
-    g.moveTo(x0, 0); g.lineTo(x0, hem);
-    g.quadraticCurveTo(x0 + l0 * 0.1, h * 0.6, x0 + l0, h);
-    g.lineTo(x1 + l1, h);
-    g.quadraticCurveTo(x1 + l1 * 0.1, h * 0.6, x1, hem);
-    g.lineTo(x1, 0); g.closePath();
-    // lit from the upper left: the valley dark, the left flank catching the light, the crest bright
-    const v = Math.min(1, f.depth * bunch), cr = f.crest, mid = (l0 + l1) * 0.25;
-    const gr = g.createLinearGradient(x0 + mid, 0, x1 + mid, 0);
-    gr.addColorStop(0, `rgb(0 0 0 / ${0.26 * v})`);
-    gr.addColorStop(Math.max(0.05, cr - 0.22), `rgb(255 255 255 / ${0.1 * v})`);
-    gr.addColorStop(cr, `rgb(255 255 255 / ${0.2 * v})`);
-    gr.addColorStop(Math.min(0.95, cr + 0.24), `rgb(0 0 0 / ${0.1 * v})`);
-    gr.addColorStop(1, `rgb(0 0 0 / ${0.26 * v})`);
-    g.fillStyle = gr; g.fill();
-    // tight at the eyelets: each valley runs deep just under the hem and eases out lower down
-    // (a soft shadow, long and narrow, hanging from the hem)
-    const half = Math.max(1, Math.min(f.w * k, f.w) * 0.34), long = pinchFoot - hem;
-    g.save(); g.translate(x0, hem); g.scale(half / long, 1);
-    const pg = g.createRadialGradient(0, 0, 0, 0, 0, long);
-    pg.addColorStop(0, `rgb(0 0 0 / ${0.32 * v})`); pg.addColorStop(0.45, `rgb(0 0 0 / ${0.14 * v})`); pg.addColorStop(1, "rgb(0 0 0 / 0)");
-    g.fillStyle = pg; g.fillRect(-long, 0, 2 * long, long); g.restore();
-  });
-  // fluted glass: a fine rib every third of a fold, a bright seam on its left (Mac.astro's ribs)
-  g.fillStyle = "rgb(255 255 255 / .07)";
-  for (let x = 0, step = mean * 0.36; x < full; x += step) if (x * k + o > -2) g.fillRect(x * k, hem, Math.max(0.6, step * k * 0.12), h - hem);
-  // the hem along the top, its stitching
-  const hg = g.createLinearGradient(0, 0, 0, hem + 6);
-  hg.addColorStop(0, "rgb(255 255 255 / .2)"); hg.addColorStop(hem / (hem + 6), "rgb(255 255 255 / .08)"); hg.addColorStop(1, "rgb(0 0 0 / .16)");
-  g.fillStyle = hg; g.fillRect(-o, 0, w, hem + 6);
-  g.strokeStyle = "rgb(255 255 255 / .42)"; g.lineWidth = Math.max(0.6, hem * 0.03);
-  g.setLineDash([hem * 0.14, hem * 0.1]); g.beginPath(); g.moveTo(-o, hem); g.lineTo(w - o, hem); g.stroke(); g.setLineDash([]);
-  // an eyelet on each crest, the same size however tight the folds: metal, lit from the upper left
-  if (r >= 1.6) for (const f of all) {
-    const ex = (f.x + f.w * f.crest) * k, ey = hem * 0.46;
-    if (ex + o + r > w) break;
-    if (ex + o < -r) continue;
-    lead = w - (ex + o);
-    g.fillStyle = "rgb(0 0 0 / .28)"; g.beginPath(); g.arc(ex, ey + r * 0.25, r * 1.2, 0, 7); g.fill();
-    const rg = g.createLinearGradient(ex - r, ey - r, ex + r, ey + r);
-    rg.addColorStop(0, "#F2F4F8"); rg.addColorStop(0.55, "#B4B9C6"); rg.addColorStop(1, "#5A6070");
-    g.fillStyle = rg; g.beginPath(); g.arc(ex, ey, r, 0, 7); g.fill();
-    g.fillStyle = "rgb(18 20 28 / .62)"; g.beginPath(); g.arc(ex, ey, r * 0.5, 0, 7); g.fill();
+vec4 pane(float x, float y, float seed){
+  float w = W()*res.x;
+  float edge = w + sin(y/res.y*3.0 + t*1.7 + seed)*5.0*sc*mov + (y/res.y)*(y/res.y)*8.0*sc*mov;
+  if (x > edge) return vec4(0.0);
+  float e = 1.2;
+  float dx = (H(x+e,y,seed) - H(x-e,y,seed))/(2.0*e), dy = (H(x,y+e,seed) - H(x,y-e,seed))/(2.0*e);
+  float rib = sin(x/(22.0*sc)*6.2831853);
+  vec3 n = normalize(vec3(-dx*1.4 - rib*.18, -dy*1.4, 1.0));
+  vec3 L = normalize(vec3(-.45, -.55, .7));
+  float dif = clamp(dot(n, L), 0.0, 1.0);
+  float spec = pow(clamp(dot(reflect(-L, n), vec3(0,0,1)), 0.0, 1.0), 26.0);
+  vec2 suv = vec2(x/res.x, y/res.y);
+  if (seed > 50.0) suv.x = 1.0 - suv.x;
+  vec2 ruv = suv + n.xy*vec2(.05, .03) + vec2(rib*.004, 0.0);
+  vec3 tint = mix(tintA, tintB, suv.y);
+  vec3 img = hasTx > .5 ? textureLod(tx, box.xy + vec2(ruv.x, 1.0 - ruv.y)*box.zw, lod).rgb : tint;
+  vec3 col = mix(img*1.05, tint, .66) * (.7 + .42*dif) + spec*.22 + rib*.02;
+  col *= 1.0 - .2*smoothstep(w-10.0*sc, w, x);
+  col += (hh(vec2(x,y)) - .5)*.035;
+  float hem = 1.0 - smoothstep(34.0*sc, 40.0*sc, y);
+  col = mix(col, col*1.12 + .04, hem*.7);
+  col *= 1.0 - .18*(smoothstep(36.0*sc, 38.0*sc, y) - smoothstep(39.0*sc, 41.0*sc, y));
+  float al = .95;
+  float s = x / max(w, 1.0) * N; float fi = floor(s);
+  float ex = (fi + .5)/N * w, ey = 17.0*sc, d = length(vec2(x-ex, y-ey));
+  if (d < 9.6*sc) {
+    if (d < 4.6*sc) { al = 0.0; col = vec3(0.0); }
+    else { float r = (d - 4.6*sc)/(5.0*sc); vec2 q = normalize(vec2(x-ex, y-ey));
+      col = mix(vec3(.94,.95,.97), vec3(.45,.48,.56), clamp(.5 + .6*q.y + .3*q.x, 0.0, 1.0)) * (1.0 - .35*abs(r-.5)); al = 1.0; }
   }
-  // the leading edge turns away from the light
-  g.translate(-o, 0);
-  const eg = g.createLinearGradient(w - mean * 0.3, 0, w, 0);
-  eg.addColorStop(0, "rgb(0 0 0 / 0)"); eg.addColorStop(1, "rgb(0 0 0 / .22)");
-  g.fillStyle = eg; g.fillRect(Math.max(0, w - mean * 0.3), 0, Math.min(w, mean * 0.3), h);
-  g.restore();
-  return lead;
+  return vec4(col, al);
 }
+void main(){
+  float x = view.x + gl_FragCoord.x/view.z, y = view.y + (view.w - gl_FragCoord.y)/view.z;
+  vec4 c = side < .5 ? pane(x, y, 1.0) : pane(res.x - x, y, 71.0);
+  o = vec4(c.rgb*c.a, c.a) * alpha;
+}`;
 
-interface Drape { el: HTMLElement; cv: HTMLCanvasElement; g: CanvasRenderingContext2D; left: boolean; mean: number; scaled: boolean; key: string; seen: boolean }
+interface Drape { el: HTMLElement; cv: HTMLCanvasElement; g: CanvasRenderingContext2D; left: boolean; mean: number; kind: Kind; n: number; key: string; geo: string; since: number; seen: boolean }
 
 const drapes: Drape[] = [];
 const byEl = new WeakMap<Element, Drape>();
+let gl: WebGL2RenderingContext, glCv: HTMLCanvasElement;
+const U: Record<string, WebGLUniformLocation | null> = {};
+const texs = new Map<string, { tx: WebGLTexture; w: number; h: number } | null>();
+
+function setup(): boolean {
+  glCv = document.createElement("canvas");
+  const c = glCv.getContext("webgl2", { premultipliedAlpha: true, preserveDrawingBuffer: true, alpha: true, antialias: false });
+  if (!c) return false;
+  gl = c;
+  const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const prog = gl.createProgram()!;
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, "#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0,1);}"));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  for (const n of ["tx", "res", "box", "view", "p", "t", "sc", "mov", "side", "hasTx", "lod", "N", "alpha", "tintA", "tintB"]) U[n] = gl.getUniformLocation(prog, n);
+  gl.uniform1i(U.tx, 0);
+  return true;
+}
+
+/** The frost picture as a texture, loaded once per url (null while it loads or if it fails). */
+function texture(url: string) {
+  if (!url) return null;
+  if (texs.has(url)) return texs.get(url)!;
+  texs.set(url, null);
+  const img = new Image();
+  img.onload = () => {
+    const tx = gl.createTexture()!; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    texs.set(url, { tx, w: img.naturalWidth, h: img.naturalHeight });
+    for (const d of drapes) d.key = "";
+    kick();
+  };
+  img.src = url;
+  return null;
+}
+
+/** A CSS colour (hex or rgb) as 0..1 channels. */
+function rgb(s: string): [number, number, number] {
+  s = s.trim();
+  const hex = s.match(/^#([0-9a-f]{6})$/i)?.[1];
+  if (hex) return [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
+  const m = s.match(/[\d.]+/g)?.map(Number) ?? [];
+  return m.length >= 3 ? [m[0] / 255, m[1] / 255, m[2] / 255] : [0.933, 0.945, 0.973];
+}
 
 function hang(el: HTMLElement, kind: Kind) {
   if (byEl.has(el)) return;
@@ -128,56 +156,88 @@ function hang(el: HTMLElement, kind: Kind) {
   if (!g) return;
   cv.className = "cloth"; cv.setAttribute("aria-hidden", "true");
   el.prepend(cv);
-  const cls = el.className.toString();
-  const left = /(^|\s)(dl|sh-l|cd-l|l)(\s|$)/.test(cls);
+  const left = /(^|\s)(dl|sh-l|cd-l|l)(\s|$)/.test(el.className.toString());
   const rib = parseFloat(getComputedStyle(el).getPropertyValue("--rib"));
-  const d: Drape = { el, cv, g, left, mean: kind.rib || (rib > 0 ? rib * 1.25 : 22), scaled: !!kind.scaled, key: "", seen: false };
+  // Drapes that stay parted (the pages' heads) have as many folds as fit at rest with their eyelets
+  // just apart, as eyelets stack when cloth is drawn back; the others, as many as fill them closed.
+  let n = 0;
+  if (kind.parted) { const a = el.style.animation; el.style.animation = "none"; n = Math.max(2, Math.round(el.offsetWidth / 30)); el.style.animation = a; }
+  const d: Drape = { el, cv, g, left, mean: kind.rib || (rib > 0 ? rib * 1.6 : 30), kind, n, key: "", geo: "", since: 99, seen: false };
   el.setAttribute("data-cloth", "");
   drapes.push(d); byEl.set(el, d); seen.observe(el);
 }
 
-/** Paints a drape if it has moved or been resized since it was last painted. */
+let t = 0;
+/** Paints a drape if anything about it changed since it was last painted. Says whether it's still
+ *  settling (it moved, or its sway is easing out). */
 function draw(d: Drape): boolean {
   const el = d.el, box = el.parentElement;
   const W = el.offsetWidth, H = el.offsetHeight;
   if (!box || !W || !H) return false;
-  // How much of it shows: the part of its box inside its parent's (a slide), against the width
-  // it has when closed (a drape that narrows, like the pages' parted ones, is drawn back).
-  let at = 0, shown = W;
-  const full = Math.max(W, box.clientWidth * 0.505);
-  if (!d.scaled) {
-    const r = el.getBoundingClientRect(), p = box.getBoundingClientRect(), s = r.width / W || 1;
-    const vis = (Math.min(r.right, p.right) - Math.max(r.left, p.left)) / s;
-    shown = Math.max(0, Math.min(W, vis));
-    at = d.left ? W - shown : 0;
+  const bw = box.clientWidth, bh = box.clientHeight || H;
+  // where it sits in its parent, and how much of it shows (a slide, or a narrower drape)
+  let x0 = d.left ? 0 : bw - W, shown = W;
+  if (!d.kind.scaled) {
+    const r = el.getBoundingClientRect(), b = box.getBoundingClientRect(), s = r.width / W || 1;
+    x0 = (r.left - b.left) / s;
+    shown = Math.max(0, Math.min(W, d.left ? x0 + W : bw - x0));
   }
-  const c = d.scaled ? 1 : shown / full;
+  const p = d.kind.scaled ? 1 : Math.min(1, shown / (bw * 0.5));
+  if (p <= 0.002) return false;
+  const cs = getComputedStyle(el);
+  const url = d.kind.frost?.(el) ?? "", tex = texture(url);
+  const sc = d.mean / 66, N = d.n || Math.max(2, Math.round((bw * 0.5) / d.mean));
   const dpr = Math.min(devicePixelRatio || 1, W * H > 400_000 ? 1.25 : 2);
-  const key = `${W}x${H}@${dpr}|${at.toFixed(1)}|${c.toFixed(4)}`;
-  if (key === d.key) return false;
+  // the sway (the film's mov) runs while the drape moves and eases out over half a second after
+  const geo = `${x0.toFixed(1)}|${p.toFixed(4)}`;
+  if (geo !== d.geo) { if (d.geo) d.since = 0; d.geo = geo; } else d.since++;
+  const live = Math.max(0, 1 - d.since / 30), k = live * live * (3 - 2 * live);
+  const tintA = cs.getPropertyValue("--drape-a"), tintB = cs.getPropertyValue("--drape-b");
+  const key = `${W}x${H}@${dpr}|${bw}x${bh}|${geo}|${url}|${!!tex}|${tintA}|${k ? t.toFixed(3) : "s"}`;
+  if (key === d.key) return live > 0;
   d.key = key;
-  const cw = Math.round(W * dpr), ch = Math.round(H * dpr);
+  const cw = Math.max(1, Math.round(W * dpr)), ch = Math.max(1, Math.round(H * dpr));
+  if (glCv.width < cw || glCv.height < ch) { glCv.width = Math.max(glCv.width, cw); glCv.height = Math.max(glCv.height, ch); }
+  gl.viewport(0, 0, cw, ch);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  // the frost covers the parent, as its CSS does (centred)
+  let bx = [0, 0, 1, 1], lod = 0;
+  if (tex) {
+    const ia = tex.w / tex.h, ca = bw / bh;
+    bx = ia > ca ? [(1 - ca / ia) * 0.5, 0, ca / ia, 1] : [0, (1 - ia / ca) * 0.5, 1, ia / ca];
+    bx = [bx[0], 1 - bx[1] - bx[3], bx[2], bx[3]];
+    lod = Math.max(0, Math.min(8, 5.4 + Math.log2(tex.w / bw)));
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex.tx);
+  }
+  const a = rgb(tintA || "#EEF1F8"), b = rgb(tintB || "#D2D9EA");
+  gl.uniform2f(U.res, bw, bh); gl.uniform4f(U.box, bx[0], bx[1], bx[2], bx[3]);
+  // the drawn pixels, in the parent's points: from its left edge, top, at dpr, ch pixels tall
+  gl.uniform4f(U.view, x0, 0, dpr, ch);
+  gl.uniform1f(U.p, p); gl.uniform1f(U.t, t); gl.uniform1f(U.sc, sc); gl.uniform1f(U.mov, k);
+  gl.uniform1f(U.side, d.left ? 0 : 1); gl.uniform1f(U.hasTx, tex ? 1 : 0); gl.uniform1f(U.lod, lod); gl.uniform1f(U.N, N);
+  gl.uniform1f(U.alpha, d.kind.frost ? 1 : 0.9);
+  gl.uniform3f(U.tintA, a[0], a[1], a[2]); gl.uniform3f(U.tintB, b[0], b[1], b[2]);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
   if (d.cv.width !== cw || d.cv.height !== ch) { d.cv.width = cw; d.cv.height = ch; }
-  const g = d.g;
-  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cw, ch);
-  // the right-hand drape is the left one's mirror image
-  if (d.left) g.setTransform(dpr, 0, 0, dpr, 0, 0); else g.setTransform(-dpr, 0, 0, dpr, cw, 0);
-  const shownW = d.scaled ? W : full * c;
-  const lead = paint(g, d.left ? at + shown - shownW : W - shown, full, H, c, d.mean, d.left ? 1 : 71);
-  // the wand hangs from the leading eyelet (its CSS reads --lead)
-  if (lead) el.style.setProperty("--lead", `${lead.toFixed(1)}px`);
-  return true;
+  d.g.clearRect(0, 0, cw, ch);
+  // the viewport sits at the GL canvas's bottom-left
+  d.g.drawImage(glCv, 0, glCv.height - ch, cw, ch, 0, 0, cw, ch);
+  // the wand hangs from the leading eyelet, half a fold in from the leading edge
+  el.style.setProperty("--lead", `${((p * bw * 0.5) / N / 2).toFixed(1)}px`);
+  return live > 0;
 }
 
-// Paint while something moves, for every drape on screen; stop a few still frames later.
+// Paint while something moves, every drape on screen; stop a few still frames later.
 const seen = new IntersectionObserver((es) => { for (const e of es) { const d = byEl.get(e.target); if (d) d.seen = e.isIntersecting; } kick(); });
-let raf = 0, still = 0;
-const frame = () => {
+let raf = 0, still = 0, last = 0;
+const frame = (now: number) => {
   raf = 0;
+  if (last) t += Math.min(0.05, (now - last) / 1000);
+  last = now;
   let moved = false;
   for (const d of drapes) if (d.seen && d.el.isConnected) moved = draw(d) || moved;
   still = moved ? 0 : still + 1;
-  if (still < 12) raf = requestAnimationFrame(frame);
+  if (still < 12) raf = requestAnimationFrame(frame); else last = 0;
 };
 function kick() { still = 0; if (!raf) raf = requestAnimationFrame(frame); }
 
@@ -186,9 +246,9 @@ function scan(root: ParentNode = document) {
 }
 
 export function cloth() {
-  if (!document.createElement("canvas").getContext("2d")) return;
+  if (!setup()) return;
   scan();
-  for (const t of ["scroll", "resize", "transitionrun", "animationstart", "pointerover", "click", "keydown"]) addEventListener(t, kick, { passive: true, capture: true });
+  for (const ev of ["scroll", "resize", "transitionrun", "animationstart", "pointerover", "click", "keydown"]) addEventListener(ev, kick, { passive: true, capture: true });
   // drapes added later (the menu, the HUD) get their cloth as they arrive
   new MutationObserver((ms) => {
     for (const m of ms) for (const n of m.addedNodes) if (n instanceof HTMLElement && !(n instanceof HTMLCanvasElement)) { scan(n.parentNode ?? n); break; }
