@@ -67,12 +67,25 @@ vec4 pane(float x, float y, float seed){
   float spec = pow(clamp(dot(reflect(-L, n), vec3(0,0,1)), 0.0, 1.0), 26.0);
   vec2 suv = vec2(x/res.x, y/res.y);
   if (seed > 50.0) suv.x = 1.0 - suv.x;
-  vec2 ruv = suv + n.xy*vec2(.05, .03) + vec2(rib*.004, 0.0);
+  vec2 ruv = suv + n.xy*vec2(.05, .03) + vec2(rib*.007, 0.0);
+  ruv = clamp(ruv, vec2(.002), vec2(.998));
   vec3 tint = mix(tintA, tintB, suv.y);
-  vec3 img = hasTx > .5 ? textureLod(tx, box.xy + vec2(ruv.x, 1.0 - ruv.y)*box.zw, lod).rgb : tint;
-  vec3 col = mix(img*1.05, tint, .66) * (.7 + .42*dif) + spec*.22 + rib*.02;
-  col *= 1.0 - .2*smoothstep(w-10.0*sc, w, x);
-  col += (hh(vec2(x,y)) - .5)*.035;
+  // frosted: what's behind, well blurred, bent through each fold and rib
+  vec3 img = hasTx > .5 ? textureLod(tx, box.xy + vec2(ruv.x, 1.0 - ruv.y)*box.zw, lod + 1.3).rgb : tint;
+  // depth: each fold's valley in its own shade, deepest just under the eyelets where the cloth
+  // bends hardest; the light comes on as the cloth falls free
+  float hc = (H(x+e,y,seed) + H(x-e,y,seed))*.5;
+  float dmax = (w/N)*.3*mix(1.8, 1.0, clamp(W()/.5, 0.0, 1.0));
+  float hn = clamp(hc/max(dmax, 1e-3), 0.0, 1.0);
+  float zone = 1.0 - smoothstep(30.0*sc, 150.0*sc, y);
+  float ao = mix(.62, 1.0, hn);
+  ao = mix(ao, ao*mix(.5, 1.0, hn), zone);
+  ao = mix(ao, 1.0, 1.0 - smoothstep(34.0*sc, 40.0*sc, y));   // the hem is flat, and lit
+  float fall = mix(.88, 1.06, smoothstep(40.0*sc, .45*res.y, y));
+  float sheen = pow(dif, 5.0)*.14;
+  vec3 col = mix(img*1.05, tint, .58) * (.56 + .58*dif) * ao * fall + spec*.3 + sheen + rib*.025;
+  col *= 1.0 - .24*smoothstep(w-12.0*sc, w, x);
+  col += (hh(vec2(x,y)) - .5)*.05;
   float hem = 1.0 - smoothstep(34.0*sc, 40.0*sc, y);
   col = mix(col, col*1.12 + .04, hem*.7);
   col *= 1.0 - .18*(smoothstep(36.0*sc, 38.0*sc, y) - smoothstep(39.0*sc, 41.0*sc, y));
