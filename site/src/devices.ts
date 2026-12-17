@@ -77,19 +77,23 @@ export function lenovoStandSVG(id: string, drop: number): string {
     <linearGradient id="${g("hub")}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C3C6CB"/><stop offset=".4" stop-color="#ECEDEF"/><stop offset="1" stop-color="#C0C3C8"/></linearGradient>
     <pattern id="${g("rib")}" width="5" height="10" patternUnits="userSpaceOnUse"><rect width="2" height="10" fill="#000" fill-opacity=".018"/></pattern>
     <radialGradient id="${g("shadow")}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#14181F" stop-opacity=".3"/><stop offset="1" stop-color="#14181F" stop-opacity="0"/></radialGradient>
+    <!-- the film's light (owner, #68: one stand everywhere, the film's): a key light from the left,
+         falling off to the right, and a lit top edge, on every face -->
+    <linearGradient id="${g("litX")}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset=".22" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>
+    <linearGradient id="${g("litY")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".12" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
   </defs>
   <ellipse cx="${cx}" cy="${drop + 2}" rx="${W * 0.56}" ry="11" fill="url(#${g("shadow")})"/>
   <!-- the hinge block, under the screen -->
   <rect x="${cx - 62}" y="-4" width="124" height="20" rx="4" fill="#B9BDC2"/>
   <!-- the arm: a U-frame, seen as two bars with air between -->
-  <rect x="${cx - 46}" y="0" width="24" height="${top + 10}" fill="url(#${g("bar")})"/>
-  <rect x="${cx + 22}" y="0" width="24" height="${top + 10}" fill="url(#${g("bar")})"/>
+  <rect x="${cx - 46}" y="0" width="24" height="${top + 10}" fill="url(#${g("bar")})"/><rect x="${cx - 46}" y="0" width="24" height="${top + 10}" fill="url(#${g("litX")})"/><rect x="${cx - 46}" y="0" width="24" height="${top + 10}" fill="url(#${g("litY")})"/>
+  <rect x="${cx + 22}" y="0" width="24" height="${top + 10}" fill="url(#${g("bar")})"/><rect x="${cx + 22}" y="0" width="24" height="${top + 10}" fill="url(#${g("litX")})"/><rect x="${cx + 22}" y="0" width="24" height="${top + 10}" fill="url(#${g("litY")})"/>
   <rect x="${cx - 46}" y="0" width="92" height="${Math.min(60, top)}" fill="url(#${g("shade")})"/>
   <!-- the foot: its top face (narrower at the back), the raised hub the arm goes into, its front face -->
-  <path d="M14 ${top}H${W - 14}L${W} ${top + 22}H0Z" fill="url(#${g("top")})"/>
+  <path d="M14 ${top}H${W - 14}L${W} ${top + 22}H0Z" fill="url(#${g("top")})"/><path d="M14 ${top}H${W - 14}L${W} ${top + 22}H0Z" fill="url(#${g("litX")})"/><path d="M14 ${top}H${W - 14}L${W} ${top + 22}H0Z" fill="url(#${g("litY")})"/>
   <path d="M14 ${top}H${W - 14}L${W} ${top + 22}H0Z" fill="url(#${g("rib")})"/>
-  <path d="M${cx - 62} ${top + 9}Q${cx - 62} ${top - 6} ${cx - 50} ${top - 6}H${cx + 50}Q${cx + 62} ${top - 6} ${cx + 62} ${top + 9}V${top + 14}H${cx - 62}Z" fill="url(#${g("hub")})"/>
-  <path d="M0 ${top + 22}H${W}V${drop - 7}Q${W} ${drop} ${W - 7} ${drop}H7Q0 ${drop} 0 ${drop - 7}Z" fill="url(#${g("front")})"/>
+  <path d="M${cx - 62} ${top + 9}Q${cx - 62} ${top - 6} ${cx - 50} ${top - 6}H${cx + 50}Q${cx + 62} ${top - 6} ${cx + 62} ${top + 9}V${top + 14}H${cx - 62}Z" fill="url(#${g("hub")})"/><path d="M${cx - 62} ${top + 9}Q${cx - 62} ${top - 6} ${cx - 50} ${top - 6}H${cx + 50}Q${cx + 62} ${top - 6} ${cx + 62} ${top + 9}V${top + 14}H${cx - 62}Z" fill="url(#${g("litX")})"/><path d="M${cx - 62} ${top + 9}Q${cx - 62} ${top - 6} ${cx - 50} ${top - 6}H${cx + 50}Q${cx + 62} ${top - 6} ${cx + 62} ${top + 9}V${top + 14}H${cx - 62}Z" fill="url(#${g("litY")})"/>
+  <path d="M0 ${top + 22}H${W}V${drop - 7}Q${W} ${drop} ${W - 7} ${drop}H7Q0 ${drop} 0 ${drop - 7}Z" fill="url(#${g("front")})"/><path d="M0 ${top + 22}H${W}V${drop - 7}Q${W} ${drop} ${W - 7} ${drop}H7Q0 ${drop} 0 ${drop - 7}Z" fill="url(#${g("litX")})"/><path d="M0 ${top + 22}H${W}V${drop - 7}Q${W} ${drop} ${W - 7} ${drop}H7Q0 ${drop} 0 ${drop - 7}Z" fill="url(#${g("litY")})"/>
   <path d="M1 ${top + 22.5}H${W - 1}" stroke="#fff" stroke-opacity=".85" stroke-width="1.2"/>
 </svg>`;
 }
