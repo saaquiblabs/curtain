@@ -409,6 +409,9 @@ const DESKTOP = [
       linear-gradient(color-mix(in srgb,var(--drape-a) 34%,transparent),color-mix(in srgb,var(--drape-b) 48%,transparent))}
   .sh-l::after,.sh-r::after{content:"";position:absolute;inset:0;z-index:2;opacity:.07;mix-blend-mode:overlay;background-size:180px;
     background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  /* with the cloth on its canvas (src/cloth.ts, #68), the pane keeps only its sheen and tint */
+  .sh-l[data-cloth]::before,.sh-r[data-cloth]::before{background:linear-gradient(180deg,rgb(255 255 255 / .1),transparent 32%,rgb(0 0 0 / .14)),
+    linear-gradient(color-mix(in srgb,var(--drape-a) 34%,transparent),color-mix(in srgb,var(--drape-b) 48%,transparent))}
   /* the eyelets are set from each pane's leading edge, so the wand hangs from the first of them */
   .sh-l{--eo:100%}.sh-r{--eo:0}
   /* the wand you draw them with (owner, #70): clear acrylic on a ring hooked through the leading
@@ -422,7 +425,7 @@ const DESKTOP = [
     clip-path:polygon(28% 0,72% 0,100% 100%,0 100%);
     background:radial-gradient(circle at 50% 6px,#F4F6FA 0 4px,#9AA0B0 5.4px,transparent 6px) 0 0/100% 12px no-repeat,
       repeating-linear-gradient(90deg,rgb(255 255 255 / .95) 0 1.2px,rgb(200 206 220 / .5) 1.2px 2.2px,transparent 2.2px 3px) 0 10px/100% calc(100% - 10px) no-repeat;filter:drop-shadow(0 1px 1px rgb(0 0 0 / .25))}
-  .sh-l .sh-wand{right:29px}.sh-r .sh-wand{left:29px}
+  .sh-l .sh-wand{right:calc(var(--lead,33px) - 4px)}.sh-r .sh-wand{left:calc(var(--lead,33px) - 4px)}
   @media (prefers-reduced-motion:no-preference){
     .sh-wand{rotate:1.2deg;animation:sw-sway 5.5s ease-in-out infinite alternate;animation-delay:var(--sway,0s)}.sh-r .sh-wand{--sway:-2.7s}
   }
