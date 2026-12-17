@@ -64,6 +64,7 @@ const steps = [
                   <img class={`pm pm${i}`} data-src={`/menu/${s.pic}-light.webp`} data-srcset={`/menu/${s.pic}-light-640.webp 640w, /menu/${s.pic}-light.webp 744w`}
                     sizes="(max-width:760px) 45vw, 480px" alt={s.alt} width={menuW} height={menuH} decoding="async" />
                 ))}
+                <i class="pm-glint" aria-hidden="true"></i>
               </div>
                           </div>
             <span class="lid-svg" aria-hidden="true" set:html={macLidSVG("lap")}></span>
@@ -138,9 +139,12 @@ const steps = [
   .lap-run .ddock .sep{align-self:stretch;width:.08em;margin:.5em .3em;background:rgb(255 255 255 / .5)}
   /* Curtain's menu, hanging from its icon: the real menu, at its real size in points and its own
      shape (--mw × --mh, read from the picture), as it opens on a MacBook Air's 1470-point screen */
-  .lap-run .pop{position:absolute;right:calc(var(--pt) * 150);top:calc(var(--pt) * 33);width:calc(var(--pt) * var(--mw));aspect-ratio:var(--mw)/var(--mh);transform-origin:50% 0;filter:drop-shadow(0 calc(var(--pt) * 16) calc(var(--pt) * 28) rgb(0 0 0 / .32))}
-  .lap-run .pm{position:absolute;inset:0;transform-origin:62% 0;width:100%;height:100%;border-radius:calc(var(--pt) * 18)}
+  .lap-run .pop{position:absolute;right:calc(var(--pt) * 150);top:calc(var(--pt) * 33);width:calc(var(--pt) * var(--mw));aspect-ratio:var(--mw)/var(--mh);transform-origin:50% 0;perspective:calc(var(--pt) * 1400);filter:drop-shadow(0 calc(var(--pt) * 16) calc(var(--pt) * 28) rgb(0 0 0 / .32))}
+  .lap-run .pm{position:absolute;inset:0;transform-origin:50% 100%;backface-visibility:hidden;width:100%;height:100%;border-radius:calc(var(--pt) * 18)}
   .lap-run .pm:not([src]){visibility:hidden}
+  /* the light that glints across a menu as it lands (soft light over the picture, never on its own) */
+  .lap-run .pm-glint{position:absolute;inset:0;z-index:3;border-radius:calc(var(--pt) * 18);pointer-events:none;opacity:0;mix-blend-mode:soft-light;
+    background:linear-gradient(105deg,transparent 38%,rgb(255 255 255 / .9) 50%,transparent 62%) 120% 0/260% 100% no-repeat}
   /* the base, under the lid's hinge line, its feet standing clear under it */
   .lap-run .base{position:relative;display:block;width:100cqw;aspect-ratio:979/31}
 
@@ -171,10 +175,10 @@ const steps = [
     /* Each moving part runs over its own stretch of the run, from --a to --b (fractions of it).
        Scroll-driven where the browser has it; elsewhere src/pages/index.astro sets --lp (the run's
        progress) and the same keyframes are held at that point (a negative delay, paused). */
-    .lap-run :is(.pm,.lap-run .ci,.lap-run .ls,.lap-run .lap-head,.lap-run .lap-rise,.lap-run .lap-zoom,.lap-run .lap-settle){animation-duration:1s;animation-fill-mode:both;animation-timing-function:linear;animation-play-state:paused;
+    .lap-run :is(.pm,.lap-run .pm-glint,.lap-run .ls,.lap-run .lap-head,.lap-run .lap-rise,.lap-run .lap-zoom,.lap-run .lap-settle){animation-duration:1s;animation-fill-mode:both;animation-timing-function:linear;animation-play-state:paused;
       animation-delay:calc(clamp(0, (var(--lp,0) - var(--a)) / (var(--b) - var(--a)), .999) * -1s)}
     @supports (animation-timeline:view()){
-      .lap-run :is(.pm,.lap-run .ci,.lap-run .ls,.lap-run .lap-head,.lap-run .lap-rise,.lap-run .lap-zoom,.lap-run .lap-settle){animation-play-state:running;animation-delay:0s;animation-duration:auto;animation-timeline:--lap;animation-range:contain calc(var(--a) * 100%) contain calc(var(--b) * 100%)}
+      .lap-run :is(.pm,.lap-run .pm-glint,.lap-run .ls,.lap-run .lap-head,.lap-run .lap-rise,.lap-run .lap-zoom,.lap-run .lap-settle){animation-play-state:running;animation-delay:0s;animation-duration:auto;animation-timeline:--lap;animation-range:contain calc(var(--a) * 100%) contain calc(var(--b) * 100%)}
     }
     /* 0–.12: it rises into place out of the page, growing to full size */
     .lap-run .lap-rise{--a:0;--b:.12;animation-name:lap-rise;animation-timing-function:cubic-bezier(.2,.7,.3,1) !important}
@@ -184,12 +188,12 @@ const steps = [
     .lap-run .lap-head{--a:.06;--b:.97;animation-name:lap-head}
     /* the menu's pictures and the captions: in, held, out, each in turn; a new picture comes in from
        a touch smaller, so the change is seen */
-    /* one menu is gone before the next opens (owner, #68: two at once read as a blur), so each
-       step is a menu closing and opening again, as it does when you click Curtain's icon */
-    .lap-run .pm0{--a:0;--b:.345}.lap-run .pm1{--a:.345;--b:.545}.lap-run .pm2{--a:.545;--b:.745}
-    .lap-run .ls0{--a:.16;--b:.345}.lap-run .ls1{--a:.345;--b:.545}.lap-run .ls2{--a:.545;--b:.745}.lap-run .ls3{--a:.84;--b:1}
-    .lap-run .pm0{animation-name:pm-first}.lap-run .pm1,.lap-run .pm2{animation-name:pm-step}
-    .lap-run .ci{--a:0;--b:.8;animation-name:ci-blink}
+    /* Each move (owner, #68: A's landing with E's turn, made premium): the next menu rises from
+       below, tipped back, and turns upright as it lands on the one before, which sinks back into
+       the stack and goes once it's covered; a light glints across the new one as it settles */
+    .lap-run .pm0{--a:0;--b:.4}.lap-run .pm1{--a:.3;--b:.6}.lap-run .pm2{--a:.5;--b:.8}.lap-run .pm-glint{--a:.3;--b:.6}
+    .lap-run .ls0{--a:.16;--b:.33}.lap-run .ls1{--a:.33;--b:.53}.lap-run .ls2{--a:.53;--b:.74}.lap-run .ls3{--a:.84;--b:1}
+    .lap-run .pm0{animation-name:pm-first}.lap-run .pm1{animation-name:pm-step}.lap-run .pm2{animation-name:pm-last}.lap-run .pm-glint{animation-name:pm-glint}
     .lap-run .ls0,.lap-run .ls1,.lap-run .ls2{animation-name:step}.lap-run .ls3{animation-name:step-last}
     /* .8–.97: the MacBook steps back, a little smaller, open and lit, and rises to the middle */
     .lap-run .lap-settle{--a:.8;--b:.97;animation-name:lap-settle;animation-timing-function:cubic-bezier(.4,0,.2,1) !important}
@@ -198,16 +202,29 @@ const steps = [
   @keyframes lap-zoom{0%{transform:none}16%{transform:translate(-22%,8%) scale(1.5)}45%{transform:translate(-22%,9%) scale(1.58)}72%,86%{transform:translate(-22%,10%) scale(1.66)}100%{transform:none}}
   @keyframes lap-head{0%{opacity:1;transform:none}9%,86%{opacity:0;transform:translateY(-16px)}100%{opacity:1;transform:none}}
   @keyframes lap-settle{to{transform:translateY(-6%) scale(.72)}}
-  /* each move (owner, #68: "something else is coming on each scroll"): the menu folds shut up into
-     Curtain's icon, the icon's pill blinks, and the next menu drops open out of it, a ring of the
-     accent lighting round it as it lands */
-  /* the pill behind Curtain's icon goes out as each menu shuts (.345, .545 of the run) */
-  @keyframes ci-blink{0%,40%,47%,65%,72%,100%{background:rgb(255 255 255 / .26)}43%,68%{background:rgb(255 255 255 / 0)}}
-  @keyframes pm-first{0%,84%{opacity:1;transform:none}96%,100%{opacity:0;transform:translateY(-3%) scale(.9,.06)}}
-  @keyframes pm-step{0%,6%{opacity:0;transform:translateY(-3%) scale(.9,.06);box-shadow:0 0 0 0 rgb(var(--acc-rgb) / 0)}
-    20%{opacity:1;transform:none;box-shadow:0 0 0 calc(var(--pt) * 9) rgb(var(--acc-rgb) / .8)}
-    38%{box-shadow:0 0 0 calc(var(--pt) * 18) rgb(var(--acc-rgb) / 0)}
-    84%{opacity:1;transform:none}96%,100%{opacity:0;transform:translateY(-3%) scale(.9,.06)}}
+  /* the stack: the menu showing sinks back (a touch up, smaller, dimmer, softer) as the next lands
+     on it, and goes once covered; the next rises from below the menu bar's menu, tipped back in
+     depth, turns upright past level and settles, its accent ring lighting and fading */
+  @keyframes pm-first{0%,75%{opacity:1;transform:none;filter:none}
+    92.5%{opacity:1;transform:translateY(-11%) scale(.92);filter:brightness(.74) blur(1.5px)}
+    100%{opacity:0;transform:translateY(-13%) scale(.9);filter:brightness(.7) blur(2px)}}
+  @keyframes pm-step{0%{opacity:0;transform:translateY(58%) rotateX(38deg) rotateY(-12deg) scale(.9);box-shadow:0 0 0 0 rgb(var(--acc-rgb) / 0);animation-timing-function:cubic-bezier(.2,.75,.25,1)}
+    4%{opacity:1}
+    16%{transform:translateY(-1.6%) rotateX(-4deg) rotateY(1deg) scale(1.012)}
+    23%{transform:none;box-shadow:0 0 0 calc(var(--pt) * 7) rgb(var(--acc-rgb) / .75)}
+    36%{box-shadow:0 0 0 calc(var(--pt) * 18) rgb(var(--acc-rgb) / 0)}
+    67%{opacity:1;transform:none;filter:none}
+    90%{opacity:1;transform:translateY(-11%) scale(.92);filter:brightness(.74) blur(1.5px)}
+    100%{opacity:0;transform:translateY(-13%) scale(.9);filter:brightness(.7) blur(2px)}}
+  @keyframes pm-last{0%{opacity:0;transform:translateY(58%) rotateX(38deg) rotateY(-12deg) scale(.9);box-shadow:0 0 0 0 rgb(var(--acc-rgb) / 0);animation-timing-function:cubic-bezier(.2,.75,.25,1)}
+    4%{opacity:1}
+    16%{transform:translateY(-1.6%) rotateX(-4deg) rotateY(1deg) scale(1.012)}
+    23%{transform:none;box-shadow:0 0 0 calc(var(--pt) * 7) rgb(var(--acc-rgb) / .75)}
+    36%{box-shadow:0 0 0 calc(var(--pt) * 18) rgb(var(--acc-rgb) / 0)}
+    85%{opacity:1;transform:none}100%{opacity:0;transform:scale(.96)}}
+  /* the glint, at each landing (.37 and .57 of the run) */
+  @keyframes pm-glint{0%,14%{opacity:0;background-position:120% 0}17%{opacity:1}30%{opacity:0;background-position:-20% 0}
+    30.1%,80%{opacity:0;background-position:120% 0}83%{opacity:1}96%,100%{opacity:0;background-position:-20% 0}}
   /* a caption is gone before the next comes in, so two never overlap */
   @keyframes step{0%,6%{opacity:0;transform:translateX(var(--push,48px))}24%,72%{opacity:1;transform:none}90%,100%{opacity:0;transform:translateX(calc(var(--push,48px) * -.84))}}
   @keyframes step-last{0%{opacity:0;transform:translateY(12px)}35%,100%{opacity:1;transform:none}}
