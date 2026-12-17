@@ -15,8 +15,9 @@
 type Kind = { sel: string; rib: number; fold?: number; per?: number; scaled?: boolean; closed?: number; over?: boolean; solid?: boolean; soft?: number; glass?: number };
 
 /** Where drapes hang and their fold width when the element sets no --rib (`fold`, when given, sets
- *  how many folds, and rib then only their eyelets' and hem's size; `per` gives each drape that many
- *  folds whatever its size, eyelets and hem scaled to them). `over` drapes have their
+ *  how many folds, and rib then only their eyelets' and hem's size; `per` sizes the folds from the box's
+ *  longer side, that many to a drape, so a screen on its side keeps the same eyelets, hem and wand
+ *  as one the other way up, with fewer folds). `over` drapes have their
  *  frost, a picture the CSS moves against them, behind the glass: the cloth lets it through. `solid`
  *  drapes are fully opaque glass where the others are 90%. `scaled` drapes gather by scaleX (the menu's): the CSS
  *  squeezes their cloth. `closed` drapes part by width (the pages' heads): their cloth is painted at
@@ -198,7 +199,7 @@ function draw(d: Drape): (() => void) | void {
   if (key === d.key) return;
   d.key = key;
   const p = Math.min(1, W / (bw * 0.5)), x0 = d.left ? 0 : bw - W;
-  const mean = d.kind.per ? (bw * 0.5) / d.kind.per : d.mean;
+  const mean = d.kind.per ? (Math.max(bw, bh) * 0.5) / d.kind.per : d.mean;
   const sc = mean / 66, N = Math.max(2, Math.round((bw * 0.5) / (d.kind.fold ?? mean)));
   const cw = Math.max(1, Math.round(W * full)), ch = Math.max(1, Math.round(H * full));
   if (glCv.width < cw || glCv.height < ch) { glCv.width = Math.max(glCv.width, cw); glCv.height = Math.max(glCv.height, ch); }
@@ -219,7 +220,7 @@ function draw(d: Drape): (() => void) | void {
   d.g.drawImage(glCv, 0, glCv.height - ch, cw, ch, 0, 0, cw, ch);
   // the wand hangs from the leading eyelet, half a fold in from the leading edge
   const lead = `${((p * bw * 0.5) / N / 2).toFixed(1)}px`;
-  return () => { d.cv.style.width = `${W}px`; el.setAttribute("data-cloth", ""); el.style.setProperty("--lead", lead); };
+  return () => { d.cv.style.width = `${W}px`; el.setAttribute("data-cloth", ""); el.style.setProperty("--lead", lead); el.style.setProperty("--u", `${sc.toFixed(3)}px`); };
 }
 
 // Paint what changed: the drapes you can see (or nearly) in the next frame, the rest one at a time

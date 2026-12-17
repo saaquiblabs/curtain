@@ -296,10 +296,11 @@ const order = ["lenovo", "studio", "mac"].map((id) => DESK.find((s) => s.id === 
   /* Once the cloth hangs (src/cloth.ts, five folds a screen), they're the home page's closing
      drapes, smaller: the same dark glass, eyelets in a hem, and a clear wand with its tassel on
      each leading eyelet (src/styles/home/closing.css .cd-wand), every size in --u, the closing
-     drape's pixel at this screen's fold width (#70, owner: they didn't match). */
-  .desk .scr .dl,.desk .scr .dr{--drape-a:#9AA1B8;--drape-b:#4A5068;--u:calc(10cqw / 66)}
+     drape's pixel at this screen's fold width, set by the cloth from the screen's longer side, so
+     the portrait monitor's are as big as the others' (#70, owner: they didn't match). */
+  .desk .scr .dl,.desk .scr .dr{--drape-a:#9AA1B8;--drape-b:#4A5068}
   .desk .scr [data-cloth]{background:color-mix(in srgb,var(--drape-b) 40%,transparent)}
-  .desk .wand{position:absolute;z-index:3;top:calc(21 * var(--u));width:calc(6 * var(--u));height:22%;border-radius:calc(3 * var(--u));transform-origin:50% calc(-4 * var(--u));
+  .desk .wand{position:absolute;z-index:3;top:calc(21 * var(--u));width:calc(6 * var(--u));height:calc(82 * var(--u));border-radius:calc(3 * var(--u));transform-origin:50% calc(-4 * var(--u));
     background:linear-gradient(90deg,rgb(255 255 255 / .95),rgb(220 226 238 / .45) 35%,rgb(255 255 255 / .75) 70%,rgb(150 158 178 / .5));
     box-shadow:0 0 0 .5px rgb(120 128 150 / .5);filter:drop-shadow(calc(6 * var(--u)) calc(4 * var(--u)) calc(4 * var(--u)) rgb(0 0 0 / .45))}
   .desk .wand::before{content:"";position:absolute;left:50%;top:calc(-12 * var(--u));width:calc(10 * var(--u));height:calc(10 * var(--u));translate:-50% 0;border-radius:50%;border:calc(2.2 * var(--u)) solid #C9CDD8;border-bottom-color:#7D8396}
