@@ -96,7 +96,8 @@
   #bfxPress{background:rgb(0 0 0 / .2)}
   #hand{position:absolute;left:0;top:0;width:24px;height:28px;margin:-2.6px 0 0 -5.5px;opacity:0;overflow:visible;filter:drop-shadow(0 2px 3px rgb(0 0 0 / .35));transform-origin:5.5px 2.6px}
   #ptr{position:absolute;left:0;top:0;width:26px;height:36px;margin:-2px 0 0 -3px;opacity:0;filter:drop-shadow(0 2px 3px rgb(0 0 0 / .35));transform-origin:3px 2px}
-  .say{position:absolute;left:0;right:0;text-align:center;font:700 150px/1 Inter,sans-serif;letter-spacing:-.045em;color:#fff;text-shadow:0 4px 30px rgb(0 0 0 / .45)}
+  .say{position:absolute;left:0;right:0;text-align:center;font:500 92px/1 Inter,sans-serif;letter-spacing:-.02em;color:#EEF2F7;text-shadow:0 2px 18px rgb(0 0 0 / .5)}
+  .say .ln{display:inline-block;padding:0 .1em .12em}   /* v21: the line the star writes */
   /* the MacBook whole, feet and all (src/devices.ts macbookSVG): its screen under the frame's opening */
   #mac{position:absolute;left:1080px;top:531px;width:600px;height:367.7px}
   #mac>.scr{position:absolute;border-radius:1.4% 1.4% 0 0/2% 2% 0 0}
@@ -109,7 +110,7 @@
   .win i{display:block;height:13px;background:#E3E3E7;border-bottom:.5px solid #CFCFD4;
     background-image:radial-gradient(circle at 9px 6.5px,#FF5F57 2.6px,transparent 3px),radial-gradient(circle at 18px 6.5px,#FEBC2E 2.6px,transparent 3px),radial-gradient(circle at 27px 6.5px,#28C840 2.6px,transparent 3px)}
   .win b{display:block;margin:7px 9px;height:4px;border-radius:2px;background:#D4D4DA}
-  .chip{position:absolute;padding:9px 16px;border-radius:999px;font:600 21px/1 Inter,sans-serif;color:#F5F5F7;letter-spacing:-.01em;opacity:0;
+  .chip{position:absolute;padding:9px 16px;border-radius:999px;font:500 21px/1 Inter,sans-serif;color:#EEF2F7;letter-spacing:-.01em;opacity:0;
     background:rgb(255 255 255 / .09);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .16),0 10px 30px rgb(0 0 0 / .5)}
 
   /* ── A · v16: the LED letters (WebGL), written stroke by stroke by a shooting star ── */
@@ -201,10 +202,10 @@
   .hnd{position:absolute;left:0;top:0;opacity:0;overflow:visible;filter:drop-shadow(0 2px 3px rgb(0 0 0 / .35));margin:-9.3% 0 0 -22.9%;transform-origin:22.9% 9.3%}
   #hand4{margin:-2.6px 0 0 -5.5px;transform-origin:5.5px 2.6px}
   #recHand,#bigHand{margin:-3.9px 0 0 -8.2px;transform-origin:8.2px 3.9px}
-  /* the shooting star that writes "curtain." */
-  #star{position:absolute;left:0;top:0;width:340px;height:14px;margin:-7px 0 0 -330px;border-radius:50%;opacity:0;pointer-events:none;
-    background:linear-gradient(90deg,transparent,rgb(255 150 170 / .25) 55%,rgb(255 230 235 / .9) 94%,#fff);filter:blur(2px) drop-shadow(0 0 16px rgb(255 140 170 / .9))}
-  #star::after{content:"";position:absolute;right:-14px;top:-14px;width:42px;height:42px;border-radius:50%;background:radial-gradient(closest-side,#fff,rgb(255 200 215 / .8) 35%,transparent)}
+  /* v21 · the star: the opening's own (a white head, a soft white beam, no colour), writing on the desk and "curtain." */
+  #star{position:absolute;left:0;top:0;width:340px;height:12px;margin:-6px 0 0 -330px;border-radius:50%;opacity:0;pointer-events:none;transform-origin:330px 6px;
+    background:linear-gradient(90deg,transparent,rgb(255 255 255 / .16) 50%,rgb(240 246 255 / .85) 93%,#fff);filter:blur(1.5px) drop-shadow(0 0 10px rgb(220 235 255 / .75))}
+  #star::after{content:"";position:absolute;right:-12px;top:-12px;width:36px;height:36px;border-radius:50%;background:radial-gradient(closest-side,#fff,rgb(255 255 255 / .8) 40%,transparent)}
 
   /* v13 · the closing summary */
   /* v15 · the summary as Apple closes an event: a grey page, black tiles cut into it, one story per tile
@@ -262,7 +263,7 @@
     <div class="face"><div class="scr" id="monScr"><div class="dt" id="dtM">
       <div class="bar"><b style="left:16px" id="appM">Safari</b><span style="left:76px">File</span><span style="left:116px">Edit</span><span style="left:158px">View</span><span style="left:206px">History</span>
         <i id="ciHl"></i><i class="sf" style="left:1682px;--i:url(/sf/curtains.open.svg)"></i><i class="sf" style="left:1722px;--i:url(/sf/wifi.svg)"></i><i class="sf" style="left:1756px;--i:url(/sf/switch.2.svg)"></i><span style="left:1790px" id="clkM">Wed 11:59 PM</span></div>
-      <div class="say" id="sayM" style="top:420px"><span class="w">You work </span><span class="w">here.</span></div>
+      <div class="say" id="sayM" style="top:440px"><span class="ln">You work here.</span></div>
       <div id="menu">
         <img data-m="on" src="/renders/film-on-dark.png" alt=""><img data-m="pre" src="/renders/film-preview-turn-off-dark.png" alt="">
         <img data-m="off" src="/renders/film-off-dark.png" alt=""><img data-m="pdis" src="/renders/film-preview-disconnect-dark.png" alt="">
@@ -278,7 +279,7 @@
   <div id="mac" class="reflect">
       <div class="scr" id="macScr" style="/*SCREENBOX*/"><div class="dt" id="dtB">
         <div class="bar"><b style="left:20px">Finder</b><span style="left:90px">File</span><span style="left:132px">Edit</span><span style="left:176px">View</span><span style="left:1420px" id="clkB">11:59 PM</span></div>
-        <div class="say" id="sayB" style="top:380px;font-size:132px"><span class="w">This one </span><span class="w">stays open.</span></div>
+        <div class="say" id="sayB" style="top:400px;font-size:96px"><span class="ln">This one stays open.</span></div>
       </div><i id="macBlack"></i><canvas id="drapeCv"></canvas></div>
       <!--MACBOOK:mbk-->
   </div>
@@ -337,9 +338,10 @@
 </div>
 
 <!-- D/E · what you need; the name -->
+<div class="layer" id="Lstar" style="opacity:1"><i id="star"></i></div>   <!-- v21: one star, on top, for the desk and "curtain." -->
 <div class="layer" id="Lname">
   <div class="abs" id="e1" style="left:0;right:0;top:400px;text-align:center"><span class="w grey" style="font-size:100px;font-weight:700;letter-spacing:-.035em;color:#A4A4AA;-webkit-text-fill-color:#A4A4AA">What you need </span><span class="w grey" style="font-size:100px;font-weight:700;letter-spacing:-.035em;color:#5E5E64;-webkit-text-fill-color:#5E5E64">is a </span><span class="w serif" id="eCur" style="font-size:220px;padding:0 .08em .2em;margin:0 -.08em -.2em;background:linear-gradient(92deg,#FFB27A,#FF7A8A 45%,#E26AC0 75%,#B98CFF);-webkit-background-clip:text;background-clip:text;color:transparent">curtain.</span></div>
-  <i id="star"></i><img id="e2" src="/icon-168.webp" alt="" style="position:absolute;left:894px;top:330px;width:132px;height:132px;opacity:0">
+  <img id="e2" src="/icon-168.webp" alt="" style="position:absolute;left:894px;top:330px;width:132px;height:132px;opacity:0">
   <div class="abs serif" id="e3" style="left:0;right:0;top:490px;text-align:center;font-size:150px;opacity:0">Curtain</div>
 </div>
 
@@ -417,6 +419,36 @@ function rise(el, t, at, cut = 1e9) {
   el.style.transform = `perspective(900px) translateY(${(1 - k) * 30}px) rotateX(${(1 - k) * 38}deg)`;
 }
 const show = (id, v) => { $(id).style.opacity = v; };
+
+// v21 · the star carries on from the opening: a line it writes is uncovered left to right behind it,
+// the pen rising and falling a little through the letters (a soft edge, as the opening's strokes)
+const DS = { m: [8.35, 9.3], hold: 9.95, b: [10.55, 11.75], out: [11.75, 12.4], fade: [12.6, 13.0] };
+function linePen(el, k) { const r = el.getBoundingClientRect();
+  return [r.x + r.width * k, r.y + r.height * (.5 - .12 * Math.sin(k * Math.PI * el.textContent.length * .9))]; }
+function inkShow(el, k, op) { el.style.opacity = op;
+  el.style.webkitMaskImage = el.style.maskImage = k >= 1 ? "none" : `linear-gradient(90deg,#000 ${k * 110 - 10}%,transparent ${k * 110}%)`; }
+function deskPen(t) {
+  const lm = $("#sayM .ln"), lb = $("#sayB .ln"), km = inkEase(ramp(t, ...DS.m)), kb = inkEase(ramp(t, ...DS.b));
+  const bez = (a, b, k, bend) => { const u = 1 - k, c = [(a[0] + b[0]) / 2 + (b[1] - a[1]) * bend, (a[1] + b[1]) / 2 - (b[0] - a[0]) * bend];
+    return [u * u * a[0] + 2 * u * k * c[0] + k * k * b[0], u * u * a[1] + 2 * u * k * c[1] + k * k * b[1]]; };
+  if (t < DS.m[0]) { const s = linePen(lm, 0); return bez([s[0] - 520, s[1] - 300], s, out(ramp(t, DS.m[0] - .6, DS.m[0])), .2); }   // in out of the dark
+  if (t < DS.m[1]) return linePen(lm, km);
+  if (t < DS.hold) { const e = linePen(lm, 1); return [e[0] + 6 * ramp(t, DS.m[1], DS.hold), e[1]]; }
+  if (t < DS.b[0]) return bez(linePen(lm, 1), linePen(lb, 0), inOut(ramp(t, DS.hold, DS.b[0])), .3);   // it takes off and arcs over to the MacBook
+  if (t < DS.b[1]) return linePen(lb, kb);
+  const e = linePen(lb, 1); return bez(e, [e[0] + 620, e[1] - 260], easeIn2(ramp(t, ...DS.out)), -.15);   // and leaves past what the MacBook is kept open for
+}
+function deskStar(t) {
+  const fade = 1 - ramp(t, ...DS.fade);
+  inkShow($("#sayM .ln"), inkEase(ramp(t, ...DS.m)), t < DS.m[0] ? 0 : fade);
+  inkShow($("#sayB .ln"), inkEase(ramp(t, ...DS.b)), t < DS.b[0] ? 0 : fade);
+  const st = $("#star"), on = win(t, DS.m[0] - .6, DS.out[1]) ? ramp(t, DS.m[0] - .6, DS.m[0] - .4) * (1 - ramp(t, DS.out[1] - .25, DS.out[1])) : 0;
+  if (!on) return;
+  const [x, y] = deskPen(t), [px, py] = deskPen(t - .03), flying = t < DS.m[0] || win(t, DS.hold, DS.b[0]) || t > DS.b[1];
+  const a = Math.hypot(x - px, y - py) > .5 ? Math.atan2(y - py, x - px) * 180 / Math.PI : 0;
+  st.style.opacity = on * (win(t, DS.m[1], DS.hold) ? .75 : 1);
+  st.style.transform = `translate(${x}px,${y}px) rotate(${a}deg) scale(${flying ? .7 : .42},.5)`;
+}
 
 // ── WebGL: one full-screen triangle and a fragment shader ────────────────────────────────────
 function glPass(canvas, w, h, frag) {
@@ -839,9 +871,8 @@ function renderMain(t) {
     const flash = Math.exp(-(((t - 7.55) / .14) ** 2));
     $("#bg").style.filter = `brightness(${1 + flash * .55})`;
     // words on the screens themselves
-    $$("#sayM .w").forEach((w, i) => say(w, t, 8.4 + i * .3, 9.9));
-    $$("#sayB .w").forEach((w, i) => say(w, t, 10.1 + i * .32, 12.9));
-    [["#chip1", 1700, 520, 11.0], ["#chip2", 1730, 640, 11.3], ["#chip3", 1710, 760, 11.6]].forEach(([id, x, y, at]) => {
+    deskStar(t);   // v21: the star writes them, as it wrote the opening
+    [["#chip1", 1700, 520, 11.85], ["#chip2", 1730, 640, 12.0], ["#chip3", 1710, 760, 12.15]].forEach(([id, x, y, at]) => {
       const el = $(id); el.style.left = `${x}px`; el.style.top = `${y + Math.sin(t * 1.3 + x) * 4}px`; say(el, t, at, 12.9); });
     // D · the other screen steps aside while the MacBook is asked about
     $("#monW").style.opacity = 1; $("#shM").style.opacity = $("#ctM").style.opacity = fly * (1 - ap);
@@ -925,8 +956,8 @@ function renderMain(t) {
     c.style.opacity = win(t, 23.55, 25.3) ? 1 : 0; c.style.transform = ""; c.style.filter = "";
     c.style.clipPath = `inset(-20% ${(1 - wk) * 100}% -20% 0)`;
     const r = c.getBoundingClientRect();
-    st.style.opacity = win(t, 23.45, 24.5) ? Math.min(1, ramp(t, 23.45, 23.6) * 3) * (1 - ramp(t, 24.2, 24.45)) : 0;
-    st.style.transform = `translate(${r.x + r.width * wk}px,${r.y + r.height * (.55 - .1 * Math.sin(wk * 9))}px) rotate(${-8 + 16 * Math.sin(wk * 9)}deg)`; }
+    if (t > 13) { st.style.opacity = win(t, 23.45, 24.5) ? Math.min(1, ramp(t, 23.45, 23.6) * 3) * (1 - ramp(t, 24.2, 24.45)) : 0;   // v21: the desk's star is its own before this
+      st.style.transform = `translate(${r.x + r.width * wk}px,${r.y + r.height * (.55 - .1 * Math.sin(wk * 9))}px) rotate(${-8 + 16 * Math.sin(wk * 9)}deg)`; } }
   if (win(t, 25.5, 27.9)) {
     // v16: it lands on Curtain's own icon in the menu bar of the close-up, wherever that camera has it
     const fly = inOut(ramp(t, 26.8, 27.75)), icon = $("#e2"), [fx, fy, s4, , ry] = keys(CAM4, Math.max(t, 27.2)), r = ry * .3 * Math.PI / 180;
