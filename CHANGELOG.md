@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.5.5 — 2026-12-17
+
+- **New drapes.** The drapes that close over a screen in the menu are now frosted, fluted glass,
+  hung by eyelets from a hem: folds pinched at the top that fall freely lower down, each with its
+  own depth, lit from their real slope. The same drapes as on Curtain's page. Drawn
+  once for each size and kept, so opening and closing them costs nothing (#68).
+- **Focus on the map.** The screen under the pointer comes forward, a touch larger and brighter,
+  and the others go soft. A screen that's off or unplugged stays a little out of focus. Its row
+  rises too, in an accent glow with an accent edge, while the other rows step back (#68).
+- **Monitors stand on real stands.** Each monitor on the map stands on a drawn stand, a flat foot
+  and an angled arm, in landscape and portrait. Stacked screens leave room for their stand and name,
+  so a name no longer hides behind the screen below it, and a screen off to the side no longer
+  pushes another down a row (#68).
+- **The map with just the MacBook.** With no monitor plugged in, the MacBook's tile is shown
+  instead of no map at all (#68).
+
 ## 0.5.3 — 2026-12-16
 
 - **Your own wallpapers on the map.** Each screen on the menu's map shows its real wallpaper when it
