@@ -75,6 +75,7 @@ With Apple’s command line tools (`xcode-select --install`):
 git clone https://github.com/saaquiblabs/curtain.git && cd curtain
 make run          # build and open
 make test         # logic tests (touch no display)
+make test-desk    # just one of them (any folder in Tests/)
 make renders      # pictures of the real menu, in build/renders
 make screenshots  # refresh these pictures and the social preview
 ```

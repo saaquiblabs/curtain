@@ -1,64 +1,40 @@
-// Curtain: brightness for every screen, and a curtain to switch any of them off.
-// A Saaquib Labs tool. MIT. Display code ported from MonitorControl (see NOTICE).
+// Curtain's menu as a window: opening it under the icon and closing it like a macOS menu, and
+// where it sits while screens turn off, disconnect and come back (#8, #25, #29), the pointer with
+// it. The rules for where it goes are MenuRefuge (tested on their own); the window is MenuPanel.
 
 import AppKit
-import Combine
 import SwiftUI
 
-let version = "0.5.5"
-
-final class AppDelegate: NSObject, NSApplicationDelegate {
-  private var statusItem: NSStatusItem!
-  private var watcher: AnyCancellable?
+final class MenuController {
   private var panel: MenuPanel!
   private var outsideClicks: Any?
   private var escapeKey: Any?
   private let presence = MenuPresence()
   private var toggle = MenuToggle()
-  private let banner = TurnBackOnBanner(screens: .shared)
   private var isOpen = false
 
-  func applicationDidFinishLaunching(_: Notification) {
-    Fonts.register(from: Bundle.main.resourceURL?.appendingPathComponent("Fonts")) // before the menu first draws
-    Screens.shared.start()
-    Keys.shared.start()
+  /// Makes the menu's panel (closed) and starts listening for the moments it has to close or move.
+  init() {
     panel = makePanel()
-    // After Turn off, a banner on the screen you're on offers to undo it, menu open or not (#27).
-    Screens.shared.didTurnOff = { [weak self] ids in self?.banner.show(justOff: ids) }
     closeWhenMovingOn()
-    Screens.shared.willReconfigure = { [weak self] id, disconnecting in
-      // macOS takes focus from the menu or switches Space while a screen goes or comes back (the
-      // menu closed on Reconnect in the owner's test): not you moving on, so the menu stays open.
-      self?.holdOpenUntil = ProcessInfo.processInfo.systemUptime + 6 // a monitor takes 2–5 s to wake
-      if disconnecting { self?.rememberHome(leaving: id) }
-    }
-
-    statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-    statusItem.button?.action = #selector(toggleMenu)
-    statusItem.button?.target = self
-    watcher = Screens.shared.$all.receive(on: RunLoop.main).sink { [weak self] all in
-      let drawn = all.contains(where: \.isOff)
-      let image = NSImage(systemSymbolName: drawn ? "curtains.closed" : "curtains.open",
-                          accessibilityDescription: Wording.menuBarIcon(off: all.filter(\.isOff).count, total: all.count))
-      image?.isTemplate = true
-      self?.statusItem.button?.image = image
-      self?.leaveTurnedOffScreen()
-    }
     // macOS lays the screens out in steps after a Disconnect or Reconnect: a returning monitor
     // first comes back at a temporary place, then every screen's coordinates shift. Placed only
     // when Curtain's own list changed, the menu stayed where the temporary layout put it (in the
-    // middle of the monitor on Reconnect: owner, 2026-11-25). So when macOS says the layout
+    // middle of the monitor on Reconnect, #25). So when macOS says the layout
     // changed, an open menu that Disconnect or Reconnect moved is placed again under the icon.
     NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil,
                                            queue: .main) { [weak self] _ in
       self?.settleUnderIcon()
       DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { self?.settleUnderIcon() } // a second step, if macOS takes one
     }
-    // `--show` opens the menu at launch: for screenshots, and for menu bars so full that the
-    // icon is hidden.
-    if CommandLine.arguments.contains("--show") {
-      DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.openMenu() }
-    }
+  }
+
+  /// Disconnect is about to take a screen away, or Reconnect to bring it back (Screens.willReconfigure).
+  /// macOS takes focus from the menu or switches Space meanwhile (the menu closed on Reconnect in
+  /// testing, #25): not you moving on, so the menu stays open.
+  func willReconfigure(_ id: CGDirectDisplayID, disconnecting: Bool) {
+    holdOpenUntil = ProcessInfo.processInfo.systemUptime + 6 // a monitor takes 2–5 s to wake
+    if disconnecting { rememberHome(leaving: id) }
   }
 
   private func makePanel() -> MenuPanel {
@@ -111,8 +87,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   /// macOS shifts every screen's coordinates when the main screen goes. Nil after Turn off: top
   /// right, as before.
   private var refugeFromRight: CGFloat?
-  /// Where the open menu and the pointer were when Disconnect took their screen (#25, owner's
-  /// pick): meanwhile the pointer keeps its spot on the menu, and Reconnect brings both back
+  /// Where the open menu and the pointer were when Disconnect took their screen (#25): meanwhile the pointer keeps its spot on the menu, and Reconnect brings both back
   /// there. `pointer` is measured from the menu's top left (y downwards).
   private struct Home { var display: CGDirectDisplayID; var fromRight: CGFloat; var pointer: CGPoint }
   private var home: Home?
@@ -194,7 +169,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   }
 
   /// Screens changed: an open menu on a screen that was just turned off moves (place).
-  private func leaveTurnedOffScreen() {
+  func screensChanged() {
     guard isOpen else { pointerSpot = nil; return }
     place()
     if let spot = pointerSpot { pointerSpot = nil; putPointer(on: spot) }
@@ -234,7 +209,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
   }
 
-  @objc private func toggleMenu() {
+  /// A click on Curtain's menu bar icon.
+  func iconClicked() {
     switch toggle.iconClicked(isOpen: isOpen, at: ProcessInfo.processInfo.systemUptime) {
     case .open: openMenu(at: NSEvent.mouseLocation)
     case .close: closeMenu()
@@ -242,7 +218,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
   }
 
-  private func openMenu(at point: NSPoint? = nil) {
+  /// Opens the menu under `point` (a click on the icon), or top right without one.
+  func openMenu(at point: NSPoint? = nil) {
     anchor = point
     refuge = nil
     refugeFromRight = nil
@@ -295,31 +272,4 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       self.panel.orderOut(nil)
     })
   }
-
-  /// Quit, logout or restart: every screen back on, backlights and colours restored.
-  func applicationWillTerminate(_: Notification) {
-    Screens.shared.restoreEverything()
-  }
 }
-
-// Being stopped by a signal (pkill, `brew services stop`) skips applicationWillTerminate, so
-// catch those signals too and restore the screens before exiting.
-var signalSources: [DispatchSourceSignal] = []
-for sig in [SIGTERM, SIGINT, SIGHUP] {
-  signal(sig, SIG_IGN)
-  let source = DispatchSource.makeSignalSource(signal: sig, queue: .main)
-  source.setEventHandler { Screens.shared.restoreEverything(); exit(0) }
-  source.resume()
-  signalSources.append(source)
-}
-
-if CommandLine.arguments.contains("--version") {
-  print("curtain \(version)")
-  exit(0)
-}
-
-let app = NSApplication.shared
-let delegate = AppDelegate()
-app.delegate = delegate
-app.setActivationPolicy(.accessory)
-app.run()

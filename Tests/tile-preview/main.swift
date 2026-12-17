@@ -1,5 +1,6 @@
-// Checks what a tile shows while a control is under the pointer (#26, Sources/TilePreview.swift).
+// Checks what a tile shows while a control is under the pointer (#26, Sources/DeskMap/TilePreview.swift).
 // `make test` builds it with that one source; touches no display.
+// Built with: Sources/DeskMap/TilePreview.swift
 
 import Foundation
 

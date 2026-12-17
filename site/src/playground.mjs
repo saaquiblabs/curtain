@@ -1,7 +1,7 @@
 // The Mac playground under ⌃⌥C (#69): a small desk of three screens that follows Curtain's own
 // rules, so the menu on the page does what the app's menu does. Plain data in, new data out; the
 // page draws it (index.astro). Ported from the app: which buttons a row offers
-// (Sources/RowButtons.swift), the last screen staying on and ⌃⌥C (Screens.swift: canTurnOff,
+// (Sources/Menu/RowButtons.swift), the last screen staying on and ⌃⌥C (Sources/Screens/Screens.swift: canTurnOff,
 // toggleAll, openAll), and every line it says (Wording.swift; tests/playground.test.mjs reads that
 // file, so a line here can't drift from the app's).
 
@@ -53,7 +53,7 @@ export function stack(desk) {
   });
 }
 
-/** How a tile is drawn while a control is pointed at (Sources/TilePreview.swift look): its drapes
+/** How a tile is drawn while a control is pointed at (Sources/DeskMap/TilePreview.swift look): its drapes
  * (0 open, 1 closed), the monitor (1 drawn, 0 only its outline) and its glow. A preview goes
  * halfway; Quit reaches every tile.
  * @param {Pick<Screen,"state"|"brightness">} s

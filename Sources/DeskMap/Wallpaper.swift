@@ -1,4 +1,4 @@
-// Each screen's own wallpaper on the desk map (#70, owner 2026-12-16), in place of the dusk
+// Each screen's own wallpaper on the desk map (#70), in place of the dusk
 // gradient. macOS tells an app the picture only when a screen has one fixed wallpaper
 // (NSWorkspace.desktopImageURL): for "change picture" it gives the folder, and a dynamic
 // wallpaper is one file holding many pictures. Those, and anything that can't be read without

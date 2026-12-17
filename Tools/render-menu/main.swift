@@ -40,7 +40,7 @@ extension Fixture {
   }
 }
 
-// The owner's desk as macOS arranges it (CGDisplayBounds, points): the L27h-4A on the left, the
+// A real desk as macOS arranges it (CGDisplayBounds, points): the L27h-4A on the left, the
 // MacBook to its right, 198 points lower. Curtain names the built-in screen "MacBook".
 func macBook(_ brightness: Double = 0.72) -> Screen {
   .preview(name: "MacBook", isBuiltin: true, control: .apple, brightness: brightness,
@@ -60,7 +60,7 @@ let fixtures: [Fixture] = [
   Fixture(name: "lit", screens: { Screens(preview: [macBook(), lenovo()]) }, lit: { $0.all.last }),
   // The MacBook alone, as after the Lenovo is unplugged: the panel fits one row (#21), no map.
   Fixture(name: "one-screen", screens: { Screens(preview: [macBook()]) }),
-  // A bigger desk (owner, #68: "how will it look with more than 3 or 4?"): a portrait monitor, a
+  // A bigger desk (#68: how it looks with more than 3 or 4): a portrait monitor, a
   // 4K, an ultrawide and the MacBook under the 4K, as macOS would arrange them; then five.
   Fixture(name: "four-screens", screens: { Screens(preview: [
     .preview(name: "Dell U2723QE", isBuiltin: false, control: .ddc, brightness: 0.6, bounds: CGRect(x: -1440, y: -600, width: 1440, height: 2560)),
@@ -109,7 +109,7 @@ let fixtures: [Fixture] = [
   Fixture(name: "preview-one-screen", screens: { Screens(preview: [macBook()]) }, result: { _ in .quit }),
 ]
 
-/// Wallpapers on the map, as the menu shows a screen's own fixed picture (owner, #68: the site's
+/// Wallpapers on the map, as the menu shows a screen's own fixed picture (#68: the site's
 /// pictures had lost them): the page's Tatra (warm) on the MacBook, Ranges (cool) on the monitors,
 /// read through `Wallpaper.thumbnail` as the menu reads them. Nothing on this Mac is read.
 func pageWalls(_ screens: Screens) -> Wallpapers {

@@ -1,7 +1,7 @@
 // Curtain's menu, rebuilt in HTML for the Mac on the first screen and the desk under ⌃⌥C (#69),
-// point for point from the app: Sources/UI.swift (PopoverView, ScreenRow, PillButton,
-// BrightnessSlider, SwitchRow, Keycap, StitchedThread, QuitButton), Sources/DeskMap.swift (DeskTile,
-// Drapes) and Sources/Theme.swift (every colour, size and timing: styles/playmenu.css). A CSS px is
+// point for point from the app: Sources/Menu (PopoverView, ScreenRow, PillButton,
+// BrightnessSlider, SwitchRow, Keycap, StitchedThread, QuitButton), Sources/DeskMap/DeskMap.swift (DeskTile,
+// Drapes) and Sources/Theme/Theme.swift (every colour, size and timing: styles/playmenu.css). A CSS px is
 // one of the app's points. Where the map's tiles go and what a preview shows come from
 // src/playground.mjs (stack, TilePreview.look), its words from Wording.swift's port.
 // Checked against `make renders` side by side (docs/screenshots).

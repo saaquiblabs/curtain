@@ -2,6 +2,7 @@
 // `make test` builds it with every app source except main.swift. Made-up screens only: nothing
 // calls Screens.start(), so no display is read, dimmed or rearranged. The panel sits 10,000
 // points off every screen.
+// Built with: all
 
 import AppKit
 import SwiftUI
@@ -52,7 +53,7 @@ MainActor.assumeIsolated {
   screens.replacePreview(with: [macBook(), lenovo()]); settle()
   expectFits(two, "monitor plugged in while open: the panel grows")
 
-  // The Lenovo goes while the menu is closed, then the menu opens: the owner's case on 0.3.0,
+  // The Lenovo goes while the menu is closed, then the menu opens: a case seen on 0.3.0,
   // where the panel kept its two-screen height (#21). Checked before any fit().
   close()
   screens.replacePreview(with: [macBook()]); settle()

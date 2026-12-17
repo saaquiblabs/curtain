@@ -33,8 +33,8 @@ enum MenuRefuge {
   /// screen away (#25). The menu opens under Curtain's icon, and macOS draws the menu bar icons the
   /// same distance from the right edge on every screen, so this distance is where the icon is,
   /// whatever the screen's width. (A fraction across the screen, the first take, put a menu opened
-  /// near the right of a wide monitor at the far right of the MacBook, away from the icon: owner,
-  /// 2026-11-25.) Kept as a distance, not a point: macOS moves every screen's coordinates when the
+  /// near the right of a wide monitor at the far right of the MacBook, away from the icon,
+  /// #25.) Kept as a distance, not a point: macOS moves every screen's coordinates when the
   /// main screen goes. Screen as (minX, width) of its visible area.
   static func fromRight(midX: Double, of screen: (minX: Double, width: Double)) -> Double {
     min(max(screen.minX + screen.width - midX, 0), screen.width)
@@ -47,7 +47,7 @@ enum MenuRefuge {
   }
 
   /// Where the pointer goes so it keeps its spot on the menu after Disconnect or Reconnect moved
-  /// the menu (#25, owner's pick): the same offset from the menu's top left, kept on the screen.
+  /// the menu (#25): the same offset from the menu's top left, kept on the screen.
   /// AppKit coordinates (y grows upwards); `offset.y` is measured down from the menu's top.
   static func pointer(offset: CGPoint, menu: CGRect, screen: CGRect) -> CGPoint {
     CGPoint(x: min(max(menu.minX + offset.x, screen.minX), screen.maxX - 1),

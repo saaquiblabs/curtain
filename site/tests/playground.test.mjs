@@ -1,5 +1,5 @@
 // The Mac playground under ⌃⌥C (#69): the desk's screens follow Curtain's own rules, and the menu
-// says what the app's menu says. Ported from Sources/RowButtons.swift, Screens.swift (toggleAll,
+// says what the app's menu says. Ported from Sources/Menu/RowButtons.swift, Sources/Screens/Screens.swift (toggleAll,
 // canTurnOff) and Wording.swift; the last test reads Wording.swift so the two can't drift apart.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -106,7 +106,7 @@ test("the menu's words, as the app says them", () => {
 });
 
 test("every line the playground shows is one the app's Wording.swift writes", () => {
-  const swift = readFileSync(new URL("../../Sources/Wording.swift", import.meta.url), "utf8");
+  const swift = readFileSync(new URL("../../Sources/Menu/Wording.swift", import.meta.url), "utf8");
   // Each string literal there, its \(…) parts as wildcards.
   const literals = [...swift.matchAll(/"((?:[^"\\]|\\\([^)]*\)|\\.)*)"/g)].map((m) => m[1])
     .filter((s) => s.length > 8)
@@ -191,8 +191,8 @@ test("banner: 6 s on its own, or 2 s after the pointer leaves if that's later", 
   assert.equal(P.bannerHidesAt(100, 101), 106, "the pointer passing over it early doesn't cut the 6 s short");
 });
 
-test("banner: its timings are the app's (Sources/TurnBackOn.swift)", () => {
-  const swift = readFileSync(new URL("../../Sources/TurnBackOn.swift", import.meta.url), "utf8");
+test("banner: its timings are the app's (Sources/Banner/TurnBackOn.swift)", () => {
+  const swift = readFileSync(new URL("../../Sources/Banner/TurnBackOn.swift", import.meta.url), "utf8");
   const n = (name) => Number(swift.match(new RegExp(`static let ${name}: TimeInterval = ([\\d.]+)`))[1]);
   assert.deepEqual(P.BANNER, { seconds: n("seconds"), afterPointerLeaves: n("afterPointerLeaves") });
 });

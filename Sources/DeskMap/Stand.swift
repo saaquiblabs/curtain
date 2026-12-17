@@ -1,5 +1,5 @@
 // A monitor's stand on the desk map: Lenovo's L-series stand, straight on, as the site and the
-// launch film draw it (site/src/devices.ts lenovoStandSVG, owner #68: one stand everywhere, the
+// launch film draw it (site/src/devices.ts lenovoStandSVG, #68: one stand everywhere, the
 // film's). Two silver posts with air between, in a raised hub on a slab foot, lit from the left
 // with a lit top edge, a soft shadow under it. Drawn in the site's units, where a landscape monitor
 // is 1000 wide; `unit` is points per unit.

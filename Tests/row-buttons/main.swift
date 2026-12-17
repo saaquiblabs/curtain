@@ -1,5 +1,6 @@
-// Checks which buttons each screen's row offers (#25, Sources/RowButtons.swift).
+// Checks which buttons each screen's row offers (#25, Sources/Menu/RowButtons.swift).
 // `make test` builds it with that one source; touches no display.
+// Built with: Sources/Menu/RowButtons.swift
 
 import Foundation
 

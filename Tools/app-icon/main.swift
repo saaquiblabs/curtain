@@ -1,5 +1,5 @@
 // Draws Curtain's app icon: the menu header's curtain on a dusk-blue tile, in Linen & Dusk (see
-// Sources/Theme.swift). The owner picked this one ("C · The mark on dusk") on issue #13.
+// Sources/Theme/Theme.swift). Picked on issue #13 ("C · The mark on dusk").
 //
 // Usage: app-icon <out.iconset>   writes every PNG macOS asks for; `make icon` then runs
 // iconutil to make Resources/AppIcon.icns.

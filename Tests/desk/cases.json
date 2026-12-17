@@ -1,8 +1,8 @@
 {
-  "about": "The desk rules (#29), one table for the app (Sources/Desk.swift, Tests/desk) and the page (site/src/playground.mjs, site/tests/playground.test.mjs). States: on, off (turned off), gone (disconnected). canDarken: whether each screen's Turn off / Disconnect is allowed. toggle: what the keyboard shortcut leaves, keeping the screen under the pointer. mustTurnAllOn: whether every screen comes back on (the app only).",
+  "about": "The desk rules (#29), one table for the app (Sources/Screens/Desk.swift, Tests/desk) and the page (site/src/playground.mjs, site/tests/playground.test.mjs). States: on, off (turned off), gone (disconnected). canDarken: whether each screen's Turn off / Disconnect is allowed. toggle: what the keyboard shortcut leaves, keeping the screen under the pointer. mustTurnAllOn: whether every screen comes back on (the app only).",
   "cases": [
     {
-      "what": "the owner's desk, both on: either may be turned off; the shortcut turns off the one not under the pointer",
+      "what": "a two-screen desk, both on: either may be turned off; the shortcut turns off the one not under the pointer",
       "desk": [{ "id": "mac", "builtin": true, "state": "on" }, { "id": "lenovo", "builtin": false, "state": "on" }],
       "canDarken": { "mac": true, "lenovo": true },
       "toggle": { "keep": "mac", "leaves": { "mac": "on", "lenovo": "off" } },
