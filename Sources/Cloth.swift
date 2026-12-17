@@ -131,8 +131,18 @@ struct Cloth: View, Animatable {
       let spec = pow(max(0, min(1, -lz - 2 * ndl * nz)), 26)
       let yy = y / resY
       let tint = (tintA.0 + (tintB.0 - tintA.0) * yy, tintA.1 + (tintB.1 - tintA.1) * yy, tintA.2 + (tintB.2 - tintA.2) * yy)
-      let lit = 0.7 + 0.42 * dif, add = spec * 0.22 + rib * 0.02
-      let edge = 1 - 0.2 * smooth(w - 10 * sc, w, x), grain = (hh(x, y) - 0.5) * 0.035
+      // depth: each fold's valley in its own shade, deepest just under the eyelets where the cloth
+      // bends hardest; the light comes on as the cloth falls free (as the site's shader)
+      let hc = (height(x + e, y, seed) + height(x - e, y, seed)) * 0.5
+      let dmax = w / n * 0.3 * (1.8 - 0.8 * max(0, min(1, (w / resX) / 0.5)))
+      let hn = max(0, min(1, hc / max(dmax, 1e-3)))
+      let zone = 1 - smooth(30 * sc, 150 * sc, y)
+      var ao = 0.62 + 0.38 * hn
+      ao *= 1 - zone * (1 - (0.5 + 0.5 * hn))
+      ao += (1 - ao) * (1 - smooth(34 * sc, 40 * sc, y))   // the hem is flat, and lit
+      let fall = 0.88 + 0.18 * smooth(40 * sc, 0.45 * resY, y)
+      let lit = (0.56 + 0.58 * dif) * ao * fall, add = spec * 0.3 + pow(dif, 5) * 0.14 + rib * 0.025
+      let edge = 1 - 0.24 * smooth(w - 12 * sc, w, x), grain = (hh(x, y) - 0.5) * 0.05
       var col = ((tint.0 * lit + add) * edge + grain, (tint.1 * lit + add) * edge + grain, (tint.2 * lit + add) * edge + grain)
       let hem = (1 - smooth(34 * sc, 40 * sc, y)) * 0.7
       col = (col.0 + (col.0 * 0.12 + 0.04) * hem, col.1 + (col.1 * 0.12 + 0.04) * hem, col.2 + (col.2 * 0.12 + 0.04) * hem)
