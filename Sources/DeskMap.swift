@@ -43,7 +43,8 @@ struct DeskMap: View {
   var body: some View {
     let shown = screens.all
     let frames = DeskLayout.tiles(shown.map(\.bounds), maxWidth: Theme.Size.mapWidth,
-                                  maxHeight: Theme.Size.mapHeight, gap: Theme.Size.tileGap)
+                                  maxHeight: Theme.Size.mapHeight, gap: Theme.Size.tileGap,
+                                  stack: Theme.Size.mapFoot)
     let size = DeskLayout.size(of: frames)
     ZStack(alignment: .topLeading) {
       ForEach(Array(zip(shown, frames)), id: \.0.id) { screen, frame in

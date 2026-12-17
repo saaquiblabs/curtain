@@ -123,12 +123,14 @@ const promises = [
     const fit = document.querySelector<HTMLElement>("[data-fit]")!;
     const refit = () => {
       const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-      const z = parseFloat(fit.style.zoom) || 1, h = fit.getBoundingClientRect().height / z;
+      const h = fit.offsetHeight; // its own height before the zoom
       const k = Math.max(0.8, Math.min(1, (innerHeight - pad - 24) / h));
       fit.style.zoom = k < 0.999 ? k.toFixed(3) : "";
     };
     refit();
     addEventListener("resize", refit);
+    addEventListener("load", refit);   // again once its pictures are in
+    new IntersectionObserver(refit).observe(fit);   // and as it comes into view
     new ResizeObserver(refit).observe(fit);
   </script>
 

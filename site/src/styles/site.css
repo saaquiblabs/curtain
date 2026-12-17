@@ -266,8 +266,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 @view-transition{navigation:auto;types:page}
 @media (prefers-reduced-motion:no-preference){
   :root:active-view-transition-type(page)::view-transition-old(root){animation:vt-out .26s cubic-bezier(.4,0,1,1) both}
-  :root:active-view-transition-type(page)::view-transition-new(root){animation:vt-in .48s cubic-bezier(.2,.7,.2,1) .06s both}
+  :root:active-view-transition-type(page)::view-transition-new(root){animation:vt-in .4s ease-out .04s both}
 }
 @media (prefers-reduced-motion:reduce){:root:active-view-transition-type(page)::view-transition-new(root){animation:none}}
 @keyframes vt-out{to{opacity:0;transform:translateY(-14px) scale(.992)}}
-@keyframes vt-in{from{opacity:0;transform:translateY(18px)}}
+@keyframes vt-in{from{opacity:0}}
