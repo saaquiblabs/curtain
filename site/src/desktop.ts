@@ -62,6 +62,7 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
     () => { const from = Math.random() < 0.5 ? -4 : 4; // drift in from one side
       return [[{ opacity: 0, transform: `translateX(${from}%) scale(1.04)` }, { opacity: 1, transform: "translateX(0) scale(1.04)", offset: 0.7 }, { opacity: 1, transform: "none" }], 1900]; },
   ];
+  let refrost = () => {};
   const show = (id: string) => {
     const w = wpOf(id);
     if (!w || mac.dataset.wp === id) { turn++; return; } // also drops one still loading
@@ -75,11 +76,11 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
       // the new one comes in on top; the old one goes only once it's covered
       front.classList.remove("top"); back.classList.add("top", "on");
       mac.dataset.wp = w.id; mac.dataset.ink = w.ink; mac.style.setProperty("--shade", String(w.shade));
-      if (still.matches) { front.classList.remove("on"); shrink(); return; }
+      if (still.matches) { front.classList.remove("on"); shrink(); refrost(); return; }
       let k = Math.floor(rnd(0, KINDS.length)); if (k === lastKind) k = (k + 1) % KINDS.length; lastKind = k;
       const [frames, ms] = KINDS[k]();
       back.animate(frames, { duration: ms, easing: "cubic-bezier(.45,0,.2,1)" }).finished
-        .then(() => { if (n === turn) { front.classList.remove("on"); shrink(); } }, () => {});
+        .then(() => { if (n === turn) { front.classList.remove("on"); shrink(); refrost(); } }, () => {});
     });
   };
   const wallpaper = (id: string) => {
@@ -90,7 +91,7 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
   try { const kept = localStorage.getItem(WP_KEY); if (wpOf(kept ?? undefined) && kept !== mac.dataset.wp) { picked = true; show(kept!); } } catch { /* default */ }
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(mac);
   const cycle = () => {
-    const busy = still.matches || !seen || "shut" in mac.dataset || "asleep" in mac.dataset || document.hidden || mac.dataset.menu || mac.querySelector(".mmenu,.notch[data-open]");
+    const busy = still.matches || !seen || "shut" in mac.dataset || shut.hasAttribute("data-on") || "asleep" in mac.dataset || document.hidden || mac.dataset.menu || mac.querySelector(".mmenu,.notch[data-open]");
     if (picked) return;
     if (!busy) show(after(mac.dataset.wp!));
     setTimeout(cycle, busy ? 5000 : rnd(10_000, 30_000));
@@ -110,10 +111,13 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
   // the notification, the Dock and the notch as their own soft shapes), so the glass has something
   // to blur without blurring live. Painted as the run starts, so it's today's wallpaper.
   let frostUrl = "";
+  // the wallpaper on show: while one changes both are on, and the new one is on top (owner, #70: the
+  // glass showed the outgoing picture)
+  const onShow = () => mac.querySelector<HTMLImageElement>(".wp.top") ?? mac.querySelector<HTMLImageElement>(".wp.on")!;
   // the wallpaper on show, decoded small off the main thread, ready for the frost
   let small: { src: string; b: ImageBitmap } | null = null;
   const shrink = () => {
-    const wp = mac.querySelector<HTMLImageElement>(".wp.on");
+    const wp = onShow();
     if (!wp || !wp.complete || !wp.naturalWidth || small?.src === wp.currentSrc || !("createImageBitmap" in window)) return;
     const src = wp.currentSrc;
     createImageBitmap(wp, { resizeWidth: 480, resizeQuality: "medium" }).then((b) => { small?.b.close(); small = { src, b }; }, () => {});
@@ -129,7 +133,7 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
     const c = Object.assign(document.createElement("canvas"), { width: W, height: H }), g = c.getContext("2d");
     if (!g || !m.width) return;
     g.fillStyle = "#2A3049"; g.fillRect(0, 0, W, H);
-    const wp = $<HTMLImageElement>(".wp.on");
+    const wp = onShow();
     if (small && small.src === wp.currentSrc) {
       // the wallpaper, decoded small ahead of time (below): drawing the full picture here decoded
       // it on the spot, 70 ms just as the drapes start to close (owner, #70: it stuttered)
@@ -158,6 +162,8 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
       frostUrl = URL.createObjectURL(blob); mac.style.setProperty("--frost", `url(${frostUrl})`);
     });
   };
+  // a wallpaper picked while the drapes are out: their glass shows it too
+  refrost = () => { if (shut.hasAttribute("data-on") || mac.dataset.state === "off") frost(); };
   const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
   // Curtain's menu turning the MacBook off closes the big glass drapes over it: paint the frost first
   new MutationObserver(() => { if (mac.dataset.state === "off") frost(); }).observe(mac, { attributes: true, attributeFilter: ["data-state"] });
