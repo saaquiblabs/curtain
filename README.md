@@ -81,7 +81,8 @@ make screenshots  # refresh these pictures and the social preview
 ```
 
 The first build makes a self-signed “Curtain Local Signing” certificate in its own keychain, so
-the Accessibility permission survives rebuilds.
+the Accessibility permission survives rebuilds. To send a change, read
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 </details>
 
