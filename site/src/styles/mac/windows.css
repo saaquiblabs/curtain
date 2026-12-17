@@ -1,0 +1,39 @@
+/* The Trash window: a small Finder window of glass */
+.twin{position:absolute;z-index:12;right:max(24px,calc(50% - 330px));bottom:110px;width:min(440px,calc(100% - 32px));border-radius:16px;overflow:hidden;color:var(--ink);
+  background:light-dark(rgb(250 250 252 / .9),rgb(34 34 40 / .86));-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);
+  box-shadow:inset 0 0 0 1px var(--glass-edge),0 0 0 .5px rgb(0 0 0 / .32),0 22px 70px -6px rgb(0 0 0 / .5)}
+.twin[hidden]{display:none}
+@media (prefers-reduced-motion:no-preference){.twin:not([hidden]){animation:tw-in .22s var(--ease)}}
+@keyframes tw-in{from{opacity:0;scale:.92}}
+.twin .win-bar{gap:8px}
+.tw-tools{margin-left:auto;display:flex;gap:6px;position:relative;z-index:1}
+.tw-tools button{padding:4px 11px;border:0;border-radius:7px;font:500 12px/1.2 var(--mac);color:var(--ink);background:light-dark(rgb(0 0 0 / .06),rgb(255 255 255 / .1));cursor:default}
+.tw-tools button:not(:disabled):hover{background:light-dark(rgb(0 0 0 / .1),rgb(255 255 255 / .16))}
+.tw-tools button:disabled{opacity:.4}
+.tw-list{display:flex;flex-wrap:wrap;gap:6px;min-height:118px;margin:0;padding:10px 14px 16px;list-style:none;border-top:1px solid light-dark(rgb(0 0 0 / .08),rgb(255 255 255 / .08))}
+.tw-list button{display:grid;justify-items:center;gap:3px;width:92px;padding:4px 2px;border:0;border-radius:6px;font:400 12px/1.25 var(--mac);color:inherit;background:none;cursor:default}
+.tw-list img{width:52px;height:52px;padding:2px;border-radius:7px}
+.tw-list button[aria-pressed=true] img{background:light-dark(rgb(0 0 0 / .1),rgb(255 255 255 / .14))}
+.tw-list button[aria-pressed=true] span{background:var(--hl);color:#fff;border-radius:4px;padding:0 4px}
+.tw-empty{margin:auto;font-size:13px;opacity:.5}
+
+.win-bar{position:relative;display:flex;align-items:center;height:32px;padding:0 8px;cursor:default;touch-action:none}
+.win-title{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;font-size:13px;opacity:.85;pointer-events:none}
+/* The traffic lights, as macOS draws them: 12 px across, 20 px apart, each its colour inside a
+   darker hairline rim. Pointed at, all three show their glyphs, drawn (not typed, so they sit
+   dead centre): ×, − and the two arrows of full screen, in each light's own dark shade. In a
+   window that isn't in front, or for a button that does nothing here, they're grey. */
+.lights{position:relative;z-index:1;display:flex;gap:0;margin-left:2px}
+.lights>*{position:relative;display:grid;place-items:center;width:20px;height:24px;padding:0;border:0;background:none;cursor:default}
+.lights>*::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 .5px var(--rim)}
+.l-close{--c:#FF5F57;--rim:#E0443E;--g:#4D0000}
+.l-min{--c:#FEBC2E;--rim:#DEA123;--g:#995700}
+.l-zoom{--c:#28C840;--rim:#1AAB29;--g:#006500}
+.lights>*::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;translate:-50% -50%;background:var(--g);opacity:0;
+  -webkit-mask:var(--glyph) center/12px 12px no-repeat;mask:var(--glyph) center/12px 12px no-repeat}
+.lights:hover>*::after,.lights:has(:focus-visible)>*::after{opacity:1}
+.l-close{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3.6 3.6l4.8 4.8M8.4 3.6L3.6 8.4' stroke='%23000' stroke-width='1.25' stroke-linecap='round'/%3E%3C/svg%3E")}
+.l-min{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 6h6' stroke='%23000' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E")}
+.l-zoom{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3.3 3.3h4.4L3.3 7.7zM8.7 8.7H4.3l4.4-4.4z'/%3E%3C/svg%3E")}
+.lights .l-off{--c:light-dark(#DCDCDE,#4E4E54);--rim:light-dark(#C8C8CC,#3E3E44)}
+.lights .l-off::after{display:none}

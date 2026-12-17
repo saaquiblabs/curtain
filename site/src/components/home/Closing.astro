@@ -1,0 +1,24 @@
+---
+// The closing scene. Styles: src/styles/home/closing.css.
+import { repo } from "../../site";
+---
+
+{/* The closing scene (#70 round 9, idea D; owner: the desk again "is duplicate", end as it
+     began). The page opens with Curtain's drapes parting; it ends with them drawing shut as you
+     arrive: frosted fluted glass hung by eyelets, with its wand, the same drapes that close over
+     the Mac (src/styles/mac/drapes.css, ported), over a night desktop; the icon, the line and the two ways in
+     over them. */}
+<section class="close screen" data-beat="close" data-lazy>
+  <div class="close-in">
+    <i class="cd cd-l" aria-hidden="true"><b class="cd-frost"></b><b class="cd-wand"></b></i><i class="cd cd-r" aria-hidden="true"><b class="cd-frost"></b><b class="cd-wand"></b></i>
+    <div class="close-c">
+      <img class="close-icon" src="/icon-168.webp" width="168" height="168" alt="" loading="lazy" decoding="async" />
+      <h2>Press <span class="close-k">⌃⌥C</span>. <em>Get back to work.</em></h2>
+      <p class="close-sub">Free and open source, for every Mac with more than one screen.</p>
+      <div class="close-cta">
+        <a class="btn" href="/#install" data-action data-umami-event="install-close">Install Curtain</a>
+        <a class="btn ghost" href={repo} data-umami-event="github-close">See the source on GitHub</a>
+      </div>
+    </div>
+  </div>
+</section>

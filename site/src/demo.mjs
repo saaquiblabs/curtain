@@ -15,7 +15,7 @@ export function keyFor(e, deskInView) {
 
 // Curtain registers ⌃⌥C as a system hot key: macOS hands it the C, but the page still sees ⌃ and ⌥
 // go down and up. Both held, let go within a moment, no other key seen between: Curtain took it.
-// (VoiceOver's own ⌃⌥ commands look the same; the page answers those gently, see index.astro.)
+// (VoiceOver's own ⌃⌥ commands look the same; the page answers those gently, see src/home/play.ts.)
 const HELD_MAX_MS = 1500;
 
 /** Feed it every keydown and keyup; it returns "taken" on the keyup that ends a ⌃⌥ press with no C. */

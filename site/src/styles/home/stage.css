@@ -1,0 +1,46 @@
+/* The first screen is a Mac (#69): src/components/Mac.astro. */
+.hero.screen{position:relative;isolation:isolate;padding:0 0 clamp(28px,5vh,56px)}
+/* the Mac holds still for a window's scroll while the glass drapes close over it and it settles
+   into the page (--run drives them: src/styles/mac/drapes.css); with Reduce Motion it simply
+   scrolls away */
+@media (prefers-reduced-motion:no-preference){
+  .mac-run{height:calc(max(100svh,600px) + 150svh);view-timeline:--run block} /* owner, #70: a slow close, not one flick of the wheel, and no long hold after it */
+  .mac-run>.mac-desk{position:sticky;top:0}
+  /* the hand-off rises into the last Mac-height of the run riding the page's colour (.sh-floor in
+     src/styles/mac/drapes.css moves at scroll speed over exactly that stretch), its words just under
+     the floor's edge: the closed drapes are still there above them, never a sheet of empty page
+     (owner, #70) */
+  .bridge{margin-top:calc(-1 * max(100svh,600px));z-index:1;pointer-events:none;align-content:start;padding-top:clamp(110px,19svh,190px)} /* air under the drapes' fade before the words (owner, #70) */.bridge .promises{pointer-events:auto}
+}
+
+.sec-h{display:grid;gap:16px;max-width:44rem;margin-bottom:clamp(40px,5vw,64px)}
+
+/* ⌃⌥C: the desk on a night stage, as Apple groups its devices (src/components/Desk.astro);
+   tall windows give it more air, so its neighbours stay out of view when it lands (#63) */
+.keys-sec.screen{padding-block:max(clamp(56px,9vh,112px),calc(50svh - 380px))}
+.keys-in{position:relative;max-width:calc(var(--wrap) + 200px)} /* wider than the page's measure: the devices are the picture */
+/* Round 9 (owner: the module blended into the page; "give it life"): a night stage, as Apple
+   shows devices whose screens and backlit keys should glow. Its colours are the page's own
+   night ones, scoped here; a dawn glow, from the wallpaper on the screens (Tatra Dawn), rises
+   behind the screen you're on and moves with it, and the room darkens a little when the others
+   go off. */
+@property --gx{syntax:"<percentage>";inherits:false;initial-value:64%}
+@property --glow{syntax:"<number>";inherits:false;initial-value:1}
+.keys-in{--text:#F5F5F7;--t2:#C9CCD6;--t3:#A2A7B5;--acc:#A9B8EE;--acc-rgb:169 184 238;--em:#B4C2F2;--line2:rgb(255 255 255 / .2);--surf:rgb(255 255 255 / .1);--surf2:rgb(255 255 255 / .05);color:var(--text)}
+.keys-in::before{content:"";position:absolute;inset:0 calc(var(--gut) - 0px);z-index:-1;border-radius:clamp(24px,3vw,40px);
+  background:radial-gradient(44% 56% at var(--gx) 46%,rgb(222 98 140 / calc(.26 * var(--glow))),rgb(120 70 140 / calc(.14 * var(--glow))) 55%,transparent 78%),
+    radial-gradient(40% 50% at 12% 92%,rgb(93 111 166 / .22),transparent 70%),linear-gradient(165deg,#1C1D28,#12131B 55%,#0C0D13);
+  box-shadow:inset 0 0 0 1px rgb(255 255 255 / .07),inset 0 1px 0 rgb(255 255 255 / .08),0 50px 100px -50px rgb(12 14 24 / .65);
+  transition:--gx 1s var(--ease),--glow .9s ease}
+.keys-in:has(.u-studio[aria-pressed=true])::before{--gx:48%}
+.keys-in:has(.u-lenovo[aria-pressed=true])::before{--gx:88%}
+.keys-in:has(.desk[data-off=true])::before{--glow:.55}
+.keys-in>*{padding-inline:clamp(24px,5vw,72px)}
+/* the open menu sits over the sections below */
+.keys-sec:has(.pmenu:not([hidden])){position:relative;z-index:5}
+/* the giant MacBook: its own run, no padding of the page's (src/components/Laptop.astro) */
+.lap-sec.screen{padding-block:0}
+
+/* Below the hand-off the page is short (#70): the MacBook, the keys, the maker's note, install. */
+.sec-h.centre{justify-items:center;margin-inline:auto;text-align:center}
+.ver a{color:var(--text);text-decoration-color:rgb(var(--acc-rgb) / .6);text-underline-offset:.2em}

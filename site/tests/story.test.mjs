@@ -5,19 +5,30 @@ import { readFileSync, readdirSync, existsSync } from "node:fs";
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
 const story = read("../src/story.md");
-// The first screen's Mac is its own component (#69); read it where the page places it.
-// The giant MacBook and the ⌃⌥C desk likewise (#70).
-const part = (name) => read(`../src/components/${name}.astro`).replace(/^---[\s\S]*?---/, "").replace(/<style[\s\S]*?<\/style>/g, "");
-const page = read("../src/pages/index.astro").replace("<Mac />", part("Mac")).replace("<Laptop />", part("Laptop")).replace("<Desk />", part("Desk"));
+// The page is the page plus its components (#69, #70): each <Name /> it imports from
+// src/components/ is read where the page places it, its own components in turn.
+const comp = (src, from) => {
+  const fm = src.match(/^---([\s\S]*?)---/)?.[1] ?? "";
+  let out = src.replace(/^---[\s\S]*?---/, "").replace(/<style[\s\S]*?<\/style>/g, "");
+  for (const [, name, path] of fm.matchAll(/^import (\w+) from "(\.[^"]+\.astro)";/gm)) {
+    const url = new URL(path, from);
+    out = out.replace(`<${name} />`, () => comp(readFileSync(url, "utf8"), url));
+  }
+  return out;
+};
+const indexURL = new URL("../src/pages/index.astro", import.meta.url);
+const page = comp(read("../src/pages/index.astro"), indexURL);
 
-// The page's CSS where it's written: the page's own <style>, its components' (where the scroll
-// timelines live: Mac's drapes, Laptop's steps) and the shared stylesheets. part() strips the
-// components' styles for the markup checks, so the motion checks read them from here.
+// The page's CSS where it's written: the components' <style> (where the scroll timelines live:
+// Laptop's steps) and every stylesheet under src/styles/ (the page's and the Mac's are there, split
+// by part). comp() strips the components' styles for the markup checks, so the motion checks read
+// them from here.
 const styleOf = (src) => [...src.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join("\n");
+const under = (dir, ext) => readdirSync(new URL(dir, import.meta.url), { recursive: true }).filter((f) => f.endsWith(ext)).map((f) => read(dir + f));
 const css = [
-  styleOf(read("../src/pages/index.astro")),
-  ...["Mac", "Laptop", "Desk"].map((n) => styleOf(read(`../src/components/${n}.astro`))),
-  ...readdirSync(new URL("../src/styles/", import.meta.url)).filter((f) => f.endsWith(".css")).map((f) => read(`../src/styles/${f}`)),
+  ...under("../src/pages/", ".astro").map(styleOf),
+  ...under("../src/components/", ".astro").map(styleOf),
+  ...under("../src/styles/", ".css"),
 ].join("\n");
 
 const beats = [...story.matchAll(/^## \d+\. ([a-z]+):/gm)].map((m) => m[1]);

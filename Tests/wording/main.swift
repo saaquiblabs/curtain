@@ -1,5 +1,6 @@
-// Checks what the menu says, and what VoiceOver says for it (Sources/Wording.swift).
+// Checks what the menu says, and what VoiceOver says for it (Sources/Menu/Wording.swift).
 // `make test` builds it with that one source; touches no display.
+// Built with: Sources/Menu/Wording.swift
 
 import Foundation
 

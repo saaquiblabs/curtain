@@ -1,6 +1,7 @@
-// Checks the Turn back on banner's logic (Sources/TurnBackOn.swift, #27): which screen it shows
+// Checks the Turn back on banner's logic (Sources/Banner/TurnBackOn.swift, #27): which screen it shows
 // on, which screens it names, and when it goes. `make test` builds it with that one source and
-// Sources/Wording.swift; touches no display.
+// Sources/Menu/Wording.swift; touches no display.
+// Built with: Sources/Banner/TurnBackOn.swift Sources/Menu/Wording.swift
 
 import Foundation
 

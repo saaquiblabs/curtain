@@ -1,5 +1,5 @@
 // The page's desk rules (src/playground.mjs) on the app's own table of cases (Tests/desk/cases.json,
-// also run by `make test` against Sources/Desk.swift), so the two can't drift apart (#29).
+// also run by `make test` against Sources/Screens/Desk.swift), so the two can't drift apart (#29).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

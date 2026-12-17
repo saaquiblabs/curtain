@@ -1,7 +1,8 @@
 // Checks Curtain never leaves every screen dark (#29) on made-up screens, through Screens itself:
-// a monitor leaving runs what `refresh()` runs after any change (the rule is Sources/Desk.swift,
+// a monitor leaving runs what `refresh()` runs after any change (the rule is Sources/Screens/Desk.swift,
 // checked on its own in Tests/desk). `make test` builds it with every app source except
 // main.swift. Nothing calls Screens.start(), so no display is read, dimmed or rearranged.
+// Built with: all
 
 import AppKit
 

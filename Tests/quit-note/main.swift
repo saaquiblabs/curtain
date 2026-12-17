@@ -1,5 +1,6 @@
-// Checks when a screen's row says Curtain's dimming ends when Curtain quits (Sources/QuitNote.swift).
+// Checks when a screen's row says Curtain's dimming ends when Curtain quits (Sources/Menu/QuitNote.swift).
 // `make test` builds it with that one source; touches no display.
+// Built with: Sources/Menu/QuitNote.swift
 
 import Foundation
 

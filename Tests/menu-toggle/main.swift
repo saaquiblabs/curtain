@@ -1,5 +1,6 @@
-// Checks what a click on Curtain's menu bar icon does (Sources/MenuToggle.swift).
+// Checks what a click on Curtain's menu bar icon does (Sources/Menu/MenuToggle.swift).
 // `make test` builds it with that one source and runs it; touches no display or window.
+// Built with: Sources/Menu/MenuToggle.swift
 
 import Foundation
 

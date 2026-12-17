@@ -1,6 +1,6 @@
 /* Curtain's menu (src/playmenu.ts), point for point from the app: one CSS px is one of its points.
    Every value is Theme.swift's, named after it, except where tests/menu-colours.test.mjs lists a
-   difference and why; layout is UI.swift's and DeskMap.swift's. Light by
+   difference and why; layout is Sources/Menu's and DeskMap.swift's. Light by
    day and deep graphite with Curtain's dusk blue at night (owner's pick, #70 round 7) (light-dark() follows the page's color-scheme, which the lamp sets);
    Increase Contrast takes Theme's contrast colours. SwiftUI's shadow radius is drawn here as a blur
    of twice it, as Core Animation does. */
@@ -9,7 +9,7 @@
   --acc:light-dark(#5D6FA6,#93A5DE);--acc-hover:light-dark(#4E5F93,#AAB9E8);--on-acc:light-dark(#fff,#14182A);
   --panel:light-dark(rgb(248 248 246 / .9),rgb(20 20 22 / .72));--panel-edge:light-dark(rgb(255 255 255 / .9),rgb(255 255 255 / .14));
   --row:light-dark(rgb(255 255 255 / .94),rgb(255 255 255 / .065));--row-hover:light-dark(#fff,rgb(255 255 255 / .1));
-  --row-edge:light-dark(rgb(42 47 59 / .1),rgb(255 255 255 / .1));--row-edge-lit:light-dark(rgb(93 111 166 / .45),rgb(147 165 222 / .45));
+  --row-edge:light-dark(rgb(42 47 59 / .16),rgb(255 255 255 / .16));--row-edge-lit:light-dark(rgb(93 111 166 / .45),rgb(147 165 222 / .45));
   --row-shadow:light-dark(rgb(40 52 80 / .1),rgb(0 0 0 / .35));--row-shadow-hover:light-dark(rgb(40 52 80 / .16),rgb(0 0 0 / .45));
   --badge:light-dark(rgb(93 111 166 / .12),rgb(147 165 222 / .14));--badge-off:light-dark(rgb(42 47 59 / .06),rgb(255 255 255 / .06));
   --pill:light-dark(rgb(255 255 255 / .7),rgb(255 255 255 / .04));--pill-edge:light-dark(rgb(42 47 59 / .16),rgb(255 255 255 / .2));
@@ -56,6 +56,12 @@
 }
 @media (prefers-reduced-motion:reduce){.pmenu:not([hidden]){animation:pm-fade .12s ease-out}}
 @keyframes pm-in{from{opacity:0;translate:0 -6px}}
+/* and closes the same way back (owner, #68: it vanished): fading, drifting up, going soft */
+.pmenu.closing{pointer-events:none;animation:pm-out .18s ease-in both}
+.pmenu.closing .pm-in{animation:pm-blur .18s ease-in both}
+@media (prefers-reduced-motion:reduce){.pmenu.closing,.pmenu.closing .pm-in{animation:pm-fade .12s ease-in reverse both}}
+@keyframes pm-out{to{opacity:0;translate:0 -6px}}
+@keyframes pm-blur{to{filter:blur(4px);scale:.98}}
 @keyframes pm-focus{from{filter:blur(4px);scale:.98}}
 @keyframes pm-fade{from{opacity:0}}
 
@@ -94,6 +100,13 @@
 .pm-tile.mac{z-index:2}
 .pm-tile:not([data-front]){scale:.93;filter:brightness(.9) saturate(.85)}
 .pm-tile[data-front]{z-index:3}
+/* Focus (owner, #68), as the app: a screen that's off or unplugged is a little out of focus; the
+   one under the pointer (its tile or its row) comes forward, larger and brighter, and the rest go soft */
+.pm-tile:is([data-state=off],[data-state=gone]){filter:blur(.4px) brightness(.94) saturate(.75)}
+.pm-map:has(.pm-tile.lit) .pm-tile:not(.lit){filter:blur(.4px) brightness(.88) saturate(.8)}
+.pm-map:has(.pm-tile.lit) .pm-tile:not(.lit):is([data-state=off],[data-state=gone]){filter:blur(.6px) brightness(.86) saturate(.7)}
+.pm-tile.lit{z-index:4;scale:1.05;filter:brightness(1.05) saturate(1.05)}
+@media (prefers-reduced-motion:reduce){.pm-tile.lit{scale:1}}
 .pm-tile .t-body{box-shadow:0 0 0 .5px rgb(0 0 0 / .25),0 4px 10px -4px rgb(0 0 0 / .35)}
 .pm-tile b{position:absolute;left:-3px;right:-3px;top:calc(100% + var(--lb,13px));font-size:10px;line-height:1.366;font-weight:400;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text2);transition:color .15s ease-out}
 .pm-tile.lit b{color:var(--text)}
@@ -122,6 +135,12 @@
 .pm-row{position:relative;--closed:0;display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:14px;overflow:hidden;background:var(--row);
   box-shadow:inset 0 0 0 1px var(--row-edge),0 2px 12px var(--row-shadow);transition:background .15s ease-out,box-shadow .15s ease-out}
 .pm-row.lit{background:var(--row-hover);box-shadow:inset 0 0 0 1px var(--row-edge-lit),0 5px 24px var(--row-shadow-hover)}
+/* Selection (owner, #68), as the app: the card chosen (under the pointer, or its tile is) rises a
+   touch in an accent edge and glow; the others step back, dimmer and a little out of focus */
+.pm-row{transition:background .15s ease-out,box-shadow .2s ease-out,opacity .2s ease-out,filter .2s ease-out,scale .25s cubic-bezier(.2,.7,.2,1)}
+.pm-row.lit{z-index:2;scale:1.015;box-shadow:inset 0 0 0 2px var(--ring),0 4px 14px var(--glow),0 5px 24px var(--row-shadow-hover)}
+.pm-rows:has(.pm-row.lit) .pm-row:not(.lit){opacity:.7;filter:blur(.25px) saturate(.8)}
+@media (prefers-reduced-motion:reduce){.pm-row.lit{scale:1}}
 .pm-row>:not(i){position:relative;z-index:3}
 .pm-rh{display:flex;align-items:center;gap:8px;min-height:24px}
 .pm-badge{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;color:var(--acc);background:var(--badge);transition:color .16s,background .16s}
@@ -167,6 +186,9 @@
 .pm-off{display:none;min-height:26px;margin:0;align-items:center;font-size:10px;color:var(--text2)}
 .pm-row:not([data-state=on]) .pm-bar{display:none}
 .pm-row:not([data-state=on]) .pm-off{display:flex}
+/* on the drawn drapes their words keep a soft halo of the row's own colour, so they read on cloth */
+.pm-row:not([data-state=on]) :is(.pm-off,.pm-name){color:var(--text);text-shadow:0 0 3px var(--row-hover),0 0 8px var(--row-hover),0 0 14px var(--row-hover)}
+.pm-row:not([data-state=on]) .pm-off{font-weight:500}
 
 /* StitchedThread: a 1 pt thread, 3 pt stitches 4 pt apart */
 .pm-thread{display:block;height:1px;opacity:.55;background:linear-gradient(90deg,var(--faint) 3px,transparent 3px) 0 0/7px 1px repeat-x}

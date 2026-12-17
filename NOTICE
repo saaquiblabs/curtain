@@ -1,6 +1,6 @@
 Curtain includes code ported from MonitorControl (https://github.com/MonitorControl/MonitorControl):
-Sources/DDC.swift (from Arm64DDC.swift), Sources/OSD.swift (from OSDUtils.swift) and the
-private function declarations in Sources/Private.swift (from Bridging-Header.h).
+Sources/Hardware/DDC.swift (from Arm64DDC.swift), Sources/Hardware/OSD.swift (from OSDUtils.swift) and the
+private function declarations in Sources/Hardware/Private.swift (from Bridging-Header.h).
 Its licence:
 
 MIT License

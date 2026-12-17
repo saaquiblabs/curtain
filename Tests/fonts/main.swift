@@ -1,7 +1,8 @@
-// Checks the bundled fonts (Sources/Fonts.swift, #5): every font role resolves to its real face
+// Checks the bundled fonts (Sources/Theme/Fonts.swift, #5): every font role resolves to its real face
 // from Resources/Fonts (not a fallback), numbers get tabular digits, and a missing or broken font
 // falls back to the system font, logged once. `make test` builds it with that one source and runs
 // it from the repo root; touches no display.
+// Built with: Sources/Theme/Fonts.swift
 
 import CoreText
 import Foundation

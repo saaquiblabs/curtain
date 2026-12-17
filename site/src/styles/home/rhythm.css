@@ -1,0 +1,6 @@
+/* One idea per section (#66, after openship's landing): one headline, one visual, at most one
+   action, on an even rhythm of space. Only the first screen fills the window: forcing every beat
+   to the window's height left short ones adrift in empty space on big screens (owner). */
+.screen{padding-block:clamp(56px,9vh,112px)}
+.screen .sec-h{margin-bottom:clamp(28px,4vh,48px)}
+@media (max-width:640px){.screen{padding-block:clamp(44px,12vw,64px)}}

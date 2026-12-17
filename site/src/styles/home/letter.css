@@ -1,0 +1,24 @@
+/* A letter: a note in the display face, a drop cap, its last line lifted out, signed */
+.letter h2.kick{font-weight:400;letter-spacing:0}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.letter{max-width:42rem;margin:0 auto;display:grid;gap:clamp(20px,3vw,28px)}
+.letter-body{font:400 clamp(20px,1.65vw,24px)/1.55 var(--disp);color:var(--t2);text-wrap:pretty}
+.letter-body p{margin:0 0 .9em}
+.letter-body p:first-child::first-letter{float:left;font-size:3.4em;line-height:.86;padding:.06em .08em 0 0;color:var(--acc)}
+.letter blockquote{margin:4px 0;padding:22px 0 22px clamp(20px,3vw,34px);border-left:2px solid rgb(var(--acc-rgb) / .5);font:italic 400 clamp(28px,3vw,42px)/1.2 var(--disp);letter-spacing:-.01em;color:var(--em);text-wrap:balance}
+.sig{display:flex;align-items:center;gap:14px;font:italic 400 24px/1 var(--disp);color:var(--text)}
+.sig img{width:34px;height:34px;border-radius:8px}
+.sig small{display:block;margin-top:6px;font:400 14px/1 var(--sans);color:var(--t3)}
+
+/* At a glance: four facts between two hairlines */
+.glance-sec.screen{padding-block:clamp(24px,5vh,56px)}
+.glance{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line)}
+.fact{padding:clamp(28px,4vh,44px) clamp(18px,2vw,28px);display:grid;gap:10px;align-content:start}
+.fact+.fact{border-left:1px solid var(--line)}
+.fact dt b{font:400 clamp(46px,5.2vw,76px)/.95 var(--disp);letter-spacing:-.03em;color:var(--text)}
+.fact dt small{font-size:.42em;letter-spacing:0;color:var(--t3);margin-left:.15em}
+.fact dt small.plus{margin-left:.02em;vertical-align:.9em;font-size:.5em}
+.fact dd{margin:0;font-size:15.5px;line-height:1.45;color:var(--t2)}
+.fact dd strong{display:block;color:var(--text);font-weight:650}
+.fact dd a{color:var(--t2);text-underline-offset:.2em}
+@media (max-width:800px){.glance{grid-template-columns:1fr 1fr}.fact:nth-child(3){border-left:0}.fact:nth-child(n+3){border-top:1px solid var(--line)}}

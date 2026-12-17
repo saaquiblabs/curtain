@@ -1,0 +1,38 @@
+# The check every pull request must pass: the logic tests and the app build, on macOS.
+# The same commands as on your Mac (CONTRIBUTING.md); nothing here touches a real display.
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: make test and build
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Swift version
+        run: swiftc --version
+      - name: Theme check
+        run: make theme-check
+      - name: Tests
+        run: make test
+      - name: Build the app
+        run: make app
+      - name: The app is signed and runs
+        run: |
+          codesign --verify --strict build/app.noindex/Curtain.app
+          build/app.noindex/Curtain.app/Contents/MacOS/curtain --version

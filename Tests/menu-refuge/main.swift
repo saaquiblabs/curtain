@@ -1,5 +1,6 @@
 // Checks where Curtain's menu goes when the screen it's open on is turned off
-// (Sources/MenuRefuge.swift). `make test` builds it with that one source; touches no display.
+// (Sources/Menu/MenuRefuge.swift). `make test` builds it with that one source; touches no display.
+// Built with: Sources/Menu/MenuRefuge.swift
 
 import Foundation
 
@@ -65,8 +66,7 @@ at(MenuRefuge.pointer(offset: CGPoint(x: 300, y: 120), menu: CGRect(x: 2000, y: 
                       screen: CGRect(x: 0, y: 0, width: 2560, height: 1440)),
    CGPoint(x: 2300, y: 1280), "Reconnect: back on the Lenovo, the same spot on the menu")
 
-// Disconnect: the menu stays under Curtain's icon (#25; owner, 2026-11-25). Owner's desk on this
-// Mac: the Lenovo (main, 2560 pt wide at x 0) and the MacBook (1470 pt wide, to its right at x
+// Disconnect: the menu stays under Curtain's icon (#25). A real desk: the Lenovo (main, 2560 pt wide at x 0) and the MacBook (1470 pt wide, to its right at x
 // 2560). The icon sits the same distance from the right edge on both.
 func spot(_ actual: Double, _ expected: Double, _ what: String) {
   if abs(actual - expected) < 0.001 { print("ok    \(what)") } else { failures += 1; print("FAIL  \(what): got \(actual), expected \(expected)") }

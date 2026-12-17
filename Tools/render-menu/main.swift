@@ -18,8 +18,6 @@ struct Fixture {
   var lit: ((Screens) -> Screen?)? = nil
   /// The control under the pointer: its result previewed on the map and said under it (#26).
   var result: ((Screens) -> HoverResult?)? = nil
-  /// Show each screen's own wallpaper on the map (#70's film): the page's pictures, not this Mac's.
-  var walls = false
 }
 
 /// The pointer over a row's button: its tile previews the result, its row lights up (#26).
@@ -37,12 +35,12 @@ extension Fixture {
     var result: (Screens) -> HoverResult?
   }
 
-  init(name: String, screens: @escaping () -> Screens, pointing: Pointing, walls: Bool = false) {
-    self.init(name: name, screens: screens, lit: pointing.lit, result: pointing.result, walls: walls)
+  init(name: String, screens: @escaping () -> Screens, pointing: Pointing) {
+    self.init(name: name, screens: screens, lit: pointing.lit, result: pointing.result)
   }
 }
 
-// The owner's desk as macOS arranges it (CGDisplayBounds, points): the L27h-4A on the left, the
+// A real desk as macOS arranges it (CGDisplayBounds, points): the L27h-4A on the left, the
 // MacBook to its right, 198 points lower. Curtain names the built-in screen "MacBook".
 func macBook(_ brightness: Double = 0.72, blackedOut: Bool = false, curtained: Bool = false) -> Screen {
   .preview(name: "MacBook", isBuiltin: true, control: .apple, brightness: brightness, blackedOut: blackedOut, curtained: curtained,
@@ -62,6 +60,19 @@ let fixtures: [Fixture] = [
   Fixture(name: "lit", screens: { Screens(preview: [macBook(), lenovo()]) }, lit: { $0.all.last }),
   // The MacBook alone, as after the Lenovo is unplugged: the panel fits one row (#21), no map.
   Fixture(name: "one-screen", screens: { Screens(preview: [macBook()]) }),
+  // A bigger desk (#68: how it looks with more than 3 or 4): a portrait monitor, a
+  // 4K, an ultrawide and the MacBook under the 4K, as macOS would arrange them; then five.
+  Fixture(name: "four-screens", screens: { Screens(preview: [
+    .preview(name: "Dell U2723QE", isBuiltin: false, control: .ddc, brightness: 0.6, bounds: CGRect(x: -1440, y: -600, width: 1440, height: 2560)),
+    .preview(name: "LG UltraFine", isBuiltin: false, control: .ddc, brightness: 0.7, bounds: CGRect(x: 0, y: 0, width: 2560, height: 1440)),
+    .preview(name: "Odyssey G9", isBuiltin: false, control: .software, brightness: 0.5, blackedOut: true, bounds: CGRect(x: 2560, y: 0, width: 3440, height: 1440)),
+    .preview(name: "MacBook", isBuiltin: true, control: .apple, brightness: 0.72, bounds: CGRect(x: 425, y: 1440, width: 1710, height: 1112))]) }, lit: { $0.all[1] }),
+  Fixture(name: "five-screens", screens: { Screens(preview: [
+    .preview(name: "Dell U2723QE", isBuiltin: false, control: .ddc, brightness: 0.6, bounds: CGRect(x: -1440, y: -600, width: 1440, height: 2560)),
+    .preview(name: "LG UltraFine", isBuiltin: false, control: .ddc, brightness: 0.7, bounds: CGRect(x: 0, y: 0, width: 2560, height: 1440)),
+    .preview(name: "Odyssey G9", isBuiltin: false, control: .software, brightness: 0.5, blackedOut: true, bounds: CGRect(x: 2560, y: 0, width: 3440, height: 1440)),
+    .preview(name: "Sidecar iPad", isBuiltin: false, control: .software, brightness: 0.8, curtained: true, bounds: CGRect(x: 6000, y: 300, width: 1180, height: 820)),
+    .preview(name: "MacBook", isBuiltin: true, control: .apple, brightness: 0.72, bounds: CGRect(x: 425, y: 1440, width: 1710, height: 1112))]) }),
   Fixture(name: "software", screens: { Screens(preview: [macBook(), lenovo(control: .software, brightness: 0.4)]) }),
   Fixture(name: "software-full", screens: { Screens(preview: [macBook(), lenovo(control: .software, brightness: 1)]) }),
   Fixture(name: "off", screens: { Screens(preview: [macBook(), lenovo(blackedOut: true)]) }),
@@ -94,27 +105,28 @@ let fixtures: [Fixture] = [
   // Quit: the screen that's off comes halfway back.
   Fixture(name: "preview-quit", screens: { Screens(preview: [macBook(), lenovo(blackedOut: true)]) },
           result: { _ in .quit }),
-  // One screen, no map: the line sits above the row.
+  // One screen: its tile alone on the map.
   Fixture(name: "preview-one-screen", screens: { Screens(preview: [macBook()]) }, result: { _ in .quit }),
   // The launch film (#70): the menu as it opens with each screen's own wallpaper on the map, the
   // pointer over the MacBook's Turn off (you work on the monitor), and after the click.
-  Fixture(name: "film-on", screens: { Screens(preview: [macBook(), lenovo()]) }, walls: true),
+  Fixture(name: "film-on", screens: { Screens(preview: [macBook(), lenovo()]) }),
   Fixture(name: "film-preview-turn-off", screens: { Screens(preview: [macBook(), lenovo()]) },
-          pointing: pointing(at: .turnOff) { $0.all.first! }, walls: true),
-  Fixture(name: "film-off", screens: { Screens(preview: [macBook(blackedOut: true), lenovo()]) }, walls: true),
+          pointing: pointing(at: .turnOff) { $0.all.first! }),
+  Fixture(name: "film-off", screens: { Screens(preview: [macBook(blackedOut: true), lenovo()]) }),
   // The rest of the film: the MacBook dimmed and brightened, disconnected and reconnected.
-  Fixture(name: "film-dim", screens: { Screens(preview: [macBook(0.22), lenovo()]) }, lit: { $0.all.first }, walls: true),
-  Fixture(name: "film-bright", screens: { Screens(preview: [macBook(1), lenovo()]) }, lit: { $0.all.first }, walls: true),
+  Fixture(name: "film-dim", screens: { Screens(preview: [macBook(0.22), lenovo()]) }, lit: { $0.all.first }),
+  Fixture(name: "film-bright", screens: { Screens(preview: [macBook(1), lenovo()]) }, lit: { $0.all.first }),
   Fixture(name: "film-preview-disconnect", screens: { Screens(preview: [macBook(), lenovo()]) },
-          pointing: pointing(at: .disconnect) { $0.all.first! }, walls: true),
-  Fixture(name: "film-disconnected", screens: { Screens(preview: [macBook(curtained: true), lenovo()]) }, walls: true),
+          pointing: pointing(at: .disconnect) { $0.all.first! }),
+  Fixture(name: "film-disconnected", screens: { Screens(preview: [macBook(curtained: true), lenovo()]) }),
   Fixture(name: "film-preview-reconnect", screens: { Screens(preview: [macBook(curtained: true), lenovo()]) },
-          pointing: pointing(at: .reconnect) { $0.all.first! }, walls: true),
+          pointing: pointing(at: .reconnect) { $0.all.first! }),
 ]
 
-/// The page's wallpapers (site/public/wallpapers) for the film's renders: Tatra (warm) on the
-/// MacBook, Ranges (cool) on the L27h-4A, as the menu reads them, through `Wallpaper.thumbnail`.
-func filmWalls(_ screens: Screens) -> Wallpapers {
+/// Wallpapers on the map, as the menu shows a screen's own fixed picture (#68: the site's
+/// pictures had lost them): the page's Tatra (warm) on the MacBook, Ranges (cool) on the monitors,
+/// read through `Wallpaper.thumbnail` as the menu reads them. Nothing on this Mac is read.
+func pageWalls(_ screens: Screens) -> Wallpapers {
   let pick = { (s: Screen) in URL(fileURLWithPath: "site/public/wallpapers/\(s.isBuiltin ? "tatra" : "ranges")-1440.avif") }
   return Wallpapers(preview: Dictionary(uniqueKeysWithValues: screens.all.compactMap { s in
     Wallpaper.thumbnail(at: pick(s)).map { (s.id, $0) }
@@ -222,7 +234,7 @@ MainActor.assumeIsolated {
   // The film's brightness drag (#70): the MacBook's slider at every percent, shown one after another (v41, owner: every fourth jumped).
   let steps = Array(10...100)
   let drag = steps.map { v in
-    Fixture(name: "film-b\(v)", screens: { Screens(preview: [macBook(Double(v) / 100), lenovo()]) }, lit: { $0.all.first }, walls: true)
+    Fixture(name: "film-b\(v)", screens: { Screens(preview: [macBook(Double(v) / 100), lenovo()]) }, lit: { $0.all.first })
   }
   for fixture in fixtures + drag {
     for (label, appearance) in appearances {
@@ -232,8 +244,8 @@ MainActor.assumeIsolated {
         let screens = fixture.screens(), lit = LitScreen()
         lit.id = fixture.lit?(screens)?.id
         lit.result = fixture.result?(screens)
-        let walls = fixture.walls ? filmWalls(screens) : Wallpapers()
-        if fixture.walls, walls.images.count != screens.all.count { throw RenderError.wallpapers }
+        let walls = pageWalls(screens)
+        if walls.images.count != screens.all.count { throw RenderError.wallpapers }
         try render(PopoverView(screens: screens, keys: fixture.keys(), lit: lit, wallpapers: walls).environment(\.hoverPreview, fixture.hover),
                    appearance: appearance, to: url,
                    spoken: label == "light" && !fixture.hover && !fixture.contrast ? out.appendingPathComponent("\(fixture.name)-voiceover.txt") : nil)

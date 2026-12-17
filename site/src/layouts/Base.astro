@@ -8,6 +8,7 @@ import Footer from "../components/Footer.astro";
 import { analytics, name, promise } from "../site";
 import { urlOf, type PageMeta } from "../seo";
 import { bootScript } from "../theme.mjs";
+import { paintSVG } from "../devices";
 
 interface Props extends PageMeta {
   /** The 404 page: not indexed, no canonical address. */
@@ -26,6 +27,8 @@ const canonical = noindex ? null : urlOf(Astro.url.pathname.replace(/\/$/, "") |
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <script is:inline set:html={bootScript}></script>
+    {/* the drapes wait for their cloth (src/cloth.ts adds .draped once it's painted), never long */}
+    <script is:inline>setTimeout(() => document.documentElement.classList.add("draped"), 2500)</script>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {canonical ? <link rel="canonical" href={canonical} /> : <meta name="robots" content="noindex" />}
@@ -52,6 +55,7 @@ const canonical = noindex ? null : urlOf(Astro.url.pathname.replace(/\/$/, "") |
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
+    <Fragment set:html={paintSVG()} />
     <Header />
     <main id="main" tabindex="-1">
       <slot />
@@ -67,11 +71,84 @@ const canonical = noindex ? null : urlOf(Astro.url.pathname.replace(/\/$/, "") |
       // No #… in the address bar (owner, 2026-11-25). A link to a place on this page scrolls there
       // and moves focus, without one; a #… or ?v=… that arrives is used by the page, then dropped.
       (() => {
+        // Where a section lands (owner, #68: it came in cut off, and too fast): its framed part
+        // ([data-land] inside it) centred in the window under the header when it fits, or its top
+        // just under the header when it doesn't; a scrolled story ([data-land="run:k"]) at k of its
+        // run, where its picture is in place. Kept there when the window changes size (a MacBook's
+        // screen to a monitor's) until you scroll yourself.
+        const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const spot = (el) => {
+          const root = document.documentElement, pad = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+          const top = (n) => n.getBoundingClientRect().top + scrollY;
+          const run = /^run:([\d.]+)$/.exec(el.dataset.land || '');
+          let y;
+          if (run) y = top(el) + (el.offsetHeight - innerHeight) * +run[1];
+          else {
+            const f = el.matches('[data-land]') ? el : el.querySelector('[data-land]') || el, h = f.offsetHeight, room = innerHeight - pad;
+            y = h <= room - 16 ? top(f) - pad - (room - h) / 2 : top(f) - pad - 12;
+          }
+          return Math.max(0, Math.min(y, root.scrollHeight - innerHeight));
+        };
+        let anchor = null, gliding = 0;
+        const letGo = () => { if (anchor) { anchor = null; gliding = 0; note(); } };
+        for (const ev of ['wheel', 'touchstart', 'keydown']) addEventListener(ev, letGo, { passive: true });
+        // Any other time, a resize keeps you at the same point of the section you're in (its sections
+        // grow with the window, so a fixed scroll would land somewhere else entirely).
+        let here = null;
+        function note() {
+          if (gliding) return;
+          const mid = scrollY + innerHeight / 2;
+          const sec = [...document.querySelectorAll('main > section')].find((n) => { const t = n.getBoundingClientRect().top + scrollY; return t <= mid && mid < t + n.offsetHeight; });
+          here = sec ? { sec, k: (scrollY - (sec.getBoundingClientRect().top + scrollY)) / sec.offsetHeight } : null;
+        }
+        addEventListener('scroll', () => { if (!resizing) note(); }, { passive: true });
+        let rs = 0, resizing = false;
+        addEventListener('resize', () => {
+          resizing = true; clearTimeout(rs);
+          const put = () => {
+            if (anchor) scrollTo({ top: spot(anchor), behavior: 'instant' });
+            else if (here) scrollTo({ top: here.sec.getBoundingClientRect().top + scrollY + here.k * here.sec.offsetHeight, behavior: 'instant' });
+          };
+          if (!gliding) put();
+          rs = setTimeout(() => { if (!gliding) put(); resizing = false; }, 160);
+        });
+        // A glide: eased in and out, longer for longer ways (1 to 2.6 s, owner #68: not a rush), aimed again each frame so
+        // pictures loading on the way don't throw it off.
+        const glide = (el, from = scrollY, dur) => {
+          anchor = el;
+          if (still()) { scrollTo({ top: spot(el), behavior: 'instant' }); return; }
+          const d = Math.abs(spot(el) - from);
+          if (d < 2) return;
+          dur ??= Math.min(2600, Math.max(1000, 700 + d * 0.3));
+          const t0 = performance.now(), id = ++gliding;
+          const step = (now) => {
+            if (gliding !== id) return;
+            const u = Math.min(1, (now - t0) / dur), k = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+            scrollTo({ top: from + (spot(el) - from) * k, behavior: 'instant' });
+            if (u < 1) requestAnimationFrame(step); else { gliding = 0; note(); }
+          };
+          requestAnimationFrame(step);
+        };
+        // Arriving from another page at a section: the page fades in (site.css) a screen and a half
+        // above it and scrolls down onto it, so you see where you've come to.
         const land = () => {
           const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-          if (el) el.scrollIntoView({ block: 'start' });
+          if (el) {
+            const y = spot(el);
+            if (still()) scrollTo({ top: y, behavior: 'instant' });
+            else { const from = Math.max(0, y - innerHeight * 1.5); scrollTo({ top: from, behavior: 'instant' }); glide(el, from, 1600); }
+            anchor = el;
+          }
           if (location.hash || location.search) history.replaceState(history.state, '', location.pathname);
         };
+        if (location.hash) {
+          history.scrollRestoration = 'manual';
+          // placed near the section at once, before the page first shows (behind the transition)
+          const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+          if (el && !still()) scrollTo({ top: Math.max(0, spot(el) - innerHeight * 1.5), behavior: 'instant' });
+        }
+        addEventListener('load', () => { if (!anchor) note(); });
+        // after the page's own scripts, which read a #… or ?v=… first
         document.readyState === 'loading' ? addEventListener('DOMContentLoaded', land) : land();
         addEventListener('hashchange', () => setTimeout(land)); // after the page's own listeners
         document.addEventListener('click', (e) => {
@@ -82,11 +159,24 @@ const canonical = noindex ? null : urlOf(Astro.url.pathname.replace(/\/$/, "") |
           const el = document.getElementById(decodeURIComponent(u.hash.slice(1)));
           if (!el) return;
           e.preventDefault();
-          el.scrollIntoView({ block: 'start' });
+          glide(el);
           if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
           el.focus({ preventScroll: true });
         });
       })();
+    </script>
+    <script>
+      // the drapes' cloth, on every page that has drapes (src/cloth.ts, #68). On a computer from the
+      // start, so the opening is the new cloth (owner, #70: the CSS drapes on load looked old). On a
+      // phone at the first scroll, tap or key: there the opening keeps the CSS drapes, so a phone's
+      // first second stays light (owner's call, 2026-12-17).
+      const start = () => import("../cloth").then((m) => m.cloth());
+      if (matchMedia("(min-width: 768px)").matches) start();
+      else {
+        const go = ["scroll", "touchstart", "pointerdown", "keydown"] as const;
+        const once = () => { for (const ev of go) removeEventListener(ev, once, true); start(); };
+        for (const ev of go) addEventListener(ev, once, { passive: true, capture: true, once: true });
+      }
     </script>
   </body>
 </html>

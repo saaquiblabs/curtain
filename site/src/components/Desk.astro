@@ -11,7 +11,7 @@
 // one you're on, a window with real words in it, and our drapes when it's off. Beside them, a close-up
 // of the MacBook's keyboard: ⌃, ⌥ and C press and light up, and they are the try-it control.
 // Every shape is our own drawing; no Apple picture is used (.references/70-desk/ is study only).
-// The page's script (src/pages/index.astro) drives it: data-state and --b on each [data-screen],
+// The page's script (src/home/play.ts) drives it: data-state and --b on each [data-screen],
 // data-off on .desk, aria-pressed on the screen you're on.
 import { DESK } from "../playground.mjs";
 import { MAC, macbookSVG, lenovoStandSVG, macScreenBox } from "../devices";
@@ -50,7 +50,7 @@ const geo = (id: string) => {
 };
 const icon: Record<string, string> = { studio: "display", mac: "laptopcomputer", lenovo: "display" };
 const sf = (name: string) => `--i:url(/sf/${name}.svg)`;
-const dock = ["finder", "safari", "photos", "music", "appstore"];
+const dock = ["finder", "github", "photos", "music", "appstore"];
 // The map in Curtain's menu, laid out from the desk's own bounds (src/playground.mjs), as the app's is.
 const xs = DESK.map((s) => [s.bounds.x, s.bounds.x + s.bounds.w]).flat(), ys = DESK.map((s) => [s.bounds.y, s.bounds.y + s.bounds.h]).flat();
 const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
@@ -68,11 +68,11 @@ const order = ["lenovo", "studio", "mac"].map((id) => DESK.find((s) => s.id === 
       <h2>Every screen but yours goes dark. <em>One key.</em></h2>
       <p class="lead">Press <span class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></span> anywhere on your Mac: every screen but the one you’re on goes dark in half a second. Press it again and they’re back, every window where it was.</p>
     </header>
-    <!-- The try-it control: a close-up of the MacBook's keyboard. Its picture is hidden from screen
-         readers; the button is named by its caption. -->
+    {/* The try-it control: a close-up of the MacBook's keyboard. Its picture is hidden from screen
+         readers; the button is named by its caption. */}
     <button type="button" class="try" data-action aria-pressed="false" data-umami-event="try-shortcut">
       <span class="kbd-shot" aria-hidden="true">
-        <!-- each key: a well in the silver deck (.k) and its cap sitting in it (.kc), legends on the cap -->
+        {/* each key: a well in the silver deck (.k) and its cap sitting in it (.kc), legends on the cap */}
         <span class="krow r0">{["tab", "Q", "W", "E", "R", "T", "Y"].map((k) => k === "tab" ? <span class="k w15 lb"><span class="kc"><b>⇥</b><i>tab</i></span></span> : <span class="k"><span class="kc">{k}</span></span>)}</span>
         <span class="krow r1"><span class="k w18 lb"><span class="kc"><b class="led"></b><i>caps lock</i></span></span>{["A", "S", "D", "F", "G", "H"].map((k) => <span class="k"><span class="kc">{k}</span></span>)}</span>
         <span class="krow r2"><span class="k w235 lb"><span class="kc"><b>⇧</b><i>shift</i></span></span><span class="k"><span class="kc">Z</span></span><span class="k"><span class="kc">X</span></span><span class="k hot" data-k="c"><span class="kc"><b class="big">C</b></span></span>{["V", "B", "N"].map((k) => <span class="k"><span class="kc">{k}</span></span>)}</span>
@@ -96,7 +96,7 @@ const order = ["lenovo", "studio", "mac"].map((id) => DESK.find((s) => s.id === 
         const g = geo(s.id), here = s.id === "mac";
         return (
           <button type="button" class={`unit u-${s.id} ${s.builtin ? "mac" : "mon"}`} data-unit={s.id} aria-pressed={here ? "true" : "false"} aria-label={`Work on the ${s.name}`} style={g.unit}>
-            {!s.builtin && <span class="stand" aria-hidden="true" style={g.stand} set:html={lenovoStandSVG(`dst-${s.id}`, MON[s.id].drop)}></span>}
+            {!s.builtin && <span class="stand" aria-hidden="true" style={g.stand} set:html={lenovoStandSVG(`dst-${s.id}`, MON[s.id].drop, true)}></span>}
             <span class="body" style={s.builtin ? undefined : `padding:${BZ}cqw`}>
               {!s.builtin && <i class="cam" aria-hidden="true"></i>}
               <span class="scr" data-screen={s.id} data-state="on" style={`${g.scr};--b:${s.brightness}`}>
@@ -142,7 +142,7 @@ const order = ["lenovo", "studio", "mac"].map((id) => DESK.find((s) => s.id === 
                 <span class="dl"></span><span class="dr"></span>
               </span>
             </span>
-            {s.builtin && <span class="frame" aria-hidden="true" set:html={macbookSVG("dmb")}></span>}
+            {s.builtin && <span class="frame" aria-hidden="true" set:html={macbookSVG("dmb", true)}></span>}
             <span class="ring" aria-hidden="true"></span>
           </button>
         );
@@ -154,7 +154,7 @@ const order = ["lenovo", "studio", "mac"].map((id) => DESK.find((s) => s.id === 
 </div>
 
 <style is:global>
-  /* Global, as the page's script needs them: Mac.astro already owns .win, .notch and .dk, hence
+  /* Global, as the page's script needs them: the Mac (src/styles/mac/) already owns .win, .notch and .dk, hence
      .dwin, .dnotch and .ddock here. */
   /* The section: words and keyboard on the left, the devices large on the right (Apple's grouping:
      overlapping, big, lots of air); on a phone they stack. */
@@ -284,7 +284,7 @@ const order = ["lenovo", "studio", "mac"].map((id) => DESK.find((s) => s.id === 
   .desk .unit[aria-pressed=true] .here{opacity:1}
   .desk .unit[aria-pressed=false]:is(:hover,.desk :focus-visible) .go{opacity:1}
 
-  /* The drapes and disconnect (as the desktop's: src/components/Mac.astro): drapes when off, black
+  /* The drapes and disconnect (as the desktop's: src/styles/mac/drapes.css): drapes when off, black
      glass when disconnected, and every screen blinking once while macOS rearranges them. (Each
      screen's own brightness isn't shown here: the one you're on is always lit, the others dimmed.) */
   .desk .scr .dl,.desk .scr .dr,.desk .cm-t .dl,.desk .cm-t .dr{position:absolute;top:0;bottom:0;z-index:4;width:50%;transition:transform 1.15s var(--drape);background:var(--gd)}

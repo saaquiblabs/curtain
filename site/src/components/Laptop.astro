@@ -6,12 +6,17 @@
 // `make renders`. As you scroll it rises in, the view leans in on the menu, which shows Turn off,
 // then Point first, then Disconnect, one line each, each pushed in so the change is seen, leans
 // back out; then the MacBook steps back, open and a little smaller, under "No need to close the
-// lid" (round 9: it never closes), scrubbed by the scroll on the compositor (src/pages/index.astro
+// lid" (round 9: it never closes), scrubbed by the scroll on the compositor (src/home/lap-run.ts
 // moves it where the browser can't).
 // Every shape is our own drawing; no Apple picture is used (.references/70-desk/ is study only).
 import { macLidSVG, macBaseSVG } from "../devices";
+import sharp from "sharp";
+// The menu's pictures are drawn at the shape the files have (owner, #68: a fixed 372 × 694 frame
+// stretched them a fifth taller than the app, so the menu looked squeezed). All three share a size.
+const menu = await sharp("public/menu/off-light.webp").metadata();
+const menuW = menu.width! / 2, menuH = menu.height! / 2;
 const sf = (name: string) => `--i:url(/sf/${name}.svg)`;
-const dock = ["finder", "safari", "photos", "music", "appstore"];
+const dock = ["finder", "github", "photos", "music", "appstore"];
 // Each step: the menu's picture, a word or two, one line (src/story.md, beat 2). The third is
 // Disconnect, with Lenovo's published figures for the L27h-4A.
 const steps = [
@@ -54,17 +59,18 @@ const steps = [
                 </span>
                 <span class="ddock">{dock.map((d) => <img data-src={`/dock/${d}.avif`} alt="" width="64" height="64" decoding="async" />)}<i class="sep"></i><img class="cur" data-src="/icon-64.webp" alt="" width="64" height="64" decoding="async" /><i class="sep"></i><img data-src="/dock/trash.avif" alt="" width="64" height="64" decoding="async" /></span>
               </div>
-              <div class="pop">
+              <div class="pop" style={`--mw:${menuW};--mh:${menuH}`}>
                 {steps.map((s, i) => (
                   <img class={`pm pm${i}`} data-src={`/menu/${s.pic}-light.webp`} data-srcset={`/menu/${s.pic}-light-640.webp 640w, /menu/${s.pic}-light.webp 744w`}
-                    sizes="(max-width:760px) 45vw, 480px" alt={s.alt} width="372" height="694" decoding="async" />
+                    sizes="(max-width:760px) 45vw, 480px" alt={s.alt} width={menuW} height={menuH} decoding="async" />
                 ))}
+                <i class="pm-glint" aria-hidden="true"></i>
               </div>
                           </div>
-            <span class="lid-svg" aria-hidden="true" set:html={macLidSVG("lap")}></span>
+            <span class="lid-svg" aria-hidden="true" set:html={macLidSVG("lap", true)}></span>
           </div>
         </div>
-        <span class="base" aria-hidden="true" set:html={macBaseSVG("lap")}></span>
+        <span class="base" aria-hidden="true" set:html={macBaseSVG("lap", true)}></span>
       </div>
             </div>
           </div>
@@ -131,10 +137,14 @@ const steps = [
   .lap-run .ddock img{display:block;width:4.2em;height:4.2em}
   .lap-run .ddock .cur{width:3.5em;height:3.5em;margin:.35em;border-radius:.8em}
   .lap-run .ddock .sep{align-self:stretch;width:.08em;margin:.5em .3em;background:rgb(255 255 255 / .5)}
-  /* Curtain's menu, hanging from its icon: the real menu, at its real size (372 points wide) */
-  .lap-run .pop{position:absolute;right:calc(var(--pt) * 196);top:calc(var(--pt) * 33);width:calc(var(--pt) * 310);aspect-ratio:372/694;filter:drop-shadow(0 calc(var(--pt) * 16) calc(var(--pt) * 28) rgb(0 0 0 / .32))}
-  .lap-run .pm{position:absolute;inset:0;width:100%;height:100%;border-radius:calc(var(--pt) * 18)}
+  /* Curtain's menu, hanging from its icon: the real menu, at its real size in points and its own
+     shape (--mw × --mh, read from the picture), as it opens on a MacBook Air's 1470-point screen */
+  .lap-run .pop{position:absolute;right:calc(var(--pt) * 150);top:calc(var(--pt) * 33);width:calc(var(--pt) * var(--mw));aspect-ratio:var(--mw)/var(--mh);transform-origin:50% 0;perspective:calc(var(--pt) * 1400);filter:drop-shadow(0 calc(var(--pt) * 16) calc(var(--pt) * 28) rgb(0 0 0 / .32))}
+  .lap-run .pm{position:absolute;inset:0;transform-origin:50% 50%;backface-visibility:hidden;width:100%;height:100%;border-radius:calc(var(--pt) * 18)}
   .lap-run .pm:not([src]){visibility:hidden}
+  /* the light that glints across a menu as it lands (soft light over the picture, never on its own) */
+  .lap-run .pm-glint{position:absolute;inset:0;z-index:3;border-radius:calc(var(--pt) * 18);pointer-events:none;opacity:0;mix-blend-mode:soft-light;
+    background:linear-gradient(105deg,transparent 38%,rgb(255 255 255 / .9) 50%,transparent 62%) 120% 0/260% 100% no-repeat}
   /* the base, under the lid's hinge line, its feet standing clear under it */
   .lap-run .base{position:relative;display:block;width:100cqw;aspect-ratio:979/31}
 
@@ -144,8 +154,8 @@ const steps = [
   .lap-run .ln{display:none}
   @media (prefers-reduced-motion:reduce){.lap-run .ls{grid-area:auto}}
   @media (prefers-reduced-motion:no-preference){
-    /* the run: 3.6 windows tall; the MacBook sticks under the header while it scrolls by */
-    .lap-run{height:360svh;view-timeline:--lap block}
+    /* the run: 5.2 windows tall; the MacBook sticks under the header while it scrolls by */
+    .lap-run{height:520svh;view-timeline:--lap block}   /* longer (owner, #68): each menu holds, each change takes its time */
     .lap-run .lap-stick{position:sticky;top:0;height:100svh;min-height:600px;overflow:clip}
     /* The captions (owner, #70 round 7: the frosted cards looked off): no card. Set in the page's
        own type at the foot of the window, over a fade into the page that comes up while the view is
@@ -163,12 +173,12 @@ const steps = [
     .lap-run .ls .ln{display:block;font:italic 400 clamp(14px,1.1vw,16px)/1 var(--disp);color:var(--acc);letter-spacing:.02em}
     .lap-run .ls3{display:block}
     /* Each moving part runs over its own stretch of the run, from --a to --b (fractions of it).
-       Scroll-driven where the browser has it; elsewhere src/pages/index.astro sets --lp (the run's
+       Scroll-driven where the browser has it; elsewhere src/home/lap-run.ts sets --lp (the run's
        progress) and the same keyframes are held at that point (a negative delay, paused). */
-    .lap-run :is(.pm,.lap-run .ls,.lap-run .lap-head,.lap-run .lap-rise,.lap-run .lap-zoom,.lap-run .lap-settle){animation-duration:1s;animation-fill-mode:both;animation-timing-function:linear;animation-play-state:paused;
+    .lap-run :is(.pm,.lap-run .pm-glint,.lap-run .ls,.lap-run .lap-head,.lap-run .lap-rise,.lap-run .lap-zoom,.lap-run .lap-settle){animation-duration:1s;animation-fill-mode:both;animation-timing-function:linear;animation-play-state:paused;
       animation-delay:calc(clamp(0, (var(--lp,0) - var(--a)) / (var(--b) - var(--a)), .999) * -1s)}
     @supports (animation-timeline:view()){
-      .lap-run :is(.pm,.lap-run .ls,.lap-run .lap-head,.lap-run .lap-rise,.lap-run .lap-zoom,.lap-run .lap-settle){animation-play-state:running;animation-delay:0s;animation-duration:auto;animation-timeline:--lap;animation-range:contain calc(var(--a) * 100%) contain calc(var(--b) * 100%)}
+      .lap-run :is(.pm,.lap-run .pm-glint,.lap-run .ls,.lap-run .lap-head,.lap-run .lap-rise,.lap-run .lap-zoom,.lap-run .lap-settle){animation-play-state:running;animation-delay:0s;animation-duration:auto;animation-timeline:--lap;animation-range:contain calc(var(--a) * 100%) contain calc(var(--b) * 100%)}
     }
     /* 0–.12: it rises into place out of the page, growing to full size */
     .lap-run .lap-rise{--a:0;--b:.12;animation-name:lap-rise;animation-timing-function:cubic-bezier(.2,.7,.3,1) !important}
@@ -178,9 +188,12 @@ const steps = [
     .lap-run .lap-head{--a:.06;--b:.97;animation-name:lap-head}
     /* the menu's pictures and the captions: in, held, out, each in turn; a new picture comes in from
        a touch smaller, so the change is seen */
-    .lap-run .pm0{--a:0;--b:.36}.lap-run .pm1{--a:.3;--b:.53}.lap-run .pm2{--a:.47;--b:.74}
-    .lap-run .ls0{--a:.16;--b:.35}.lap-run .ls1{--a:.35;--b:.53}.lap-run .ls2{--a:.53;--b:.72}.lap-run .ls3{--a:.84;--b:1}
-    .lap-run .pm0{animation-name:pm-first}.lap-run .pm1,.lap-run .pm2{animation-name:pm-step}
+    /* Each move (owner, #68: A's landing with E's turn, made premium): the next menu rises from
+       below, tipped back, and turns upright as it lands on the one before, which sinks back into
+       the stack and goes once it's covered; a light glints across the new one as it settles */
+    .lap-run .pm0{--a:0;--b:.4}.lap-run .pm1{--a:.32;--b:.62}.lap-run .pm2{--a:.54;--b:.84}.lap-run .pm-glint{--a:.3;--b:.7}
+    .lap-run .ls0{--a:.16;--b:.33}.lap-run .ls1{--a:.36;--b:.56}.lap-run .ls2{--a:.58;--b:.78}.lap-run .ls3{--a:.84;--b:1}
+    .lap-run .pm0{animation-name:pm-first}.lap-run .pm1{animation-name:pm-step}.lap-run .pm2{animation-name:pm-last}.lap-run .pm-glint{animation-name:pm-glint}
     .lap-run .ls0,.lap-run .ls1,.lap-run .ls2{animation-name:step}.lap-run .ls3{animation-name:step-last}
     /* .8–.97: the MacBook steps back, a little smaller, open and lit, and rises to the middle */
     .lap-run .lap-settle{--a:.8;--b:.97;animation-name:lap-settle;animation-timing-function:cubic-bezier(.4,0,.2,1) !important}
@@ -189,14 +202,33 @@ const steps = [
   @keyframes lap-zoom{0%{transform:none}16%{transform:translate(-22%,8%) scale(1.5)}45%{transform:translate(-22%,9%) scale(1.58)}72%,86%{transform:translate(-22%,10%) scale(1.66)}100%{transform:none}}
   @keyframes lap-head{0%{opacity:1;transform:none}9%,86%{opacity:0;transform:translateY(-16px)}100%{opacity:1;transform:none}}
   @keyframes lap-settle{to{transform:translateY(-6%) scale(.72)}}
-  /* each move of the menu is pushed in (round 9, owner: "it just comes and goes, you don't even
-     know"): the next picture slides in from the right over the last, a ring of the accent lights
-     round it as it lands and fades, then it is pushed out to the left */
-  @keyframes pm-first{0%,74%{opacity:1;transform:none}100%{opacity:0;transform:translateX(-22%) scale(.9)}}
-  @keyframes pm-step{0%{opacity:0;transform:translateX(26%) scale(.9);box-shadow:0 0 0 0 rgb(var(--acc-rgb) / 0)}
-    20%{opacity:1;transform:none;box-shadow:0 0 0 calc(var(--pt) * 9) rgb(var(--acc-rgb) / .8)}
-    38%{box-shadow:0 0 0 calc(var(--pt) * 16) rgb(var(--acc-rgb) / 0)}
-    74%{opacity:1;transform:none}100%{opacity:0;transform:translateX(-22%) scale(.9)}}
+  /* Each move (owner, #68: A with E's flip, in depth): the menu showing tilts back, turns away and
+     sinks into the mist at the foot of the screen, darker and softer the deeper it goes, as into an
+     envelope; the next comes up out of that mist in front of it, solid, turning to face you and
+     sharpening as it rises, and settles with its accent ring. Front and back never share a plane. */
+  @keyframes pm-first{
+    0%,68%{opacity:1;transform:none;filter:none}
+    78%{opacity:1;transform:translateY(24%) translateZ(calc(var(--pt) * -200)) rotateX(10deg) rotateY(-26deg) scale(.92);filter:brightness(.86) blur(.4px)}
+    90%{opacity:1;transform:translateY(64%) translateZ(calc(var(--pt) * -320)) rotateX(18deg) rotateY(-38deg) scale(.82);filter:brightness(.74) blur(3px)}
+    100%{opacity:0;transform:translateY(92%) translateZ(calc(var(--pt) * -380)) rotateX(22deg) rotateY(-42deg) scale(.78);filter:brightness(.7) blur(7px)}}
+  @keyframes pm-step{0%{opacity:0;transform:translateY(92%) translateZ(calc(var(--pt) * 60)) rotateX(-14deg) rotateY(40deg) scale(.86);filter:blur(7px);box-shadow:0 0 0 0 rgb(var(--acc-rgb) / 0)}
+    8%{opacity:1;transform:translateY(62%) translateZ(calc(var(--pt) * 60)) rotateX(-10deg) rotateY(30deg) scale(.9);filter:blur(3px);animation-timing-function:cubic-bezier(.25,.8,.3,1)}
+    32%{transform:translateY(-.5%) rotateY(-2deg) scale(1.003);filter:none}
+    40%{transform:none;box-shadow:0 0 0 calc(var(--pt) * 5) rgb(var(--acc-rgb) / .5)}
+    52%{box-shadow:0 0 0 calc(var(--pt) * 14) rgb(var(--acc-rgb) / 0)}
+    68%{opacity:1;transform:none;filter:none}
+    76%{opacity:1;transform:translateY(24%) translateZ(calc(var(--pt) * -200)) rotateX(10deg) rotateY(-26deg) scale(.92);filter:brightness(.86) blur(.4px)}
+    88%{opacity:1;transform:translateY(64%) translateZ(calc(var(--pt) * -320)) rotateX(18deg) rotateY(-38deg) scale(.82);filter:brightness(.74) blur(3px)}
+    100%{opacity:0;transform:translateY(92%) translateZ(calc(var(--pt) * -380)) rotateX(22deg) rotateY(-42deg) scale(.78);filter:brightness(.7) blur(7px)}}
+  @keyframes pm-last{0%{opacity:0;transform:translateY(92%) translateZ(calc(var(--pt) * 60)) rotateX(-14deg) rotateY(40deg) scale(.86);filter:blur(7px);box-shadow:0 0 0 0 rgb(var(--acc-rgb) / 0)}
+    8%{opacity:1;transform:translateY(62%) translateZ(calc(var(--pt) * 60)) rotateX(-10deg) rotateY(30deg) scale(.9);filter:blur(3px);animation-timing-function:cubic-bezier(.25,.8,.3,1)}
+    32%{transform:translateY(-.5%) rotateY(-2deg) scale(1.003);filter:none}
+    40%{transform:none;box-shadow:0 0 0 calc(var(--pt) * 5) rgb(var(--acc-rgb) / .5)}
+    52%{box-shadow:0 0 0 calc(var(--pt) * 14) rgb(var(--acc-rgb) / 0)}
+    88%{opacity:1;transform:none}100%{opacity:0;transform:scale(.97)}}
+  /* the glint, soft, as each settles (.44 and .66 of the run) */
+  @keyframes pm-glint{0%,31%{opacity:0;background-position:120% 0}35%{opacity:.7}47%{opacity:0;background-position:-20% 0}
+    47.1%,86%{opacity:0;background-position:120% 0}89%{opacity:.7}99%,100%{opacity:0;background-position:-20% 0}}
   /* a caption is gone before the next comes in, so two never overlap */
   @keyframes step{0%,6%{opacity:0;transform:translateX(var(--push,48px))}24%,72%{opacity:1;transform:none}90%,100%{opacity:0;transform:translateX(calc(var(--push,48px) * -.84))}}
   @keyframes step-last{0%{opacity:0;transform:translateY(12px)}35%,100%{opacity:1;transform:none}}
