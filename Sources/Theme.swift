@@ -67,6 +67,8 @@ enum Theme {
   /// Rows sit on the cloth as raised cards, and lift a little under the pointer.
   static let rowShadow = Shadow(color: dynamic(rgb(0x283450, 0.10), rgb(0x000000, 0.35)), radius: 6, y: 2)
   static let rowShadowHover = Shadow(color: dynamic(rgb(0x283450, 0.16), rgb(0x000000, 0.45)), radius: 12, y: 5)
+  /// The chosen card's glow, in the accent (#68).
+  static let rowGlow = Shadow(color: dynamic(rgb(duskBlue, 0.35), rgb(duskNight, 0.35)), radius: 14, y: 4)
 
   /// Ghost pill (Turn off): a raised, thinly outlined pill, tinted under the pointer.
   static let pill = dynamic(rgb(0xFFFFFF, 0.7), rgb(0xFFFFFF, 0.04))
@@ -220,6 +222,8 @@ enum Theme {
     /// brighter, the others go soft; a screen that's off or unplugged stays a little out of focus.
     static let focusScale: CGFloat = 1.05, focusBlur: CGFloat = 1.4, offBlur: CGFloat = 1.6
     static let focusBright: Double = 0.04, focusDim: Double = -0.06
+    /// The rows: the chosen card a touch larger with an accent edge; the others dimmer and soft.
+    static let rowFocusScale: CGFloat = 1.015, rowFocusEdge: CGFloat = 1.5, rowDim: Double = 0.62, rowBlur: CGFloat = 0.6
     static let clothContrast: Double = 0.45  // the cloth's light and shade in the menu, against the film's (words sit on it)
     static let fillWeaveStep: CGFloat = 9   // slider fill: a 2 pt thread every 9 pt
     static let sliderKnobInset: CGFloat = 2.5 // the slider's knob sits this far inside the track
