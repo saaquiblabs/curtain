@@ -69,6 +69,7 @@ renders: theme-check
 # The README's pictures (#15): three of the renders, light and dark, copied where GitHub can show
 # them, plus the 1280x640 social preview (site/scripts/og.mjs: the page's type and wallpaper with
 # the renders; uploaded by hand in the repo's Settings).
+# Every picture of Curtain and how to redo it: docs/pictures.md
 screenshots: renders
 	@mkdir -p docs/screenshots
 	for look in light dark; do \
