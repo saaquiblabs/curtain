@@ -256,7 +256,7 @@
   <div id="heroW">Curtain</div>
   <div class="abs" id="i1" style="left:600px;right:0;top:262px;text-align:center;font-weight:300;letter-spacing:-.04em;opacity:0">Dimmer.</div>
   <div class="abs" id="i2" style="left:600px;right:0;top:262px;text-align:center;opacity:0"><span class="warm" style="font-weight:820;letter-spacing:-.05em">Brighter.</span></div>
-  <div class="abs h" id="k2" style="left:600px;right:0;top:300px;text-align:center;font-size:206px;font-weight:860;letter-spacing:-.05em"><span class="w">Bring it </span><span class="w warm">back.</span></div>
+  <div class="abs" id="k2" style="left:600px;right:0;top:300px;text-align:center;font-size:206px;font-weight:820;letter-spacing:-.05em;color:#F2F4F8;line-height:1"><span class="w">Bring it </span><span class="w warm">back.</span></div>
 </div>
 
 <!-- ── the world ── -->
@@ -324,7 +324,8 @@
   <div class="abs calm" id="h4" style="top:96px"><span class="w">Every other screen. <span class="warm">Off.</span></span></div>
   <div class="abs calm" id="h5" style="top:96px"><span class="w">Again, and it’s <span class="warm">back.</span></span></div>
   <div class="abs calm" id="j1" style="top:96px"><span class="w">Your brightness keys <span class="warm">follow the pointer.</span></span></div>
-  <div class="abs h" id="k1" style="left:0;right:0;top:64px;text-align:center;font-size:112px"><span class="w">Disconnect. </span><span class="w grey" style="font-size:64px">Its windows move over.</span></div>
+  <div class="abs calm" id="k1" style="top:96px"><span class="w"><span class="warm">Disconnect.</span></span></div>
+  <div class="abs calm sub" id="k1s" style="top:204px"><span class="w">Its windows move over.</span></div>
 </div>
 
 <!-- v26 · the fly-through (v25's prototype, proto4.html): one move from the middle, Bright. → Glaring. → All day.,
@@ -1123,7 +1124,7 @@ function renderMain(t) {
   // ── the app's lines, above the screen ──
 
   // ── K · disconnect, reconnect ──
-  $$("#k1 .w").forEach((w, i) => say(w, t, 69.6 + i * .35, 71.0));
+  writeIn($("#k1 .w"), t, 69.45, .55, 70.6); writeIn($("#k1s .w"), t, 69.8, .6, 70.6);   // v39: calm, written; out as the menu comes in
   // ── v11 · the app, close (v4's entrance): tilted and soft on the menu bar, then straight on the menu ──
   if (win(t, 26.8, 31.1)) {   // v33: set before the layer shows (it was set only from 27.2: a snap); v34: in 3D, the slant
     const s4 = setCam4(t);
