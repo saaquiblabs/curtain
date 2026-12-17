@@ -461,7 +461,7 @@ void main(){ vec2 p = gl_FragCoord.xy; float n = h(p + floor(t*24.0)*vec2(17.3,9
 // ray meets the screen and how far away that is. Distance from the focus sets the blur (a disk of
 // taps), so focus falls off along the line as in Leafy's macro shot; the screen's red, green and blue
 // stripes are worked out on the screen itself, so they foreshorten and melt into the blur.
-const SW = 2400, SH = 1350;   // v19: the monitor's screen, 16:9
+const SW = 3200, SH = 1800;   // v20: a wider dark to write in, 16:9
 const ledSrc = Object.assign(document.createElement("canvas"), { width: SW, height: SH });
 const lctx = ledSrc.getContext("2d");
 const led = glPass($("#led"), 1440, 810, `
@@ -484,10 +484,10 @@ void main(){
     float ph = hp.x/cell, w = fwidth(ph);
     float con = clamp(1.0 - rad/(cell*3.0), 0.0, 1.0) * clamp(1.0 - (w - .25)/.35, 0.0, 1.0) * (1.0 - clamp(streak/200.0, 0.0, 1.0));
     vec3 m = pow(max(vec3(0.0), cos(6.2832*(fract(ph) - vec3(1.0/6.0, .5, 5.0/6.0)))), vec3(1.3))*1.6;
-    m = mix(vec3(1.0), m * 1.55, con);   // v19: as bright where the stripes show
+    m = mix(vec3(1.0), m * 1.55, con * (1.0 - .5*clamp(ap/55.0, 0.0, 1.0)));   // close up, the light washes the stripes   // v19: as bright where the stripes show
     float bloom = textureLod(tx, uv, lod + 3.0).r*.45 + textureLod(tx, uv, lod + 4.6).r*.55 ;
     float flick = .95 + .05*h(floor(hp.xy/cell) + floor(t*12.0));
-    col = a*m*flick*vec3(.9,.95,1.0)*1.1 + a*a*.18 + bloom*vec3(.5,.6,.72)*.32;   // v19: no blue halo; light on the same black
+    col = a*m*flick*vec3(.9,.95,1.0)*1.3 + a*a*.3 + bloom*vec3(.55,.68,.85)*(.25 + .35*clamp(ap/55.0, 0.0, 1.0));   // v19: no blue halo; light on the same black
     float e = smoothstep(0.0, .2, uv.x)*smoothstep(1.0, .85, uv.x)*smoothstep(0.0, .22, uv.y)*smoothstep(1.0, .85, uv.y);
   }
   o = vec4(col, clamp(max(max(col.r, col.g), col.b)*1.2, 0.0, 1.0)); }`);
@@ -516,98 +516,126 @@ function drawLED(paint, t, u = {}) {
 // Sheldon B. Michaels, SVG by Windell H. Oskay; from the hersheytext package, MIT), drawn thick so they
 // read as bold lit letters: only the glyphs the line uses, in font units, y up.
 const READ = {"B":[602,"M 129 28.4 L 129 646 L 312 646 L 365 643 L 419 621 L 463 580 L 476 532 L 476 476 L 454 425 L 406 391 L 365 372 L 309 362 L 135 362 L 312 362 L 365 353 L 428 337 L 479 302 L 507 271 L 517 227 L 517 164 L 491 104 L 447 66.1 L 369 34.6 L 312 28.4 L 135 28.4"],"i":[252,"M 126 15.8 L 126 479 M 97.6 671 L 97.6 621 L 148 621 L 148 671 L 97.6 671"],"g":[510,"M 170 40.9 L 123 -3.1 L 91.4 -56.7 L 85 -113 L 129 -161 L 202 -192 L 287 -202 L 362 -183 L 438 -132 L 466 -85 L 463 -31.5 L 435 18.9 L 365 37.8 L 173 37.8 L 132 66.1 L 113 110 L 123 151 L 176 211 L 211 189 L 265 180 L 331 202 L 378 246 L 400 299 L 400 362 L 375 419 L 356 444 L 312 472 L 463 472 L 312 472 L 265 482 L 192 476 L 142 435 L 113 378 L 110 315 L 123 265 L 148 233 L 176 208"]," ":[378,""],"m":[835,"M 123 15.8 L 123 479 L 123 375 L 167 413 L 208 447 L 246 472 L 293 485 L 334 479 L 362 466 L 394 435 L 416 381 L 422 315 L 422 15.8 L 422 365 L 435 391 L 501 450 L 551 476 L 592 488 L 636 476 L 665 460 L 699 419 L 715 337 L 715 18.9"],"o":[561,"M 287 18.9 L 290 18.9 L 353 34.6 L 413 75.6 L 450 139 L 466 208 L 469 274 L 460 334 L 438 387 L 406 428 L 362 466 L 315 482 L 271 485 L 220 476 L 173 447 L 132 400 L 110 356 L 91.4 290 L 91.4 239 L 97.6 180 L 113 126 L 151 75.6 L 195 40.9 L 243 22.1 L 287 18.9"],"n":[558,"M 126 15.8 L 126 482 L 126 369 L 170 413 L 211 450 L 243 469 L 290 482 L 321 485 L 369 472 L 397 454 L 419 422 L 438 378 L 438 15.8"],"t":[334,"M 299 37.8 L 265 22.1 L 220 22.1 L 180 34.6 L 145 75.6 L 139 145 L 139 469 L 47.2 469 L 290 469 L 139 469 L 139 611"],"r":[340,"M 129 18.9 L 129 482 L 129 340 L 158 397 L 202 454 L 249 476 L 293 482 L 321 479"],".":[249,"M 97.6 72.4 L 97.6 22.1 L 148 22.1 L 148 72.4 L 97.6 72.4"],"L":[491,"M 132 655 L 132 31.5 L 447 31.5"],"l":[265,"M 129 715 L 129 63 L 135 40.9 L 145 28.4 L 161 18.9 L 183 18.9"],"e":[504,"M 88.2 265 L 435 265 L 435 321 L 419 394 L 372 450 L 324 482 L 258 485 L 192 466 L 135 419 L 113 372 L 88.2 312 L 81.9 249 L 97.6 173 L 126 104 L 183 47.2 L 236 22.1 L 302 15.8 L 359 31.5 L 413 59.9"],"M":[731,"M 129 15.8 L 129 655 L 161 655 L 365 97.6 L 570 652 L 592 652 L 592 18.9"],"a":[520,"M 117 428 L 183 466 L 239 482 L 296 488 L 340 472 L 378 438 L 403 387 L 406 318 L 406 107 L 406 22.1 L 403 107 L 362 78.8 L 318 47.2 L 268 25.2 L 211 15.8 L 164 31.5 L 126 56.7 L 97.6 97.6 L 97.6 158 L 120 205 L 170 246 L 220 265 L 280 284 L 337 293 L 372 296 L 400 296"],"c":[472,"M 413 72.4 L 362 34.6 L 287 18.9 L 217 28.4 L 145 75.6 L 104 142 L 88.2 220 L 88.2 302 L 113 378 L 164 438 L 224 472 L 290 482 L 346 472 L 384 454 L 400 435"],"k":[485,"M 123 15.8 L 123 718 M 400 479 L 126 148 M 255 306 L 435 15.8"],"O":[677,"M 334 22.1 L 416 34.6 L 498 88.2 L 554 173 L 583 284 L 583 387 L 567 472 L 536 542 L 485 608 L 416 649 L 346 662 L 287 652 L 220 627 L 158 573 L 110 482 L 94.5 410 L 91.4 302 L 104 220 L 135 145 L 180 85.1 L 230 44.1 L 284 25.2 L 334 22.1"],"d":[567,"M 438 715 L 438 22.1 L 438 117 L 394 72.4 L 334 31.5 L 274 15.8 L 224 25.2 L 173 47.2 L 123 101 L 91.4 173 L 85 261 L 107 365 L 161 444 L 236 482 L 296 488 L 359 466 L 400 441 L 441 403"],"s":[428,"M 66.1 78.8 L 123 40.9 L 186 22.1 L 236 15.8 L 299 37.8 L 346 75.6 L 362 132 L 350 189 L 293 236 L 214 268 L 142 299 L 101 340 L 91.4 387 L 107 432 L 158 476 L 220 485 L 284 472 L 337 441"]};
-// v19 · the opening, after Leafy's film and the owner's notes on v18: the screen is the monitor's own.
-// Each phrase is written close up (the lens low over it, shallow focus), then the lens draws back so
-// the whole phrase reads, then dives to where the next one starts. After "One desk." it squares up to
-// the whole screen, the three lines on it, and pulls back until that screen is the monitor on the desk.
-const OPEN_X = 2400 / 2, OPEN_Y = 1350 / 2;
-const PH = [["Big monitor.", 380], ["Little MacBook.", 690], ["One desk.", 1000]];
-const OS = (() => {   // the schedule: [write from, write to, read until, move until]
-  const per = .13, out = []; let t = .7;
-  for (const [text] of PH) { const w = text.length * per + .3; out.push([t, t + w, t + w + .85, t + w + .85 + .55]); t += w + .85 + .55; }
-  return out;
+// v20 · the opening, after the owner's notes on the v19 clip ("childish" type; three times the same move).
+// Real type now: Inter, small, revealed by the star's hand (EMS Readability's strokes, fitted to each
+// Inter letter, drawn as a mask). One phrase per place, as Leafy's star flies from page to page:
+// "Big monitor." is written close and read from further back; the star takes off across the dark and
+// writes "Little MacBook." somewhere else, then "One desk." somewhere else again; the lens rises over
+// all three, they gather on one screen, and that screen settles into the monitor on the desk.
+const FS = 120, OTX = document.createElement("canvas"), OMK = document.createElement("canvas");
+OTX.width = OMK.width = SW; OTX.height = OMK.height = SH;
+const otx = OTX.getContext("2d"), omk = OMK.getContext("2d");
+const PH = [   // text, where it is written [x, y, turn], where it ends up on the screen [x, y]
+  ["Big monitor.", [900, 640, -4], [1600, 730]], ["Little MacBook.", [2330, 1010, 7], [1600, 900]], ["One desk.", [1150, 1430, -3], [1600, 1070]]];
+const OS = (() => {   // the schedule
+  const w = PH.map(([s]) => s.length * .12 + .3), S = {};
+  S.w1 = [.7, .7 + w[0]]; S.read1 = [S.w1[1], S.w1[1] + .8]; S.fly1 = [S.read1[1], S.read1[1] + 1.1];
+  S.w2 = [S.fly1[1], S.fly1[1] + w[1]]; S.fly2 = [S.w2[1], S.w2[1] + 1.0]; S.w3 = [S.fly2[1], S.fly2[1] + w[2]];
+  S.over = [S.w3[1], S.w3[1] + 1.0]; S.gather = [S.over[1] - .1, S.over[1] + .9]; return S;
 })();
-const OEND = OS.at(-1)[2];   // the last phrase read; then the screen and the desk
-const OFLAT = [OEND, OEND + .8], OHAND = [OEND + .7, OEND + 1.7];
-const INK = PH.map(([text, base]) => {
-  const NS = "http://www.w3.org/2000/svg", strokes = [], S = .27, wU = [...text].reduce((w, c) => w + READ[c][0], 0);
-  let x = OPEN_X - wU * S / 2; const x0 = x;
-  for (const c of text) {
-    for (const sub of READ[c][1].split("M").map((v) => v.trim()).filter(Boolean)) {
-      const P = [...sub.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(([, px, py]) => [x + px * S, base - py * S]);
-      let d = `M ${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}`;   // smoothed through its points (Catmull-Rom as cubic Béziers)
-      for (let i = 0; i < P.length - 1; i++) { const p0 = P[i - 1] ?? P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] ?? p2;
-        d += ` C ${[p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, ...p2].map((v) => v.toFixed(1)).join(" ")}`; }
-      const el = document.createElementNS(NS, "path"); el.setAttribute("d", d); $("#inkMeasure").append(el);
-      const L = el.getTotalLength();
-      strokes.push({ el, L, path: new Path2D(d), p0: el.getPointAtLength(0), p1: el.getPointAtLength(L) });
-    }
-    x += READ[c][0] * S;
-  }
-  let off = 0;   // each stroke's place on the phrase's clock; a pen lift costs half its distance in the air
-  strokes.forEach((st, i) => { if (i) off += Math.hypot(st.p0.x - strokes[i - 1].p1.x, st.p0.y - strokes[i - 1].p1.y) * .5; st.off = off; off += st.L; });
-  return { strokes, total: off, W: 105 * S, mid: [(x0 + x) / 2, base - 120 * S * 2.2], width: x - x0 };
-});
+const OFLAT = OS.gather, OHAND = [OS.gather[1] - .05, OS.gather[1] + .95];
+const W_ = [OS.w1, OS.w2, OS.w3];
+let INK = null;
+function buildInk() {   // after the fonts are in: Inter's advances place the letters and size the strokes
+  otx.font = `500 ${FS}px Inter`;
+  const NS = "http://www.w3.org/2000/svg", capH = .727 * FS, sy = capH / 650;
+  return PH.map(([text, at, end]) => {
+    const adv = [...text].map((c) => otx.measureText(c).width), width = adv.reduce((a, b) => a + b, 0);
+    const strokes = [], chars = []; let x = -width / 2;
+    [...text].forEach((c, ci) => {
+      const sx = adv[ci] / READ[c][0]; chars.push([c, x]);
+      for (const sub of READ[c][1].split("M").map((v) => v.trim()).filter(Boolean)) {
+        const P = [...sub.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(([, px, py]) => [x + px * sx, -py * sy]);
+        let d = `M ${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}`;
+        for (let i = 0; i < P.length - 1; i++) { const p0 = P[i - 1] ?? P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] ?? p2;
+          d += ` C ${[p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, ...p2].map((v) => v.toFixed(1)).join(" ")}`; }
+        const el = document.createElementNS(NS, "path"); el.setAttribute("d", d); $("#inkMeasure").append(el);
+        const L = el.getTotalLength(); strokes.push({ el, L, path: new Path2D(d), p0: el.getPointAtLength(0), p1: el.getPointAtLength(L) });
+      }
+      x += adv[ci];
+    });
+    let off = 0;
+    strokes.forEach((st, i) => { if (i) off += Math.hypot(st.p0.x - strokes[i - 1].p1.x, st.p0.y - strokes[i - 1].p1.y) * .5; st.off = off; off += st.L; });
+    return { text, at, end, strokes, chars, total: off, width };
+  });
+}
+/** A phrase's place on the screen at t: where it was written, gliding to its line on the screen as they gather. */
+function phPose(ph, t) { const k = inOut(ramp(t, ...OS.gather)); return [lerp(ph.at[0], ph.end[0], k), lerp(ph.at[1], ph.end[1], k), lerp(ph.at[2], 0, k)]; }
+const onScreen = (ph, [x, y]) => { const [px, py, r] = phPose(ph, 0), a = r * Math.PI / 180; return [px + x * Math.cos(a) - (y - capMid) * Math.sin(a), py + x * Math.sin(a) + (y - capMid) * Math.cos(a)]; };
+const capMid = -.36 * FS;   // a phrase turns about the middle of its letters
 const inkEase = (k) => lerp(k, inOut(k), .25);
-/** Where the pen is at t: coming up out of the near dark, writing a phrase, resting, or crossing to the next. */
+/** Where the star is at t, on the screen. */
 function penAt(t) {
-  const s0 = INK[0].strokes[0].p0;
-  if (t < OS[0][0]) { const k = out(ramp(t, 0, OS[0][0])), u = 1 - k;
-    return [u * u * (s0.x - 420) + 2 * u * k * (s0.x - 110) + k * k * s0.x, u * u * (s0.y + 300) + 2 * u * k * (s0.y + 100) + k * k * s0.y]; }
-  for (let i = 0; i < INK.length; i++) {
-    const [a, b, , m] = OS[i], ph = INK[i], ss = ph.strokes;
+  const first = onScreen(INK[0], [INK[0].strokes[0].p0.x, INK[0].strokes[0].p0.y]);
+  if (t < OS.w1[0]) { const k = out(ramp(t, 0, OS.w1[0])), u = 1 - k;   // up out of the near dark
+    return [u * u * (first[0] - 420) + 2 * u * k * (first[0] - 110) + k * k * first[0], u * u * (first[1] + 300) + 2 * u * k * (first[1] + 100) + k * k * first[1]]; }
+  for (let i = 0; i < 3; i++) {
+    const ph = INK[i], [a, b] = W_[i], ss = ph.strokes;
     if (t <= b) { const u = inkEase(ramp(t, a, b)) * ph.total;
       for (let j = 0; j < ss.length; j++) { const st = ss[j];
-        if (u < st.off) { const pv = ss[j - 1], e = pv.p1, k = 1 - (st.off - u) / (st.off - pv.off - pv.L); return [lerp(e.x, st.p0.x, k), lerp(e.y, st.p0.y, k)]; }
-        if (u <= st.off + st.L) { const q = st.el.getPointAtLength(u - st.off); return [q.x, q.y]; } } }
-    if (t <= m && i < INK.length - 1) { const e = ss.at(-1).p1, s = INK[i + 1].strokes[0].p0, k = inOut(ramp(t, OS[i][2], m)); return [lerp(e.x, s.x, k), lerp(e.y, s.y, k)]; }
+        if (u < st.off) { const pv = ss[j - 1], e = pv.p1, k = 1 - (st.off - u) / (st.off - pv.off - pv.L); return onScreen(ph, [lerp(e.x, st.p0.x, k), lerp(e.y, st.p0.y, k)]); }
+        if (u <= st.off + st.L) { const q = st.el.getPointAtLength(u - st.off); return onScreen(ph, [q.x, q.y]); } } }
+    const fly = i === 0 ? OS.fly1 : i === 1 ? OS.fly2 : null;
+    if (fly && t <= fly[1]) {   // it takes off from the last letter and arcs over the dark to the next place
+      const e = onScreen(ph, [ss.at(-1).p1.x, ss.at(-1).p1.y]), nx = INK[i + 1], s = onScreen(nx, [nx.strokes[0].p0.x, nx.strokes[0].p0.y]);
+      if (t < fly[0]) return e;
+      const k = inOut(ramp(t, ...fly)), u = 1 - k, c = [(e[0] + s[0]) / 2 + (s[1] - e[1]) * .35, (e[1] + s[1]) / 2 - (s[0] - e[0]) * .35];
+      return [u * u * e[0] + 2 * u * k * c[0] + k * k * s[0], u * u * e[1] + 2 * u * k * c[1] + k * k * s[1]]; }
   }
-  const e = INK.at(-1).strokes.at(-1).p1; return [e.x, e.y];
+  const ph = INK[2]; return onScreen(ph, [ph.strokes.at(-1).p1.x, ph.strokes.at(-1).p1.y]);
 }
 const hsh = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
-/** The lens at t: close and low over the pen while it writes; drawn back over the phrase to read it;
- *  diving to the next; at the end square on to the whole screen. */
-const MACRO = { dist: 430, el: 64, az: 118, roll: -9, ap: 85 }, READS = { dist: 1250, el: 30, az: 100, roll: -6, ap: 8 };
-const FLAT = { dist: 2400 * 825 / 1440, el: 1, az: 90, roll: 0, ap: 0 };
-const mixLens = (A, B, k) => Object.fromEntries(Object.keys(A).map((n) => [n, lerp(A[n], B[n], k)]));
+// the lens, by shot: close and low while writing (from a different side for each phrase), drawn back to
+// read, following the star in flight, high over all three, then square on to the screen
+const MACRO = [{ dist: 250, el: 64, az: 118, roll: -9, ap: 55 }, { dist: 250, el: 62, az: 72, roll: 8, ap: 55 }, { dist: 250, el: 64, az: 110, roll: -6, ap: 55 }];
+const READ1 = { dist: 1300, el: 30, az: 102, roll: -6, ap: 6 }, FLY = { dist: 700, el: 56, az: 95, roll: 0, ap: 35 };
+const OVER = { dist: 2100, el: 24, az: 96, roll: -3, ap: 4 }, FLAT = { dist: 2000 * 825 / 1440, el: 1, az: 90, roll: 0, ap: 0 };
+function mixInto(A, B, k) { const o = { T: [lerp(A.T[0], B.T[0], k), lerp(A.T[1], B.T[1], k)] };
+  for (const n of ["dist", "el", "az", "roll", "ap"]) o[n] = lerp(A[n], B[n], k); return o; }
 function lensAt(t) {
-  const macroT = (tt) => { let x = 0, y = 0; for (let i = 0; i < 8; i++) { const [px, py] = penAt(tt - i * .07); x += px; y += py; } return [x / 8, y / 8]; };
-  let i = OS.findIndex((s) => t < s[3]); if (i < 0) i = INK.length - 1;
-  const [a, b, r, m] = OS[i], ph = INK[i];
-  const writing = { ...MACRO, T: macroT(Math.min(t, b)) }, reading = { ...READS, T: ph.mid };
-  let L;
-  if (t < b) L = writing;
-  else if (t < r || i === INK.length - 1) L = mixInto(writing, reading, inOut(ramp(t, b, b + .6)));
-  else { const nx = INK[i + 1], next = { ...MACRO, T: [nx.strokes[0].p0.x + 40, nx.strokes[0].p0.y - 60] };
-    L = mixInto(reading, next, inOut(ramp(t, r, m))); }
-  if (t > OFLAT[0]) L = mixInto(L, { ...FLAT, T: [OPEN_X, OPEN_Y] }, inOut(ramp(t, ...OFLAT)));
-  return L;
+  const lag = (tt) => { let x = 0, y = 0; for (let i = 0; i < 8; i++) { const [px, py] = penAt(tt - i * .07); x += px; y += py; } return [x / 8, y / 8]; };
+  const mac = (i, tt = t) => ({ ...MACRO[i], T: lag(tt) }), fly = { ...FLY, T: lag(t) };
+  const mid = (i) => onScreen(INK[i], [0, capMid]);
+  if (t < OS.w1[1]) return mac(0);
+  if (t < OS.read1[1]) return mixInto(mac(0, OS.w1[1]), { ...READ1, T: mid(0) }, inOut(ramp(t, OS.w1[1], OS.w1[1] + .75)));
+  if (t < OS.fly1[1]) return mixInto(mixInto({ ...READ1, T: mid(0) }, fly, inOut(ramp(t, OS.fly1[0], OS.fly1[0] + .45))), mac(1), inOut(ramp(t, OS.fly1[1] - .4, OS.fly1[1])));
+  if (t < OS.w2[1]) return mac(1);
+  if (t < OS.fly2[1]) return mixInto(mixInto(mac(1, OS.w2[1]), fly, inOut(ramp(t, OS.fly2[0], OS.fly2[0] + .4))), mac(2), inOut(ramp(t, OS.fly2[1] - .4, OS.fly2[1])));
+  if (t < OS.w3[1]) return mac(2);
+  const over = { ...OVER, T: [1650, 1040] };
+  const L = mixInto(mac(2, OS.w3[1]), over, inOut(ramp(t, OS.over[0], OS.over[1])));
+  return mixInto(L, { ...FLAT, T: [1600, 900] }, inOut(ramp(t, ...OS.gather)));
 }
-function mixInto(A, B, k) { return { ...mixLens({ dist: A.dist, el: A.el, az: A.az, roll: A.roll, ap: A.ap }, { dist: B.dist, el: B.el, az: B.az, roll: B.roll, ap: B.ap }, k), T: [lerp(A.T[0], B.T[0], k), lerp(A.T[1], B.T[1], k)] }; }
 function drawInk(t) {
-  const L = lensAt(t);
-  // the star shows while it writes (and as it comes in); between phrases it is gone
-  const on = Math.max(...OS.map(([a, b], i) => ramp(t, i ? a - .12 : 0, i ? a : .12) * (1 - ramp(t, b, b + .2))));
-  const mv = OS.slice(0, -1).reduce((v, [, , r, m]) => Math.max(v, Math.sin(Math.PI * clamp((t - r) / (m - r)))), 0);   // a whip between phrases
+  INK ??= buildInk();
+  const L = lensAt(t), on = Math.max(clamp(t / .12) * (1 - ramp(t, OS.w1[1], OS.w1[1] + .2)), ramp(t, OS.fly1[0] - .15, OS.fly1[0]) * (1 - ramp(t, OS.w3[1], OS.w3[1] + .2)));
+  // the type, uncovered by the star's strokes
+  otx.setTransform(1, 0, 0, 1, 0, 0); omk.setTransform(1, 0, 0, 1, 0, 0); otx.clearRect(0, 0, SW, SH); omk.clearRect(0, 0, SW, SH);
+  otx.font = `500 ${FS}px Inter`; otx.fillStyle = "#fff"; omk.strokeStyle = omk.fillStyle = "#fff"; omk.lineCap = omk.lineJoin = "round"; omk.lineWidth = .22 * FS;
+  INK.forEach((ph, i) => { const pr = ramp(t, ...W_[i]); if (pr <= 0) return;
+    const [x, y, r] = phPose(ph, t), a = r * Math.PI / 180, M = [Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a)];
+    for (const c of [otx, omk]) c.setTransform(...M, x - (M[0] * 0 + M[2] * capMid), y - (M[1] * 0 + M[3] * capMid));
+    for (const [ch, cx] of ph.chars) otx.fillText(ch, cx, 0);
+    if (pr >= 1) omk.fillRect(-ph.width / 2 - 40, -FS * 1.1, ph.width + 80, FS * 1.5);
+    else { const u = inkEase(pr) * ph.total; for (const st of ph.strokes) { const d = clamp(u - st.off, 0, st.L); if (d <= 0) continue; omk.setLineDash([d, st.L + 1]); omk.stroke(st.path); } omk.setLineDash([]); } });
+  otx.setTransform(1, 0, 0, 1, 0, 0); otx.globalCompositeOperation = "destination-in"; otx.drawImage(OMK, 0, 0); otx.globalCompositeOperation = "source-over";
   drawLED((c) => {
-    c.lineCap = c.lineJoin = "round";
-    INK.forEach((ph, i) => { const u = inkEase(ramp(t, OS[i][0], OS[i][1])) * ph.total; c.lineWidth = ph.W;
-      for (const st of ph.strokes) { const d = clamp(u - st.off, 0, st.L); if (d <= 0) continue; c.setLineDash([d, st.L + 1]); c.stroke(st.path); } });
-    c.setLineDash([]);
-    if (on > 0) {   // the star: a beam along the path it just took, and a hot head
-      const n = 22, span = t < OS[0][0] + .2 ? .7 : .18;
+    c.drawImage(OTX, 0, 0);
+    if (on > 0) {   // the star: a beam along the path it just took (long in flight), a hot head, dust
+      const n = 24, flying = Math.max(Math.sin(Math.PI * clamp(ramp(t, ...OS.fly1))), Math.sin(Math.PI * clamp(ramp(t, ...OS.fly2)))), span = t < OS.w1[0] + .2 ? .7 : lerp(.16, .55, flying);
+      c.lineCap = "round";
       for (let i = 0; i < n; i++) { const [ax, ay] = penAt(t - i * span / n), [bx, by] = penAt(t - (i + 1) * span / n), k = 1 - i / n;
-        c.globalAlpha = on * k ** 1.2 * .9; c.lineWidth = lerp(3, 16, k); c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke(); }
-      const [hx, hy] = penAt(t);
-      const g = c.createRadialGradient(hx, hy, 0, hx, hy, 24); g.addColorStop(0, "#fff"); g.addColorStop(.4, "rgba(255,255,255,.85)"); g.addColorStop(1, "rgba(255,255,255,0)");
-      c.globalAlpha = on; c.fillStyle = g; c.beginPath(); c.arc(hx, hy, 24, 0, 7); c.fill(); c.fillStyle = "#fff";
-      for (let i = 0; i < 60; i++) { const tb = .2 + (OEND - .2) * hsh(i), age = t - tb, life = .5 + .6 * hsh(i + 50);   // dust it sheds
-        if (age < 0 || age > life || !OS.some(([a, b]) => tb > a && tb < b)) continue;
-        const [x, y] = penAt(tb); c.globalAlpha = (1 - age / life) * .8;
-        c.beginPath(); c.arc(x + (hsh(i + 100) - .5) * 50 * age, y + (6 + 30 * hsh(i + 150)) * age, 1.2 + 1.8 * hsh(i + 200), 0, 7); c.fill(); }
+        c.globalAlpha = on * k ** 1.2 * .9; c.lineWidth = lerp(2, 11, k); c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke(); }
+      const [hx, hy] = penAt(t), g = c.createRadialGradient(hx, hy, 0, hx, hy, 18);
+      g.addColorStop(0, "#fff"); g.addColorStop(.4, "rgba(255,255,255,.85)"); g.addColorStop(1, "rgba(255,255,255,0)");
+      c.globalAlpha = on; c.fillStyle = g; c.beginPath(); c.arc(hx, hy, 18, 0, 7); c.fill(); c.fillStyle = "#fff";
+      for (let i = 0; i < 70; i++) { const tb = .2 + (OS.w3[1] - .2) * hsh(i), age = t - tb, life = .5 + .6 * hsh(i + 50);
+        if (age < 0 || age > life) continue;
+        const [x, y] = penAt(tb); c.globalAlpha = (1 - age / life) * .75;
+        c.beginPath(); c.arc(x + (hsh(i + 100) - .5) * 40 * age, y + (5 + 25 * hsh(i + 150)) * age, 1 + 1.4 * hsh(i + 200), 0, 7); c.fill(); }
       c.globalAlpha = 1;
     }
-  }, t, { streak: mv * 260, ...lens(L.T, L) });
+  }, t, lens(L.T, L));
 }
 
 // The drapes: two panes of fluted, frosted glass hung by eyelets from a hem, closing over a screen.
