@@ -140,7 +140,7 @@ const steps = [
   /* Curtain's menu, hanging from its icon: the real menu, at its real size in points and its own
      shape (--mw × --mh, read from the picture), as it opens on a MacBook Air's 1470-point screen */
   .lap-run .pop{position:absolute;right:calc(var(--pt) * 150);top:calc(var(--pt) * 33);width:calc(var(--pt) * var(--mw));aspect-ratio:var(--mw)/var(--mh);transform-origin:50% 0;perspective:calc(var(--pt) * 1400);filter:drop-shadow(0 calc(var(--pt) * 16) calc(var(--pt) * 28) rgb(0 0 0 / .32))}
-  .lap-run .pm{position:absolute;inset:0;transform-origin:50% 100%;backface-visibility:hidden;width:100%;height:100%;border-radius:calc(var(--pt) * 18)}
+  .lap-run .pm{position:absolute;inset:0;transform-origin:50% 50%;backface-visibility:hidden;width:100%;height:100%;border-radius:calc(var(--pt) * 18)}
   .lap-run .pm:not([src]){visibility:hidden}
   /* the light that glints across a menu as it lands (soft light over the picture, never on its own) */
   .lap-run .pm-glint{position:absolute;inset:0;z-index:3;border-radius:calc(var(--pt) * 18);pointer-events:none;opacity:0;mix-blend-mode:soft-light;
@@ -202,30 +202,34 @@ const steps = [
   @keyframes lap-zoom{0%{transform:none}16%{transform:translate(-22%,8%) scale(1.5)}45%{transform:translate(-22%,9%) scale(1.58)}72%,86%{transform:translate(-22%,10%) scale(1.66)}100%{transform:none}}
   @keyframes lap-head{0%{opacity:1;transform:none}9%,86%{opacity:0;transform:translateY(-16px)}100%{opacity:1;transform:none}}
   @keyframes lap-settle{to{transform:translateY(-6%) scale(.72)}}
-  /* the stack: the menu showing sinks back (a touch up, smaller, dimmer, softer) as the next lands
-     on it, and goes once covered; the next rises from below the menu bar's menu, tipped back in
-     depth, turns upright past level and settles, its accent ring lighting and fading */
-  @keyframes pm-first{0%,72%{opacity:1;transform:none;filter:none}
-    92%{opacity:1;transform:translateY(-8%) scale(.95);filter:brightness(.82) blur(.6px)}
-    100%{opacity:0;transform:translateY(-9%) scale(.94);filter:brightness(.8) blur(.8px)}}
-  /* gentle (owner, #68: slower, more subtle): a shallow tilt, a short rise, the least overshoot */
-  @keyframes pm-step{0%{opacity:0;transform:translateY(26%) rotateX(16deg) rotateY(-5deg) scale(.95);box-shadow:0 0 0 0 rgb(var(--acc-rgb) / 0);animation-timing-function:cubic-bezier(.25,.8,.3,1)}
-    8%{opacity:1}
-    32%{transform:translateY(-.6%) rotateX(-1.5deg) scale(1.004)}
-    40%{transform:none;box-shadow:0 0 0 calc(var(--pt) * 5) rgb(var(--acc-rgb) / .5)}
-    52%{box-shadow:0 0 0 calc(var(--pt) * 14) rgb(var(--acc-rgb) / 0)}
+  /* Each move (owner, #68: A with E's flip): the menu showing turns on its upright axis, and once
+     turned away drops down out of sight; the next comes up from below turning back to face you,
+     and settles, its accent ring lighting and fading. Gentle: it takes a good stretch of scroll. */
+  @keyframes pm-first{
+    0%,75%{opacity:1;transform:none;filter:none}
+    86%{opacity:1;transform:translateY(4%) rotateY(-68deg) scale(.97);filter:brightness(.9)}
+    91%{opacity:0}
+    100%{opacity:0;transform:translateY(72%) rotateY(-90deg) scale(.94);filter:brightness(.85)}}
+  @keyframes pm-step{0%{opacity:0;transform:translateY(72%) rotateY(90deg) scale(.94);box-shadow:0 0 0 0 rgb(var(--acc-rgb) / 0)}
+    9%{opacity:0}
+    15%{opacity:1;transform:translateY(20%) rotateY(68deg) scale(.97);animation-timing-function:cubic-bezier(.25,.8,.3,1)}
+    35%{transform:translateY(-.6%) rotateY(-3deg) scale(1.004)}
+    42%{transform:none;box-shadow:0 0 0 calc(var(--pt) * 5) rgb(var(--acc-rgb) / .5)}
+    54%{box-shadow:0 0 0 calc(var(--pt) * 14) rgb(var(--acc-rgb) / 0)}
     70%{opacity:1;transform:none;filter:none}
-    92%{opacity:1;transform:translateY(-8%) scale(.95);filter:brightness(.82) blur(.6px)}
-    100%{opacity:0;transform:translateY(-9%) scale(.94);filter:brightness(.8) blur(.8px)}}
-  @keyframes pm-last{0%{opacity:0;transform:translateY(26%) rotateX(16deg) rotateY(-5deg) scale(.95);box-shadow:0 0 0 0 rgb(var(--acc-rgb) / 0);animation-timing-function:cubic-bezier(.25,.8,.3,1)}
-    8%{opacity:1}
-    32%{transform:translateY(-.6%) rotateX(-1.5deg) scale(1.004)}
-    40%{transform:none;box-shadow:0 0 0 calc(var(--pt) * 5) rgb(var(--acc-rgb) / .5)}
-    52%{box-shadow:0 0 0 calc(var(--pt) * 14) rgb(var(--acc-rgb) / 0)}
+    82%{opacity:1;transform:translateY(4%) rotateY(-68deg) scale(.97);filter:brightness(.9)}
+    88%{opacity:0}
+    100%{opacity:0;transform:translateY(72%) rotateY(-90deg) scale(.94);filter:brightness(.85)}}
+  @keyframes pm-last{0%{opacity:0;transform:translateY(72%) rotateY(90deg) scale(.94);box-shadow:0 0 0 0 rgb(var(--acc-rgb) / 0)}
+    9%{opacity:0}
+    15%{opacity:1;transform:translateY(20%) rotateY(68deg) scale(.97);animation-timing-function:cubic-bezier(.25,.8,.3,1)}
+    35%{transform:translateY(-.6%) rotateY(-3deg) scale(1.004)}
+    42%{transform:none;box-shadow:0 0 0 calc(var(--pt) * 5) rgb(var(--acc-rgb) / .5)}
+    54%{box-shadow:0 0 0 calc(var(--pt) * 14) rgb(var(--acc-rgb) / 0)}
     88%{opacity:1;transform:none}100%{opacity:0;transform:scale(.97)}}
-  /* the glint, softer, as each settles (.42 and .62 of the run) */
-  @keyframes pm-glint{0%,20%{opacity:0;background-position:120% 0}24%{opacity:.7}38%{opacity:0;background-position:-20% 0}
-    38.1%,70%{opacity:0;background-position:120% 0}74%{opacity:.7}88%,100%{opacity:0;background-position:-20% 0}}
+  /* the glint, soft, as each settles (.43 and .63 of the run) */
+  @keyframes pm-glint{0%,26%{opacity:0;background-position:120% 0}30%{opacity:.7}42%{opacity:0;background-position:-20% 0}
+    42.1%,76%{opacity:0;background-position:120% 0}80%{opacity:.7}92%,100%{opacity:0;background-position:-20% 0}}
   /* a caption is gone before the next comes in, so two never overlap */
   @keyframes step{0%,6%{opacity:0;transform:translateX(var(--push,48px))}24%,72%{opacity:1;transform:none}90%,100%{opacity:0;transform:translateX(calc(var(--push,48px) * -.84))}}
   @keyframes step-last{0%{opacity:0;transform:translateY(12px)}35%,100%{opacity:1;transform:none}}
