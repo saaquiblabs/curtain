@@ -279,7 +279,9 @@
      falling a little into the dark towards the desk */
   #macShade{position:absolute;left:960px;top:400px;width:840px;height:560px;opacity:0;pointer-events:none;
     background:radial-gradient(closest-side,rgb(0 0 0 / .85),rgb(0 0 0 / .5) 55%,transparent)}
-  #Lback .abs{-webkit-mask:linear-gradient(180deg,#000 40%,rgb(0 0 0 / .5) 92%);mask:linear-gradient(180deg,#000 40%,rgb(0 0 0 / .5) 92%)}
+  /* v41 (owner: the g of "Bring it" cut off): the mask covers only the box, and at line-height 1 a g, p or y hangs below
+     it, so each line's box reaches a quarter em below the letters */
+  #Lback .abs{padding-bottom:.25em;-webkit-mask:linear-gradient(180deg,#000 40%,rgb(0 0 0 / .5) 92%);mask:linear-gradient(180deg,#000 40%,rgb(0 0 0 / .5) 92%)}
 </style></head>
 <body>
 <div id="bg"></div>
@@ -287,8 +289,8 @@
 <!-- v11 · words set behind the devices: the MacBook stands in front of them -->
 <div class="layer" id="Lback">
   <div id="heroW">Curtain</div>
-  <div class="abs" id="i1" style="left:600px;right:0;top:262px;text-align:center;font-weight:300;letter-spacing:-.04em;opacity:0">Dimmer.</div>
-  <div class="abs" id="i2" style="left:600px;right:0;top:262px;text-align:center;opacity:0"><span class="warm" style="font-weight:820;letter-spacing:-.05em">Brighter.</span></div>
+  <div class="abs" id="i1" style="left:600px;right:0;top:140px;text-align:center;font-weight:300;letter-spacing:-.04em;opacity:0">Dimmer.</div>
+  <div class="abs" id="i2" style="left:600px;right:0;top:140px;text-align:center;opacity:0"><span class="warm" style="font-weight:820;letter-spacing:-.05em">Brighter.</span></div>
   <div class="abs" id="k2" style="left:600px;right:0;top:205px;text-align:center;font-size:206px;font-weight:820;letter-spacing:-.05em;color:#F2F4F8;line-height:1"><span class="w">Bring it </span><span class="w warm">back.</span></div>
 </div>
 
