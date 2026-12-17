@@ -13,7 +13,7 @@
 
 <p align="center"><a href="https://curtain.saaquiblabs.com"><b>curtain.saaquiblabs.com</b></a></p>
 
-https://github.com/user-attachments/assets/401f5fa5-d8e6-4ec5-8c07-c9ff12fce162
+<p align="center"><a href="https://curtain.saaquiblabs.com"><img src="docs/img/film.webp" width="840" alt="Curtain's film: you work on the monitor with the MacBook open beside it; Curtain turns the MacBook's screen off behind drapes, dims and brightens it, disconnects it and brings it back."></a></p>
 
 ## Install
 
