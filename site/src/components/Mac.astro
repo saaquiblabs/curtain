@@ -41,8 +41,8 @@ const sf = (name: string) => `--i:url(/sf/${name}.svg)`;
 // are on the desktop and in the menu bar, so they don't need a Dock icon too.
 type Dk = "-" | { id: string; tip: string; label?: string; href?: string; run?: boolean };
 const DOCK: Dk[] = [
-  { id: "finder", tip: "Finder", run: true },
-  { id: "safari", tip: "Curtain on GitHub", href: repo },
+  { id: "finder", tip: "About This Mac", label: "Finder: About This Mac", run: true },
+  { id: "github", tip: "Curtain on GitHub", href: repo },   // GitHub, not Safari (owner, #68: Safari misled)
   { id: "photos", tip: "Next Wallpaper" },
   { id: "music", tip: "Quran Recitation", label: "Quran recitation" },
   { id: "appstore", tip: "Install Curtain", href: "/#install" },

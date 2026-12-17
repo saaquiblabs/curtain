@@ -92,9 +92,19 @@ let fixtures: [Fixture] = [
   // Quit: the screen that's off comes halfway back.
   Fixture(name: "preview-quit", screens: { Screens(preview: [macBook(), lenovo(blackedOut: true)]) },
           result: { _ in .quit }),
-  // One screen, no map: the line sits above the row.
+  // One screen: its tile alone on the map.
   Fixture(name: "preview-one-screen", screens: { Screens(preview: [macBook()]) }, result: { _ in .quit }),
 ]
+
+/// Wallpapers on the map, as the menu shows a screen's own fixed picture (owner, #68: the site's
+/// pictures had lost them): the page's Tatra (warm) on the MacBook, Ranges (cool) on the monitors,
+/// read through `Wallpaper.thumbnail` as the menu reads them. Nothing on this Mac is read.
+func pageWalls(_ screens: Screens) -> Wallpapers {
+  let pick = { (s: Screen) in URL(fileURLWithPath: "site/public/wallpapers/\(s.isBuiltin ? "tatra" : "ranges")-1440.avif") }
+  return Wallpapers(preview: Dictionary(uniqueKeysWithValues: screens.all.compactMap { s in
+    Wallpaper.thumbnail(at: pick(s)).map { (s.id, $0) }
+  }))
+}
 
 let appearances: [(String, NSAppearance.Name)] = [("light", .aqua), ("dark", .darkAqua)]
 
@@ -177,7 +187,7 @@ func voiceOver(_ any: Any) -> [String] {
   return lines + children.flatMap(voiceOver)
 }
 
-enum RenderError: Error { case bitmap, png, voiceOver([String]) }
+enum RenderError: Error { case bitmap, png, wallpapers, voiceOver([String]) }
 
 let out = URL(fileURLWithPath: CommandLine.arguments.dropFirst().first ?? "build/renders", isDirectory: true)
 try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
@@ -202,7 +212,9 @@ MainActor.assumeIsolated {
         let screens = fixture.screens(), lit = LitScreen()
         lit.id = fixture.lit?(screens)?.id
         lit.result = fixture.result?(screens)
-        try render(PopoverView(screens: screens, keys: fixture.keys(), lit: lit).environment(\.hoverPreview, fixture.hover),
+        let walls = pageWalls(screens)
+        if walls.images.count != screens.all.count { throw RenderError.wallpapers }
+        try render(PopoverView(screens: screens, keys: fixture.keys(), lit: lit, wallpapers: walls).environment(\.hoverPreview, fixture.hover),
                    appearance: appearance, to: url,
                    spoken: label == "light" && !fixture.hover && !fixture.contrast ? out.appendingPathComponent("\(fixture.name)-voiceover.txt") : nil)
         print("rendered \(url.path)")
