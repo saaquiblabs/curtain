@@ -1144,7 +1144,7 @@ function morphFlare(A, B, k, g, og) {
 const flyScale = (u) => u < .7 ? .42 * Math.exp(Math.log(1.6 / .42) * (u / .7)) : 1.6 * Math.exp(Math.log(22) * ((u - .7) / .3) ** 1.8);
 const GLARE_END = 1 + .06 * Math.log(flyScale(1) / .42);   // the glare's own slow zoom, which lands on the pull back's first frame
 /** One frame of the fly-through, u 0…1; returns how far into the screen it is (0…1). */
-function flyFrame(u) {
+function flyFrame(u, z) {
   const s = flyScale(u), g = $("#flyWords"), over = $("#flyOver"); g.replaceChildren(); over.replaceChildren();
   const wg = sv("g", { transform: `translate(960 540) scale(${s})` }, g), og = sv("g", { transform: `translate(960 540) scale(${s})` }, over);
   const M1 = [.12, .26], M2 = [.36, .5];
@@ -1153,7 +1153,7 @@ function flyFrame(u) {
   else if (u < M2[0]) flyWord("Glaring.", wg);
   else if (u < M2[1]) morphFlare("Glaring.", "All day.", ramp(u, ...M2), wg, og);
   else flyWord("All day.", wg);
-  const into = inOut(ramp(u, .8, .98)), r = glareRect(...SCR, 4.6 * (1 + .06 * Math.log(s / .42)) / GLARE_END);
+  const into = inOut(ramp(u, .8, .98)), r = glareRect(...SCR, z);   // v31: the screen's own wallpaper, where the screen is
   for (const id of ["#flyGlare", "#flyFull"]) for (const k in r) $(id).setAttribute(k, r[k]);
   $("#flyFull").setAttribute("opacity", into);
   return into;
@@ -1172,19 +1172,24 @@ function renderProblem(p) {
   if (p < PR.fly[0]) {
     const [fx, fy, s, ry] = keys(C, Math.min(PS0 + p, 14.2)), hold = ramp(p, PR.push[1], PR.fly[0]);
     cam(fx, fy, s * (1 + .03 * hold), ry);
-    const soft = inOut(ramp(p, PR.fly[0] - .4, PR.fly[0] + .05));   // the world goes soft and grey as "Bright." comes
-    $("#world").style.filter = soft ? `blur(${14 * soft}px) brightness(${1 - .45 * soft})` : "";
-    const lit = inOut(ramp(p, 1.5, 2.6));   // its screen stays on, and brighter
-    $("#dtB").style.filter = `brightness(${1 + .35 * lit}) saturate(${1 + .1 * lit})`;
+    // v31 (owner): the world stays whole; only the MacBook's screen goes soft and dim as "Bright." comes out of it
+    $("#world").style.filter = "";
+    const lit = inOut(ramp(p, 1.5, 2.6)), soft = inOut(ramp(p, PR.fly[0] - .3, PR.fly[0] + .1));   // its screen stays on, and brighter
+    $("#dtB").style.filter = `brightness(${(1 + .35 * lit) * (1 - .6 * soft)}) saturate(${1 + .1 * lit}) blur(${8 * soft}px)`;
     $("#glowB").style.opacity = .6 + .4 * lit;
   }
   const ln = $("#sayB2 .ln"); calm(ln, p, PR.line[0], PR.line[1] - PR.line[0], PR.lineOut[0]);
   // 2 · the fly-through: the world soft around the letters, the glare through them, into the screen
   if (fly) {
-    const into = flyFrame(u), z = 2.4 * 1.03 * (1 + .25 * u * u);
+    // v31 (owner): one push into the MacBook, the desk intact around it, the words on its screen, until the
+    // screen fills the frame at exactly the zoom the pull back starts from (4.6): no cut either way
+    const z = Math.exp(lerp(Math.log(2.4 * 1.03), Math.log(4.6), lerp(u, u * u, .5))), into = flyFrame(u, z);
     cam(...SCR, z);
-    $("#world").style.filter = `blur(${lerp(14, 4, into)}px) brightness(${lerp(.55, 1.2, into)})`;
-    $("#dtB").style.filter = "brightness(1.35) saturate(1.1)";
+    $("#world").style.filter = "";
+    $("#dtB").style.filter = `brightness(${lerp(.54, 1.5, into)}) saturate(1.1) blur(${8 * (1 - into)}px)`;
+    // the words are on the screen: clipped to it (it outgrows the frame as we arrive)
+    const sx = 960 + (MS.x - SCR[0]) * z, sy = 540 + (MS.y - SCR[1]) * z, sw = MS.w * z, sh = sw * 982 / 1512;
+    $("#Lfly").style.clipPath = `inset(${Math.max(0, sy)}px ${Math.max(0, 1920 - sx - sw)}px ${Math.max(0, 1080 - sy - sh)}px ${Math.max(0, sx)}px round ${14 * z}px)`;
   }
   // 3 · the pull back, one camera move: the screen, its bezel, the MacBook alone, the monitor joins, the desk
   if (p >= PR.pull[0]) {
