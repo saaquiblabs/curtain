@@ -18,7 +18,7 @@ struct PopoverView: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
-    let mapShown = screens.all.count > 1
+    let mapShown = !screens.all.isEmpty   // a lone MacBook too (owner, #68: its tile was missing)
     VStack(alignment: .leading, spacing: 14) {
       header
       VStack(spacing: 6) {
@@ -284,7 +284,7 @@ struct ScreenRow: View {
   @ObservedObject var screens: Screens
   /// The screen lit on the desk map; this row lights up with its tile.
   @ObservedObject var lit: LitScreen
-  /// Whether there's a map to light up with (two screens or more).
+  /// Whether there's a map to light up with (any screen).
   var linked: Bool
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 

@@ -404,6 +404,10 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
   const sysRun = (k: "about" | "lock" | "restart") => () =>
     void (sysP ??= import("./system").then((m) => m.system(mac, { restarted: reset }))).then((s) => s[k]());
   const sys = { about: sysRun("about"), lock: sysRun("lock"), restart: sysRun("restart") };
+  // Finder in the Dock opens About This Mac with the genie, and closes it the same way (src/system.ts)
+  const finder = mac.querySelector<HTMLButtonElement>("[data-dock=finder]");
+  finder?.addEventListener("click", () =>
+    void (sysP ??= import("./system").then((m) => m.system(mac, { restarted: reset }))).then((s) => s.toggleAbout(finder)));
 
   // --- the menus ---
   const go = (id: string) => () => document.getElementById(id)?.scrollIntoView({ block: "start" });

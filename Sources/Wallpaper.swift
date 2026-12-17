@@ -49,6 +49,11 @@ final class Wallpapers: ObservableObject {
   private var read: [CGDirectDisplayID: String] = [:]
   private let queue = DispatchQueue(label: "curtain.wallpapers", qos: .utility)
 
+  init() {}
+
+  /// Made-up wallpapers for drawing the menu (Tools/render-menu); nothing on this Mac is read.
+  init(preview images: [CGDirectDisplayID: CGImage]) { self.images = images }
+
   func refresh() {
     for screen in NSScreen.screens {
       guard let id = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID else { continue }

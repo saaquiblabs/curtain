@@ -141,7 +141,9 @@ struct Cloth: View, Animatable {
       ao *= 1 - zone * (1 - (0.5 + 0.5 * hn))
       ao += (1 - ao) * (1 - smooth(34 * sc, 40 * sc, y))   // the hem is flat, and lit
       let fall = 0.88 + 0.18 * smooth(40 * sc, 0.45 * resY, y)
-      let lit = (0.56 + 0.58 * dif) * ao * fall, add = spec * 0.3 + pow(dif, 5) * 0.14 + rib * 0.025
+      // a menu's drapes are small and carry words: their light and shade at a fraction of the film's
+      let lit = 1 + ((0.56 + 0.58 * dif) * ao * fall - 1) * Theme.Size.clothContrast
+      let add = (spec * 0.3 + pow(dif, 5) * 0.14 + rib * 0.025) * Theme.Size.clothContrast
       let edge = 1 - 0.24 * smooth(w - 12 * sc, w, x), grain = (hh(x, y) - 0.5) * 0.05
       var col = ((tint.0 * lit + add) * edge + grain, (tint.1 * lit + add) * edge + grain, (tint.2 * lit + add) * edge + grain)
       let hem = (1 - smooth(34 * sc, 40 * sc, y)) * 0.7
