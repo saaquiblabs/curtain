@@ -118,9 +118,12 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
     const src = wp.currentSrc;
     createImageBitmap(wp, { resizeWidth: 480, resizeQuality: "medium" }).then((b) => { small?.b.close(); small = { src, b }; }, () => {});
   };
-  // ready before the first close: once the page has loaded and gone quiet
-  addEventListener("load", () => ("requestIdleCallback" in window ? requestIdleCallback(shrink, { timeout: 3000 }) : setTimeout(shrink, 1500)), { once: true });
-  if (document.readyState === "complete") shrink();
+  // ready before the first close: on a computer once the page has loaded and gone quiet; on a
+  // phone at the first touch, so its first seconds stay light (the cloth waits for it there too)
+  if (matchMedia("(min-width: 768px)").matches) {
+    addEventListener("load", () => ("requestIdleCallback" in window ? requestIdleCallback(shrink, { timeout: 3000 }) : setTimeout(shrink, 1500)), { once: true });
+    if (document.readyState === "complete") shrink();
+  } else for (const ev of ["touchstart", "scroll", "pointerdown"]) addEventListener(ev, shrink, { passive: true, once: true });
   const frost = () => {
     const W = 360, m = mac.getBoundingClientRect(), H = Math.round((W * m.height) / m.width), k = W / m.width;
     const c = Object.assign(document.createElement("canvas"), { width: W, height: H }), g = c.getContext("2d");

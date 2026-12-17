@@ -5,7 +5,7 @@
 // Lighthouse, no Chrome, so a deploy takes about two minutes (as D-Tox's #55, from the studio site's
 // #89). Keep every budget here.
 //
-// Budgets: Lighthouse 100 in all four categories (one exception, below), page JS < 50 KB, page < 400 KB. Bytes are what the
+// Budgets: Lighthouse 100 in all four categories (one exception, below), page JS < 50 KB (the home page on a computer: 55 KB, below), page < 400 KB. Bytes are what the
 // page loads, measured uncompressed (the local server doesn't gzip), so the live page is lighter.
 //
 // Chrome: CHROME_PATH, else Playwright's Chromium (`npx playwright install chromium`).
@@ -15,6 +15,10 @@ import { serve, dist } from "./serve.mjs";
 
 const origin = "https://curtain.saaquiblabs.com";
 const budget = { score: 1, js: 50_000, page: 400_000 };
+// One exception to the JS budget (owner, 2026-12-17, #70): the home page on a computer loads the
+// drapes' cloth (src/cloth.ts, ~9 KB) from the start, so the first thing a visitor sees is the new
+// drapes; 55 KB there. Phones load it at the first touch and keep 50 KB.
+const jsBudget = (tag) => (tag === "/ desktop" ? 55_000 : budget.js);
 // The one exception (owner, #70, 2026-12-12): the home page on a phone may score 99 on performance.
 // Its opening drapes (the Mac's own) part slowly until about 2.3 s, by design ("slower and
 // more dramatic"), and Lighthouse's Speed Index waits for them (2.9 s; first paint 1.4 s, every other
@@ -242,7 +246,7 @@ try {
       const reqs = lhr.audits["network-requests"].details?.items ?? [];
       const js = reqs.filter((r) => r.resourceType === "Script").reduce((n, r) => n + r.transferSize, 0) + (await inlineJs(path));
       const all = reqs.reduce((n, r) => n + r.transferSize, 0);
-      if (js >= budget.js) problems.push(`${tag}: ${kb(js)} of JS, want < ${kb(budget.js)}`);
+      if (js >= jsBudget(tag)) problems.push(`${tag}: ${kb(js)} of JS, want < ${kb(jsBudget(tag))}`);
       if (all >= budget.page) problems.push(`${tag}: page ${kb(all)}, want < ${kb(budget.page)}`);
       console.log(`verify: ${tag.padEnd(22)} ${scores.map(([id, s]) => `${id} ${s}`).join(" · ")} · JS ${kb(js)} · page ${kb(all)}`);
     }
