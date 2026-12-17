@@ -7,8 +7,8 @@
      in the empty space above them, never across them; every click happens on the monitor's own screen,
      the camera pulling back while the drapes draw. Words come fast and Apple-like, a word at a time,
      big and small, cut hard; the opening is lit LED letters over film grain (the fifth and sixth
-     reference films). The drapes are drawn by WebGL: uneven folds, tighter at the eyelets, a breath of
-     sway, fluted frosted glass that bends the screen behind it.
+     reference films). The drapes are the site's own (v41, ported from src/components/Mac.astro .sh-*):
+     two panes of frosted, fluted glass hung by eyelets in a hem, a clear wand with its tassel.
        A · LED open: Big monitor. Little MacBook. One desk.     B · they fly in and meet
        C · "stays on." blows up; Bright. Glaring. All day.      D · Close the lid? No Touch ID… (no lid drawn)
        E · Curtain; the menu; Turn off; drapes from a close-up       F · Turn any screen off.
@@ -111,8 +111,40 @@
   #mac>svg{position:absolute;inset:0}
   #dtB .bar{height:37px;line-height:37px;background:rgb(0 0 0 / .18);color:#fff}
   #macBlack{position:absolute;inset:0;background:#000;opacity:0}
-  #drapeCv{position:absolute;left:0;top:0;width:100%;height:100%}
-  #drapeClose{position:absolute;left:0;top:0;width:1920px;height:1080px}
+  /* v41 (owner on v40: "the drapes aren't as good as our real drapes"): the site's drapes, ported from
+     src/components/Mac.astro (.sh-*), on the MacBook's desktop (1512 × 982 points, scaled like #dtB). The
+     frost is the desktop painted once, blurred (--frost, as src/desktop.ts does), and each pane carries it
+     moving against itself, so it stays put while the glass slides. render() sets the panes, frost and wand. */
+  #shut{position:absolute;left:0;top:0;width:1512px;height:982px;transform-origin:0 0;overflow:hidden;opacity:0;--drape-a:#4A4A50;--drape-b:#2C2C30}
+  #shut>i{position:absolute;top:0;bottom:0}
+  .sh-l,.sh-r{width:50%;overflow:hidden;background:var(--drape-b)}
+  .sh-frost{position:absolute;top:-2px;bottom:0;width:200%;background:var(--frost,none) center/100% 100% no-repeat}
+  .sh-l .sh-frost{left:0}.sh-r .sh-frost{right:0}
+  .sh-l::before,.sh-r::before{content:"";position:absolute;inset:0;z-index:1;
+    background:
+      radial-gradient(circle at 33px 17px,rgb(18 20 28 / .6) 0 4.6px,rgb(80 86 104) 5.2px,#EEF0F5 6.4px,#B4B9C6 8px,rgb(90 96 112 / .9) 9px,transparent 9.6px) var(--eo) 0/66px 34px repeat-x,
+      radial-gradient(circle at 33px 19px,rgb(0 0 0 / .3) 0 9px,transparent 12px) var(--eo) 0/66px 34px repeat-x,
+      repeating-linear-gradient(90deg,rgb(255 255 255 / .45) 0 5px,transparent 5px 9px) 0 37px/100% 1px no-repeat,
+      linear-gradient(180deg,rgb(255 255 255 / .22),rgb(255 255 255 / .08) 34px,rgb(0 0 0 / .16) 39px,transparent 46px),
+      radial-gradient(18px 90px at 33px 40px,rgb(0 0 0 / .2),transparent 75%) var(--eo) 0/66px 140px repeat-x,
+      radial-gradient(14px 80px at 0 40px,rgb(255 255 255 / .16),transparent 75%) var(--eo) 0/66px 140px repeat-x,
+      radial-gradient(14px 80px at 66px 40px,rgb(255 255 255 / .16),transparent 75%) var(--eo) 0/66px 140px repeat-x,
+      repeating-linear-gradient(90deg,rgb(255 255 255 / .2) 0,rgb(255 255 255 / .05) 2px,rgb(255 255 255 / 0) 7px,rgb(0 0 0 / .06) 14px,rgb(0 0 0 / .22) 21px,rgb(255 255 255 / .2) 22px),
+      linear-gradient(180deg,rgb(255 255 255 / .1),transparent 32%,rgb(0 0 0 / .14)),
+      linear-gradient(color-mix(in srgb,var(--drape-a) 34%,transparent),color-mix(in srgb,var(--drape-b) 48%,transparent))}
+  .sh-l::after,.sh-r::after{content:"";position:absolute;inset:0;z-index:2;opacity:.07;mix-blend-mode:overlay;background-size:180px;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .sh-l{left:0;--eo:100%;box-shadow:inset -1px 0 0 rgb(255 255 255 / .45),18px 0 40px -6px rgb(0 0 0 / .32)}
+  .sh-r{right:0;--eo:0;box-shadow:inset 1px 0 0 rgb(255 255 255 / .45),-18px 0 40px -6px rgb(0 0 0 / .32)}
+  .sh-wand{position:absolute;z-index:3;top:21px;width:8px;height:16%;border-radius:3px;transform-origin:50% -4px;
+    background:linear-gradient(90deg,rgb(255 255 255 / .95),rgb(220 226 238 / .45) 35%,rgb(255 255 255 / .75) 70%,rgb(150 158 178 / .5));
+    box-shadow:0 0 0 .5px rgb(120 128 150 / .5);filter:drop-shadow(8px 6px 5px rgb(0 0 0 / .38))}
+  .sh-wand::before{content:"";position:absolute;left:50%;top:-13px;width:11px;height:11px;translate:-50% 0;border-radius:50%;border:2.5px solid #C9CDD8;border-bottom-color:#7D8396;box-shadow:0 1px 1px rgb(0 0 0 / .3)}
+  .sh-wand::after{content:"";position:absolute;left:50%;top:calc(100% - 3px);width:26px;height:48px;translate:-50% 0;
+    clip-path:polygon(28% 0,72% 0,100% 100%,0 100%);
+    background:radial-gradient(circle at 50% 6px,#F4F6FA 0 4px,#9AA0B0 5.4px,transparent 6px) 0 0/100% 12px no-repeat,
+      repeating-linear-gradient(90deg,rgb(255 255 255 / .95) 0 1.2px,rgb(200 206 220 / .5) 1.2px 2.2px,transparent 2.2px 3px) 0 10px/100% calc(100% - 10px) no-repeat;filter:drop-shadow(0 1px 1px rgb(0 0 0 / .25))}
+  .sh-l .sh-wand{right:29px}.sh-r .sh-wand{left:29px}
   .win{position:absolute;left:0;top:0;border-radius:7px;overflow:hidden;background:#F4F4F6;box-shadow:0 10px 26px rgb(0 0 0 / .45),0 0 0 .5px rgb(0 0 0 / .25);opacity:0}
   .win i{display:block;height:13px;background:#E3E3E7;border-bottom:.5px solid #CFCFD4;
     background-image:radial-gradient(circle at 9px 6.5px,#FF5F57 2.6px,transparent 3px),radial-gradient(circle at 18px 6.5px,#FEBC2E 2.6px,transparent 3px),radial-gradient(circle at 27px 6.5px,#28C840 2.6px,transparent 3px)}
@@ -222,11 +254,12 @@
      told by a picture first and a short centred caption, colour and light inside the tiles, the hero in
      the middle with the name in chrome behind the devices */
   #bbg{position:absolute;inset:0;opacity:0;background:radial-gradient(80% 70% at 50% 50%,#1D1D20,#141416);
-    clip-path:path(evenodd,"M0 0H1920V1080H0Z M530 302H1390A28 28 0 0 1 1418 330V786A28 28 0 0 1 1390 814H530A28 28 0 0 1 502 786V330A28 28 0 0 1 530 302Z")}
+    clip-path:path(evenodd,"M0 0H1920V1080H0Z M538 310H1382A28 28 0 0 1 1410 338V778A28 28 0 0 1 1382 806H538A28 28 0 0 1 510 778V338A28 28 0 0 1 538 310Z")}
   #Lbento .tile{position:absolute;border-radius:28px;overflow:hidden;background:#050506;opacity:0;
     box-shadow:0 0 0 1px rgb(255 255 255 / .05),0 24px 50px -10px rgb(0 0 0 / .7)}
   #Lbento .tile::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 1px 0 rgb(255 255 255 / .07)}
   #Lbento .tile.hole{background:none;box-shadow:none}
+  #Lbento .in{position:absolute;inset:0;transform:scale(.9);transform-origin:50% 50%}
   #Lbento .tile.hole::after{box-shadow:inset 0 0 0 1px rgb(255 255 255 / .06)}
   #Lbento .cap{position:absolute;left:0;right:0;bottom:24px;text-align:center;font:500 25px/1.2 Inter,sans-serif;letter-spacing:-.01em;color:#F5F5F7;text-shadow:0 2px 10px rgb(0 0 0 / .8)}
   #Lbento .big{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:600 76px/1.02 Inter,sans-serif;letter-spacing:-.04em;
@@ -239,7 +272,7 @@
   #Lbento .kc3 b{width:70px;height:70px;border-radius:13px;display:grid;place-items:center;font:500 32px/1 Inter,sans-serif;color:#fff;
     background:linear-gradient(180deg,#36373C,#1E1F22);box-shadow:inset 0 1px 0 rgb(255 255 255 / .18),0 0 0 1px #000,0 10px 18px rgb(0 0 0 / .6),0 0 26px rgb(255 160 190 / .18)}
   #Lbento .glow{position:absolute;border-radius:50%;filter:blur(30px)}
-  #heroW{position:absolute;left:502px;width:916px;top:332px;text-align:center;opacity:0;font:400 230px/1 Newsreader,serif;font-style:italic;letter-spacing:-.03em;
+  #heroW{position:absolute;left:510px;width:900px;top:332px;text-align:center;opacity:0;font:400 230px/1 Newsreader,serif;font-style:italic;letter-spacing:-.03em;
     background:linear-gradient(100deg,#6E7380 0%,#F4F5F8 18%,#9AA0AC 30%,#FFE1EA 44%,#C3C8D2 52%,#7A8090 64%,#F2F4F7 78%,#A9B0BD 90%,#5E6370);-webkit-background-clip:text;background-clip:text;color:transparent;
     filter:drop-shadow(0 0 30px rgb(255 255 255 / .12))}
   /* v14 · the MacBook stands in front of the words: a soft shade it throws back onto them, and the words
@@ -256,7 +289,7 @@
   <div id="heroW">Curtain</div>
   <div class="abs" id="i1" style="left:600px;right:0;top:262px;text-align:center;font-weight:300;letter-spacing:-.04em;opacity:0">Dimmer.</div>
   <div class="abs" id="i2" style="left:600px;right:0;top:262px;text-align:center;opacity:0"><span class="warm" style="font-weight:820;letter-spacing:-.05em">Brighter.</span></div>
-  <div class="abs" id="k2" style="left:600px;right:0;top:300px;text-align:center;font-size:206px;font-weight:820;letter-spacing:-.05em;color:#F2F4F8;line-height:1"><span class="w">Bring it </span><span class="w warm">back.</span></div>
+  <div class="abs" id="k2" style="left:600px;right:0;top:205px;text-align:center;font-size:206px;font-weight:820;letter-spacing:-.05em;color:#F2F4F8;line-height:1"><span class="w">Bring it </span><span class="w warm">back.</span></div>
 </div>
 
 <!-- ── the world ── -->
@@ -291,7 +324,7 @@
         <div class="bar"><b style="left:20px">Finder</b><span style="left:90px">File</span><span style="left:132px">Edit</span><span style="left:176px">View</span><span style="left:1420px" id="clkB">11:59 PM</span></div>
         <div class="say" id="sayB" style="top:400px;font-size:96px"><span class="ln">This one stays open.</span></div>
         <div class="say" id="sayB2" style="top:400px;font-size:96px"><span class="ln" style="opacity:0">But its screen stays on.</span></div>
-      </div><i id="macBlack"></i><canvas id="drapeCv"></canvas></div>
+      </div><i id="macBlack"></i><div id="shut"><i class="sh-l"><b class="sh-frost"></b><b class="sh-wand"></b></i><i class="sh-r"><b class="sh-frost"></b><b class="sh-wand"></b></i></div></div>
       <!--MACBOOK:mbk-->
   </div>
   <div class="win gwin" id="winA" style="width:200px;height:132px"><i></i><pre id="gmini"></pre></div>
@@ -300,8 +333,6 @@
 </div></div></div></div>
 
 
-<!-- E · the drapes arrive in a close-up: the fabric and eyelets fill the frame, then pull out -->
-<div class="layer" id="Ldrape"><canvas id="drapeClose"></canvas></div>
 
 <!-- A · LED letters -->
 <div class="layer" id="Lled" style="background:#0B0B0D;transform-origin:0 0"><div id="ledPlane"><canvas id="led"></canvas><svg id="ink" viewBox="0 0 1920 1080"><g id="inkMeasure" style="visibility:hidden"></g><g id="inkTail"></g><g id="inkDust" fill="#E6F3FF"></g><g id="inkRing"></g></svg><i class="flare" id="flare"></i><i id="penCore"></i><i id="inkDot"></i></div></div>
@@ -413,9 +444,11 @@ const ramp = (t, a, b) => clamp((t - a) / (b - a));
 const inOut = (k) => k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
 const out = (k) => 1 - (1 - k) ** 4;
 const spring = (k) => k <= 0 ? 0 : 1 - Math.exp(-6.5 * k) * Math.cos(9.5 * k);
-const drape = (k) => { let lo = 0, hi = 1; // cubic-bezier(.65,0,.35,1), the site's drapes
-  for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2, x = 3 * .65 * m * (1 - m) ** 2 + 3 * .35 * m * m * (1 - m) + m ** 3; x < k ? lo = m : hi = m; }
+/** A CSS cubic-bezier(x1, 0, x2, 1) as a function of k. */
+const bezier = (x1, x2) => (k) => { let lo = 0, hi = 1;
+  for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2, x = 3 * x1 * m * (1 - m) ** 2 + 3 * x2 * m * m * (1 - m) + m ** 3; x < k ? lo = m : hi = m; }
   const m = (lo + hi) / 2; return 3 * m * m * (1 - m) + m ** 3; };
+const drape = bezier(.65, .35), shutE = bezier(.45, .25);   // the site's: --drape (opening), and Mac.astro's sh-in (closing)
 const win = (t, a, b) => t >= a && t < b;
 function keys(frames, t, ease = inOut) {
   if (t <= frames[0][0]) return frames[0].slice(1);
@@ -452,13 +485,14 @@ const show = (id, v) => { $(id).style.opacity = v; };
 
 // v21 · the star carries on from the opening: a line it writes is uncovered left to right behind it,
 // the pen rising and falling a little through the letters (a soft edge, as the opening's strokes)
-const DS = { m: [8.35, 9.3], hold: 9.95, b: [10.55, 11.75], out: [11.75, 12.4], fade: [12.6, 13.0] };
+const DS = { m: [8.3, 9.6], hold: 9.95, b: [10.4, 11.75],   // v41: a little slower to read
+  out: [11.75, 12.4], fade: [12.6, 13.0] };
 // v30 (owner): along the letters themselves (a Range over the text, not the padded span), down onto the dot
 function lineGeom(el) { const rg = document.createRange(), tn = el.firstChild; rg.selectNodeContents(el); const r0 = rg.getBoundingClientRect();
   rg.setStart(tn, tn.length - 1); rg.setEnd(tn, tn.length); const rd = rg.getBoundingClientRect();
   return { r: el.getBoundingClientRect(), r0, dot: [rd.x + rd.width * .22, rd.y + rd.height * .69] }; }
 function linePen(el, k) { const g = lineGeom(el), land = inOut(ramp(k, .82, 1));
-  return [lerp(g.r0.x, g.dot[0], k), lerp(g.r0.y + g.r0.height * (.5 - .12 * Math.sin(k * Math.PI * el.textContent.length * .9)), g.dot[1], land)]; }
+  return [lerp(g.r0.x, g.dot[0], k), lerp(g.r0.y + g.r0.height * .5, g.dot[1], land)]; }   // v41 (owner): no up-and-down wobble
 function inkShow(el, k, op) { el.style.opacity = op; if (k >= 1 || k <= 0) { el.style.webkitMaskImage = el.style.maskImage = k >= 1 ? "none" : "linear-gradient(#0000,#0000)"; return; }
   const g = lineGeom(el), e = (linePen(el, k)[0] - g.r.x) * el.offsetWidth / g.r.width;   // the edge is where the star is
   el.style.webkitMaskImage = el.style.maskImage = `linear-gradient(90deg,#000 ${e - 30}px,transparent ${e + 4}px)`; }
@@ -596,7 +630,7 @@ const otx = OTX.getContext("2d"), omk = OMK.getContext("2d");
 const PH = [   // text, where it is written [x, y, turn], where it ends up on the screen [x, y]
   ["Big monitor.", [900, 640, -4], [1600, 730]], ["Little MacBook.", [2330, 1010, 7], [1600, 900]], ["One desk.", [1150, 1430, -3], [1600, 1070]]];
 const OS = (() => {   // the schedule
-  const w = PH.map(([s]) => s.length * .12 + .3), S = {};
+  const w = PH.map(([s]) => s.length * .2 + .3), S = {};   // v41 (owner on v40: too fast to read): .2 s a letter, was .12
   // v30 (owner): no hold after a phrase: the lens draws back to read it on its way to the next place
   S.w1 = [.7, .7 + w[0]]; S.fly1 = [S.w1[1], S.w1[1] + 1.5];
   S.w2 = [S.fly1[1], S.fly1[1] + w[1]]; S.fly2 = [S.w2[1], S.w2[1] + 1.0]; S.w3 = [S.fly2[1], S.fly2[1] + w[2]];
@@ -632,7 +666,7 @@ function buildInk() {   // after the fonts are in: Inter's advances place the le
 function phPose(ph, t) { const k = inOut(ramp(t, ...OS.gather)); return [lerp(ph.at[0], ph.end[0], k), lerp(ph.at[1], ph.end[1], k), lerp(ph.at[2], 0, k)]; }
 const onScreen = (ph, [x, y]) => { const [px, py, r] = phPose(ph, 0), a = r * Math.PI / 180; return [px + x * Math.cos(a) - (y - capMid) * Math.sin(a), py + x * Math.sin(a) + (y - capMid) * Math.cos(a)]; };
 const capMid = -.36 * FS;   // a phrase turns about the middle of its letters
-const inkEase = (k) => lerp(k, inOut(k), .25);
+const inkEase = (k) => lerp(k, inOut(k), .1);   // v41 (owner: it surged and bumped): an even pace, only the ends eased
 /** Where the star is at t, on the screen. */
 function penAt(t) {
   const first = onScreen(INK[0], [INK[0].strokes[0].p0.x, INK[0].strokes[0].p0.y]);
@@ -661,8 +695,25 @@ const READ1 = { dist: 1300, el: 30, az: 102, roll: -6, ap: 6 }, FLY = { dist: 70
 const OVER = { dist: 2100, el: 24, az: 96, roll: -3, ap: 4 }, FLAT = { dist: 2000 * 825 / 1440, el: 1, az: 90, roll: 0, ap: 0 };
 function mixInto(A, B, k) { const o = { T: [lerp(A.T[0], B.T[0], k), lerp(A.T[1], B.T[1], k)] };
   for (const n of ["dist", "el", "az", "roll", "ap"]) o[n] = lerp(A[n], B[n], k); return o; }
+/** Where the lens looks while the star writes: along the middle of the line being written, never up and down with the pen. */
+function lensTrack(t) {
+  const base = (i, k) => onScreen(INK[i], [lerp(-INK[i].width / 2, INK[i].width / 2, k), capMid]);
+  if (t < OS.w1[0]) { const p = penAt(t), e = penAt(OS.w1[0]), b = base(0, 0), k = out(ramp(t, 0, OS.w1[0]));
+    return [p[0] + (b[0] - e[0]) * k, p[1] + (b[1] - e[1]) * k]; }
+  for (let i = 0; i < 3; i++) {
+    const [a, b] = W_[i];
+    if (t <= b) return base(i, inkEase(ramp(t, a, b)));
+    const fly = i === 0 ? OS.fly1 : i === 1 ? OS.fly2 : null;
+    if (fly && t <= fly[1]) { const e = base(i, 1), s = base(i + 1, 0), k = inOut(ramp(t, fly[0], fly[1])), u = 1 - k,
+      c = [(e[0] + s[0]) / 2 + (s[1] - e[1]) * .35, (e[1] + s[1]) / 2 - (s[0] - e[0]) * .35];
+      return [u * u * e[0] + 2 * u * k * c[0] + k * k * s[0], u * u * e[1] + 2 * u * k * c[1] + k * k * s[1]]; }
+  }
+  return base(2, 1);
+}
 function lensAt(t) {
-  const lag = (tt) => { let x = 0, y = 0; for (let i = 0; i < 8; i++) { const [px, py] = penAt(tt - i * .07); x += px; y += py; } return [x / 8, y / 8]; };
+  // v41 (owner on v40: "a bumpy effect"): the lens no longer chases the star up and down through each letter. It glides
+  // along the line's middle at the writing's own pace (and arcs between phrases with the star), smoothed
+  const lag = (tt) => { let x = 0, y = 0; for (let i = 0; i < 6; i++) { const [px, py] = lensTrack(tt - i * .03); x += px; y += py; } return [x / 6, y / 6]; };   // the track is smooth already: barely any lag, so it stays on the letter being written
   const mac = (i, tt = t) => ({ ...MACRO[i], T: lag(tt) }), fly = { ...FLY, T: lag(t) };
   const mid = (i) => onScreen(INK[i], [0, capMid]);
   // v30 (owner): never still: between phrases one move, already under way as the phrase ends, that draws
@@ -718,103 +769,16 @@ function drawInk(t) {
   }, t, lens(L.T, L));
 }
 
-// The drapes: two panes of fluted, frosted glass hung by eyelets from a hem, closing over a screen.
-// Folds are uneven (each its own depth and lean), pinched tight at the eyelets and loosening lower
-// down, bunched while drawn and spreading as they close; a breath of sway; the screen behind is
-// bent through each fold. p 0 open, 1 closed.
-const DRAPE_FRAG = `
-uniform sampler2D tx; uniform vec2 res; uniform vec4 box; uniform vec3 view; uniform float p, t, dim, sc, mov, outH, solid, behind; out vec4 o;
-float h1(float n){ return fract(sin(n*127.1+.7)*43758.5453); }
-float hh(vec2 q){ return fract(sin(dot(q, vec2(12.9898,78.233)))*43758.5453); }
-const float N = NFOLDS;
-float W(){ return .5*p; }
-float H(float x, float y, float seed){
-  float w = max(W()*res.x, 1.0), u = clamp(x / w, 0.0, 1.0), yy = y/res.y;
-  float s = u*N;
-  float i0 = floor(s);
-  s += .32*yy*sin(i0*1.7 + seed + yy*4.2 + t*.45) * (.5 + .5*h1(i0+seed)) + .12*yy*sin(yy*11.0 + i0*2.3 + seed);
-  float i = floor(s), f = fract(s);
-  float a = .55 + .45*h1(i + seed*3.1);
-  f = clamp(f + (h1(i+seed+5.0)-.5)*.35*(1.0-f)*f*4.0, 0.0, 1.0);
-  float g = .5 - .5*cos(6.2831853*f);
-  float pinch = 1.0 - smoothstep(0.0, 60.0*sc, y);
-  g = mix(g, pow(g, .45), pinch);
-  float crease = .14*sin((s*.8 + yy*7.0*(h1(floor(s*.5)+seed)-.5))*6.2831853) * smoothstep(.15, 1.0, yy);
-  float period = w / N;
-  float depth = period * .3 * mix(1.8, 1.0, clamp(W()/.5, 0.0, 1.0));
-  return (a*g + crease*a) * depth;
-}
-vec4 pane(float x, float y, float seed){
-  float w = W()*res.x;
-  float edge = w + sin(y/res.y*3.0 + t*1.7 + seed)*5.0*sc*mov + (y/res.y)*(y/res.y)*8.0*sc*mov;
-  if (x > edge) {
-    float d = x - edge; float sh = .38*exp(-d/(16.0*sc))*smoothstep(0.0,.02,p);
-    return vec4(0.0, 0.0, 0.0, sh);
-  }
-  float e = 1.2;
-  float dx = (H(x+e,y,seed) - H(x-e,y,seed))/(2.0*e), dy = (H(x,y+e,seed) - H(x,y-e,seed))/(2.0*e);
-  float rib = sin(x/(22.0*sc)*6.2831853);
-  vec3 n = normalize(vec3(-dx*1.4 - rib*.18, -dy*1.4, 1.0));
-  vec3 L = normalize(vec3(-.45, -.55, .7));
-  float dif = clamp(dot(n, L), 0.0, 1.0);
-  float spec = pow(clamp(dot(reflect(-L, n), vec3(0,0,1)), 0.0, 1.0), 26.0);
-  vec2 suv = vec2(x/res.x, y/res.y);
-  if (seed > 50.0) suv.x = 1.0 - suv.x;
-  vec2 ruv = suv + n.xy*vec2(.05, .03) + vec2(rib*.004, 0.0);
-  vec3 img = textureLod(tx, box.xy + vec2(ruv.x, 1.0 - ruv.y)*box.zw, 5.4).rgb;
-  vec3 tint = mix(vec3(.933,.945,.973), vec3(.824,.851,.918), suv.y);
-  // the screen behind shows through at about a third (owner, v6: drawn drapes must read as covering it)
-  vec3 col = mix(img*1.05, tint, .66) * (.7 + .42*dif) + spec*.22 + rib*.02;
-  col *= 1.0 - .2*smoothstep(w-10.0*sc, w, x);
-  col += (hh(vec2(x,y) + floor(t*24.0)) - .5)*.035;
-  float hem = 1.0 - smoothstep(34.0*sc, 40.0*sc, y);
-  col = mix(col, col*1.12 + .04, hem*.7);
-  col *= 1.0 - .18*(smoothstep(36.0*sc, 38.0*sc, y) - smoothstep(39.0*sc, 41.0*sc, y));
-  float al = .95;
-  float s = x / max(w, 1.0) * N; float fi = floor(s);
-  float ex = (fi + .5)/N * w, ey = 17.0*sc, d = length(vec2(x-ex, y-ey));
-  if (d < 9.6*sc) {
-    if (d < 4.6*sc) { al = 0.0; col = vec3(0.0); }
-    else { float r = (d - 4.6*sc)/(5.0*sc); vec2 q = normalize(vec2(x-ex, y-ey));
-      col = mix(vec3(.94,.95,.97), vec3(.45,.48,.56), clamp(.5 + .6*q.y + .3*q.x, 0.0, 1.0)) * (1.0 - .35*abs(r-.5)); al = 1.0; }
-  }
-  float ang = sin(p*6.0)*.02;
-  float top = 21.0*sc, bot = mix(.16, .58, p)*res.y;
-  float xr = edge - 29.0*sc + (y-top)*ang;
-  if (y > top && y < bot && abs(x - xr) < 4.0*sc) { float k = (x - xr)/(4.0*sc);
-    col = mix(col, vec3(.98) - .35*abs(k) + .15*sin(k*3.0), .75); al = max(al, .95); }
-  float rr = length(vec2(x - xr, y - (top - 7.0*sc)));
-  if (abs(rr - 4.5*sc) < 1.4*sc) { col = vec3(.82,.84,.88); al = 1.0; }
-  float ty = (y - bot)/(48.0*sc);
-  if (ty > 0.0 && ty < 1.0 && abs(x - xr) < mix(3.0, 13.0, ty)*sc) {
-    col = vec3(.93,.94,.97) * (.75 + .25*sin((x-xr)/(1.6*sc))); al = 1.0; }
-  return vec4(col*dim, al);
-}
-void main(){
-  float x = view.x + gl_FragCoord.x/view.z, y = view.y + (outH - gl_FragCoord.y)/view.z;
-  vec4 c = x < res.x*.5 ? pane(x, y, 1.0) : pane(res.x - x, y, 71.0);
-  if (solid > .5) {   // the close-up: the screen itself behind the glass
-    vec3 bg = textureLod(tx, box.xy + vec2(x/res.x, 1.0 - y/res.y)*box.zw, 0.0).rgb * behind;
-    o = vec4(mix(bg, c.rgb, c.a), 1.0);
-  } else o = vec4(c.rgb*c.a, c.a);
-}`;
-class Drapes {
-  /** w × h: the drapes' own size; out: the canvas's, when it shows a part of them close up. */
-  constructor(canvas, w, h, img, out = [w, h]) {
-    const sc = h / 1080, n = Math.max(6, Math.round((w * .5) / (66 * sc)));
-    this.pass = glPass(canvas, out[0], out[1], DRAPE_FRAG.replace("NFOLDS", n.toFixed(1)));
-    this.solid = out[0] !== w ? 1 : 0;
-    this.pass.texture(img);
-    const ia = img.naturalWidth / img.naturalHeight, ca = w / h;   // cover, like the desktop behind (50% 58%)
-    const box = ia > ca ? [(1 - ca / ia) * .5, 0, ca / ia, 1] : [0, (1 - ia / ca) * .58, 1, ia / ca];
-    this.pass.set({ res: [w, h], sc, box: [box[0], 1 - box[1] - box[3], box[2], box[3]], outH: out[1], solid: this.solid, view: [0, 0, 1], behind: 1 });
-    this.last = null;
-  }
-  draw(p, t, dim = 1, mov = 0, view = [0, 0, 1], behind = 1) {
-    const key = `${p.toFixed(4)}|${dim.toFixed(3)}|${p > 0 || this.solid ? t.toFixed(3) : 0}|${view.map((v) => v.toFixed(3))}|${behind.toFixed(3)}`;
-    if (key === this.last) return; this.last = key;
-    this.pass.set({ p, t, dim, mov, view, behind }); this.pass.draw();
-  }
+/** The site's drapes on the MacBook, p 0 open … 1 shut (Mac.astro: panes from ∓102%, their frost from ±51%, the wand
+ *  growing from 16% to 58% of the screen as they close, and its slow sway, here on the film's clock). */
+function setShut(p, t, dim) {
+  $("#shut").style.opacity = p > 0 ? 1 : 0; if (p <= 0) return;
+  $("#shut").style.filter = dim < 1 ? `brightness(${dim})` : "";
+  [["#shut .sh-l", -1, 0], ["#shut .sh-r", 1, -2.7]].forEach(([sel, dir, lag]) => { const pane = $(sel);
+    pane.style.transform = `translateX(${dir * (1 - p) * 102}%)`;
+    pane.querySelector(".sh-frost").style.transform = `translateX(${-dir * (1 - p) * 51}%)`;
+    const w = pane.querySelector(".sh-wand"); w.style.height = `${lerp(16, 58, p)}%`;
+    w.style.rotate = `${1.2 * Math.cos(Math.PI * (t + lag) / 5.5)}deg`; });
 }
 
 // ── the world's places ───────────────────────────────────────────────────────────────────────
@@ -822,7 +786,7 @@ const K = 846 / 1920, KB = 491.6 / 1512;
 const ICON = [1690, 12], MENU = [1430, 27];
 const TURNOFF = [MENU[0] + 304, MENU[1] + 225], DISC = [MENU[0] + 208, MENU[1] + 224], RECON = [MENU[0] + 298, MENU[1] + 224];
 const BANBTN = [785.5 + 349 * (390 / 698), 988];
-$("#dtM").style.transform = `scale(${K})`; $("#dtB").style.transform = `scale(${KB})`;
+$("#dtM").style.transform = `scale(${K})`; $("#dtB").style.transform = $("#shut").style.transform = `scale(${KB})`;
 const MACC = [1134.5 + 245.8, 541.4 + 159];
 
 // the buttons the pointer clicks, in the monitor's desktop points (measured on the renders, 2x):
@@ -833,13 +797,11 @@ const BTN = {
   rec: { x: MENU[0] + 254, y: MENU[1] + 213, w: 89.5, h: 23, solid: true, on: [71.6, 74.2] },
   back: { x: 785.5 + 142, y: 966 + 11, w: 106, h: 22, solid: true, on: [31.0, 39.4] },
 };
-// the drapes' own size on the MacBook (4 px a point, so the close-up can hand over to the desk sharply)
-const DW = Math.round(491.6 * 4), DH = Math.round(318.1 * 4);
 
-// the big menu's brightness steps (render-menu: film-b10 … film-b98, film-b100, film-b72)
+// the big menu's brightness steps (render-menu: film-b10 … film-b100, every percent since v41: every fourth jumped)
 /** A point of the big menu (in its own points) on screen: placed at 110, 62, scaled .78 about its left middle. */
 const mpt = (x, y) => { const S = 612 / 372; return [110 + x * S * .78, 537.5 + (62 + y * S - 537.5) * .78]; };
-const STEPS = [...Array(23)].map((_, i) => 10 + 4 * i).concat([100, 72]);
+const STEPS = [...Array(91)].map((_, i) => 10 + i);
 $("#bigMenu").innerHTML = STEPS.map((v) => `<img data-v="${v}" src="/renders/film-b${v}-dark.png" alt="">`).join("");
 const knob = (v) => [105 + (v - 22) * 2.9, 259];   // the MacBook slider's knob, in menu points
 
@@ -859,6 +821,13 @@ const APP_EV = 30.6;
 function appEv(t) { return t < APP_HOLD ? t : AH < APP_H ? APP_HOLD + (APP_EV - APP_HOLD) * AH / APP_H : Math.max(t, APP_EV); }
 /** The close-up's camera at main time t: the keys, plus the hold's own slow move (out again on the way straight). */
 function cam4At(t) {
+  // v41 (owner on v40: at the icon click "it zooms in very fast"): from the layer's start to the end of the hold one
+  // unbroken move, slowing to rest where the way straight begins (it stopped at 28.3, then lurched in a quarter second)
+  if (t <= APP_HOLD) {
+    const A = CAM4[0].slice(1), E = [1700, 260, 1.98, 10, -14, -.8];   // = the old formula's pose at the end of the hold
+    const u = clamp((t - CAM4[0][0] + (t >= APP_HOLD ? AH : 0)) / (APP_HOLD - CAM4[0][0] + APP_H)), k = lerp(1 - (1 - u) ** 3, inOut(u), .5), sw = Math.sin(Math.PI * u);
+    return [lerp(A[0], E[0], k), lerp(A[1], E[1], k), Math.exp(lerp(Math.log(A[2]), Math.log(E[2]), k)), lerp(A[3], E[3], k) + 1.5 * sw, lerp(A[4], E[4], k) - 3 * sw, lerp(A[5], E[5], k)];
+  }
   const [fx, fy, s4, rx, ry, rl] = keys(CAM4, t), d = inOut(clamp(AH / APP_H)), fade = 1 - inOut(ramp(t, ...APP_SLOW));
   const k = t >= APP_HOLD ? (t > APP_HOLD ? d * fade : d) : 0, sw = Math.sin(Math.PI * d) * (t > APP_HOLD ? fade : 1);
   return [fx + 70 * k, fy + 70 * k, s4 * (1 + .1 * k), rx - 3 * k + 1.5 * sw, ry + 6 * k - 3 * sw, rl + 1.2 * k];   // v36: drifts toward Turn off, with the pointer
@@ -878,8 +847,10 @@ const C = [[0, 990, 520, .97, 0], [6.0, 990, 520, .97, 0], [8.0, 900, 500, .95, 
   [14.2, ...MACC, 2.4, 0], [16.4, ...MACC, 2.7, 0], [16.41, ...MACC, 2.7, 0], [19.1, ...MACC, 2.6, 0], [20.6, 990, 400, 1.0, 0], [23.3, 990, 400, 1.02, 0], [23.6, 990, 410, 1.1, 0],   // v16: the whole desk again (owner)
   [23.61, 1052, 250, 9.0, -16], [27.4, 1040, 262, 7.2, -10], [28.4, 1000, 300, 4.27, -3], 
   ...[29.8, 31.1].map((k) => { const c = CAM4.find((c) => c[0] === k), [, x, y, s] = c; return Object.assign([k, ...mon(x, y), s / MON[2], 0], { e: c.e }); }),   // v16: the app's last frame, in the world
-  Object.assign([33.6, 990, 400, 1.0, 0], { e: easeOut2 }), [35.6, 990, 400, 1.02, 0], [37.3, 990, 400, 1.02, 2], [38.8, 739, 640, 4.0, 0], [39.35, 739, 640, 4.0, 0],
-  [41.6, 990, 400, 1.0, 0], [43.6, 990, 400, 1.03, 0], [45.0, 990, 430, 1.12, 0], [47.6, 990, 430, 1.14, 0], [48.6, 990, 400, 1.02, 0], [53.8, 990, 408, 1.01, -1.5], [54.8, 990, 412, 1.0, -2.5],
+  Object.assign([33.6, 990, 400, 1.0, 0], { e: easeOut2 }), [35.6, 990, 400, 1.02, 0], [37.3, 990, 400, 1.02, 2], [38.8, 880, 462, 1.95, 0], [39.35, 880, 462, 1.95, 0],   // v41: the banner and the open menu both in frame (was the banner alone, at 4×)
+ 
+  [41.6, 990, 400, 1.0, 0], [43.6, 990, 400, 1.03, 0], [45.0, 990, 430, 1.12, 0], [47.6, 990, 430, 1.14, 0], [48.6, 990, 400, 1.02, 0], [50.7, 990, 400, 1.02, 0],
+  // v41 (owner: "Again, and it's back." looked stopped): one slow push, 50.7 → 55.7, from the drapes opening into the brightness scene
   [55.7, 1110, 592, 1.15, 0], [61.0, 1105, 592, 1.17, 0], [61.8, 990, 400, 1.0, 0], [63.2, 960, 430, 1.07, 0], [65.0, 960, 430, 1.1, 2],   // v37: a little wider, room for the keys under the line
   [66.6, 1000, 300, 4.27, 0], [67.3, 1020, 335, 4.27, 0], [68.25, 1020, 335, 4.27, 0], [70.0, 990, 400, 1.0, 0], [70.8, 990, 400, 1.0, 0],
   [71.6, 1110, 592, 1.15, 0], [75.3, 1105, 592, 1.18, 0],
@@ -892,13 +863,25 @@ const P = [[27.5, 1480, 300], [28.2, ICON[0], ICON[1] + 2], [29.0, ICON[0], ICON
   [71.0, 1480, 320], [71.5, ICON[0], ICON[1] + 2], [71.8, ICON[0], ICON[1] + 2], [72.3, ...RECON], [74, ...RECON]];
 const PTR_ON = [[30.9, 31.0], [38.3, 40.0], [61.2, 65.6], [66.0, 69.0]];
 const CLICKS = [28.3, 30.4, 39.2, 66.6, 68.2, 71.6, 72.8];
-const MENU_OPEN = [[28.3, 32.4], [66.6, 69.6]];
+// v41 (owner on v40: "the app goes away" after Turn off; "the monitor looks blank" at Turn back on): the menu stays open
+// on the monitor from Turn off, through the desk shot and the banner's click (its MacBook row back on), to "Back in one click."
+const MENU_OPEN = [[28.3, 43.0], [66.6, 69.6]];
+// what the menu shows, by the app's clock: [from, picture, crossfade s] (v41: Turn off and back on fade, not snap)
+const MSTATE = [[0, "on", 0], [29.8, "pre", 0], [30.42, "off", .45], [39.25, "on", .35], [67.6, "pdis", 0], [68.25, "disc", .3], [72.3, "prec", 0], [72.85, "on", .3]];
+const MORDER = ["on", "pre", "off", "pdis", "disc", "prec"];
+/** Each of a menu's pictures' opacity at the app's time e: the newer over the older as it fades (never a see-through dip). */
+function menuPics(imgs, e) {
+  const i = MSTATE.findLastIndex(([a]) => e >= a), [a, cur, f] = MSTATE[i], prev = i ? MSTATE[i - 1][1] : cur, k = f ? ramp(e, a, a + f) : 1;
+  const up = MORDER.indexOf(cur) > MORDER.indexOf(prev);
+  for (const im of imgs) { const m = im.dataset.m; im.style.opacity = m === cur ? (up ? k : 1) : m === prev && k < 1 ? (up ? 1 : 1 - k) : 0; }
+}
 
 const FPRESS = [62.95, 63.4, 63.85];   // v37: F2, three presses
 // the MacBook's drapes over time: [t, closed 0…1]
-const D = [[0, 0], [30.75, 0], [33.3, 1], [39.65, 1], [41.6, 0], [48.0, 0], [48.9, 1], [50.7, 1], [51.6, 0]];
+// v41 (owner on v40: "the drapes just come in a split second"): they close as the camera settles on the desk, at the
+// site's pace (2.5 s, slowed further by the stretch at 31.1–34.6, WARPS), and the ⌃⌥C close and open take 1.5 s, not 0.9
+const D = [[0, 0], [31.5, 0], Object.assign([34.0, 1], { e: shutE }), [39.65, 1], [41.6, 0], [47.8, 0], Object.assign([49.3, 1], { e: shutE }), [50.5, 1], [52.1, 0]];
 
-let drapes, closeUp;
 function renderMain(t) {
   // ── layers ──
   show("#Lled", F < OHAND[1] + .5 ? 1 - ramp(F, OHAND[1] - .15, OHAND[1] + .45) : 0);
@@ -906,7 +889,6 @@ function renderMain(t) {
   show("#Lworld", worldOn);
   show("#Llight", win(t, 15.9, 19.8) ? ramp(t, 15.9, 16.5) * (1 - ramp(t, 19.15, 19.8)) : 0);
   show("#Lname", win(t, 23.2, 27.9) ? 1 : 0);
-  show("#Ldrape", 0);
   show("#Lkeys", win(t, 44.8, 54.9) ? ramp(t, 44.8, 45.2) : 0);   // v37: the keys stay, small, under the lines
   show("#Lbright", win(t, 54.8, 61.3) ? 1 - ramp(t, 60.7, 61.3) : 0);
   show("#Lback", win(t, 54.8, 61.3) ? 1 - ramp(t, 60.7, 61.3) : win(t, 70.8, 75.8) ? 1 - ramp(t, 75.2, 75.8) : win(t, 77.0, 82.9) ? 1 : 0);
@@ -947,23 +929,14 @@ function renderMain(t) {
     // D · the other screen steps aside while the MacBook is asked about
     $("#monW").style.opacity = 1; $("#shM").style.opacity = $("#ctM").style.opacity = fly * (1 - ap);
     // the MacBook: black, brightness, drapes
-    const black = Math.max(win(t, 23.0, 23.7) ? 1 : 0, ramp(t, 33.3, 33.9) * (1 - ramp(t, 39.35, 39.7)), ramp(t, 48.8, 49.1) * (1 - ramp(t, 50.5, 50.7)),
+    const black = Math.max(win(t, 23.0, 23.7) ? 1 : 0, ramp(t, 34.0, 34.5) * (1 - ramp(t, 39.35, 39.7)), ramp(t, 49.3, 49.6) * (1 - ramp(t, 50.3, 50.5)),
       ramp(t, 69.3, 69.8) * (1 - ramp(t, 73.2, 73.6)));
     $("#macBlack").style.opacity = black;
     const lvl = win(t, 54.8, 61) ? .25 + (brightV(t) / 100) * 1.05 : 1;
     const blink = Math.max(Math.sin(Math.PI * ramp(t, 68.3, 68.6)), Math.sin(Math.PI * ramp(t, 73.0, 73.3)));
     $("#dtB").style.filter = `brightness(${lvl * (1 - .7 * blink)})`;
     $("#glowB").style.opacity = (1 - black) * clamp(.6 + (lvl - 1) * 2);
-    const pD = keys(D, t, drape)[0], moving = pD > 0 && pD < 1 ? 1 : 0;
-    if (drapes && pD > 0) drapes.draw(pD, t, 1 - .55 * black, moving);
-    $("#drapeCv").style.opacity = pD > 0 ? 1 : 0;
-    // E · the drapes arrive close: the fabric, its eyelets and the wand fill the frame, following the
-    // leading edge, then the camera pulls out to the whole screen and hands over to the desk
-    if (false) {
-      const k = inOut(ramp(t, 31.2, 33.4)), z = Math.exp(lerp(Math.log(6), Math.log(1920 / DW), k));
-      const edge = .5 * pD * DW, cx = lerp(edge - 110, DW / 2, k), cy = lerp(92, DH / 2, k);
-      closeUp.draw(pD, t, 1 - .55 * black, moving, [cx - 960 / z, cy - 540 / z, z], 1 - black);
-    }
+    setShut(keys(D, t, drape)[0], t, 1 - .55 * black);
     // the monitor: brightness keys step it up; it blinks on Disconnect and Reconnect
     const mb = win(t, 61, 66) ? .62 + .16 * FPRESS.reduce((a, c) => a + out(ramp(t, c, c + .15)), 0) : 1;   // v37: a step at each F2 press
     $("#dtM").style.filter = `brightness(${mb * (1 - .7 * blink)})`;
@@ -972,8 +945,8 @@ function renderMain(t) {
     const open = MENU_OPEN.find(([a, b]) => win(t, a, b));
     const menuK = open ? ramp(t, open[0], open[0] + .18) * (1 - ramp(t, open[1] - .4, open[1])) : 0;
     $("#menu").style.opacity = menuK; $("#menu").style.transform = `translateY(${(1 - Math.min(1, ramp(t, open?.[0] ?? 0, (open?.[0] ?? 0) + .18))) * -5}px)`;
-    const e = appEv(t), state = e < 29.8 ? "on" : e < 30.45 ? "pre" : t < 33 ? "off" : t < 67.6 ? "on" : t < 68.25 ? "pdis" : t < 72.3 ? "disc" : t < 72.85 ? "prec" : "on";
-    $$("#menu img").forEach((im) => { im.style.opacity = im.dataset.m === state ? 1 : 0; });
+    const e = appEv(t);
+    menuPics($$("#menu img"), e);
     $("#ciHl").style.opacity = open ? 1 : 0;
     // the Turn back on banner
     const bIn = out(ramp(t, 31.0, 31.5)), bOut = ramp(t, 39.3, 39.5);
@@ -1088,7 +1061,7 @@ function renderMain(t) {
   // ── I · brightness: the real slider dragged, a render per step ──
   if (!win(t, 54.8, 61.0)) { $("#i1").style.opacity = 0; $("#i2").style.opacity = 0; }
   if (win(t, 54.8, 61.0)) {
-    const v = brightV(t), step = STEPS.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a);
+    const v = brightV(t), step = clamp(Math.round(v), 10, 100);
     $$("#bigMenu img").forEach((im) => { im.style.opacity = +im.dataset.v === step ? 1 : 0; });
     const mi = out(ramp(t, 54.8, 55.5));
     $("#bigMenu").style.transform = `perspective(1800px) translateX(${(1 - mi) * -120}px) rotateY(${lerp(20, 9, mi)}deg) scale(.78)`;
@@ -1096,14 +1069,16 @@ function renderMain(t) {
     const [kx, ky] = knob(clamp(v, 10, 100)), S = 612 / 372;
     $("#bigPtr").style.transform = `translate(${mpt(kx, ky)[0]}px,${mpt(kx, ky)[1]}px) scale(${1 - .14 * Math.sin(Math.PI * ramp(t, 55.85, 56.0))})`;
     $("#bigPtr").style.opacity = 0; $("#bigHand").style.opacity = ramp(t, 55.3, 55.6); $("#bigHand").style.transform = $("#bigPtr").style.transform;
-    const d1 = $("#i1"), d2 = $("#i2"), dimK = ramp(t, 56.0, 57.6), brK = ramp(t, 58.6, 60.2);
+    // v41 (owner on v40: "Dimmer." came late, "Brighter." early): each word is in before its drag starts, and its size,
+    // brightness and glow follow the slider's own value (the MacBook's screen does too), not a clock of their own
+    const d1 = $("#i1"), d2 = $("#i2"), dimK = t < 57.7 ? clamp((72 - v) / 62) : 1, brK = t < 57.7 ? 0 : clamp((v - 10) / 90);
     // v16: each word eases in and out (no pop), and grows or shrinks by scale, not font size, so it never jitters
-    const dIn = out(ramp(t, 55.95, 56.55)), dOut = inOut(ramp(t, 57.95, 58.5)), bIn = out(ramp(t, 58.3, 58.95));
+    const dIn = out(ramp(t, 55.25, 55.85)), dOut = inOut(ramp(t, 57.85, 58.35)), bIn = out(ramp(t, 58.0, 58.55));
     d1.style.fontSize = "300px"; d1.style.color = `rgb(255 255 255 / ${lerp(.9, .3, dimK)})`;
-    d1.style.opacity = dIn * (1 - dOut); d1.style.transform = `translateY(${(1 - dIn) * 34}px) scale(${lerp(1, 250 / 300, inOut(dimK)) * lerp(1, .94, dOut)})`;
+    d1.style.opacity = dIn * (1 - dOut); d1.style.transform = `translateY(${(1 - dIn) * 34}px) scale(${lerp(1, 250 / 300, dimK) * lerp(1, .94, dOut)})`;
     d1.style.filter = dIn < 1 || dOut ? `blur(${(1 - dIn) * 10 + dOut * 12}px)` : "";
     d2.style.fontSize = "290px"; d2.style.opacity = bIn;
-    d2.style.transform = `translateY(${(1 - bIn) * 30}px) scale(${lerp(.9, 1, bIn) * lerp(220 / 290, 1, out(brK))})`;
+    d2.style.transform = `translateY(${(1 - bIn) * 30}px) scale(${lerp(.9, 1, bIn) * lerp(220 / 290, 1, brK)})`;
     d2.style.filter = `blur(${(1 - bIn) * 12}px) brightness(${lerp(.7, 1.25, brK)}) drop-shadow(0 0 ${brK * 40}px rgb(255 190 150 / ${brK * .6}))`;
   }
   { const sh = Math.max(inOut(ramp(t, 54.8, 55.7)) * (1 - inOut(ramp(t, 61.0, 61.8))), inOut(ramp(t, 70.8, 71.6)) * (1 - inOut(ramp(t, 75.4, 76.2))));
@@ -1129,9 +1104,9 @@ function renderMain(t) {
   if (win(t, 26.8, 31.1)) {   // v33: set before the layer shows (it was set only from 27.2: a snap); v34: in 3D, the slant
     const s4 = setCam4(t);
     $("#Lapp").style.filter = t < 27.55 ? `blur(${lerp(6, 0, out(ramp(t, 27.0, 27.55)))}px)` : "";
-    const e = appEv(t), o = ramp(t, 28.3, 28.48), st = e < 29.8 ? "on" : e < 30.45 ? "pre" : "off";
+    const e = appEv(t), o = ramp(t, 28.3, 28.48);
     $("#menu4").style.opacity = o; $("#menu4").style.transform = `translateY(${(1 - o) * -5}px)`;
-    $$("#menu4 img").forEach((im) => { im.style.opacity = im.dataset.m === st ? 1 : 0; });
+    menuPics($$("#menu4 img"), e);
     $("#ci4").style.opacity = t > 28.3 ? 1 : 0;
     const [px, py] = keys(P, e), pr = Math.max(...[28.3, 30.4].map((c) => Math.sin(Math.PI * ramp(e, c - .06, c + .1))));
     const onBtn = e > 29.55, tf = `translate(${px}px,${py}px) scale(${(1 - .14 * pr) * 1.2 / s4})`;   // the cursor stays a cursor's size whatever the zoom
@@ -1315,9 +1290,10 @@ function renderProblem(p) {
   ["#d2", "#d3", "#d4"].forEach((id, i) => { const el = $(id), at = PR.row[i], k = inOut(ramp(p, at + PR.strike, at + PR.strike + .35));
     calm(el, p, at, .45, PR.lidOut);
     el.style.backgroundSize = `${k * 100}% 4px`; el.style.color = `rgb(${lerp(217, 140, k)} ${lerp(220, 142, k)} ${lerp(226, 150, k)})`; });
-  calm($("#dG .w"), p, PR.gap, 1.0, PR.gapOut);
-  calm($("#dK .w"), p, PR.keep, .6, PR.keepOut);
-  calm($("#dK2 .w"), p, PR.just, .7, PR.keepOut);
+  // v41 (owner on v40: the coloured words popped in): the whole line, gradient words included, written at one pace
+  writeIn($("#dG .w"), p, PR.gap, 1.0, PR.gapOut);
+  writeIn($("#dK .w"), p, PR.keep, .6, PR.keepOut);
+  writeIn($("#dK2 .w"), p, PR.just, .7, PR.keepOut);
 }
 
 // v16 · the film's clock. The film opens on the star (owner: "the video will start from this star"); the
@@ -1332,13 +1308,29 @@ END += PL - PSKIP;
 END += APP_H + APP_SX;   // v34
 // v26 · the problem stretch has its own clock: main time runs to PS0 (the desk, both lines written), then
 // renderProblem(p) for PL seconds, then main time picks up at 23.3 ("What you need is a curtain.").
+// v41 · main time stretched or squeezed in places, smoothly (the speed eases in and out): [from, to, seconds added]
+// 31.1–34.6 +0.8: the drapes close in view as the camera settles (owner: "in a split second"); 52.0–54.4 −1.0: the
+// still beat after "Again, and it's back." (owner: "looks like it has stopped")
+const WARPS = [[31.1, 34.6, .8], [52.0, 54.4, -1.0]];
+function unwarp(x) { let off = 0;
+  for (const [a, b, ex] of WARPS) { const A = a + off, R = b - a + ex;
+    if (x < A) return x - off;
+    if (x < A + R) { const u = (x - A) / R; return a + (x - A) - ex * (u - Math.sin(2 * Math.PI * u) / (2 * Math.PI)); }
+    off += ex; }
+  return x - off; }
+END += WARPS.reduce((a, w) => a + w[2], 0);
+/** The main time a film moment shows (the same mapping as render(), for stills: window.__at(main) finds the film time). */
+function mainOf(f) { const m = f - OPEN_D; if (m < PS0) return m; if (m < PS0 + PL) return PS0;
+  const mm = m - PL + PSKIP, u = mm - APP_HOLD - APP_H, L = APP_SLOW[1] - APP_SLOW[0];
+  return mm < APP_HOLD ? mm : u < 0 ? APP_HOLD : u < L + APP_SX ? APP_HOLD + u * L / (L + APP_SX) : unwarp(mm - APP_H - APP_SX); }
+window.__at = (t) => { let lo = 0, hi = END; for (let i = 0; i < 50; i++) { const md = (lo + hi) / 2; mainOf(md) < t ? lo = md : hi = md; } return +hi.toFixed(2); };
 function render(f) {
   F = f; AH = 0; const m = f - OPEN_D;
   if (m < PS0) renderMain(m);
   else if (m < PS0 + PL) { renderMain(PS0); renderProblem(m - PS0); }
   else { const mm = m - PL + PSKIP, u = mm - APP_HOLD - APP_H, L = APP_SLOW[1] - APP_SLOW[0];   // v34: the hold in the slant
     AH = clamp(mm - APP_HOLD, 0, APP_H);
-    renderMain(mm < APP_HOLD ? mm : u < 0 ? APP_HOLD : u < L + APP_SX ? APP_HOLD + u * L / (L + APP_SX) : mm - APP_H - APP_SX); show("#Lfly", 0); }
+    renderMain(mm < APP_HOLD ? mm : u < 0 ? APP_HOLD : u < L + APP_SX ? APP_HOLD + u * L / (L + APP_SX) : unwarp(mm - APP_H - APP_SX)); show("#Lfly", 0); }
 }
 
 /** The MacBook's brightness through scene I: 72 → 10, a pause, 10 → 100. */
@@ -1349,7 +1341,7 @@ function brightV(t) { return t < 57.7 ? lerp(72, 10, inOut(ramp(t, 56.0, 57.6)))
   const T = [   // margin 24, gutter 18; the middle a window onto the desk
     [24, 24, 460, 320, '<img class="shot" src="/renders/film-off-dark.png" alt="" style="width:400px;top:-58px"><div class="fadeb"></div><div class="cap">Turn any screen off</div>'],
     [24, 362, 460, 120, '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:26px"><div class="kc3"><b>⌃</b><b>⌥</b><b>C</b></div><span style="font:500 25px/1.2 Inter,sans-serif;color:#F5F5F7">One shortcut</span></div>'],
-    [24, 500, 460, 170, `<div style="position:absolute;inset:0;background:radial-gradient(90% 120% at 20% 0%,#7A3448,#3A1824 60%,#1E0E14)"></div>
+    [24, 500, 460, 170, `<div style="position:absolute;inset:-5.6%;background:radial-gradient(90% 120% at 20% 0%,#7A3448,#3A1824 60%,#1E0E14)"></div>
       <div style="position:absolute;left:40px;right:40px;top:34px;height:62px;border-radius:31px;background:#0A0A0C;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .08),0 10px 24px rgb(0 0 0 / .5);display:flex;align-items:center;gap:16px;padding:0 20px">
         ${sym("sun.min.fill", 26, "background:#FFB86B")}<span style="flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#FFB86B,#FF6F91 62%,#3A3A40 62%)"></span>${sym("sun.max.fill", 32, "background:#FFE0A3")}</div>
       <div class="cap">Dimmer. Brighter.</div>`],
@@ -1376,15 +1368,23 @@ function brightV(t) { return t < 57.7 ? lerp(72, 10, inOut(ramp(t, 56.0, 57.6)))
       <div style="position:absolute;left:0;right:0;top:36px;display:grid;place-items:center"><span style="width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#2A2A2F,#0D0D10);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .14),0 0 30px rgb(255 120 160 / .3)">${sym("hand.raised.fill", 46)}</span></div>
       <div class="cap">Sends nothing</div>`],
   ];
-  $("#Lbento").innerHTML = '<div id="bbg"></div>' + T.map(([x, y, w, h, html]) => `<div class="tile${html ? "" : " hole"}" data-r="${x},${y},${w},${h}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${html}</div>`).join(""); }
+  // v41 (owner on v40: "give it more spacing, and more padding inside"): each tile 8 px in on every side (gutters 18 → 34,
+  // margins 24 → 32), and what's inside drawn at .9 about its middle, so nothing runs to a tile's edge
+  const IN = 8;
+  $("#Lbento").innerHTML = '<div id="bbg"></div>' + T.map(([x0, y0, w0, h0, html]) => { const [x, y, w, h] = [x0 + IN, y0 + IN, w0 - 2 * IN, h0 - 2 * IN];
+    return `<div class="tile${html ? "" : " hole"}" data-r="${x},${y},${w},${h}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${html ? `<div class="in">${html}</div>` : ""}</div>`; }).join(""); }
 
 // ── ready, stills ────────────────────────────────────────────────────────────────────────────
 window.__END = END;
 window.__ready = (async () => {
   await document.fonts.ready;
   await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
-  const img = new Image(); img.src = "/wallpapers/tatra-1440.avif"; await img.decode();
-  drapes = new Drapes($("#drapeCv"), DW, DH, img);
+  // the drapes' frost: the MacBook's desktop (its wallpaper, cover at 50% 58%) painted once, blurred, as src/desktop.ts does
+  { const img = new Image(); img.src = "/wallpapers/tatra-1440.avif"; await img.decode();
+    const c = document.createElement("canvas"), W = 1512, H = 982, x = c.getContext("2d"); c.width = W; c.height = H;
+    const sc = Math.max(W / img.naturalWidth, H / img.naturalHeight), iw = img.naturalWidth * sc, ih = img.naturalHeight * sc, pad = 80;
+    x.filter = "blur(26px) saturate(1.3)"; x.drawImage(img, (W - iw) * .5 - pad, (H - ih) * .58 - pad, iw + 2 * pad, ih + 2 * pad);
+    $("#shut").style.setProperty("--frost", `url(${c.toDataURL("image/jpeg", .9)})`); }
   const hand = await (await fetch("/sf/hand.point.up.left.fill.svg")).text();
   for (const h of $$(".hnd")) h.innerHTML = `<path d="${hand.match(/ d="([^"]+)"/)[1]}" fill="#000" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke"/>`;
   $("#hand").innerHTML = `<path d="${hand.match(/ d="([^"]+)"/)[1]}" fill="#000" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke"/>`;

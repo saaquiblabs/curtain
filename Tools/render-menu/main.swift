@@ -219,8 +219,8 @@ _ = NSApplication.shared
 NSApp.setActivationPolicy(.prohibited)
 
 MainActor.assumeIsolated {
-  // The film's brightness drag (#70): the MacBook's slider at every fourth percent, shown one after another.
-  let steps = Array(stride(from: 10, through: 98, by: 4)) + [72, 100]
+  // The film's brightness drag (#70): the MacBook's slider at every percent, shown one after another (v41, owner: every fourth jumped).
+  let steps = Array(10...100)
   let drag = steps.map { v in
     Fixture(name: "film-b\(v)", screens: { Screens(preview: [macBook(Double(v) / 100), lenovo()]) }, lit: { $0.all.first }, walls: true)
   }
