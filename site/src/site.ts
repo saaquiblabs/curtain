@@ -23,3 +23,9 @@ export const analytics = {
   websiteId: "76bbf605-543c-47bb-84ef-43bd8726d2eb",
   domains: "curtain.saaquiblabs.com",
 };
+
+// A link to a section of the home page ("/#see") is written as a plain "/" carrying the section in
+// data-to, so no # ever shows: not on hover, not in the address bar while the page loads (owner,
+// #70). Base.astro's script glides there, or remembers it across the page change.
+export const go = (href: string) =>
+  href.startsWith("/#") ? { href: "/", "data-to": href.slice(2) } : { href };

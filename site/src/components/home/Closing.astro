@@ -1,6 +1,6 @@
 ---
 // The closing scene. Styles: src/styles/home/closing.css.
-import { repo } from "../../site";
+import { go, repo } from "../../site";
 ---
 
 {/* The closing scene (#70 round 9, idea D; owner: the desk again "is duplicate", end as it
@@ -16,7 +16,7 @@ import { repo } from "../../site";
       <h2>Press <span class="close-k">⌃⌥C</span>. <em>Get back to work.</em></h2>
       <p class="close-sub">Free and open source, for every Mac with more than one screen.</p>
       <div class="close-cta">
-        <a class="btn" href="/#install" data-action data-umami-event="install-close">Install Curtain</a>
+        <a class="btn" {...go("/#install")} data-action data-umami-event="install-close">Install Curtain</a>
         <a class="btn ghost" href={repo} data-umami-event="github-close">See the source on GitHub</a>
       </div>
     </div>
