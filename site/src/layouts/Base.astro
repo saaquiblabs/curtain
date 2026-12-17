@@ -27,6 +27,8 @@ const canonical = noindex ? null : urlOf(Astro.url.pathname.replace(/\/$/, "") |
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <script is:inline set:html={bootScript}></script>
+    {/* the drapes wait for their cloth (src/cloth.ts adds .draped once it's painted), never long */}
+    <script is:inline>setTimeout(() => document.documentElement.classList.add("draped"), 2500)</script>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {canonical ? <link rel="canonical" href={canonical} /> : <meta name="robots" content="noindex" />}

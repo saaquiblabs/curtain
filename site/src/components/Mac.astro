@@ -472,6 +472,13 @@ const DESKTOP: { id: string; name: string; href?: string; img: string }[] = [];
     html.opening .shut .sh-wand{animation-name:sh-wand-open,sw-sway;animation-duration:1.9s,5.5s;animation-delay:.4s,var(--sway,0s);animation-timing-function:var(--drape,cubic-bezier(.65,0,.35,1)),ease-in-out;animation-fill-mode:both,none;animation-play-state:running,running;animation-timeline:auto,auto}
     html.opening .shut .sh-name{animation-name:sh-name-out;animation-duration:.5s;animation-delay:.2s;animation-timing-function:ease;animation-fill-mode:both;animation-play-state:running;animation-timeline:auto}
   }
+  /* on a computer they wait closed on plain glass until the cloth is painted (src/styles/site.css) */
+  @media (min-width:768px) and (prefers-reduced-motion:no-preference){
+    html.opening:not(.draped) .shut :is(.sh-l,.sh-r,.sh-frost,.sh-name){animation-play-state:paused}
+    html.opening:not(.draped) .shut .sh-wand{animation-play-state:paused,running}
+    html.opening .shut :is(.sh-l,.sh-r):not([data-cloth])::before{background:linear-gradient(180deg,rgb(255 255 255 / .1),transparent 32%,rgb(0 0 0 / .14)),
+      linear-gradient(color-mix(in srgb,var(--drape-a) 34%,transparent),color-mix(in srgb,var(--drape-b) 48%,transparent))}
+  }
   @keyframes sh-open{from{transform:none}}
   @keyframes sh-wand-open{from{height:58%}}
   @keyframes sh-name-out{from{opacity:1;transform:none}to{opacity:0;transform:scale(.97)}}
