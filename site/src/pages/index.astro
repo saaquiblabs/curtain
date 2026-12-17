@@ -10,6 +10,8 @@ import Mac from "../components/Mac.astro";
 import Laptop from "../components/Laptop.astro";
 import Desk from "../components/Desk.astro";
 import { pages } from "../seo";
+import sharp from "sharp";
+const miniMenu = await sharp("public/menu/off-light-640.webp").metadata();   // its own shape, not a guessed one
 import { brew, needs, repo } from "../site";
 import { readChangelog } from "../changelog.mjs";
 
@@ -153,7 +155,7 @@ const promises = [
       <li class="step">
         <div class="scene sc-menu" aria-hidden="true">
           <div class="mini-bar"><i class="sf" style="--i:url(/sf/apple.logo.svg)"></i><b>Curtain</b><span class="mb-sp"></span><span class="mb-on"><i class="sf" style="--i:url(/sf/curtains.open.svg)"></i></span><i class="sf" style="--i:url(/sf/wifi.svg)"></i><span>9:41</span></div>
-          <img class="mini-menu" src="/menu/off-light-640.webp" width="640" height="1194" loading="lazy" decoding="async" alt="" />
+          <img class="mini-menu" src="/menu/off-light-640.webp" width={miniMenu.width} height={miniMenu.height} loading="lazy" decoding="async" alt="" />
           <div class="mini-keys"><span>⌃</span><span>⌥</span><span>C</span></div>
         </div>
         <div class="st-txt"><span class="st-n">3</span><b>Press ⌃⌥C</b><p>Every screen but yours goes dark. Press it again and they’re back. Or use the menu.</p></div>

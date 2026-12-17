@@ -44,7 +44,16 @@ export function system(mac: HTMLElement, opts: { restarted?: () => void }) {
   const about = document.createElement("section");
   about.className = "about"; about.hidden = true; about.setAttribute("role", "dialog"); about.setAttribute("aria-label", "About This Mac");
   mac.append(about);
-  const closeAbout = () => { about.hidden = true; };
+  // It keeps where it was dragged to while the page is open (owner, #68: it always came back in the
+  // middle), and goes as a macOS window does: the close button shrinks and fades it.
+  about.tabIndex = -1;
+  let busy = false;
+  const closeAbout = async () => {
+    if (about.hidden || busy) return;
+    busy = true;
+    if (!still.matches) await about.animate([{ opacity: 1, scale: "1" }, { opacity: 0, scale: ".9" }], { duration: 190, easing: "cubic-bezier(.4,0,1,1)" }).finished.catch(() => {});
+    about.hidden = true; busy = false;
+  };
   const openAbout = async () => {
     const a = await aboutRows();
     // the Mac in the picture shows the desktop's own wallpaper, as About This Mac shows yours
@@ -53,49 +62,72 @@ export function system(mac: HTMLElement, opts: { restarted?: () => void }) {
 <div class="ab-body"><span class="ab-pic" aria-hidden="true"><i class="ab-lid"><i class="ab-scr" style="${wp ? `background-image:url(${wp})` : ""}"></i><i class="ab-notch"></i></i><i class="ab-base"><i></i></i></span><h2>${esc(a.title)}</h2><p class="ab-os">${esc(a.os)}</p>
 <dl>${a.rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
 <p class="ab-note">Read from your browser on this page. Nothing is sent anywhere.</p></div>`;
-    about.querySelector(".l-close")!.addEventListener("click", closeAbout);
-    if (about.hidden) { about.style.removeProperty("--ax"); about.style.removeProperty("--ay"); }
+    about.querySelector(".l-close")!.addEventListener("click", () => void closeAbout());
     about.hidden = false;
-    about.querySelector<HTMLElement>(".l-close")!.focus({ preventScroll: true });
+    // the window takes focus, not its close button, so the button's × shows only under the pointer
+    about.focus({ preventScroll: true });
   };
-  about.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); closeAbout(); } });
+  about.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); void closeAbout(); } });
 
-  // The genie (owner, #68): Finder in the Dock opens About This Mac out of its icon, and a second
-  // click pours it back in, as macOS minimises a window into the Dock. The window's sides funnel to
-  // the icon's width, the bottom first, the waist after, then the top, while it slides down into
-  // the icon. Reduce Motion: it just opens and closes.
-  let genieBusy = false;
-  const genie = (icon: HTMLElement, opening: boolean) => {
-    const r = about.getBoundingClientRect(), i = icon.getBoundingClientRect();
-    // where the funnel points: the icon's x inside the window (kept off its very edges)
-    const bx = Math.max(0.12, Math.min(0.88, (i.left + i.width / 2 - r.left) / r.width));
-    const dx = i.left + i.width / 2 - (r.left + bx * r.width), dy = i.top + i.height * 0.3 - r.top;
-    const lean = (Math.atan2(dx, Math.max(1, dy)) * 180) / Math.PI;
-    const pc = (v: number) => `${(v * 100).toFixed(2)}%`;
-    const quad = (tl: number, tr: number, br: number, bl: number) => `polygon(${pc(tl)} 0, ${pc(tr)} 0, ${pc(br)} 100%, ${pc(bl)} 100%)`;
-    const frames: Keyframe[] = [
-      { offset: 0, clipPath: quad(0, 1, 1, 0), transform: "none", opacity: 1 },
-      // the bottom is drawn to the icon first, the window leaning after it
-      { offset: 0.35, clipPath: quad(0, 1, bx + 0.14, bx - 0.14), transform: `translate(${dx * 0.12}px, ${dy * 0.08}px) skewX(${lean * 0.35}deg)`, opacity: 1 },
-      // then the top follows, and it shrinks as it goes
-      { offset: 0.7, clipPath: quad(bx - 0.3, bx + 0.3, bx + 0.06, bx - 0.06), transform: `translate(${dx * 0.6}px, ${dy * 0.62}px) skewX(${lean * 0.2}deg) scale(.55, .45)`, opacity: 1 },
-      { offset: 1, clipPath: quad(bx - 0.05, bx + 0.05, bx + 0.03, bx - 0.03), transform: `translate(${dx}px, ${dy}px) scale(.18, .04)`, opacity: 0 },
-    ];
-    about.style.transformOrigin = `${pc(bx)} 0`;
-    genieBusy = true;
-    const run = about.animate(frames, { duration: opening ? 480 : 520, easing: opening ? "cubic-bezier(.2,.75,.3,1)" : "cubic-bezier(.55,0,.75,.55)", direction: opening ? "reverse" : "normal" });
-    return run.finished.finally(() => { genieBusy = false; about.style.transformOrigin = ""; });
-  };
+  // The genie (owner, #68), as macOS minimises a window into the Dock: the window is cut into thin
+  // strips, and each strip is drawn narrower and nearer the icon the lower it is, so its sides bend
+  // into a funnel whose neck is the icon; then it slides down the funnel and is gone inside the
+  // icon. Opening runs it backwards, out of the icon. A copy of the window does the moving (without
+  // its frosted backdrop, which thirty-odd layers couldn't afford); the window itself waits hidden.
+  const genie = (icon: HTMLElement, opening: boolean) => new Promise<void>((done) => {
+    const m = mac.getBoundingClientRect(), k = m.width / mac.offsetWidth || 1;
+    const r = about.getBoundingClientRect(), ic = icon.getBoundingClientRect();
+    const W = r.width / k, H = r.height / k, N = Math.max(48, Math.round(H / 4)), h = H / N;
+    const cx = (ic.left + ic.width / 2 - r.left) / k, iw = (ic.width * 0.7) / k;
+    const ty = Math.max(H * 0.6, (ic.top + ic.height * 0.2 - r.top) / k);
+    const box = document.createElement("div");
+    box.className = "genie"; box.setAttribute("aria-hidden", "true"); box.inert = true;
+    box.style.cssText = `position:absolute;z-index:60;pointer-events:none;left:${(r.left - m.left) / k}px;top:${(r.top - m.top) / k}px;width:${W}px;height:${H}px`;
+    const strips: HTMLElement[] = [];
+    for (let j = 0; j < N; j++) {
+      const st = document.createElement("div");
+      st.style.cssText = `position:absolute;left:0;top:${j * h}px;width:${W}px;height:${h + 0.6}px;overflow:hidden;transform-origin:50% 50%;will-change:transform`;
+      const c = about.cloneNode(true) as HTMLElement;
+      c.removeAttribute("hidden"); c.removeAttribute("role"); c.removeAttribute("aria-label");
+      c.style.cssText = `position:absolute;left:0;top:${-j * h}px;width:${W}px;margin:0;translate:none;animation:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;background:light-dark(#F4F4F6,#2B2B31)`;
+      st.append(c); box.append(st); strips.push(st);
+    }
+    mac.append(box);
+    about.style.visibility = "hidden";
+    const smooth = (x: number) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+    const draw = (t: number) => {
+      const bend = smooth(t / 0.45), fall = Math.pow(Math.max(0, Math.min(1, (t - 0.18) / 0.82)), 1.7);
+      for (let j = 0; j < N; j++) {
+        const y0 = (j + 0.5) * h, y = y0 + fall * ty;
+        const f = smooth(y / ty) * bend, w = W + (iw - W) * f, x = W / 2 + (cx - W / 2) * f;
+        const st = strips[j];
+        st.style.transform = `translate(${x - W / 2}px, ${y - y0}px) scaleX(${w / W})`;
+        st.style.opacity = y > ty + h ? "0" : "1";
+      }
+    };
+    const dur = opening ? 560 : 620, t0 = performance.now();
+    const tick = (now: number) => {
+      const u = Math.min(1, (now - t0) / dur), t = opening ? 1 - u : u;
+      draw(t);
+      if (u < 1) return void requestAnimationFrame(tick);
+      box.remove(); about.style.visibility = ""; done();
+    };
+    draw(opening ? 1 : 0);
+    requestAnimationFrame(tick);
+  });
   /** Finder in the Dock: About This Mac out of its icon, or back into it. */
   const toggleAbout = async (icon: HTMLElement) => {
-    if (genieBusy) return;
-    if (!about.hidden) {
-      if (!still.matches) await genie(icon, false).catch(() => {});
-      closeAbout();
-      return;
-    }
-    await openAbout();
-    if (!still.matches) await genie(icon, true).catch(() => {});
+    if (busy) return;
+    busy = true;
+    try {
+      if (!about.hidden) {
+        if (!still.matches) await genie(icon, false);
+        about.hidden = true;
+      } else {
+        await openAbout();
+        if (!still.matches) await genie(icon, true);
+      }
+    } finally { busy = false; }
   };
   // Dragged by its top (anywhere but the close button), kept under the menu bar and on the desktop.
   about.addEventListener("pointerdown", (e) => {
