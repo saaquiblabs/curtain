@@ -37,7 +37,7 @@ every state, light and dark, including many-screen desks (`four-screens`, `five-
 |---|---|---|
 | GitHub → saaquiblabs/curtain → Settings → Social preview | `docs/img/social-preview.png` | uploaded by hand after it changes (GitHub has no API for it) |
 | saaquiblabs.com Work page (`../saaquiblabs/site/src/assets/work/`) | `curtain-menu-map.webp`, a copy of `site/public/menu/off-dark.webp` | copy it over |
-| saaquiblabs.com home and Work page | `curtain-desktop.jpg`, `curtain-wide.jpg`, `curtain-phone.jpg`, `curtain-amb*` | after Curtain's site is deployed: in `../saaquiblabs/site`, `node scripts/capture-curtain.mjs` then `node scripts/bake-amb.mjs` (it shoots the live site) |
+| saaquiblabs.com home and Work page | `curtain-desktop.jpg`, `curtain-wide.jpg`, `curtain-phone.jpg`, `curtain-amb*` | in `../saaquiblabs/site`, `node scripts/capture-curtain.mjs` then `node scripts/bake-amb.mjs` (it shoots the live site; before a deploy, `CURTAIN_URL=http://localhost:4321/` shoots the dev server) |
 | saaquiblabs GitHub profile (`saaquiblabs/.github`, local `../saaquiblabs-dotgithub`) | `profile/img/curtain-preview.png`, the social preview as a rounded card (the big picture at the foot); `profile/img/curtain.png`, the icon | `cd site && node scripts/profile-card.mjs`, then commit and merge there; the icon only if it changes |
 | saaquiblabs `scripts/brand/curtain-scene/` | a designed scene picture | only if its design changes |
 
@@ -50,3 +50,5 @@ SHOTS_URL=http://localhost:4321/ node scripts/readme-shots.mjs   # README pictur
 node scripts/profile-card.mjs             # the GitHub profile's Curtain card (in ../saaquiblabs-dotgithub)
 # commit, deploy the site, then: upload the social preview on GitHub, and refresh saaquiblabs.com's
 ```
+
+GitHub and browsers cache pictures: after a push, a hard refresh (⌘⇧R) shows the new ones.
