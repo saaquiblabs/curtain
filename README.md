@@ -13,7 +13,7 @@
 
 <p align="center"><a href="https://curtain.saaquiblabs.com"><b>curtain.saaquiblabs.com</b></a></p>
 
-<p align="center"><a href="https://curtain.saaquiblabs.com"><img src="docs/img/social-preview.png" width="840" alt="Curtain's menu by day, with both screens on, and at night, with the L27h-4A monitor turned off behind drapes, over a mountain at dusk."></a></p>
+https://github.com/user-attachments/assets/401f5fa5-d8e6-4ec5-8c07-c9ff12fce162
 
 ## Install
 
