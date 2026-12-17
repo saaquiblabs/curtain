@@ -61,7 +61,8 @@ vec4 pane(float x, float y, float seed){
   float edge = w + sin(y/res.y*3.0 + t*1.7 + seed)*5.0*sc*mov + (y/res.y)*(y/res.y)*8.0*sc*mov;
   if (x > edge) return vec4(0.0);
   float e = 1.2;
-  float dx = (H(x+e,y,seed) - H(x-e,y,seed))/(2.0*e), dy = (H(x,y+e,seed) - H(x,y-e,seed))/(2.0*e);
+  float hR = H(x+e,y,seed), hL = H(x-e,y,seed);   // reused below for the fold's depth: 4 H, not 6
+  float dx = (hR - hL)/(2.0*e), dy = (H(x,y+e,seed) - H(x,y-e,seed))/(2.0*e);
   float rib = sin(x/(22.0*sc)*6.2831853);
   vec3 n = normalize(vec3(-dx*1.4 - rib*.18, -dy*1.4, 1.0));
   vec3 L = normalize(vec3(-.45, -.55, .7));
@@ -76,7 +77,7 @@ vec4 pane(float x, float y, float seed){
   vec3 img = hasTx > .5 ? textureLod(tx, box.xy + vec2(ruv.x, 1.0 - ruv.y)*box.zw, lod + 1.3).rgb : tint;
   // depth: each fold's valley in its own shade, deepest just under the eyelets where the cloth
   // bends hardest; the light comes on as the cloth falls free
-  float hc = (H(x+e,y,seed) + H(x-e,y,seed))*.5;
+  float hc = (hR + hL)*.5;
   float dmax = (w/N)*.3*mix(1.8, 1.0, clamp(W()/.5, 0.0, 1.0));
   float hn = clamp(hc/max(dmax, 1e-3), 0.0, 1.0);
   float zone = 1.0 - smoothstep(30.0*sc, 150.0*sc, y);
@@ -116,16 +117,21 @@ let gl: WebGL2RenderingContext, glCv: HTMLCanvasElement;
 const U: Record<string, WebGLUniformLocation | null> = {};
 const texs = new Map<string, { tx: WebGLTexture; w: number; h: number } | null>();
 
-function setup(): boolean {
+/** Compiles the shader without holding the page up: where the browser compiles in the background
+ *  (KHR_parallel_shader_compile), it's polled each frame and set up once done; elsewhere asking for
+ *  the link status waits, as it always did. Says whether the cloth can run. */
+async function setup(): Promise<boolean> {
   glCv = document.createElement("canvas");
   const c = glCv.getContext("webgl2", { premultipliedAlpha: true, preserveDrawingBuffer: true, alpha: true, antialias: false });
   if (!c) return false;
   gl = c;
+  const par = gl.getExtension("KHR_parallel_shader_compile");
   const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const prog = gl.createProgram()!;
   gl.attachShader(prog, sh(gl.VERTEX_SHADER, "#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0,1);}"));
   gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
   gl.linkProgram(prog);
+  if (par) while (!gl.getProgramParameter(prog, par.COMPLETION_STATUS_KHR)) await new Promise(requestAnimationFrame);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
   gl.useProgram(prog);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -183,6 +189,8 @@ function hang(el: HTMLElement, kind: Kind) {
   drapes.push(d); byEl.set(el, d); seen.observe(el);
 }
 
+/** The most pixels a moving drape is painted at (see draw). */
+const MOVING = 640_000;
 let t = 0;
 /** Paints a drape if anything about it changed since it was last painted. Says whether it's still
  *  settling (it moved, or its sway is easing out). */
@@ -203,17 +211,24 @@ function draw(d: Drape): boolean {
   const cs = getComputedStyle(el);
   const url = d.kind.frost?.(el) ?? "", tex = texture(url);
   const sc = d.mean / 66, N = d.n || Math.max(2, Math.round((bw * 0.5) / d.mean));
-  const dpr = Math.min(devicePixelRatio || 1, W * H > 400_000 ? 1.25 : 2);
   // the sway (the film's mov) runs while the drape moves and eases out over half a second after
   const geo = `${x0.toFixed(1)}|${p.toFixed(4)}`;
   if (geo !== d.geo) { if (d.geo) d.since = 0; d.geo = geo; } else d.since++;
   const live = Math.max(0, 1 - d.since / 30), k = live * live * (3 - 2 * live);
+  // Sharp at rest; while it moves, at most MOVING pixels (a window-wide drape on a big monitor is
+  // 2.7 million at full detail, every frame: it stuttered, owner #70). Soft cloth hides the
+  // difference in motion, and it's painted sharp again the frame it settles.
+  const full = Math.min(devicePixelRatio || 1, W * H > 400_000 ? 1.25 : 2);
+  const dpr = live > 0 ? Math.min(full, Math.sqrt(MOVING / (W * H))) : full;
   const tintA = cs.getPropertyValue("--drape-a"), tintB = cs.getPropertyValue("--drape-b");
   const key = `${W}x${H}@${dpr}|${bw}x${bh}|${geo}|${url}|${!!tex}|${tintA}|${k ? t.toFixed(3) : "s"}`;
   if (key === d.key) return live > 0;
   d.key = key;
+  // the drape's canvas stays at its sharp size; a moving frame is painted smaller and scaled up
+  // into it, so going between moving and still never reallocates a canvas mid-motion
   const cw = Math.max(1, Math.round(W * dpr)), ch = Math.max(1, Math.round(H * dpr));
-  if (glCv.width < cw || glCv.height < ch) { glCv.width = Math.max(glCv.width, cw); glCv.height = Math.max(glCv.height, ch); }
+  const fw = Math.max(1, Math.round(W * full)), fh = Math.max(1, Math.round(H * full));
+  if (glCv.width < fw || glCv.height < fh) { glCv.width = Math.max(glCv.width, fw); glCv.height = Math.max(glCv.height, fh); }
   gl.viewport(0, 0, cw, ch);
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   // the frost covers the parent, as its CSS does (centred)
@@ -235,10 +250,10 @@ function draw(d: Drape): boolean {
   gl.uniform1f(U.soft, d.kind.soft ?? 1); gl.uniform1f(U.glass, d.kind.glass ?? 0.95);
   gl.uniform3f(U.tintA, a[0], a[1], a[2]); gl.uniform3f(U.tintB, b[0], b[1], b[2]);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
-  if (d.cv.width !== cw || d.cv.height !== ch) { d.cv.width = cw; d.cv.height = ch; }
-  d.g.clearRect(0, 0, cw, ch);
+  if (d.cv.width !== fw || d.cv.height !== fh) { d.cv.width = fw; d.cv.height = fh; }
+  d.g.clearRect(0, 0, fw, fh);
   // the viewport sits at the GL canvas's bottom-left
-  d.g.drawImage(glCv, 0, glCv.height - ch, cw, ch, 0, 0, cw, ch);
+  d.g.drawImage(glCv, 0, glCv.height - ch, cw, ch, 0, 0, fw, fh);
   // the wand hangs from the leading eyelet, half a fold in from the leading edge
   el.style.setProperty("--lead", `${((p * bw * 0.5) / N / 2).toFixed(1)}px`);
   return live > 0;
@@ -262,8 +277,8 @@ function scan(root: ParentNode = document) {
   for (const kind of KINDS) root.querySelectorAll<HTMLElement>(kind.sel).forEach((el) => hang(el, kind));
 }
 
-export function cloth() {
-  if (!setup()) return;
+export async function cloth() {
+  if (!(await setup())) return;
   scan();
   for (const ev of ["scroll", "resize", "transitionrun", "animationstart", "pointerover", "click", "keydown"]) addEventListener(ev, kick, { passive: true, capture: true });
   // drapes added later (the menu, the HUD) get their cloth as they arrive
