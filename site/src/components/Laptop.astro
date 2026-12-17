@@ -10,6 +10,11 @@
 // moves it where the browser can't).
 // Every shape is our own drawing; no Apple picture is used (.references/70-desk/ is study only).
 import { macLidSVG, macBaseSVG } from "../devices";
+import sharp from "sharp";
+// The menu's pictures are drawn at the shape the files have (owner, #68: a fixed 372 × 694 frame
+// stretched them a fifth taller than the app, so the menu looked squeezed). All three share a size.
+const menu = await sharp("public/menu/off-light.webp").metadata();
+const menuW = menu.width! / 2, menuH = menu.height! / 2;
 const sf = (name: string) => `--i:url(/sf/${name}.svg)`;
 const dock = ["finder", "github", "photos", "music", "appstore"];
 // Each step: the menu's picture, a word or two, one line (src/story.md, beat 2). The third is
@@ -54,10 +59,10 @@ const steps = [
                 </span>
                 <span class="ddock">{dock.map((d) => <img data-src={`/dock/${d}.avif`} alt="" width="64" height="64" decoding="async" />)}<i class="sep"></i><img class="cur" data-src="/icon-64.webp" alt="" width="64" height="64" decoding="async" /><i class="sep"></i><img data-src="/dock/trash.avif" alt="" width="64" height="64" decoding="async" /></span>
               </div>
-              <div class="pop">
+              <div class="pop" style={`--mw:${menuW};--mh:${menuH}`}>
                 {steps.map((s, i) => (
                   <img class={`pm pm${i}`} data-src={`/menu/${s.pic}-light.webp`} data-srcset={`/menu/${s.pic}-light-640.webp 640w, /menu/${s.pic}-light.webp 744w`}
-                    sizes="(max-width:760px) 45vw, 480px" alt={s.alt} width="372" height="694" decoding="async" />
+                    sizes="(max-width:760px) 45vw, 480px" alt={s.alt} width={menuW} height={menuH} decoding="async" />
                 ))}
               </div>
                           </div>
@@ -131,9 +136,10 @@ const steps = [
   .lap-run .ddock img{display:block;width:4.2em;height:4.2em}
   .lap-run .ddock .cur{width:3.5em;height:3.5em;margin:.35em;border-radius:.8em}
   .lap-run .ddock .sep{align-self:stretch;width:.08em;margin:.5em .3em;background:rgb(255 255 255 / .5)}
-  /* Curtain's menu, hanging from its icon: the real menu, at its real size (372 points wide) */
-  .lap-run .pop{position:absolute;right:calc(var(--pt) * 196);top:calc(var(--pt) * 33);width:calc(var(--pt) * 310);aspect-ratio:372/694;filter:drop-shadow(0 calc(var(--pt) * 16) calc(var(--pt) * 28) rgb(0 0 0 / .32))}
-  .lap-run .pm{position:absolute;inset:0;width:100%;height:100%;border-radius:calc(var(--pt) * 18)}
+  /* Curtain's menu, hanging from its icon: the real menu, at its real size in points and its own
+     shape (--mw × --mh, read from the picture), as it opens on a MacBook Air's 1470-point screen */
+  .lap-run .pop{position:absolute;right:calc(var(--pt) * 150);top:calc(var(--pt) * 33);width:calc(var(--pt) * var(--mw));aspect-ratio:var(--mw)/var(--mh);transform-origin:50% 0;filter:drop-shadow(0 calc(var(--pt) * 16) calc(var(--pt) * 28) rgb(0 0 0 / .32))}
+  .lap-run .pm{position:absolute;inset:0;transform-origin:62% 0;width:100%;height:100%;border-radius:calc(var(--pt) * 18)}
   .lap-run .pm:not([src]){visibility:hidden}
   /* the base, under the lid's hinge line, its feet standing clear under it */
   .lap-run .base{position:relative;display:block;width:100cqw;aspect-ratio:979/31}
@@ -165,10 +171,10 @@ const steps = [
     /* Each moving part runs over its own stretch of the run, from --a to --b (fractions of it).
        Scroll-driven where the browser has it; elsewhere src/pages/index.astro sets --lp (the run's
        progress) and the same keyframes are held at that point (a negative delay, paused). */
-    .lap-run :is(.pm,.lap-run .ls,.lap-run .lap-head,.lap-run .lap-rise,.lap-run .lap-zoom,.lap-run .lap-settle){animation-duration:1s;animation-fill-mode:both;animation-timing-function:linear;animation-play-state:paused;
+    .lap-run :is(.pm,.lap-run .ci,.lap-run .ls,.lap-run .lap-head,.lap-run .lap-rise,.lap-run .lap-zoom,.lap-run .lap-settle){animation-duration:1s;animation-fill-mode:both;animation-timing-function:linear;animation-play-state:paused;
       animation-delay:calc(clamp(0, (var(--lp,0) - var(--a)) / (var(--b) - var(--a)), .999) * -1s)}
     @supports (animation-timeline:view()){
-      .lap-run :is(.pm,.lap-run .ls,.lap-run .lap-head,.lap-run .lap-rise,.lap-run .lap-zoom,.lap-run .lap-settle){animation-play-state:running;animation-delay:0s;animation-duration:auto;animation-timeline:--lap;animation-range:contain calc(var(--a) * 100%) contain calc(var(--b) * 100%)}
+      .lap-run :is(.pm,.lap-run .ci,.lap-run .ls,.lap-run .lap-head,.lap-run .lap-rise,.lap-run .lap-zoom,.lap-run .lap-settle){animation-play-state:running;animation-delay:0s;animation-duration:auto;animation-timeline:--lap;animation-range:contain calc(var(--a) * 100%) contain calc(var(--b) * 100%)}
     }
     /* 0–.12: it rises into place out of the page, growing to full size */
     .lap-run .lap-rise{--a:0;--b:.12;animation-name:lap-rise;animation-timing-function:cubic-bezier(.2,.7,.3,1) !important}
@@ -178,9 +184,12 @@ const steps = [
     .lap-run .lap-head{--a:.06;--b:.97;animation-name:lap-head}
     /* the menu's pictures and the captions: in, held, out, each in turn; a new picture comes in from
        a touch smaller, so the change is seen */
-    .lap-run .pm0{--a:0;--b:.36}.lap-run .pm1{--a:.3;--b:.53}.lap-run .pm2{--a:.47;--b:.74}
-    .lap-run .ls0{--a:.16;--b:.35}.lap-run .ls1{--a:.35;--b:.53}.lap-run .ls2{--a:.53;--b:.72}.lap-run .ls3{--a:.84;--b:1}
+    /* one menu is gone before the next opens (owner, #68: two at once read as a blur), so each
+       step is a menu closing and opening again, as it does when you click Curtain's icon */
+    .lap-run .pm0{--a:0;--b:.345}.lap-run .pm1{--a:.345;--b:.545}.lap-run .pm2{--a:.545;--b:.745}
+    .lap-run .ls0{--a:.16;--b:.345}.lap-run .ls1{--a:.345;--b:.545}.lap-run .ls2{--a:.545;--b:.745}.lap-run .ls3{--a:.84;--b:1}
     .lap-run .pm0{animation-name:pm-first}.lap-run .pm1,.lap-run .pm2{animation-name:pm-step}
+    .lap-run .ci{--a:0;--b:.8;animation-name:ci-blink}
     .lap-run .ls0,.lap-run .ls1,.lap-run .ls2{animation-name:step}.lap-run .ls3{animation-name:step-last}
     /* .8–.97: the MacBook steps back, a little smaller, open and lit, and rises to the middle */
     .lap-run .lap-settle{--a:.8;--b:.97;animation-name:lap-settle;animation-timing-function:cubic-bezier(.4,0,.2,1) !important}
@@ -189,14 +198,16 @@ const steps = [
   @keyframes lap-zoom{0%{transform:none}16%{transform:translate(-22%,8%) scale(1.5)}45%{transform:translate(-22%,9%) scale(1.58)}72%,86%{transform:translate(-22%,10%) scale(1.66)}100%{transform:none}}
   @keyframes lap-head{0%{opacity:1;transform:none}9%,86%{opacity:0;transform:translateY(-16px)}100%{opacity:1;transform:none}}
   @keyframes lap-settle{to{transform:translateY(-6%) scale(.72)}}
-  /* each move of the menu is pushed in (round 9, owner: "it just comes and goes, you don't even
-     know"): the next picture slides in from the right over the last, a ring of the accent lights
-     round it as it lands and fades, then it is pushed out to the left */
-  @keyframes pm-first{0%,74%{opacity:1;transform:none}100%{opacity:0;transform:translateX(-22%) scale(.9)}}
-  @keyframes pm-step{0%{opacity:0;transform:translateX(26%) scale(.9);box-shadow:0 0 0 0 rgb(var(--acc-rgb) / 0)}
+  /* each move (owner, #68: "something else is coming on each scroll"): the menu folds shut up into
+     Curtain's icon, the icon's pill blinks, and the next menu drops open out of it, a ring of the
+     accent lighting round it as it lands */
+  /* the pill behind Curtain's icon goes out as each menu shuts (.345, .545 of the run) */
+  @keyframes ci-blink{0%,40%,47%,65%,72%,100%{background:rgb(255 255 255 / .26)}43%,68%{background:rgb(255 255 255 / 0)}}
+  @keyframes pm-first{0%,84%{opacity:1;transform:none}96%,100%{opacity:0;transform:translateY(-3%) scale(.9,.06)}}
+  @keyframes pm-step{0%,6%{opacity:0;transform:translateY(-3%) scale(.9,.06);box-shadow:0 0 0 0 rgb(var(--acc-rgb) / 0)}
     20%{opacity:1;transform:none;box-shadow:0 0 0 calc(var(--pt) * 9) rgb(var(--acc-rgb) / .8)}
-    38%{box-shadow:0 0 0 calc(var(--pt) * 16) rgb(var(--acc-rgb) / 0)}
-    74%{opacity:1;transform:none}100%{opacity:0;transform:translateX(-22%) scale(.9)}}
+    38%{box-shadow:0 0 0 calc(var(--pt) * 18) rgb(var(--acc-rgb) / 0)}
+    84%{opacity:1;transform:none}96%,100%{opacity:0;transform:translateY(-3%) scale(.9,.06)}}
   /* a caption is gone before the next comes in, so two never overlap */
   @keyframes step{0%,6%{opacity:0;transform:translateX(var(--push,48px))}24%,72%{opacity:1;transform:none}90%,100%{opacity:0;transform:translateX(calc(var(--push,48px) * -.84))}}
   @keyframes step-last{0%{opacity:0;transform:translateY(12px)}35%,100%{opacity:1;transform:none}}
