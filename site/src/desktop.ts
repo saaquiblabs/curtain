@@ -75,11 +75,11 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
       // the new one comes in on top; the old one goes only once it's covered
       front.classList.remove("top"); back.classList.add("top", "on");
       mac.dataset.wp = w.id; mac.dataset.ink = w.ink; mac.style.setProperty("--shade", String(w.shade));
-      if (still.matches) { front.classList.remove("on"); return; }
+      if (still.matches) { front.classList.remove("on"); shrink(); return; }
       let k = Math.floor(rnd(0, KINDS.length)); if (k === lastKind) k = (k + 1) % KINDS.length; lastKind = k;
       const [frames, ms] = KINDS[k]();
       back.animate(frames, { duration: ms, easing: "cubic-bezier(.45,0,.2,1)" }).finished
-        .then(() => { if (n === turn) front.classList.remove("on"); }, () => {});
+        .then(() => { if (n === turn) { front.classList.remove("on"); shrink(); } }, () => {});
     });
   };
   const wallpaper = (id: string) => {
@@ -110,13 +110,30 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
   // the notification, the Dock and the notch as their own soft shapes), so the glass has something
   // to blur without blurring live. Painted as the run starts, so it's today's wallpaper.
   let frostUrl = "";
+  // the wallpaper on show, decoded small off the main thread, ready for the frost
+  let small: { src: string; b: ImageBitmap } | null = null;
+  const shrink = () => {
+    const wp = mac.querySelector<HTMLImageElement>(".wp.on");
+    if (!wp || !wp.complete || !wp.naturalWidth || small?.src === wp.currentSrc || !("createImageBitmap" in window)) return;
+    const src = wp.currentSrc;
+    createImageBitmap(wp, { resizeWidth: 480, resizeQuality: "medium" }).then((b) => { small?.b.close(); small = { src, b }; }, () => {});
+  };
+  // ready before the first close: once the page has loaded and gone quiet
+  addEventListener("load", () => ("requestIdleCallback" in window ? requestIdleCallback(shrink, { timeout: 3000 }) : setTimeout(shrink, 1500)), { once: true });
+  if (document.readyState === "complete") shrink();
   const frost = () => {
     const W = 360, m = mac.getBoundingClientRect(), H = Math.round((W * m.height) / m.width), k = W / m.width;
     const c = Object.assign(document.createElement("canvas"), { width: W, height: H }), g = c.getContext("2d");
     if (!g || !m.width) return;
     g.fillStyle = "#2A3049"; g.fillRect(0, 0, W, H);
     const wp = $<HTMLImageElement>(".wp.on");
-    if (wp.complete && wp.naturalWidth) {
+    if (small && small.src === wp.currentSrc) {
+      // the wallpaper, decoded small ahead of time (below): drawing the full picture here decoded
+      // it on the spot, 70 ms just as the drapes start to close (owner, #70: it stuttered)
+      const s = Math.max(W / small.b.width, H / small.b.height), w = small.b.width * s, h = small.b.height * s;
+      const [px, py] = getComputedStyle(wp).objectPosition.split(" ").map((v) => parseFloat(v) / 100);
+      g.drawImage(small.b, (W - w) * (px || 0.5), (H - h) * (Number.isFinite(py) ? py : 0.5), w, h);
+    } else if (wp.complete && wp.naturalWidth) {
       const s = Math.max(W / wp.naturalWidth, H / wp.naturalHeight), w = wp.naturalWidth * s, h = wp.naturalHeight * s;
       const [px, py] = getComputedStyle(wp).objectPosition.split(" ").map((v) => parseFloat(v) / 100);
       try { g.drawImage(wp, (W - w) * (px || 0.5), (H - h) * (Number.isFinite(py) ? py : 0.5), w, h); } catch { /* the plain dusk */ }
@@ -213,7 +230,7 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
   };
   const kick = () => { if (!raf) raf = requestAnimationFrame(swell); };
   dock.addEventListener("pointermove", (e) => {
-    if (still.matches || e.pointerType !== "mouse" || dragging) return;
+    if (still.matches || e.pointerType !== "mouse") return;
     px = e.clientX; want = 1; kick();
   });
   dock.addEventListener("pointerleave", () => { want = 0; kick(); });
@@ -230,133 +247,31 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
     el.addEventListener("click", () => { bounceIt(el); DOES[id]?.(); });
   }
 
-  // --- the Trash: drag a desktop item into it, or select one and press ⌘⌫ (or Delete). It fills;
-  // open it to put things back or empty it. Kept for this visit only.
-  const trash = $<HTMLButtonElement>("[data-dock=trash]"), trashTip = trash.querySelector<HTMLElement>(".tip")!;
-  const dis = [...mac.querySelectorAll<HTMLElement>(".di")];
-  const binned: HTMLElement[] = [];
-  let dragging = false;
-  const syncTrash = () => {
-    trash.toggleAttribute("data-full", binned.length > 0);
-    trash.setAttribute("aria-label", binned.length ? `Trash, ${binned.length} item${binned.length > 1 ? "s" : ""}` : "Trash, empty");
-    drawTrash();
-  };
-  const toTrash = (el: HTMLElement, fly = true) => {
-    if (binned.includes(el)) return;
-    const next = dis.find((d) => d !== el && !binned.includes(d) && !d.hasAttribute("data-gone"));
-    const gone = () => { el.classList.remove("to-trash"); el.dataset.gone = ""; el.style.removeProperty("--x"); el.style.removeProperty("--y"); };
-    binned.push(el);
-    if (fly && !still.matches) {
-      // it falls into the Trash: from where it is to the Trash's middle, shrinking
-      const r = el.getBoundingClientRect(), t = trash.getBoundingClientRect();
-      const x = parseFloat(el.style.getPropertyValue("--x")) || 0, y = parseFloat(el.style.getPropertyValue("--y")) || 0;
-      el.style.setProperty("--x", `${x + t.left + t.width / 2 - (r.left + r.width / 2)}px`);
-      el.style.setProperty("--y", `${y + t.top + t.height / 2 - (r.top + r.height / 2)}px`);
-      el.classList.add("to-trash");
-      setTimeout(gone, 270);
-    } else gone();
-    bounceIt(trash);
-    if (document.activeElement === el) (next ?? trash).focus({ preventScroll: true });
-    syncTrash();
-  };
-  const putBack = (el: HTMLElement) => {
-    const i = binned.indexOf(el);
-    if (i < 0) return;
-    binned.splice(i, 1); delete el.dataset.gone;
-    syncTrash();
-  };
-  const emptyTrash = () => { for (const el of binned.splice(0)) el.closest("li")!.remove(); syncTrash(); };
-
-  // Pressing a desktop item selects it; dragging it moves it (anywhere on the desktop, or into the
-  // Trash, which darkens under it); double-clicking opens it, as Return does.
-  for (const el of dis) {
-    el.addEventListener("click", (e) => { if (e.detail > 0) e.preventDefault(); }); // a click selects; Return (detail 0) opens
-    el.addEventListener("dblclick", () => { if (el instanceof HTMLAnchorElement && el.href) location.href = el.href; });
-    el.addEventListener("keydown", (e) => {
-      if ((e.key === "Backspace" && (e.metaKey || e.ctrlKey)) || e.key === "Delete") { e.preventDefault(); toTrash(el); }
-    });
-    el.addEventListener("pointerdown", (e) => {
-      if (e.button) return;
-      el.focus({ preventScroll: true });
-      const sx = e.clientX, sy = e.clientY;
-      const x0 = parseFloat(el.style.getPropertyValue("--x")) || 0, y0 = parseFloat(el.style.getPropertyValue("--y")) || 0;
-      let moved = false, over = false;
-      const move = (ev: PointerEvent) => {
-        const dx = ev.clientX - sx, dy = ev.clientY - sy;
-        if (!moved && Math.hypot(dx, dy) < 4) return;
-        if (!moved) { moved = true; dragging = true; el.dataset.drag = ""; }
-        el.style.setProperty("--x", `${x0 + dx}px`); el.style.setProperty("--y", `${y0 + dy}px`);
-        const t = trash.getBoundingClientRect();
-        over = trash.offsetParent !== null && ev.clientX > t.left - 8 && ev.clientX < t.right + 8 && ev.clientY > t.top - 14 && ev.clientY < t.bottom + 8;
-        trash.toggleAttribute("data-over", over);
-        trashTip.textContent = over ? "Move to Trash" : "Trash";
-      };
-      // followed on the window, so a fast drag that outruns the icon isn't lost
-      const up = () => {
-        removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
-        if (!moved) return;
-        delete el.dataset.drag; dragging = false; trash.removeAttribute("data-over"); trashTip.textContent = "Trash";
-        // the click that ends a drag doesn't open anything
-        const eat = (ev: Event) => ev.preventDefault();
-        el.addEventListener("click", eat, { once: true, capture: true });
-        setTimeout(() => el.removeEventListener("click", eat, { capture: true }), 0);
-        if (over) toTrash(el);
-        else {
-          // keep it on the desktop: not under the menu bar, not off an edge
-          const r = el.getBoundingClientRect(), d = mac.getBoundingClientRect();
-          const fx = Math.max(d.left - r.left, Math.min(d.right - r.right, 0)), fy = Math.max(d.top + 40 - r.top, Math.min(d.bottom - r.bottom, 0));
-          el.style.setProperty("--x", `${(parseFloat(el.style.getPropertyValue("--x")) || 0) + fx}px`);
-          el.style.setProperty("--y", `${(parseFloat(el.style.getPropertyValue("--y")) || 0) + fy}px`);
-        }
-      };
-      addEventListener("pointermove", move);
-      addEventListener("pointerup", up); addEventListener("pointercancel", up);
-    });
-  }
-
-  // the desktop item last selected, for File › Move to Trash
-  let picked_: HTMLElement | null = null;
-  for (const el of dis) el.addEventListener("focus", () => { picked_ = el; });
-  mac.addEventListener("pointerdown", (e) => { if (!(e.target as Element).closest(".di,.mmenu,.mb-m")) picked_ = null; });
-
-  // The Trash window: what's in it, Put Back for the one selected, Empty.
+  // --- the Trash. The desktop has no items since #68 (owner: clean and minimal), so nothing can
+  // be dragged into it: it opens, as a Mac's does, on an empty window. (The drag-to-Trash, Put
+  // Back and Empty code went with the items; it's in git history, if items come back.)
+  const trash = $<HTMLButtonElement>("[data-dock=trash]");
+  trash.setAttribute("aria-label", "Trash, empty");
   const tw = document.createElement("section");
   tw.className = "twin"; tw.hidden = true; tw.setAttribute("role", "dialog"); tw.setAttribute("aria-label", "Trash");
-  tw.innerHTML = `<header class="win-bar"><span class="lights"><button type="button" class="l-close" aria-label="Close Trash"></button><i class="l-min" aria-hidden="true"></i><i class="l-zoom" aria-hidden="true"></i></span><span class="win-title" aria-hidden="true">Trash</span><span class="tw-tools"><button type="button" class="tw-back" disabled>Put Back</button><button type="button" class="tw-empty-btn" disabled>Empty</button></span></header><ul class="tw-list"></ul>`;
+  tw.innerHTML = `<header class="win-bar"><span class="lights"><button type="button" class="l-close" aria-label="Close Trash"></button><i class="l-min" aria-hidden="true"></i><i class="l-zoom" aria-hidden="true"></i></span><span class="win-title" aria-hidden="true">Trash</span><span class="tw-tools"><button type="button" class="tw-back" disabled>Put Back</button><button type="button" class="tw-empty-btn" disabled>Empty</button></span></header><ul class="tw-list"><li class="tw-empty">Trash is empty</li></ul>`;
   mac.append(tw);
-  const twList = tw.querySelector<HTMLElement>(".tw-list")!, twBack = tw.querySelector<HTMLButtonElement>(".tw-back")!, twEmpty = tw.querySelector<HTMLButtonElement>(".tw-empty-btn")!;
-  let chosen: HTMLElement | null = null;
-  function drawTrash() {
-    if (chosen && !binned.includes(chosen)) chosen = null;
-    twList.replaceChildren(...(binned.length ? binned.map((el) => {
-      const li = document.createElement("li"), b = document.createElement("button");
-      b.type = "button"; b.setAttribute("aria-pressed", String(el === chosen));
-      b.append(el.querySelector("img")!.cloneNode(), Object.assign(document.createElement("span"), { textContent: el.querySelector("span")!.textContent }));
-      b.addEventListener("click", () => { chosen = el; drawTrash(); twList.querySelectorAll("button")[binned.indexOf(el)]?.focus({ preventScroll: true }); });
-      b.addEventListener("dblclick", () => putBack(el));
-      li.append(b); return li;
-    }) : [Object.assign(document.createElement("li"), { className: "tw-empty", textContent: "Trash is empty" })]));
-    twBack.disabled = !chosen; twEmpty.disabled = !binned.length;
-  }
-  const openTrash = () => { tw.hidden = false; drawTrash(); (twList.querySelector("button") ?? tw.querySelector<HTMLElement>(".l-close"))!.focus({ preventScroll: true }); };
+  const openTrash = () => { tw.hidden = false; tw.querySelector<HTMLElement>(".l-close")!.focus({ preventScroll: true }); };
   const closeTrash = () => { if (tw.hidden) return; tw.hidden = true; trash.focus({ preventScroll: true }); };
   trash.addEventListener("click", () => (tw.hidden ? openTrash() : closeTrash()));
   tw.querySelector(".l-close")!.addEventListener("click", closeTrash);
-  twBack.addEventListener("click", () => { if (chosen) putBack(chosen); });
-  twEmpty.addEventListener("click", emptyTrash);
   tw.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); closeTrash(); } });
   // Right-click (or Control-click) the Trash: Open, Empty Trash
   trash.addEventListener("contextmenu", (e) => {
     e.preventDefault();
     closeAll(false);
-    const m = build([{ label: "Open", run: openTrash }, "-", { label: "Empty Trash", run: emptyTrash, off: !binned.length }], 0);
+    const m = build([{ label: "Open", run: openTrash }, "-", { label: "Empty Trash", run: () => {}, off: true }], 0);
     layers.push(m);
     const r = trash.getBoundingClientRect();
     place(m, r.left + r.width / 2 - 60, r.top);
     m.style.top = `${r.top - mac.getBoundingClientRect().top - m.offsetHeight - 8}px`;
     items(m)[0]?.focus({ preventScroll: true });
   });
-  syncTrash();
 
   // --- the clock: the visitor's own day and time, as macOS shows it ---
   const clock = () => {
@@ -434,7 +349,7 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
       "-",
       { label: "Settings…", key: "⌘,", run: opts.openMenu },
       "-",
-      { label: "Empty Trash…", key: "⇧⌘⌫", run: emptyTrash, off: !binned.length },
+      { label: "Empty Trash…", key: "⇧⌘⌫", run: () => {}, off: true },
       "-",
       { label: "Hide Curtain", key: "⌘H", off: true },
     ],
@@ -443,7 +358,7 @@ export function desktop(mac: HTMLElement, opts: { repo: string; brew: string; op
       "-",
       { label: "Get Info", icon: "info.circle", key: "⌘I", run: go("see") },
       "-",
-      { label: "Move to Trash", icon: "trash", key: "⌘⌫", run: () => { if (picked_) toTrash(picked_); }, off: !picked_ || binned.includes(picked_) },
+      { label: "Move to Trash", icon: "trash", key: "⌘⌫", run: () => {}, off: true },
     ],
     edit: () => [
       { label: "Undo", icon: "arrow.uturn.backward", key: "⌘Z", off: true },
