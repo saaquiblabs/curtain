@@ -64,7 +64,7 @@
      white shell's edge; its stand */
   #monW{position:absolute;left:298px;top:225px;width:864px;height:663px}
   .stand{position:absolute;left:50%;width:404px;height:171px;translate:-50% 0;top:492px}
-  .stand svg,#macLid>svg,#macBase>svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}
+  .stand svg,#mac>svg{display:block;width:100%;height:100%;overflow:visible}
   /* v13: the bezel as the MacBook draws its own: black glass with a faint sheen at the top, a thin
      machined rim (lit top-left, in shade bottom-right) and a hairline where glass meets metal */
   .face{position:relative;padding:9px 9px 12px;border-radius:9px;background:linear-gradient(180deg,#141518,#08080A 12%,#060607);
@@ -107,11 +107,8 @@
   .fw{font-family:Inter,sans-serif;font-size:300px;letter-spacing:-.035em}
   /* the MacBook whole, feet and all (src/devices.ts macbookSVG): its screen under the frame's opening */
   #mac{position:absolute;left:1080px;top:531px;width:600px;height:367.7px}
-  #macLid>.scr{position:absolute;border-radius:1.4% 1.4% 0 0/2% 2% 0 0}
-  #macLid>svg{position:absolute;inset:0}
-  /* v27 · the lid turns on its hinge (569 of the frame's 600 units); the base stays on the desk */
-  #macLid{position:absolute;inset:0;transform-origin:50% 94.833%;clip-path:inset(-50% -10% 5.167% -10%)}
-  #macBase{position:absolute;inset:0;clip-path:inset(94.833% -10% -10% -10%)}   /* the whole drawing again, only below the hinge */
+  #mac>.scr{position:absolute;border-radius:1.4% 1.4% 0 0/2% 2% 0 0}
+  #mac>svg{position:absolute;inset:0}
   #dtB .bar{height:37px;line-height:37px;background:rgb(0 0 0 / .18);color:#fff}
   #macBlack{position:absolute;inset:0;background:#000;opacity:0}
   #drapeCv{position:absolute;left:0;top:0;width:100%;height:100%}
@@ -286,14 +283,14 @@
     </div></div></div>
   </div>
   <i id="macShade"></i>
-  <div id="mac" class="reflect"><div id="macLid">
+  <div id="mac" class="reflect">
       <div class="scr" id="macScr" style="/*SCREENBOX*/"><div class="dt" id="dtB">
         <div class="bar"><b style="left:20px">Finder</b><span style="left:90px">File</span><span style="left:132px">Edit</span><span style="left:176px">View</span><span style="left:1420px" id="clkB">11:59 PM</span></div>
         <div class="say" id="sayB" style="top:400px;font-size:96px"><span class="ln">This one stays open.</span></div>
         <div class="say" id="sayB2" style="top:400px;font-size:96px"><span class="ln" style="opacity:0">But its screen stays on.</span></div>
       </div><i id="macBlack"></i><canvas id="drapeCv"></canvas></div>
       <!--MACBOOK:mbk-->
-  </div><div id="macBase"><!--MACBOOK:mbkb--></div></div>
+  </div>
   <div class="win gwin" id="winA" style="width:200px;height:132px"><i></i><pre id="gmini"></pre></div>
   <div class="win swin" id="winB" style="width:190px;height:118px"><i></i><img src="/og.png" alt=""></div>
   <span class="chip" id="chip1">Touch ID</span><span class="chip" id="chip2">Trackpad</span><span class="chip" id="chip3">Mic</span>
@@ -468,11 +465,12 @@ function deskStar(t) {
   const fade = 1 - ramp(t, ...DS.fade);
   inkShow($("#sayM .ln"), inkEase(ramp(t, ...DS.m)), t < DS.m[0] ? 0 : fade);
   inkShow($("#sayB .ln"), inkEase(ramp(t, ...DS.b)), t < DS.b[0] ? 0 : fade);
-  const st = $("#star"), on = win(t, DS.m[0] - .6, DS.out[1]) ? ramp(t, DS.m[0] - .6, DS.m[0] - .4) * (1 - ramp(t, DS.out[1] - .25, DS.out[1])) : 0;
-  if (!on) return;
+  // v28 (owner): the star is there only while it writes: it starts with the line and is gone when the line is written
+  const st = $("#star"), on = Math.max(...[DS.m, DS.b].map(([a, b]) => ramp(t, a - .05, a) * (1 - ramp(t, b - .02, b + .12))));
+  if (!on) { if (t < 13) st.style.opacity = 0; return; }   // gone, not left where it was (the "curtain." star is its own after 13)
   const [x, y] = deskPen(t), [px, py] = deskPen(t - .03), flying = t < DS.m[0] || win(t, DS.hold, DS.b[0]) || t > DS.b[1];
   const a = Math.hypot(x - px, y - py) > .5 ? Math.atan2(y - py, x - px) * 180 / Math.PI : 0;
-  st.style.opacity = on * (win(t, DS.m[1], DS.hold) ? .75 : 1);
+  st.style.opacity = on;
   st.style.transform = `translate(${x}px,${y}px) rotate(${a}deg) scale(${flying ? .7 : .42},.5)`;
 }
 
@@ -666,7 +664,9 @@ function lensAt(t) {
 }
 function drawInk(t) {
   INK ??= buildInk();
-  const L = lensAt(t), on = Math.max(clamp(t / .12) * (1 - ramp(t, OS.w1[1], OS.w1[1] + .2)), ramp(t, OS.fly1[0] - .15, OS.fly1[0]) * (1 - ramp(t, OS.w3[1], OS.w3[1] + .2)));
+  const L = lensAt(t), Wi = W_.findIndex(([a, b]) => t >= a - .05 && t < b + .12), ws = Wi < 0 ? t : W_[Wi][0];
+  // v28 (owner): the star only while it writes: it starts with the phrase and is gone when the phrase is written
+  const on = Wi < 0 ? 0 : ramp(t, ws - .05, ws) * (1 - ramp(t, W_[Wi][1] - .02, W_[Wi][1] + .12));
   // the type, uncovered by the star's strokes
   otx.setTransform(1, 0, 0, 1, 0, 0); omk.setTransform(1, 0, 0, 1, 0, 0); otx.clearRect(0, 0, SW, SH); omk.clearRect(0, 0, SW, SH);
   otx.font = `500 ${FS}px Inter`; otx.fillStyle = "#fff"; omk.strokeStyle = omk.fillStyle = "#fff"; omk.lineCap = omk.lineJoin = "round"; omk.lineWidth = .22 * FS;
@@ -682,13 +682,14 @@ function drawInk(t) {
     if (on > 0) {   // the star: a beam along the path it just took (long in flight), a hot head, dust
       const n = 24, flying = Math.max(Math.sin(Math.PI * clamp(ramp(t, ...OS.fly1))), Math.sin(Math.PI * clamp(ramp(t, ...OS.fly2)))), span = t < OS.w1[0] + .2 ? .7 : lerp(.16, .55, flying);
       c.lineCap = "round";
-      for (let i = 0; i < n; i++) { const [ax, ay] = penAt(t - i * span / n), [bx, by] = penAt(t - (i + 1) * span / n), k = 1 - i / n;
+      for (let i = 0; i < n; i++) { const ta = t - i * span / n, tb2 = t - (i + 1) * span / n; if (tb2 < ws) break;   // the tail only along what it wrote
+        const [ax, ay] = penAt(ta), [bx, by] = penAt(tb2), k = 1 - i / n;
         c.globalAlpha = on * k ** 1.2 * .9; c.lineWidth = lerp(2, 11, k); c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke(); }
       const [hx, hy] = penAt(t), g = c.createRadialGradient(hx, hy, 0, hx, hy, 18);
       g.addColorStop(0, "#fff"); g.addColorStop(.4, "rgba(255,255,255,.85)"); g.addColorStop(1, "rgba(255,255,255,0)");
       c.globalAlpha = on; c.fillStyle = g; c.beginPath(); c.arc(hx, hy, 18, 0, 7); c.fill(); c.fillStyle = "#fff";
       for (let i = 0; i < 70; i++) { const tb = .2 + (OS.w3[1] - .2) * hsh(i), age = t - tb, life = .5 + .6 * hsh(i + 50);
-        if (age < 0 || age > life) continue;
+        if (age < 0 || age > life || !W_.some(([a, b]) => tb >= a && tb <= b)) continue;   // dust only where it wrote
         const [x, y] = penAt(tb); c.globalAlpha = (1 - age / life) * .75;
         c.beginPath(); c.arc(x + (hsh(i + 100) - .5) * 40 * age, y + (5 + 25 * hsh(i + 150)) * age, 1 + 1.4 * hsh(i + 200), 0, 7); c.fill(); }
       c.globalAlpha = 1;
@@ -976,7 +977,7 @@ function renderMain(t) {
     c.style.opacity = win(t, 23.55, 25.3) ? 1 : 0; c.style.transform = ""; c.style.filter = "";
     c.style.clipPath = `inset(-20% ${(1 - wk) * 100}% -20% 0)`;
     const r = c.getBoundingClientRect();
-    if (t > 13) { st.style.opacity = win(t, 23.45, 24.5) ? Math.min(1, ramp(t, 23.45, 23.6) * 3) * (1 - ramp(t, 24.2, 24.45)) : 0;   // v21: the desk's star is its own before this
+    if (t > 13) { st.style.opacity = win(t, 23.5, 24.4) ? ramp(t, 23.5, 23.55) * (1 - ramp(t, 24.23, 24.37)) : 0;   // v28: with the word, no longer   // v21: the desk's star is its own before this
       st.style.transform = `translate(${r.x + r.width * wk}px,${r.y + r.height * (.55 - .1 * Math.sin(wk * 9))}px) rotate(${-8 + 16 * Math.sin(wk * 9)}deg)`; } }
   if (win(t, 25.5, 27.9)) {
     // v16: it lands on Curtain's own icon in the menu bar of the close-up, wherever that camera has it
@@ -1183,12 +1184,11 @@ function renderProblem(p) {
   // is struck through and the lid opens again. Both screens go dark together (all or nothing). Keep it
   // open: the MacBook's glow lifts; just its screen off: the MacBook alone goes dark, the monitor stays on.
   if (p >= PR.pull[1] - .1) {
-    const close = inOut(ramp(p, PR.lid + .3, PR.lid + 1.5)) * (1 - inOut(ramp(p, PR.row[2] + .75, PR.lidOut + .2)));
-    $("#macLid").style.transform = close ? `perspective(6000px) rotateX(${-68 * close}deg)` : "";   // nearly square on: the lid folds down onto its hinge
-    $("#macLid").style.filter = close ? `brightness(${1 - .35 * close})` : "";
+    // v28 (owner): no lid drawn closing; its screen goes dark as a closed lid's would, and comes back as the reasons are struck
+    const close = inOut(ramp(p, PR.lid + .4, PR.lid + 1.1)) * (1 - inOut(ramp(p, PR.row[2] + .75, PR.row[2] + 1.35)));
     const both = inOut(ramp(p, PR.gap + 1.05, PR.gap + 1.45)) * (1 - inOut(ramp(p, PR.gap + 2.05, PR.gap + 2.5)));
     const mine = inOut(ramp(p, PR.just + .8, PR.just + 1.4)), lift = Math.sin(Math.PI * ramp(p, PR.keep + .2, PR.just + .8));
-    const black = Math.max(close * .9, both, mine);
+    const black = Math.max(close, both, mine);
     $("#macBlack").style.opacity = black;
     $("#dtM").style.filter = both ? `brightness(${1 - .93 * both})` : "";
     $("#glowM").style.opacity = 1 - .9 * both;
@@ -1217,7 +1217,6 @@ END += PL - PSKIP;
 // renderProblem(p) for PL seconds, then main time picks up at 23.3 ("What you need is a curtain.").
 function render(f) {
   F = f; const m = f - OPEN_D;
-  $("#macLid").style.transform = "";
   if (m < PS0) renderMain(m);
   else if (m < PS0 + PL) { renderMain(PS0); renderProblem(m - PS0); }
   else { renderMain(m - PL + PSKIP); show("#Lfly", 0); }
