@@ -1,4 +1,4 @@
-// Curtain's look: Linen & Dusk (the owner's pick on issue #3; see docs/identity/directions.html).
+// Curtain's look: Linen & Dusk (chosen on issue #3).
 // Every colour, shape, surface and motion the menu uses comes from here; the views read nothing
 // else. Follows macOS: frosted linen with dusk blue by day, deep graphite with a lighter dusk blue at night.
 // Increase Contrast strengthens text and edges in both. The desk map (#24) is drawn from the
