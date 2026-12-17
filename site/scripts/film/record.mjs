@@ -8,6 +8,7 @@
 //   node scripts/film/record.mjs --stills 1,6.5,10   still frames at those seconds (PNG, no video)
 //   node scripts/film/record.mjs --draft             854×480 at 30 fps, quick, to check the cut (FPS=60 for the final smoothness)
 //   node scripts/film/record.mjs                     1920×1080 at 60 fps
+//   UNTIL=10 (with either): only the film's first 10 seconds, to judge one passage
 // Writes to OUT (default: the system's temp folder), and never into the repo.
 import { chromium } from "playwright";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -74,7 +75,7 @@ if (stillsAt) {
 }
 // Every frame drawn on purpose: the page is put at each moment (window.__seek) and photographed, so
 // a heavy frame (WebGL drapes, the LED glow, on the CPU) can never make the film stutter or drop.
-const end = await page.evaluate(() => window.__END);
+const end = Math.min(await page.evaluate(() => window.__END), Number(process.env.UNTIL ?? Infinity));   // UNTIL=10: only the first 10 s
 await page.evaluate(() => window.__seek(0));
 const t0 = Date.now(), total = Math.ceil(end * FPS);
 for (let i = 0; i < total; i++) {
