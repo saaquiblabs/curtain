@@ -164,9 +164,16 @@ const canonical = noindex ? null : urlOf(Astro.url.pathname.replace(/\/$/, "") |
       })();
     </script>
     <script>
-      // the drapes' cloth, on every page that has drapes (src/cloth.ts, #68)
-      import { cloth } from "../cloth";
-      cloth();
+      // the drapes' cloth, on every page that has drapes (src/cloth.ts, #68), fetched at the
+      // visitor's first scroll, point, tap or key (owner, 2026-12-17): the opening on load keeps
+      // the CSS drapes, so the page stays in its budgets (50 KB of JS, phone performance 99); the
+      // glass cloth takes over from the first touch on.
+      const go = ["scroll", "wheel", "pointerover", "pointerdown", "touchstart", "keydown"] as const;
+      const start = () => {
+        for (const ev of go) removeEventListener(ev, start, true);
+        import("../cloth").then((m) => m.cloth());
+      };
+      for (const ev of go) addEventListener(ev, start, { passive: true, capture: true, once: true });
     </script>
   </body>
 </html>
