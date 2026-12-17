@@ -1,0 +1,16 @@
+/* the Turn back on banner (Sources/Banner/Banner.swift): over the curtain, at the foot of the screen */
+.tbo{position:absolute;z-index:50;left:50%;bottom:110px;translate:-50% 0;display:flex;align-items:center;gap:12px;padding:7px 8px 7px 16px;border-radius:999px;white-space:nowrap;
+  font:600 14px/1 var(--mac);color:var(--ink);background:var(--glass);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
+  box-shadow:inset 0 0 0 1px var(--glass-edge),0 16px 40px -12px rgb(0 0 0 / .5)}
+.tbo[hidden]{display:none}
+.tbo-mark{width:22px;height:18px;color:light-dark(#5D6FA6,#0A84FF)}
+.tbo-on{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border:0;border-radius:999px;font:inherit;font-size:13px;color:#fff;background:var(--hl);cursor:default}
+.tbo-on:hover{filter:brightness(1.08)}
+.tbo-on .sf{width:13px;height:13px}
+.tbo .keys kbd{font-size:11px}
+.tbo-x{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;color:var(--ink);background:light-dark(rgb(0 0 0 / .06),rgb(255 255 255 / .1));cursor:default}
+.tbo-x .sf{width:10px;height:10px}
+@media (prefers-reduced-motion:no-preference){.tbo:not([hidden]){animation:tbo-in .2s ease-out}}
+@keyframes tbo-in{from{opacity:0;translate:-50% 8px}}
+/* Curtain's menu over the desktop's glass */
+.mac-desk .pmenu{z-index:35}

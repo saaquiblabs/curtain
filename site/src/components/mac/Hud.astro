@@ -1,0 +1,25 @@
+---
+// The HUD (src/home/play.ts fills it). Styles: src/styles/mac/hud.css.
+import { lenovoStandSVG, macbookSVG, macScreenBox } from "../../devices";
+
+// The HUD's three, left to right as they sit on the desk; drop: how far a monitor's stand reaches
+// below its face (src/devices.ts), so their feet share the floor.
+const HUD = [
+  { id: "studio", k: "wide", name: "Studio", drop: 175 },
+  { id: "mac", k: "mbp", name: "MacBook", drop: 0 },
+  { id: "lenovo", k: "tall", name: "L27h-4A", drop: 64 },
+];
+const sf = (name: string) => `--i:url(/sf/${name}.svg)`;
+---
+
+{/* What ⌃⌥C (or Turn off) just did, shown as macOS shows a volume change: the desk's three
+     screens in a HUD, drapes closing over the ones turned off and opening as they come back.
+     Round 9 (owner: bigger and richer, properly aligned): the three at true proportions on one
+     floor, each on its stand (src/devices.ts) with the desktop's wallpaper on its screen, its
+     name and what it's doing under it, then the line, and what Curtain kept. */}
+<div class="hud" aria-hidden="true"><span class="hud-desk">{HUD.map((d) => <span class={`hud-d ${d.k}`}>
+  <span class="hud-dev">{d.id === "mac"
+    ? <span class="hud-mac"><span class="hud-s" data-screen="mac" data-state="on" style={`left:${macScreenBox.left};top:${macScreenBox.top};width:${macScreenBox.width};height:${macScreenBox.height}`}><i class="dl"></i><i class="dr"></i></span><i class="hud-frame" set:html={macbookSVG("hudm", true)}></i></span>
+    : <><span class="hud-s" data-screen={d.id} data-state="on"><i class="dl"></i><i class="dr"></i></span><i class="hud-st" style={`--drop:${d.drop}`} set:html={lenovoStandSVG(`huds-${d.id}`, d.drop, true)}></i></>}</span>
+  <span class="hud-cap"><b>{d.name}</b><em data-screen={d.id} data-state="on"></em></span>
+</span>)}</span><span class="hud-line"><i class="sf" style={sf("curtains.closed")}></i><b class="hud-t"></b></span><span class="hud-sub"></span></div>

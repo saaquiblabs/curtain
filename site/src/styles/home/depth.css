@@ -1,0 +1,26 @@
+/* Depth (#66). Ported from openship (Apache-2.0, apps/web: DarkSection and useGsapScroll), its
+   GSAP ScrollTriggers rewritten as CSS scroll-driven animations: no script, run off the main
+   thread, so scrolling stays smooth on a MacBook Air. Without support, or with Reduce Motion,
+   everything simply sits still and visible.
+   - A plane (each section's one visual) rises and zooms from .9 to full size as it comes in, and
+     zooms back to .94 as it leaves at the top, as openship's do. Desktop only. Kept on its own
+     layer (will-change), so Chromium draws its text once rather than at every size.
+   - Headlines slide up into place; the cards in a plane follow one by one, timed by the plane
+     (as there), so all have arrived once it's in view.
+   The first screen, the Mac desktop (#69), stays still: it's a screen. */
+@media (prefers-reduced-motion:no-preference) and (min-width:769px){
+  @supports (animation-timeline:view()){
+    .plane,.screen .sec-h,.plane>*{animation-timing-function:linear;animation-fill-mode:both}
+    .plane{view-timeline:--plane;animation-name:plane-in;animation-timeline:view();animation-range:cover 0% cover 100%;will-change:transform}
+    .screen .sec-h{animation-name:head-in;animation-timeline:view();animation-range:cover 8vh cover 40vh}
+    .plane>*{animation-name:card-in;animation-timeline:--plane;animation-range:cover calc(5vh + var(--i,0) * 3vh) cover calc(30vh + var(--i,0) * 3vh)}
+    .keys-in>*{animation-name:none} /* the stage's own parts arrive with it */
+    .plane>:nth-child(2){--i:1}.plane>:nth-child(3){--i:2}.plane>:nth-child(4){--i:3}.plane>:nth-child(5){--i:4}
+  }
+}
+/* in from below it zooms up to full size; out at the top it zooms back down (owner, 2026-12-11).
+   will-change keeps it one layer, drawn once at full size, so its text doesn't redraw (the
+   flicker that once took the scale away) */
+@keyframes plane-in{0%{translate:0 40px;scale:.9;opacity:.6}28%{translate:none;scale:1;opacity:1}78%{scale:1;opacity:1}100%{scale:.94;opacity:.75}}
+@keyframes head-in{from{translate:0 40px;opacity:0}}
+@keyframes card-in{from{translate:0 20px;opacity:0}}

@@ -2,7 +2,7 @@
 
 The home page tells one short story, one idea per beat. Each beat becomes one screen of the
 page in #66 (one headline, one visual, at most one action). Every `<section>` in
-`site/src/pages/index.astro` carries `data-beat="…"` naming its beat here, and
+`site/src/pages/index.astro` (its sections in `site/src/components/home/`) carries `data-beat="…"` naming its beat here, and
 `site/tests/story.test.mjs` fails if a section has no beat or a beat has no section.
 
 Copy rules: plain words, the owner's voice, no hype. Name no other apps. British spelling.

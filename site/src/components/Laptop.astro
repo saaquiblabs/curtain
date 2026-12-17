@@ -6,7 +6,7 @@
 // `make renders`. As you scroll it rises in, the view leans in on the menu, which shows Turn off,
 // then Point first, then Disconnect, one line each, each pushed in so the change is seen, leans
 // back out; then the MacBook steps back, open and a little smaller, under "No need to close the
-// lid" (round 9: it never closes), scrubbed by the scroll on the compositor (src/pages/index.astro
+// lid" (round 9: it never closes), scrubbed by the scroll on the compositor (src/home/lap-run.ts
 // moves it where the browser can't).
 // Every shape is our own drawing; no Apple picture is used (.references/70-desk/ is study only).
 import { macLidSVG, macBaseSVG } from "../devices";
@@ -173,7 +173,7 @@ const steps = [
     .lap-run .ls .ln{display:block;font:italic 400 clamp(14px,1.1vw,16px)/1 var(--disp);color:var(--acc);letter-spacing:.02em}
     .lap-run .ls3{display:block}
     /* Each moving part runs over its own stretch of the run, from --a to --b (fractions of it).
-       Scroll-driven where the browser has it; elsewhere src/pages/index.astro sets --lp (the run's
+       Scroll-driven where the browser has it; elsewhere src/home/lap-run.ts sets --lp (the run's
        progress) and the same keyframes are held at that point (a negative delay, paused). */
     .lap-run :is(.pm,.lap-run .pm-glint,.lap-run .ls,.lap-run .lap-head,.lap-run .lap-rise,.lap-run .lap-zoom,.lap-run .lap-settle){animation-duration:1s;animation-fill-mode:both;animation-timing-function:linear;animation-play-state:paused;
       animation-delay:calc(clamp(0, (var(--lp,0) - var(--a)) / (var(--b) - var(--a)), .999) * -1s)}

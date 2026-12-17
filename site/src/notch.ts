@@ -7,9 +7,9 @@
 // Audio: QuranicAudio (src/recitation.mjs), one MP3 per surah, fetched only when the visitor
 // presses play (preload none). Nothing is fetched to open the player. When a surah ends the next
 // one follows. The Mac's own Now Playing and media keys work too (Media Session).
-// Fetched the first time a visitor points at, focuses or taps the notch (index.astro); the
+// Fetched the first time a visitor points at, focuses or taps the notch (src/home/play.ts); the
 // player's CSS comes with it, as a string, as Curtain's menu's does. The notch's own shape (closed
-// and open) is the page's CSS (src/components/Mac.astro), so it's there before this loads.
+// and open) is the page's CSS (src/styles/mac/notch.css), so it's there before this loads.
 import css from "./styles/notch.css?inline";
 import * as R from "./recitation.mjs";
 import { SURAHS } from "./surahs.mjs";
@@ -28,7 +28,7 @@ export function mount(mac: HTMLElement, notch: HTMLElement) {
     if (typeof k.volume === "number" && k.volume >= 0 && k.volume <= 1) volume = k.volume;
     muted = k.muted === true;
   } catch { /* first visit */ }
-  // (name too, so the closed notch can say which surah before this file is fetched: index.astro)
+  // (name too, so the closed notch can say which surah before this file is fetched: src/home/play.ts)
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ surah, name: SURAHS[surah - 1][0], reciter, volume, muted })); } catch { /* this visit only */ } };
 
   const hit = notch.querySelector<HTMLButtonElement>(".n-hit")!, panel = notch.querySelector<HTMLElement>(".n-panel")!;

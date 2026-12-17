@@ -11,7 +11,7 @@
 // one you're on, a window with real words in it, and our drapes when it's off. Beside them, a close-up
 // of the MacBook's keyboard: ⌃, ⌥ and C press and light up, and they are the try-it control.
 // Every shape is our own drawing; no Apple picture is used (.references/70-desk/ is study only).
-// The page's script (src/pages/index.astro) drives it: data-state and --b on each [data-screen],
+// The page's script (src/home/play.ts) drives it: data-state and --b on each [data-screen],
 // data-off on .desk, aria-pressed on the screen you're on.
 import { DESK } from "../playground.mjs";
 import { MAC, macbookSVG, lenovoStandSVG, macScreenBox } from "../devices";
@@ -154,7 +154,7 @@ const order = ["lenovo", "studio", "mac"].map((id) => DESK.find((s) => s.id === 
 </div>
 
 <style is:global>
-  /* Global, as the page's script needs them: Mac.astro already owns .win, .notch and .dk, hence
+  /* Global, as the page's script needs them: the Mac (src/styles/mac/) already owns .win, .notch and .dk, hence
      .dwin, .dnotch and .ddock here. */
   /* The section: words and keyboard on the left, the devices large on the right (Apple's grouping:
      overlapping, big, lots of air); on a phone they stack. */
@@ -284,7 +284,7 @@ const order = ["lenovo", "studio", "mac"].map((id) => DESK.find((s) => s.id === 
   .desk .unit[aria-pressed=true] .here{opacity:1}
   .desk .unit[aria-pressed=false]:is(:hover,.desk :focus-visible) .go{opacity:1}
 
-  /* The drapes and disconnect (as the desktop's: src/components/Mac.astro): drapes when off, black
+  /* The drapes and disconnect (as the desktop's: src/styles/mac/drapes.css): drapes when off, black
      glass when disconnected, and every screen blinking once while macOS rearranges them. (Each
      screen's own brightness isn't shown here: the one you're on is always lit, the others dimmed.) */
   .desk .scr .dl,.desk .scr .dr,.desk .cm-t .dl,.desk .cm-t .dr{position:absolute;top:0;bottom:0;z-index:4;width:50%;transition:transform 1.15s var(--drape);background:var(--gd)}

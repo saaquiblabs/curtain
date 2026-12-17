@@ -1,6 +1,6 @@
 // The Mac playground under ⌃⌥C (#69): a small desk of three screens that follows Curtain's own
 // rules, so the menu on the page does what the app's menu does. Plain data in, new data out; the
-// page draws it (index.astro). Ported from the app: which buttons a row offers
+// page draws it (src/home/play.ts). Ported from the app: which buttons a row offers
 // (Sources/Menu/RowButtons.swift), the last screen staying on and ⌃⌥C (Sources/Screens/Screens.swift: canTurnOff,
 // toggleAll, openAll), and every line it says (Wording.swift; tests/playground.test.mjs reads that
 // file, so a line here can't drift from the app's).
