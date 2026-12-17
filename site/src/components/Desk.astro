@@ -68,11 +68,11 @@ const order = ["lenovo", "studio", "mac"].map((id) => DESK.find((s) => s.id === 
       <h2>Every screen but yours goes dark. <em>One key.</em></h2>
       <p class="lead">Press <span class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>C</kbd></span> anywhere on your Mac: every screen but the one you’re on goes dark in half a second. Press it again and they’re back, every window where it was.</p>
     </header>
-    <!-- The try-it control: a close-up of the MacBook's keyboard. Its picture is hidden from screen
-         readers; the button is named by its caption. -->
+    {/* The try-it control: a close-up of the MacBook's keyboard. Its picture is hidden from screen
+         readers; the button is named by its caption. */}
     <button type="button" class="try" data-action aria-pressed="false" data-umami-event="try-shortcut">
       <span class="kbd-shot" aria-hidden="true">
-        <!-- each key: a well in the silver deck (.k) and its cap sitting in it (.kc), legends on the cap -->
+        {/* each key: a well in the silver deck (.k) and its cap sitting in it (.kc), legends on the cap */}
         <span class="krow r0">{["tab", "Q", "W", "E", "R", "T", "Y"].map((k) => k === "tab" ? <span class="k w15 lb"><span class="kc"><b>⇥</b><i>tab</i></span></span> : <span class="k"><span class="kc">{k}</span></span>)}</span>
         <span class="krow r1"><span class="k w18 lb"><span class="kc"><b class="led"></b><i>caps lock</i></span></span>{["A", "S", "D", "F", "G", "H"].map((k) => <span class="k"><span class="kc">{k}</span></span>)}</span>
         <span class="krow r2"><span class="k w235 lb"><span class="kc"><b>⇧</b><i>shift</i></span></span><span class="k"><span class="kc">Z</span></span><span class="k"><span class="kc">X</span></span><span class="k hot" data-k="c"><span class="kc"><b class="big">C</b></span></span>{["V", "B", "N"].map((k) => <span class="k"><span class="kc">{k}</span></span>)}</span>
@@ -96,7 +96,7 @@ const order = ["lenovo", "studio", "mac"].map((id) => DESK.find((s) => s.id === 
         const g = geo(s.id), here = s.id === "mac";
         return (
           <button type="button" class={`unit u-${s.id} ${s.builtin ? "mac" : "mon"}`} data-unit={s.id} aria-pressed={here ? "true" : "false"} aria-label={`Work on the ${s.name}`} style={g.unit}>
-            {!s.builtin && <span class="stand" aria-hidden="true" style={g.stand} set:html={lenovoStandSVG(`dst-${s.id}`, MON[s.id].drop)}></span>}
+            {!s.builtin && <span class="stand" aria-hidden="true" style={g.stand} set:html={lenovoStandSVG(`dst-${s.id}`, MON[s.id].drop, true)}></span>}
             <span class="body" style={s.builtin ? undefined : `padding:${BZ}cqw`}>
               {!s.builtin && <i class="cam" aria-hidden="true"></i>}
               <span class="scr" data-screen={s.id} data-state="on" style={`${g.scr};--b:${s.brightness}`}>
@@ -142,7 +142,7 @@ const order = ["lenovo", "studio", "mac"].map((id) => DESK.find((s) => s.id === 
                 <span class="dl"></span><span class="dr"></span>
               </span>
             </span>
-            {s.builtin && <span class="frame" aria-hidden="true" set:html={macbookSVG("dmb")}></span>}
+            {s.builtin && <span class="frame" aria-hidden="true" set:html={macbookSVG("dmb", true)}></span>}
             <span class="ring" aria-hidden="true"></span>
           </button>
         );

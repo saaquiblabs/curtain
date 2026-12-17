@@ -8,6 +8,7 @@ import Footer from "../components/Footer.astro";
 import { analytics, name, promise } from "../site";
 import { urlOf, type PageMeta } from "../seo";
 import { bootScript } from "../theme.mjs";
+import { paintSVG } from "../devices";
 
 interface Props extends PageMeta {
   /** The 404 page: not indexed, no canonical address. */
@@ -52,6 +53,7 @@ const canonical = noindex ? null : urlOf(Astro.url.pathname.replace(/\/$/, "") |
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
+    <Fragment set:html={paintSVG()} />
     <Header />
     <main id="main" tabindex="-1">
       <slot />
