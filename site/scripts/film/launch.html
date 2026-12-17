@@ -446,20 +446,25 @@ const show = (id, v) => { $(id).style.opacity = v; };
 // v21 · the star carries on from the opening: a line it writes is uncovered left to right behind it,
 // the pen rising and falling a little through the letters (a soft edge, as the opening's strokes)
 const DS = { m: [8.35, 9.3], hold: 9.95, b: [10.55, 11.75], out: [11.75, 12.4], fade: [12.6, 13.0] };
-function linePen(el, k) { const r = el.getBoundingClientRect();
-  return [r.x + r.width * k, r.y + r.height * (.5 - .12 * Math.sin(k * Math.PI * el.textContent.length * .9))]; }
-function inkShow(el, k, op) { el.style.opacity = op;
-  el.style.webkitMaskImage = el.style.maskImage = k >= 1 ? "none" : `linear-gradient(90deg,#000 ${k * 110 - 10}%,transparent ${k * 110}%)`; }
+// v30 (owner): along the letters themselves (a Range over the text, not the padded span), down onto the dot
+function lineGeom(el) { const rg = document.createRange(), tn = el.firstChild; rg.selectNodeContents(el); const r0 = rg.getBoundingClientRect();
+  rg.setStart(tn, tn.length - 1); rg.setEnd(tn, tn.length); const rd = rg.getBoundingClientRect();
+  return { r: el.getBoundingClientRect(), r0, dot: [rd.x + rd.width * .22, rd.y + rd.height * .69] }; }
+function linePen(el, k) { const g = lineGeom(el), land = inOut(ramp(k, .82, 1));
+  return [lerp(g.r0.x, g.dot[0], k), lerp(g.r0.y + g.r0.height * (.5 - .12 * Math.sin(k * Math.PI * el.textContent.length * .9)), g.dot[1], land)]; }
+function inkShow(el, k, op) { el.style.opacity = op; if (k >= 1 || k <= 0) { el.style.webkitMaskImage = el.style.maskImage = k >= 1 ? "none" : "linear-gradient(#0000,#0000)"; return; }
+  const g = lineGeom(el), e = (linePen(el, k)[0] - g.r.x) * el.offsetWidth / g.r.width;   // the edge is where the star is
+  el.style.webkitMaskImage = el.style.maskImage = `linear-gradient(90deg,#000 ${e - 30}px,transparent ${e + 4}px)`; }
 function deskPen(t) {
   const lm = $("#sayM .ln"), lb = $("#sayB .ln"), km = inkEase(ramp(t, ...DS.m)), kb = inkEase(ramp(t, ...DS.b));
   const bez = (a, b, k, bend) => { const u = 1 - k, c = [(a[0] + b[0]) / 2 + (b[1] - a[1]) * bend, (a[1] + b[1]) / 2 - (b[0] - a[0]) * bend];
     return [u * u * a[0] + 2 * u * k * c[0] + k * k * b[0], u * u * a[1] + 2 * u * k * c[1] + k * k * b[1]]; };
   if (t < DS.m[0]) { const s = linePen(lm, 0); return bez([s[0] - 520, s[1] - 300], s, out(ramp(t, DS.m[0] - .6, DS.m[0])), .2); }   // in out of the dark
   if (t < DS.m[1]) return linePen(lm, km);
-  if (t < DS.hold) { const e = linePen(lm, 1); return [e[0] + 6 * ramp(t, DS.m[1], DS.hold), e[1]]; }
+  if (t < DS.hold) return linePen(lm, 1);   // on the dot (no drift past it)
   if (t < DS.b[0]) return bez(linePen(lm, 1), linePen(lb, 0), inOut(ramp(t, DS.hold, DS.b[0])), .3);   // it takes off and arcs over to the MacBook
   if (t < DS.b[1]) return linePen(lb, kb);
-  const e = linePen(lb, 1); return bez(e, [e[0] + 620, e[1] - 260], easeIn2(ramp(t, ...DS.out)), -.15);   // and leaves past what the MacBook is kept open for
+  return linePen(lb, 1);   // v30: it ends on the dot
 }
 function deskStar(t) {
   const fade = 1 - ramp(t, ...DS.fade);
@@ -468,7 +473,7 @@ function deskStar(t) {
   // v28 (owner): the star is there only while it writes: it starts with the line and is gone when the line is written
   const st = $("#star"), on = Math.max(...[DS.m, DS.b].map(([a, b]) => ramp(t, a - .05, a) * (1 - ramp(t, b - .02, b + .12))));
   if (!on) { if (t < 13) st.style.opacity = 0; return; }   // gone, not left where it was (the "curtain." star is its own after 13)
-  const [x, y] = deskPen(t), [px, py] = deskPen(t - .03), flying = t < DS.m[0] || win(t, DS.hold, DS.b[0]) || t > DS.b[1];
+  const [x, y] = deskPen(t), [px, py] = deskPen(t - .03), flying = false;
   const a = Math.hypot(x - px, y - py) > .5 ? Math.atan2(y - py, x - px) * 180 / Math.PI : 0;
   st.style.opacity = on;
   st.style.transform = `translate(${x}px,${y}px) rotate(${a}deg) scale(${flying ? .7 : .42},.5)`;
@@ -585,7 +590,8 @@ const PH = [   // text, where it is written [x, y, turn], where it ends up on th
   ["Big monitor.", [900, 640, -4], [1600, 730]], ["Little MacBook.", [2330, 1010, 7], [1600, 900]], ["One desk.", [1150, 1430, -3], [1600, 1070]]];
 const OS = (() => {   // the schedule
   const w = PH.map(([s]) => s.length * .12 + .3), S = {};
-  S.w1 = [.7, .7 + w[0]]; S.read1 = [S.w1[1], S.w1[1] + .8]; S.fly1 = [S.read1[1], S.read1[1] + 1.1];
+  // v30 (owner): no hold after a phrase: the lens draws back to read it on its way to the next place
+  S.w1 = [.7, .7 + w[0]]; S.fly1 = [S.w1[1], S.w1[1] + 1.5];
   S.w2 = [S.fly1[1], S.fly1[1] + w[1]]; S.fly2 = [S.w2[1], S.w2[1] + 1.0]; S.w3 = [S.fly2[1], S.fly2[1] + w[2]];
   S.over = [S.w3[1], S.w3[1] + 1.0]; S.gather = [S.over[1] - .1, S.over[1] + .9]; return S;
 })();
@@ -634,8 +640,8 @@ function penAt(t) {
     const fly = i === 0 ? OS.fly1 : i === 1 ? OS.fly2 : null;
     if (fly && t <= fly[1]) {   // it takes off from the last letter and arcs over the dark to the next place
       const e = onScreen(ph, [ss.at(-1).p1.x, ss.at(-1).p1.y]), nx = INK[i + 1], s = onScreen(nx, [nx.strokes[0].p0.x, nx.strokes[0].p0.y]);
-      if (t < fly[0]) return e;
-      const k = inOut(ramp(t, ...fly)), u = 1 - k, c = [(e[0] + s[0]) / 2 + (s[1] - e[1]) * .35, (e[1] + s[1]) / 2 - (s[0] - e[0]) * .35];
+      if (t < fly[0] + .12) return e;   // on the dot while the star fades
+      const k = inOut(ramp(t, fly[0] + .12, fly[1])), u = 1 - k, c = [(e[0] + s[0]) / 2 + (s[1] - e[1]) * .35, (e[1] + s[1]) / 2 - (s[0] - e[0]) * .35];
       return [u * u * e[0] + 2 * u * k * c[0] + k * k * s[0], u * u * e[1] + 2 * u * k * c[1] + k * k * s[1]]; }
   }
   const ph = INK[2]; return onScreen(ph, [ph.strokes.at(-1).p1.x, ph.strokes.at(-1).p1.y]);
@@ -652,14 +658,21 @@ function lensAt(t) {
   const lag = (tt) => { let x = 0, y = 0; for (let i = 0; i < 8; i++) { const [px, py] = penAt(tt - i * .07); x += px; y += py; } return [x / 8, y / 8]; };
   const mac = (i, tt = t) => ({ ...MACRO[i], T: lag(tt) }), fly = { ...FLY, T: lag(t) };
   const mid = (i) => onScreen(INK[i], [0, capMid]);
-  if (t < OS.w1[1]) return mac(0);
-  if (t < OS.read1[1]) return mixInto(mac(0, OS.w1[1]), { ...READ1, T: mid(0) }, inOut(ramp(t, OS.w1[1], OS.w1[1] + .75)));
-  if (t < OS.fly1[1]) return mixInto(mixInto({ ...READ1, T: mid(0) }, fly, inOut(ramp(t, OS.fly1[0], OS.fly1[0] + .45))), mac(1), inOut(ramp(t, OS.fly1[1] - .4, OS.fly1[1])));
-  if (t < OS.w2[1]) return mac(1);
-  if (t < OS.fly2[1]) return mixInto(mixInto(mac(1, OS.w2[1]), fly, inOut(ramp(t, OS.fly2[0], OS.fly2[0] + .4))), mac(2), inOut(ramp(t, OS.fly2[1] - .4, OS.fly2[1])));
-  if (t < OS.w3[1]) return mac(2);
-  const over = { ...OVER, T: [1650, 1040] };
-  const L = mixInto(mac(2, OS.w3[1]), over, inOut(ramp(t, OS.over[0], OS.over[1])));
+  // v30 (owner): never still: between phrases one move, already under way as the phrase ends, that draws
+  // back to read it at its middle and comes down on the next place; a slow drift under everything
+  const glide = (k) => lerp(k, inOut(k), .55);
+  const gap = (i, G, peak, read) => { const k = ramp(t, ...G), b = Math.sin(Math.PI * k) ** .7;
+    const base = mixInto({ ...MACRO[i], T: lag(t) }, { ...MACRO[i + 1], T: lag(t) }, glide(k));
+    return mixInto(base, { ...peak, T: [lerp(base.T[0], mid(i)[0], read), lerp(base.T[1], mid(i)[1], read)] }, b); };
+  let L;
+  if (t < OS.w1[1]) L = mac(0);
+  else if (t < OS.fly1[1]) L = gap(0, OS.fly1, READ1, 1);
+  else if (t < OS.w2[1]) L = mac(1);
+  else if (t < OS.fly2[1]) L = gap(1, OS.fly2, FLY, .5);
+  else if (t < OS.w3[1]) L = mac(2);
+  else L = mixInto(mac(2), { ...OVER, T: [1650, 1040] }, glide(ramp(t, OS.over[0], OS.over[1])));
+  const dr = 1 - inOut(ramp(t, ...OS.gather));
+  L.az += 2.2 * Math.sin(t * .8) * dr; L.roll += 1.1 * Math.sin(t * .55 + 1) * dr;
   return mixInto(L, { ...FLAT, T: [1600, 900] }, inOut(ramp(t, ...OS.gather)));
 }
 function drawInk(t) {
