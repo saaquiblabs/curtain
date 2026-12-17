@@ -130,9 +130,12 @@ const canonical = noindex ? null : urlOf(Astro.url.pathname.replace(/\/$/, "") |
           requestAnimationFrame(step);
         };
         // Arriving from another page at a section: the page fades in (site.css) a screen and a half
-        // above it and scrolls down onto it, so you see where you've come to.
+        // above it and scrolls down onto it, so you see where you've come to. The section is a # from
+        // outside, or the one our own links (data-to, no #) left on the way here.
+        let to = location.hash ? decodeURIComponent(location.hash.slice(1)) : '';
+        try { to ||= sessionStorage.getItem('curtain-to') || ''; sessionStorage.removeItem('curtain-to'); } catch {}
         const land = () => {
-          const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+          const el = to && document.getElementById(to); to = '';
           if (el) {
             const y = spot(el);
             if (still()) scrollTo({ top: y, behavior: 'instant' });
@@ -141,22 +144,28 @@ const canonical = noindex ? null : urlOf(Astro.url.pathname.replace(/\/$/, "") |
           }
           if (location.hash || location.search) history.replaceState(history.state, '', location.pathname);
         };
-        if (location.hash) {
+        if (to) {
           history.scrollRestoration = 'manual';
           // placed near the section at once, before the page first shows (behind the transition)
-          const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+          const el = document.getElementById(to);
           if (el && !still()) scrollTo({ top: Math.max(0, spot(el) - innerHeight * 1.5), behavior: 'instant' });
         }
         addEventListener('load', () => { if (!anchor) note(); });
         // after the page's own scripts, which read a #… or ?v=… first
         document.readyState === 'loading' ? addEventListener('DOMContentLoaded', land) : land();
-        addEventListener('hashchange', () => setTimeout(land)); // after the page's own listeners
+        addEventListener('hashchange', () => { to = decodeURIComponent(location.hash.slice(1)); setTimeout(land); }); // after the page's own listeners
         document.addEventListener('click', (e) => {
-          const a = e.target.closest('a[href*="#"]');
+          const a = e.target.closest('a[data-to], a[href*="#"]');
           if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
           const u = new URL(a.href);
-          if (u.origin !== location.origin || u.pathname !== location.pathname) return;
-          const el = document.getElementById(decodeURIComponent(u.hash.slice(1)));
+          if (u.origin !== location.origin) return;
+          const id = a.dataset.to || decodeURIComponent(u.hash.slice(1));
+          if (u.pathname !== location.pathname) {
+            // another page: go to its plain address and land on the section there
+            if (a.dataset.to) try { sessionStorage.setItem('curtain-to', id); } catch {}
+            return;
+          }
+          const el = document.getElementById(id);
           if (!el) return;
           e.preventDefault();
           glide(el);

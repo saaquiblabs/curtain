@@ -2,7 +2,7 @@
 // Footer, on every page: the wordmark lit from inside by a light that follows the pointer, three
 // columns of links, and what the site counts. Ported from D-Tox's site/src/components/Footer.astro;
 // the name is in Newsreader Italic, as on the menu.
-import { analytics, repo, studio } from "../site";
+import { analytics, go, repo, studio } from "../site";
 
 const year = new Date().getFullYear();
 const here = Astro.url.pathname.replace(/\/$/, "") || "/";
@@ -24,7 +24,7 @@ const columns: [string, { label: string; href: string }[]][] = [
     <div>
       <nav class="links" aria-label="Footer">
         {columns.map(([h, links]) => (
-          <div><p class="fh">{h}</p><ul>{links.map((l) => <li><a href={l.href} aria-current={l.href === here ? "page" : undefined}>{l.label}</a></li>)}</ul></div>
+          <div><p class="fh">{h}</p><ul>{links.map((l) => <li><a {...go(l.href)} aria-current={l.href === here ? "page" : undefined}>{l.label}</a></li>)}</ul></div>
         ))}
       </nav>
       <p class="legal"><a href={studio.href}><span class="s-mask"></span> A {studio.label} tool · MIT · © {year}</a><span>{analytics.websiteId ? "Visits counted by our own Umami. No cookies." : "No cookies. Nothing counted."}</span></p>
