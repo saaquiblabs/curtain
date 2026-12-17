@@ -98,7 +98,16 @@ private struct DeskTile: View {
         .opacity(isLit ? 1 : 0)
     }
     .frame(width: size.width, height: size.height)
-    .overlay(alignment: .top) { base(laptop: laptop).offset(y: size.height).opacity(look.shown) }
+    .background(alignment: .top) { if !laptop { stand.offset(y: size.height - 0.5).opacity(look.shown) } }
+    .overlay(alignment: .top) { if laptop { base(laptop: true).offset(y: size.height).opacity(look.shown) } }
+    // Focus (owner, #68): the screen under the pointer comes forward, larger and brighter; the
+    // others go soft; one that's off or unplugged stays a little out of focus on its own.
+    .blur(radius: isLit ? 0 : (lit.id != nil ? Theme.Size.focusBlur : 0) + (off || gone ? Theme.Size.offBlur : 0))
+    .brightness(isLit ? Theme.Size.focusBright : lit.id != nil ? Theme.Size.focusDim : 0)
+    .saturation(isLit ? 1.05 : off || gone ? 0.7 : 1)
+    .scaleEffect(isLit && !reduceMotion ? Theme.Size.focusScale : 1, anchor: .bottom)
+    .zIndex(isLit ? 1 : 0)
+    .animation(reduceMotion ? Theme.Motion.reduced : Theme.Motion.preview, value: lit.id)
     .overlay(alignment: .top) {
       Text(screen.name)
         .font(Theme.Font.caption)
@@ -134,22 +143,21 @@ private struct DeskTile: View {
     .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.glass, style: .continuous))
   }
 
-  /// What the screen stands on: a monitor's stand, or the MacBook's keyboard deck.
+  /// A monitor's stand, the film's (Stand.swift), behind the screen; sized as the site sizes it, by
+  /// the screen's landscape width, never larger than the site's.
+  private var stand: some View {
+    let unit = min(Theme.Size.standUnit, max(size.width, size.height * 16 / 9) / 1000)
+    return MonitorStand(unit: unit, drop: Theme.Size.standDrop * Theme.Size.standUnit / unit)
+  }
+
+  /// What the MacBook stands on: its keyboard deck, with the thumb notch.
   @ViewBuilder private func base(laptop: Bool) -> some View {
-    if laptop {
-      Corners(top: 0, bottom: Theme.Radius.deck).fill(Theme.deck)
-        .frame(width: size.width * (1 + 2 * Theme.Size.deckOverhang), height: Theme.Size.deckHeight)
-        .overlay(alignment: .top) {
-          Corners(top: 0, bottom: Theme.Size.deckNotch).fill(Theme.deckNotch)
-            .frame(width: size.width * Theme.Size.deckNotchWidth, height: Theme.Size.deckNotch)
-        }
-    } else {
-      VStack(spacing: 0) {
-        Rectangle().fill(Theme.deck)
-          .frame(width: Theme.Size.standNeck, height: Theme.Size.standHeight - Theme.Size.standFoot)
-        Capsule().fill(Theme.deck).frame(width: Theme.Size.standWidth, height: Theme.Size.standFoot)
+    Corners(top: 0, bottom: Theme.Radius.deck).fill(Theme.deck)
+      .frame(width: size.width * (1 + 2 * Theme.Size.deckOverhang), height: Theme.Size.deckHeight)
+      .overlay(alignment: .top) {
+        Corners(top: 0, bottom: Theme.Size.deckNotch).fill(Theme.deckNotch)
+          .frame(width: size.width * Theme.Size.deckNotchWidth, height: Theme.Size.deckNotch)
       }
-    }
   }
 }
 

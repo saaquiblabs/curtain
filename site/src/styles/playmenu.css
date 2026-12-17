@@ -56,6 +56,12 @@
 }
 @media (prefers-reduced-motion:reduce){.pmenu:not([hidden]){animation:pm-fade .12s ease-out}}
 @keyframes pm-in{from{opacity:0;translate:0 -6px}}
+/* and closes the same way back (owner, #68: it vanished): fading, drifting up, going soft */
+.pmenu.closing{pointer-events:none;animation:pm-out .18s ease-in both}
+.pmenu.closing .pm-in{animation:pm-blur .18s ease-in both}
+@media (prefers-reduced-motion:reduce){.pmenu.closing,.pmenu.closing .pm-in{animation:pm-fade .12s ease-in reverse both}}
+@keyframes pm-out{to{opacity:0;translate:0 -6px}}
+@keyframes pm-blur{to{filter:blur(4px);scale:.98}}
 @keyframes pm-focus{from{filter:blur(4px);scale:.98}}
 @keyframes pm-fade{from{opacity:0}}
 
@@ -94,6 +100,13 @@
 .pm-tile.mac{z-index:2}
 .pm-tile:not([data-front]){scale:.93;filter:brightness(.9) saturate(.85)}
 .pm-tile[data-front]{z-index:3}
+/* Focus (owner, #68), as the app: a screen that's off or unplugged is a little out of focus; the
+   one under the pointer (its tile or its row) comes forward, larger and brighter, and the rest go soft */
+.pm-tile:is([data-state=off],[data-state=gone]){filter:blur(1.2px) brightness(.92) saturate(.7)}
+.pm-map:has(.pm-tile.lit) .pm-tile:not(.lit){filter:blur(1.4px) brightness(.86) saturate(.75)}
+.pm-map:has(.pm-tile.lit) .pm-tile:not(.lit):is([data-state=off],[data-state=gone]){filter:blur(2.2px) brightness(.84) saturate(.6)}
+.pm-tile.lit{z-index:4;scale:1.05;filter:brightness(1.05) saturate(1.05)}
+@media (prefers-reduced-motion:reduce){.pm-tile.lit{scale:1}}
 .pm-tile .t-body{box-shadow:0 0 0 .5px rgb(0 0 0 / .25),0 4px 10px -4px rgb(0 0 0 / .35)}
 .pm-tile b{position:absolute;left:-3px;right:-3px;top:calc(100% + var(--lb,13px));font-size:10px;line-height:1.366;font-weight:400;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text2);transition:color .15s ease-out}
 .pm-tile.lit b{color:var(--text)}
@@ -167,6 +180,9 @@
 .pm-off{display:none;min-height:26px;margin:0;align-items:center;font-size:10px;color:var(--text2)}
 .pm-row:not([data-state=on]) .pm-bar{display:none}
 .pm-row:not([data-state=on]) .pm-off{display:flex}
+/* on the drawn drapes their words keep a soft halo of the row's own colour, so they read on cloth */
+.pm-row:not([data-state=on]) :is(.pm-off,.pm-name){color:var(--text);text-shadow:0 0 3px var(--row-hover),0 0 8px var(--row-hover),0 0 14px var(--row-hover)}
+.pm-row:not([data-state=on]) .pm-off{font-weight:500}
 
 /* StitchedThread: a 1 pt thread, 3 pt stitches 4 pt apart */
 .pm-thread{display:block;height:1px;opacity:.55;background:linear-gradient(90deg,var(--faint) 3px,transparent 3px) 0 0/7px 1px repeat-x}

@@ -216,6 +216,10 @@ enum Theme {
     static let gathered: CGFloat = 0.001    // how much of each drape stays, gathered at its edge, while the screen is on
     static let folds: [CGFloat] = [15, 19, 13, 17, 14, 20, 16] // curtain pleat widths, repeating: cloth isn't even
     static let clothFold: CGFloat = 22       // a fold of the drapes' cloth on a row (a tile's: × tileFolds)
+    /// Focus on the map (owner, #68): the screen under the pointer comes forward, a touch larger and
+    /// brighter, the others go soft; a screen that's off or unplugged stays a little out of focus.
+    static let focusScale: CGFloat = 1.05, focusBlur: CGFloat = 1.4, offBlur: CGFloat = 1.6
+    static let focusBright: Double = 0.04, focusDim: Double = -0.06
     static let clothContrast: Double = 0.45  // the cloth's light and shade in the menu, against the film's (words sit on it)
     static let fillWeaveStep: CGFloat = 9   // slider fill: a 2 pt thread every 9 pt
     static let sliderKnobInset: CGFloat = 2.5 // the slider's knob sits this far inside the track
@@ -229,13 +233,15 @@ enum Theme {
     /// neighbouring tiles sit this far apart.
     static let mapWidth: CGFloat = 340, mapHeight: CGFloat = 90, tileGap: CGFloat = 6
     /// Under the tiles: room for the stand or deck and the name.
-    static let mapFoot: CGFloat = 28
+    static let mapFoot: CGFloat = 31
     static let bezel: CGFloat = 3, laptopChin: CGFloat = 4   // the MacBook's bezel is a touch deeper at the hinge
     static let sheen: CGFloat = 3                            // the light along the top of the glass
-    static let standWidth: CGFloat = 26, standNeck: CGFloat = 6, standHeight: CGFloat = 9, standFoot: CGFloat = 2.5
+    /// A monitor's stand (Stand.swift, the site's and the film's): points per unit of a landscape
+    /// monitor a thousand wide (the site's 140-wide tile), and how far its foot drops below the screen.
+    static let standUnit: CGFloat = 0.14, standDrop: CGFloat = 86
     static let deckHeight: CGFloat = 4, deckOverhang: CGFloat = 0.07 // the keyboard deck reaches 7% past the lid on each side
     static let deckNotch: CGFloat = 1.5, deckNotchWidth: CGFloat = 0.2
-    static let nameBelowMonitor: CGFloat = 13, nameBelowLaptop: CGFloat = 8
+    static let nameBelowMonitor: CGFloat = 15, nameBelowLaptop: CGFloat = 8
     static let outlineWidth: CGFloat = 1.5, outlineDash: [CGFloat] = [4, 3]
     static let ringWidth: CGFloat = 1.5, ringGap: CGFloat = 3
     static let tileFolds: CGFloat = 0.36   // a tile's pleats are this much narrower than a row's

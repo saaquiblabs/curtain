@@ -51,12 +51,9 @@ const DOCK: Dk[] = [
   "-",
 ];
 
-// The desktop: two things worth opening, nothing else (owner, #70: keep it clean, so there's less
-// to wander off into). Either can still be dragged into the Trash and put back.
-const DESKTOP = [
-  { id: "install", name: "Install Curtain", href: "/#install", img: "downloads" },
-  { id: "source", name: "Source code", href: repo, img: "folder" },
-];
+// The desktop: nothing on it (owner, #68: GitHub and Install are in the Dock already; keep it clean
+// and minimal). Anything listed here would show as a desktop item that can be dragged into the Trash.
+const DESKTOP: { id: string; name: string; href?: string; img: string }[] = [];
 ---
 
 <div class="mac-desk" data-screen="mac" data-state="on" data-wp={wp.id} data-ink={wp.ink} style={`--b:.9;--shade:${wp.shade}`}>
@@ -96,9 +93,9 @@ const DESKTOP = [
   <!-- The desktop: our links. Drag any of them into the Trash (or select one and press ⌘⌫); the
        Trash puts them back. Click selects, double-click opens, as in the Finder; Return opens from
        the keyboard. -->
-  <ul class="dicons" aria-label="Desktop">
+{DESKTOP.length > 0 &&   <ul class="dicons" aria-label="Desktop">
     {DESKTOP.map((d) => <li><a class="di" href={d.href ?? undefined} role={d.href ? undefined : "button"} tabindex="0" data-di={d.id} draggable="false"><img src={`/dock/${d.img}.avif`} alt="" width="56" height="56" draggable="false" /><span>{d.name}</span></a></li>)}
-  </ul>
+  </ul>}
 
   <!-- No welcome window and no notification (owner, #70: once gone they're gone, and they added
        little): the screen is the wallpaper, the menu bar, the Dock and Curtain's menu. The page's

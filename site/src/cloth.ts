@@ -12,7 +12,7 @@
 // canvas. It paints while something moves and stops a few still frames later, never off screen.
 // Without WebGL2 the CSS drapes stay as they were.
 
-type Kind = { sel: string; rib: number; scaled?: boolean; parted?: boolean; frost?: (el: HTMLElement) => string };
+type Kind = { sel: string; rib: number; scaled?: boolean; parted?: boolean; frost?: (el: HTMLElement) => string; soft?: number; glass?: number };
 
 /** The picture behind a drape (its frost), as a url, when it has one. */
 const urlOf = (bg: string) => bg.match(/url\("?([^")]+)"?\)/)?.[1] ?? "";
@@ -25,14 +25,16 @@ const KINDS: Kind[] = [
   { sel: ".close .cd", rib: 66, frost: child(".cd-frost") },
   { sel: ".head .hd", rib: 58, parted: true, frost: (el) => urlOf(getComputedStyle(el, "::after").backgroundImage) },
   { sel: ".mac-desk>.dl,.mac-desk>.dr", rib: 66, frost: child(".d-frost") },
-  { sel: ".pmenu .dl,.pmenu .dr", rib: 0, scaled: true },
+  // the menu's: words sit on them (owner, #68), so their light and shade at under half the film's
+  // (as the app's, Theme.Size.clothContrast) and the cloth clearer, crystal glass more than linen
+  { sel: ".pmenu .dl,.pmenu .dr", rib: 0, scaled: true, soft: 0.42, glass: 0.62 },
   { sel: ".dl,.dr", rib: 0 },
 ];
 
 const FRAG = `#version 300 es
 precision highp float;
 uniform sampler2D tx; uniform vec2 res; uniform vec4 box; uniform vec4 view;
-uniform float p, t, sc, mov, side, hasTx, lod, N, alpha; uniform vec3 tintA, tintB; out vec4 o;
+uniform float p, t, sc, mov, side, hasTx, lod, N, alpha, soft, glass; uniform vec3 tintA, tintB; out vec4 o;
 float h1(float n){ return fract(sin(n*127.1+.7)*43758.5453); }
 float hh(vec2 q){ return fract(sin(dot(q, vec2(12.9898,78.233)))*43758.5453); }
 float W(){ return .5*p; }
@@ -83,13 +85,14 @@ vec4 pane(float x, float y, float seed){
   ao = mix(ao, 1.0, 1.0 - smoothstep(34.0*sc, 40.0*sc, y));   // the hem is flat, and lit
   float fall = mix(.88, 1.06, smoothstep(40.0*sc, .45*res.y, y));
   float sheen = pow(dif, 5.0)*.14;
-  vec3 col = mix(img*1.05, tint, .58) * (.56 + .58*dif) * ao * fall + spec*.3 + sheen + rib*.025;
+  float shade = 1.0 + ((.56 + .58*dif) * ao * fall - 1.0) * soft;
+  vec3 col = mix(img*1.05, tint, .58) * shade + spec*.3 + (sheen + rib*.025) * soft;
   col *= 1.0 - .24*smoothstep(w-12.0*sc, w, x);
   col += (hh(vec2(x,y)) - .5)*.05;
   float hem = 1.0 - smoothstep(34.0*sc, 40.0*sc, y);
   col = mix(col, col*1.12 + .04, hem*.7);
   col *= 1.0 - .18*(smoothstep(36.0*sc, 38.0*sc, y) - smoothstep(39.0*sc, 41.0*sc, y));
-  float al = .95;
+  float al = glass;
   float s = x / max(w, 1.0) * N; float fi = floor(s);
   float ex = (fi + .5)/N * w, ey = 17.0*sc, d = length(vec2(x-ex, y-ey));
   if (d < 9.6*sc) {
@@ -128,7 +131,7 @@ function setup(): boolean {
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  for (const n of ["tx", "res", "box", "view", "p", "t", "sc", "mov", "side", "hasTx", "lod", "N", "alpha", "tintA", "tintB"]) U[n] = gl.getUniformLocation(prog, n);
+  for (const n of ["tx", "res", "box", "view", "p", "t", "sc", "mov", "side", "hasTx", "lod", "N", "alpha", "soft", "glass", "tintA", "tintB"]) U[n] = gl.getUniformLocation(prog, n);
   gl.uniform1i(U.tx, 0);
   return true;
 }
@@ -229,6 +232,7 @@ function draw(d: Drape): boolean {
   gl.uniform1f(U.p, p); gl.uniform1f(U.t, t); gl.uniform1f(U.sc, sc); gl.uniform1f(U.mov, k);
   gl.uniform1f(U.side, d.left ? 0 : 1); gl.uniform1f(U.hasTx, tex ? 1 : 0); gl.uniform1f(U.lod, lod); gl.uniform1f(U.N, N);
   gl.uniform1f(U.alpha, d.kind.frost ? 1 : 0.9);
+  gl.uniform1f(U.soft, d.kind.soft ?? 1); gl.uniform1f(U.glass, d.kind.glass ?? 0.95);
   gl.uniform3f(U.tintA, a[0], a[1], a[2]); gl.uniform3f(U.tintB, b[0], b[1], b[2]);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   if (d.cv.width !== cw || d.cv.height !== ch) { d.cv.width = cw; d.cv.height = ch; }

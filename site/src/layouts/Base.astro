@@ -67,6 +67,25 @@ const canonical = noindex ? null : urlOf(Astro.url.pathname.replace(/\/$/, "") |
       // No #… in the address bar (owner, 2026-11-25). A link to a place on this page scrolls there
       // and moves focus, without one; a #… or ?v=… that arrives is used by the page, then dropped.
       (() => {
+        // A section link glides there (owner, #68: ⌃⌥C jumped too fast to follow): eased in and
+        // out, longer for longer ways (0.9 to 1.8 s), let go the moment you scroll yourself.
+        // Reduce Motion: straight there.
+        const glide = (el) => {
+          const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+          const from = scrollY, to = Math.min(el.getBoundingClientRect().top + scrollY - pad, document.documentElement.scrollHeight - innerHeight);
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches || Math.abs(to - from) < 2) { scrollTo({ top: to, behavior: 'instant' }); return; }
+          const dur = Math.min(1800, Math.max(900, Math.abs(to - from) * 0.22)), t0 = performance.now();
+          let stop = false;
+          const quit = () => { stop = true; };
+          addEventListener('wheel', quit, { once: true, passive: true }); addEventListener('touchstart', quit, { once: true, passive: true });
+          const step = (now) => {
+            if (stop) return;
+            const u = Math.min(1, (now - t0) / dur), k = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+            scrollTo({ top: from + (to - from) * k, behavior: 'instant' });
+            if (u < 1) requestAnimationFrame(step); else { removeEventListener('wheel', quit); removeEventListener('touchstart', quit); }
+          };
+          requestAnimationFrame(step);
+        };
         const land = () => {
           const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
           if (el) el.scrollIntoView({ block: 'start' });
@@ -82,7 +101,7 @@ const canonical = noindex ? null : urlOf(Astro.url.pathname.replace(/\/$/, "") |
           const el = document.getElementById(decodeURIComponent(u.hash.slice(1)));
           if (!el) return;
           e.preventDefault();
-          el.scrollIntoView({ block: 'start' });
+          glide(el);
           if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
           el.focus({ preventScroll: true });
         });
