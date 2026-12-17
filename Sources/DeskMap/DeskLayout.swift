@@ -10,7 +10,7 @@ enum DeskLayout {
   /// neighbours `gap` apart. A screen with empty bounds (never seen connected) gets `.zero` and
   /// doesn't move the others.
   /// `stack`: when given, the room between a screen and one below it (for its stand and its name,
-  /// owner #68: a name hid behind the screen under it), added on top of maxHeight rather than taken
+  /// #68: a name hid behind the screen under it), added on top of maxHeight rather than taken
   /// from it, so stacked screens don't shrink every tile.
   static func tiles(_ bounds: [CGRect], maxWidth: CGFloat, maxHeight: CGFloat, gap: CGFloat, stack: CGFloat? = nil) -> [CGRect] {
     let gapY = stack ?? gap

@@ -5,66 +5,16 @@
 //   blocks clicks, and the backlight goes down. Instant, no flash; windows stay where they are.
 // - Disconnect (curtained; "Unplug" before #25): macOS treats the screen as unplugged, so windows
 //   move to another screen and the monitor sleeps. macOS blanks every screen for a moment while it
-//   rearranges them; Curtain fades out first and back in after (0.15 s each, the owner's pick on
-//   #22), so it reads as a blink rather than a glitch.
+//   rearranges them; Curtain fades out first and back in after (0.15 s each, chosen on #22), so it reads as a blink rather than a glitch.
+//
+// Beside it: Screen (one screen), Desk (the rules for what may go dark), Covers (the black
+// windows), DDCWriter (monitors' brightness over DDC), DisplayInfo (names and IDs), and
+// Hardware/Hardware.swift (what it asks of the Mac).
 
 import AppKit
 import CoreGraphics
 import ServiceManagement
 import os
-
-final class Screen: ObservableObject, Identifiable {
-  enum Control { case apple, ddc, software }
-
-  let id: CGDirectDisplayID
-  let uuid: String
-  let name: String
-  let isBuiltin: Bool
-  @Published fileprivate(set) var control: Control
-  fileprivate let ddc: CFTypeRef?
-  fileprivate var ddcMax: UInt16 = 100
-  /// The monitor's DDC brightness when Curtain found it, and whether a write has been seen to land.
-  fileprivate var ddcAtLaunch: UInt16?
-  fileprivate var ddcVerified = false
-  /// Curtain's own recent brightness writes, so macOS reporting them back isn't taken as news.
-  fileprivate var echo = BrightnessEcho()
-  /// The screen's own calibrated colour curve (from its ColorSync profile). Software dimming
-  /// scales this curve, so colours stay true; writing a plain curve shifted them blue.
-  fileprivate var calibration: Curve?
-
-  @Published var brightness: Double = 1
-  /// Unplugged: macOS treats it as disconnected.
-  @Published var curtained = false
-  /// Quick off: black and covered, still connected.
-  @Published var blackedOut = false
-  var isOff: Bool { curtained || blackedOut }
-  /// Where it sits in the desk arrangement (CGDisplayBounds, points), for the desk map (#24).
-  /// While it's unplugged macOS no longer lists it, so its last place is kept, moving along with
-  /// the screens that stayed.
-  @Published var bounds: CGRect = .zero
-
-  fileprivate init(id: CGDirectDisplayID, uuid: String, name: String, isBuiltin: Bool, control: Control, ddc: CFTypeRef?) {
-    self.id = id; self.uuid = uuid; self.name = name; self.isBuiltin = isBuiltin; self.control = control; self.ddc = ddc
-  }
-
-  private static var previews: UInt32 = 0
-
-  /// A made-up screen for drawing the menu (Tools/render-menu). Not connected to any display.
-  static func preview(name: String, isBuiltin: Bool, control: Control, brightness: Double,
-                      blackedOut: Bool = false, curtained: Bool = false, bounds: CGRect = .zero) -> Screen {
-    previews += 1
-    let screen = Screen(id: CGDirectDisplayID(0xC0DE_0000 + previews), uuid: "preview-\(previews)", name: name,
-                        isBuiltin: isBuiltin, control: control, ddc: nil)
-    screen.brightness = brightness
-    screen.blackedOut = blackedOut
-    screen.curtained = curtained
-    screen.bounds = bounds
-    return screen
-  }
-
-  /// Software dimming can't go to zero or the screen looks switched off without being off.
-  var minimum: Double { control == .software ? 0.15 : 0 }
-}
 
 final class Screens: ObservableObject {
   static let shared = Screens()
@@ -94,8 +44,7 @@ final class Screens: ObservableObject {
   private let hardware: Hardware
   /// Only a started set finds screens and follows macOS's changes (`start()`); a made-up one never is.
   private var started = false
-  private let ddcQueue = DispatchQueue(label: "curtain.ddc", qos: .userInitiated)
-  private var pendingDDC: [CGDirectDisplayID: UInt16] = [:]
+  private let ddcWriter = DDCWriter()
   private var followTimer: Timer?
   private var lastMacBrightness: Float = -1
   private var refreshScheduled = false
@@ -111,13 +60,14 @@ final class Screens: ObservableObject {
   /// Screens that are off right now. macOS forgets them while they're off, so we keep them here.
   private var offScreens: [CGDirectDisplayID: Screen] = [:]
   /// Black windows covering quick-off screens, and running gamma fades.
-  private var covers: [CGDirectDisplayID: NSWindow] = [:]
+  private let covers = Covers()
   private var fades: [CGDirectDisplayID: Timer] = [:]
 
   private init() {
     hardware = MacHardware()
     followMac = defaults.bool(forKey: "followMac")
     openAtLogin = SMAppService.mainApp.status == .enabled
+    ddcWriter.ignored = { [weak self] screen in self?.dimInSoftware(screen) }
   }
 
   /// A made-up set of screens (Tools/render-menu, Tests/never-dark, Tests/menu-panel), on
@@ -212,7 +162,7 @@ final class Screens: ObservableObject {
         screen.curtained = false
         // Display changes can reset colour curves and move screens: put dimming and covers back.
         if fades[id] == nil { applyGamma(screen) }
-        if screen.blackedOut { showCover(screen) }
+        if screen.blackedOut { covers.show(on: id) }
         if screen.control == .apple, !screen.isOff { readBrightness(screen) } // in case a report was missed
         screens.append(screen)
       } else {
@@ -221,7 +171,7 @@ final class Screens: ObservableObject {
     }
     for (id, screen) in offScreens where !online.contains(id) { screen.curtained = true; screens.append(screen) }
     all = screens.sorted { ($0.isBuiltin ? 0 : 1, $0.id) < ($1.isBuiltin ? 0 : 1, $1.id) }
-    for id in covers.keys where !online.contains(id) { hideCover(id) }
+    for id in covers.covered where !online.contains(id) { covers.hide(id) }
     settle()
   }
 
@@ -240,14 +190,7 @@ final class Screens: ObservableObject {
       hear(screen)
     case .ddc:
       screen.brightness = defaults.object(forKey: "brightness.\(screen.uuid)") as? Double ?? 1
-      ddcQueue.async { [weak screen] in
-        guard let screen, let service = screen.ddc, let read = DDC.read(service, command: DDC.brightness) else { return }
-        DispatchQueue.main.async {
-          screen.ddcMax = read.max
-          screen.ddcAtLaunch = read.current
-          screen.brightness = Double(read.current) / Double(read.max)
-        }
-      }
+      ddcWriter.readAtLaunch(screen)
     case .software:
       screen.brightness = defaults.object(forKey: "brightness.\(screen.uuid)") as? Double ?? 1
       applyGamma(screen)
@@ -302,7 +245,7 @@ final class Screens: ObservableObject {
       // macOS's report of this change is an echo, so the monitors follow from here.
       if followMac, screen.isBuiltin { follow(value) }
     case .ddc:
-      queueDDC(screen, UInt16((value * Double(screen.ddcMax)).rounded()))
+      ddcWriter.write(screen, value)
       defaults.set(value, forKey: "brightness.\(screen.uuid)")
     case .software:
       applyGamma(screen)
@@ -311,43 +254,13 @@ final class Screens: ObservableObject {
     if showIndicator { OSD.showBrightness(value, on: screen.id) }
   }
 
-  /// Slider drags fire far faster than a monitor can take DDC writes, so only the newest value
-  /// waiting for each screen is sent.
-  private func queueDDC(_ screen: Screen, _ raw: UInt16) {
-    guard let service = screen.ddc else { return }
-    let id = screen.id
-    let alreadyQueued = pendingDDC[id] != nil
-    pendingDDC[id] = raw
-    guard !alreadyQueued else { return }
-    ddcQueue.async { [weak self, weak screen] in
-      var latest: UInt16?
-      DispatchQueue.main.sync { latest = self?.pendingDDC[id] }
-      while let value = latest {
-        DDC.write(service, command: DDC.brightness, value: value)
-        var check = false
-        DispatchQueue.main.sync { check = screen.map { !$0.ddcVerified && $0.ddcAtLaunch != nil && $0.ddcAtLaunch != value } ?? false }
-        if check, let screen { self?.verifyDDC(screen, service: service, expected: value) }
-        DispatchQueue.main.sync {
-          if self?.pendingDDC[id] == value { self?.pendingDDC[id] = nil; latest = nil } else { latest = self?.pendingDDC[id] }
-          if screen?.control != .ddc { self?.pendingDDC[id] = nil; latest = nil }
-        }
-      }
-    }
-  }
-
-  /// Some monitors (and many hubs and adapters) answer DDC reads but ignore writes. The first
-  /// real change is read back once; if it didn't land, this monitor is dimmed in software from
-  /// now on.
-  private func verifyDDC(_ screen: Screen, service: CFTypeRef, expected: UInt16) {
-    usleep(300_000)
-    guard let read = DDC.read(service, command: DDC.brightness) else { return }
-    DispatchQueue.main.sync {
-      if read.current == expected { screen.ddcVerified = true; return }
-      screen.control = .software
-      defaults.set(true, forKey: "ddcIgnored.\(screen.uuid)")
-      setBrightness(screen, screen.brightness)
-      notice = "\(screen.name) ignores brightness commands, so Curtain dims it in software instead."
-    }
+  /// A monitor that answers DDC reads but ignored the first real change (DDCWriter): dimmed in
+  /// software from now on, and remembered so.
+  private func dimInSoftware(_ screen: Screen) {
+    screen.control = .software
+    defaults.set(true, forKey: "ddcIgnored.\(screen.uuid)")
+    setBrightness(screen, screen.brightness)
+    notice = "\(screen.name) ignores brightness commands, so Curtain dims it in software instead."
   }
 
   // MARK: Colour curves
@@ -441,13 +354,13 @@ final class Screens: ObservableObject {
       screen.blackedOut = true
       fadeGamma(screen, from: from, to: 0, duration: 0.25) { [weak self, weak screen] in
         guard let self, let screen, screen.blackedOut else { return }
-        self.showCover(screen)
+        self.covers.show(on: screen.id)
         self.setBacklight(screen, 0)
       }
     } else {
       guard screen.blackedOut else { return true }
       screen.blackedOut = false
-      hideCover(screen.id)
+      covers.hide(screen.id)
       setBacklight(screen, screen.brightness)
       if instant {
         fades[screen.id]?.invalidate(); fades[screen.id] = nil
@@ -483,31 +396,9 @@ final class Screens: ObservableObject {
   private func setBacklight(_ screen: Screen, _ value: Double) {
     switch screen.control {
     case .apple: setAppleBrightness(screen, value)
-    case .ddc: queueDDC(screen, UInt16((value * Double(screen.ddcMax)).rounded()))
+    case .ddc: ddcWriter.write(screen, value)
     case .software: break
     }
-  }
-
-  private func showCover(_ screen: Screen) {
-    guard let ns = Self.nsScreen(screen.id) else { return }
-    let window = covers[screen.id] ?? {
-      let w = NSWindow(contentRect: ns.frame, styleMask: .borderless, backing: .buffered, defer: false)
-      w.backgroundColor = .black
-      w.isOpaque = true
-      w.hasShadow = false
-      w.isReleasedWhenClosed = false
-      w.level = NSWindow.Level(rawValue: Int(CGShieldingWindowLevel()))
-      w.collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
-      return w
-    }()
-    window.setFrame(ns.frame, display: true)
-    window.orderFrontRegardless()
-    covers[screen.id] = window
-  }
-
-  private func hideCover(_ id: CGDirectDisplayID) {
-    covers[id]?.orderOut(nil)
-    covers[id] = nil
   }
 
   // MARK: Unplug
@@ -527,7 +418,7 @@ final class Screens: ObservableObject {
       }
       if screen.blackedOut { // switching from quick off: drop the cover quietly
         screen.blackedOut = false
-        hideCover(screen.id)
+        covers.hide(screen.id)
         setBacklight(screen, screen.brightness)
       }
       willReconfigure?(screen.id, true)
@@ -599,11 +490,9 @@ final class Screens: ObservableObject {
     fades = [:]
     for screen in all where screen.blackedOut {
       screen.blackedOut = false
-      hideCover(screen.id)
+      covers.hide(screen.id)
       if screen.control == .apple { hardware.setBacklight(screen.id, Float(screen.brightness)) }
-      if screen.control == .ddc, let service = screen.ddc {
-        DDC.write(service, command: DDC.brightness, value: UInt16((screen.brightness * Double(screen.ddcMax)).rounded()))
-      }
+      if screen.control == .ddc { ddcWriter.writeNow(screen, screen.brightness) }
     }
     curtained = [:]
     if !offScreens.isEmpty { _ = hardware.configure(Array(offScreens.keys), enabled: true, fade: false) {} }
@@ -616,44 +505,4 @@ final class Screens: ObservableObject {
   /// What Curtain sees and does with the screens, for a desk check (#46): `log show --predicate
   /// 'subsystem == "com.saaquiblabs.curtain"' --info`.
   static let log = Logger(subsystem: "com.saaquiblabs.curtain", category: "screens")
-
-  /// Each display: its ID, vendor and model, whether it's the MacBook or macOS's stand-in, and the
-  /// top of its colour curve (1 is full; less is darker).
-  private static func describe(_ ids: [CGDirectDisplayID]) -> String {
-    ids.map { id in
-      let vendor = CGDisplayVendorNumber(id), model = CGDisplayModelNumber(id)
-      var r = [CGGammaValue](repeating: 0, count: 256), g = r, b = r
-      var count: UInt32 = 0
-      let top = CGGetDisplayTransferByTable(id, 256, &r, &g, &b, &count) == .success && count > 0 ? r[Int(count) - 1] : -1
-      return "\(id) vendor \(String(vendor, radix: 16)) model \(String(model, radix: 16))"
-        + (CGDisplayIsBuiltin(id) != 0 ? " builtin" : "") + (Desk.isPlaceholder(vendor: vendor, model: model) ? " placeholder" : "")
-        + String(format: " curve top %.3f", top)
-    }.joined(separator: "; ")
-  }
-
-  static func nsScreen(_ id: CGDirectDisplayID) -> NSScreen? {
-    NSScreen.screens.first { $0.displayID == id }
-  }
-
-  private static func uuid(_ id: CGDirectDisplayID) -> String {
-    guard let ref = CGDisplayCreateUUIDFromDisplayID(id)?.takeRetainedValue() else { return "display-\(id)" }
-    return CFUUIDCreateString(nil, ref) as String
-  }
-
-  private static func name(_ id: CGDirectDisplayID) -> String {
-    if CGDisplayIsBuiltin(id) != 0 { return "MacBook" }
-    if let ns = nsScreen(id) {
-      return ns.localizedName
-    }
-    if let info = Private.displayCreateInfoDictionary?(id)?.takeRetainedValue() as NSDictionary?,
-       let names = info["DisplayProductName"] as? [String: String], let name = names["en_US"] ?? names.first?.value {
-      return name
-    }
-    return "Display"
-  }
-}
-
-extension NSScreen {
-  /// The Core Graphics display this screen shows.
-  var displayID: CGDirectDisplayID? { deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID }
 }

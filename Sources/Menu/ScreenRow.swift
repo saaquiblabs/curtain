@@ -87,7 +87,7 @@ struct ScreenRow: View {
       }
     )
     .overlay(shape.strokeBorder(isLit && linked ? Theme.tileRing : Theme.rowEdge, lineWidth: isLit && linked ? Theme.Size.rowFocusEdge : 1))
-    // Selection (owner, #68: the cards should feel chosen too, not only the tiles): the card under
+    // Selection (#68: the cards should feel chosen too, not only the tiles): the card under
     // the pointer, or whose tile is, rises a touch in an accent glow; the others step back, dimmer
     // and a little out of focus, as their tiles do.
     .shadow(isLit && linked ? Theme.rowGlow : .none)

@@ -69,8 +69,8 @@ final class MacHardware: Hardware {
     set { defaults.set(newValue, forKey: "hdrNoted") }
   }
 
-  /// The fade around a change: 0.15 s out, no hold, 0.15 s in. The owner tried this against the
-  /// old 0.3 s / 1.2 s hold / 0.5 s and no fade at all on #22, and picked it.
+  /// The fade around a change: 0.15 s out, no hold, 0.15 s in. Tried against the old
+  /// 0.3 s / 1.2 s hold / 0.5 s and no fade at all on #22: the shortest reads as a blink.
   static let fadeOut: Float = 0.15, fadeIn: Float = 0.15
 
   func configure(_ ids: [CGDirectDisplayID], enabled: Bool, fade: Bool, faded: @escaping () -> Void) -> Bool {

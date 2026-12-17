@@ -1,6 +1,6 @@
 // The desk map above the rows (#24): each screen drawn as a monitor where it really sits on the
 // desk, its wallpaper as bright as the screen, drapes closed over it when it's off, only a dashed
-// outline left when it's unplugged, its name underneath. The owner's pick on #23: bezelled
+// outline left when it's unplugged, its name underneath. Chosen on #23: bezelled
 // monitors, drapes from both sides. Hovering a tile lights up its row and the other way round;
 // clicking a tile does nothing. Shown whenever there is a screen, one alone too. Its look comes from Theme.
 
@@ -101,7 +101,7 @@ private struct DeskTile: View {
     .frame(width: size.width, height: size.height)
     .background(alignment: .top) { if !laptop { stand.offset(y: size.height - 0.5).opacity(look.shown) } }
     .overlay(alignment: .top) { if laptop { base(laptop: true).offset(y: size.height).opacity(look.shown) } }
-    // Focus (owner, #68): the screen under the pointer comes forward, larger and brighter; the
+    // Focus (#68): the screen under the pointer comes forward, larger and brighter; the
     // others go soft; one that's off or unplugged stays a little out of focus on its own.
     .blur(radius: isLit ? 0 : (lit.id != nil ? Theme.Size.focusBlur : 0) + (off || gone ? Theme.Size.offBlur : 0))
     .brightness(isLit ? Theme.Size.focusBright : lit.id != nil ? Theme.Size.focusDim : 0)

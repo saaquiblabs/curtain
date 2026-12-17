@@ -19,7 +19,7 @@ struct PopoverView: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
-    let mapShown = !screens.all.isEmpty   // a lone MacBook too (owner, #68: its tile was missing)
+    let mapShown = !screens.all.isEmpty   // a lone MacBook too (#68: its tile was missing)
     VStack(alignment: .leading, spacing: 14) {
       header
       VStack(spacing: 6) {

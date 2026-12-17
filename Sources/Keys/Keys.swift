@@ -116,7 +116,7 @@ final class Keys: ObservableObject {
 
   // MARK: Shortcut: ⌃⌥C draws or opens the curtain
 
-  /// Control+Option+C (owner, #6): three keys, Control and Option side by side under one hand,
+  /// Control+Option+C (#6): three keys, Control and Option side by side under one hand,
   /// and almost no app uses it (⌥⌘C is Finder's and Chrome's).
   static let shortcutLabel = "⌃⌥C"
 

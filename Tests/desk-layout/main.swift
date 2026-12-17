@@ -17,7 +17,7 @@ func near(_ a: CGRect, _ b: CGRect) -> Bool {
   near(a.minX, b.minX) && near(a.minY, b.minY) && near(a.width, b.width) && near(a.height, b.height)
 }
 
-// The owner's desk (CGDisplayBounds, points): the L27h-4A on the left, the MacBook to its right,
+// A real desk (CGDisplayBounds, points): the L27h-4A on the left, the MacBook to its right,
 // 198 points lower.
 let lenovo = CGRect(x: 0, y: 0, width: 2560, height: 1440)
 let macBook = CGRect(x: 2560, y: 198, width: 1710, height: 1112)

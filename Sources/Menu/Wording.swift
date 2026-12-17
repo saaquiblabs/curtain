@@ -60,7 +60,7 @@ enum Wording {
 
   /// The note the first time the MacBook is disconnected (#46): macOS keeps display settings for
   /// each set of screens, and a monitor's HDR can be off in the set without the MacBook, which
-  /// looks dull (the owner's L27h-4A, 2026-12-13).
+  /// looks dull (seen on a Lenovo L27h-4A).
   static func hdrNote(other: String) -> String {
     "If \(other) looks dull now, turn on HDR for it in System Settings → Displays. macOS keeps a separate setting for each set of screens."
   }

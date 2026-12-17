@@ -2,7 +2,7 @@
 // Every colour, shape, surface and motion the menu uses comes from here; the views read nothing
 // else. Follows macOS: frosted linen with dusk blue by day, deep graphite with a lighter dusk blue at night.
 // Increase Contrast strengthens text and edges in both. The desk map (#24) is drawn from the
-// owner's pick on #23: bezelled monitors with drapes from both sides.
+// pick on #23: bezelled monitors with drapes from both sides.
 
 import AppKit
 import SwiftUI
@@ -35,13 +35,13 @@ enum Theme {
   // The named palette.
   private static let linen = 0xFAFAF7, duskBlue = 0x5D6FA6, duskBlueDeep = 0x4E5F93, sheer = 0xC9D3EA
   private static let ink = 0x2A2F3B
-  // Night: deep graphite with a lighter dusk blue (the owner's pick on the page, #70 round 7).
+  // Night: deep graphite with a lighter dusk blue (chosen on the page, #70).
   private static let graphite = 0x141416, duskNight = 0x93A5DE, duskNightLight = 0xAAB9E8
 
   /// The panel's tint over the frosted glass.
   static let panel = dynamic(rgb(0xF8F8F6, 0.9), rgb(graphite, 0.72),
                              contrastLight: rgb(linen, 0.97), contrastDark: rgb(0x242426, 0.97))
-  /// Light from the top of the panel, gone by 40% of its height. No grain on panels (owner, #70).
+  /// Light from the top of the panel, gone by 40% of its height. No grain on panels (#70).
   static let panelSheen = [dynamic(rgb(0xFFFFFF, 0.4), rgb(0xFFFFFF, 0.06)), Color.clear]
   static let panelSheenEnd = UnitPoint(x: 0.5, y: 0.4)
   /// The panel's inner edge.
@@ -218,7 +218,7 @@ enum Theme {
     static let gathered: CGFloat = 0.001    // how much of each drape stays, gathered at its edge, while the screen is on
     static let folds: [CGFloat] = [15, 19, 13, 17, 14, 20, 16] // curtain pleat widths, repeating: cloth isn't even
     static let clothFold: CGFloat = 22       // a fold of the drapes' cloth on a row (a tile's: × tileFolds)
-    /// Focus on the map (owner, #68): the screen under the pointer comes forward, a touch larger and
+    /// Focus on the map (#68): the screen under the pointer comes forward, a touch larger and
     /// brighter, the others go soft; a screen that's off or unplugged stays a little out of focus.
     static let focusScale: CGFloat = 1.05, focusBlur: CGFloat = 0.45, offBlur: CGFloat = 0.5
     static let focusBright: Double = 0.04, focusDim: Double = -0.06
@@ -271,7 +271,7 @@ enum Theme {
     static let closeDrift: CGFloat = 4
     static let closeContent = Animation.easeIn(duration: 0.15)
     /// Turning a screen off or on: the drapes close from both sides, on its row and its tile. The
-    /// one motion over 250 ms, by the owner's choice on #23: 720 ms, a gentle start, a soft landing.
+    /// one motion over 250 ms, as chosen on #23: 720 ms, a gentle start, a soft landing.
     static let drapes = Animation.timingCurve(0.45, 0.05, 0.25, 1, duration: 0.72)
     /// A tile fading to its outline as its screen is unplugged, and back.
     static let tileGone = Animation.easeOut(duration: 0.2)
