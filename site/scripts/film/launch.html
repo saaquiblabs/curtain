@@ -365,6 +365,8 @@
 <div class="layer" id="Lname">
   <div class="abs" id="e1" style="left:0;right:0;top:400px;text-align:center"><span class="w grey" style="font-size:100px;font-weight:700;letter-spacing:-.035em;color:#A4A4AA;-webkit-text-fill-color:#A4A4AA">What you need </span><span class="w grey" style="font-size:100px;font-weight:700;letter-spacing:-.035em;color:#5E5E64;-webkit-text-fill-color:#5E5E64">is a </span><span class="w serif" id="eCur" style="font-size:220px;padding:0 .08em .2em;margin:0 -.08em -.2em;background:linear-gradient(92deg,#FFB27A,#FF7A8A 45%,#E26AC0 75%,#B98CFF);-webkit-background-clip:text;background-clip:text;color:transparent">curtain.</span></div>
   <img id="e2" src="/icon-168.webp" alt="" style="position:absolute;left:894px;top:414px;width:132px;height:132px;opacity:0">
+  <div id="eCurL" style="position:absolute;left:0;top:0;opacity:0"></div>
+  <i id="eFlare" style="position:absolute;left:660px;top:180px;width:600px;height:600px;border-radius:50%;opacity:0;mix-blend-mode:screen;background:radial-gradient(closest-side,rgb(255 255 255 / .95),rgb(255 214 232 / .45) 30%,rgb(226 150 220 / .12) 60%,transparent)"></i>
   <div class="abs serif" id="e3" style="left:0;right:0;top:490px;text-align:center;font-size:150px;opacity:0">Curtain</div>
 </div>
 
@@ -1016,22 +1018,35 @@ function renderMain(t) {
         w.style.webkitMaskImage = w.style.maskImage = k >= 1 ? "none" : `linear-gradient(90deg,#000 ${e - 30}px,transparent ${e + 4}px)`; });
       if (t > 13) { st.style.opacity = ramp(t, 23.45, 23.5) * (1 - ramp(t, 24.78, 24.92));   // v28: with the line, no longer
         st.style.transform = `translate(${x}px,${y}px) rotate(${lerp(-8 * Math.cos((x - g0.x) / 38), 0, land)}deg)`; }
-      // v34 (owner on v33): "curtain." alone, to the middle of the frame; then it shrinks and becomes the icon
-      c.style.transformOrigin = "50% 50%";
-      const rg = document.createRange(); rg.selectNodeContents(c); const a0 = rg.getBoundingClientRect();
-      const dx = 960 - (a0.x + a0.width / 2), dy = 480 - (a0.y + a0.height / 2), gl = inOut(ramp(t, 25.3, 25.95)), sk = inOut(ramp(t, 26.3, 26.72));
-      const sc = lerp(1, 1.12, gl) * (1 + .04 * inOut(ramp(t, 25.95, 26.3))) * lerp(1, .16, sk);
-      c.style.transform = `translate(${dx * gl}px,${dy * gl}px) scale(${sc})`; c.style.opacity = 1 - ramp(t, 26.55, 26.72);
-      c.style.filter = sk > 0 ? `blur(${sk * 5}px)` : "";
-    } else { ws.forEach((w) => { w.style.opacity = 0; w.style.filter = ""; }); if (t > 13) st.style.opacity = 0; } }
+      // v35 (owner on v34: "just fading out"; use the morph and the growth from before): v25's morph + flare.
+      // "curtain." goes alone to the middle and keeps growing (as Bright. → Glaring. did); then the letters glide
+      // in, the "t" (the drape of Curtain's mark) onto the middle, the others bloom into glare going, and the
+      // icon comes out of the glare (below). A copy of the word, one letter each, takes over from it at 25.3.
+      const CL = curLetters(), cur = t >= 25.28, ti = CL.L.findIndex((l) => l.ch === "t");
+      c.style.opacity = cur ? 1 - ramp(t, 25.28, 25.34) : 1; $("#eCurL").style.opacity = cur ? 1 : 0;
+      if (cur) {
+        const gl = inOut(ramp(t, 25.3, 25.95)), S = lerp(1, 1.12, gl) * Math.exp(Math.log(1.3) * ramp(t, 25.55, 26.7) ** 1.3);
+        const k = ramp(t, 26.2, 26.8), p = inOut(k), f = Math.sin(Math.PI * k), C = [lerp(CL.cx, 960, gl), lerp(CL.cy, 480, gl)];
+        CL.L.forEach((l, i) => {
+          let x = C[0] + (l.cx - CL.cx) * S, y = C[1] + (l.cy - CL.cy) * S, sc = S, a = 1, bl = 0, br = 1;
+          if (i === ti) { x = lerp(x, 960, p); y = lerp(y, 480, p); sc *= lerp(1, .65, p); a = 1 - ramp(k, .45, .72); bl = 12 * ramp(k, .35, .72); br = 1 + 1.6 * f; }
+          else { const d = Math.abs(i - ti) / 4 * .12, g = ramp(k, .12 - d, .6 - d), q = inOut(g);   // the nearest letters go last
+            x = lerp(x, 960, .4 * q); y = lerp(y, 480, .4 * q); sc *= 1 + .25 * g; a = 1 - g; bl = 16 * g; br = 1 + 2 * g; }
+          l.s.style.opacity = a; l.s.style.transform = `translate(${x - l.cx}px,${y - l.cy}px) scale(${sc})`;
+          l.s.style.filter = bl > 0 || br > 1 ? `blur(${bl}px) brightness(${br}) drop-shadow(0 0 ${24 * f}px rgb(255 236 246 / ${.8 * f}))` : "";
+        });
+        $("#eFlare").style.opacity = .9 * f; $("#eFlare").style.transform = `scale(${lerp(.5, 1.4, k)})`;
+      }
+    } else { ws.forEach((w) => { w.style.opacity = 0; w.style.filter = ""; }); $("#eCurL").style.opacity = 0; $("#eFlare").style.opacity = 0; if (t > 13) st.style.opacity = 0; } }
   $("#e3").style.opacity = 0;   // v34: no name card: the word becomes the icon
-  if (win(t, 26.4, 27.9)) {
+  if (win(t, 26.4, 27.9)) {   // (v35: from 26.45)
     // the icon comes out of the shrinking word and flies to Curtain's own place in the menu bar of the close-up
     // (v34: wherever the slanted camera has it, measured on the page)
     const icon = $("#e2"), fly = inOut(ramp(t, 26.9, 27.75)), s4 = setCam4(Math.max(t, 26.8)), ci = $("#ci4").getBoundingClientRect();
     const tx = ci.x + ci.width / 2, ty = ci.y + ci.height / 2, end = Math.hypot(ci.width, ci.height) / Math.hypot(34, 20) * 17 / 132;
-    icon.style.opacity = ramp(t, 26.55, 26.72) * (1 - ramp(t, 27.55, 27.8));
-    icon.style.transform = `translate(${fly * (tx - 960)}px,${fly * (ty - 480)}px) scale(${lerp(1.6, 1, out(ramp(t, 26.55, 26.95))) * lerp(1, end, fly)})`;
+    const inB = ramp(t, 26.45, 26.78);   // v35: out of the flare, as v25's new letters come out of the glare
+    icon.style.opacity = inB * (1 - ramp(t, 27.55, 27.8)); icon.style.filter = inB < 1 ? `blur(${16 * (1 - inB)}px) brightness(${1 + 1.5 * (1 - inB)})` : "";
+    icon.style.transform = `translate(${fly * (tx - 960)}px,${fly * (ty - 480)}px) scale(${lerp(1.12, 1, inB) * lerp(1, end, fly)})`;
   } else $("#e2").style.opacity = 0;
   // ── F · Turn any screen off ──
   say($("#f1"), t, 33.9, 37.35); say($("#f2"), t, 34.15, 37.35); say($("#off"), t, 34.5, 37.35); rise($("#f4"), t, 35.6, 37.35);
@@ -1185,6 +1200,23 @@ function flyFrame(u, z) {
   for (const id of ["#flyGlare", "#flyFull"]) for (const k in r) $(id).setAttribute(k, r[k]);
   $("#flyFull").setAttribute("opacity", into);
   return into;
+}
+// v35 · "curtain.", one letter each, measured where the word rests (built once), for the growth + morph + flare
+let CURL = null;
+function curLetters() {
+  if (CURL) return CURL;
+  const c = $("#eCur"), tn = c.firstChild, was = c.style.transform, cs = getComputedStyle(c), pad = 60; c.style.transform = "";
+  const rng = (n, a, b) => { const rg = document.createRange(); rg.setStart(n, a); rg.setEnd(n, b); return rg.getBoundingClientRect(); };
+  const B = c.getBoundingClientRect(), all = rng(tn, 0, tn.length), host = $("#eCurL");
+  const L = [...tn.data].map((ch, i) => { const r = rng(tn, i, i + 1), s = document.createElement("span"); s.textContent = ch; s.className = "serif";
+    Object.assign(s.style, { position: "absolute", left: `${r.x - pad}px`, top: `${r.y}px`, padding: `0 ${pad}px 70px`, fontSize: cs.fontSize, lineHeight: "normal", whiteSpace: "pre",
+      backgroundImage: cs.backgroundImage, backgroundSize: `${B.width}px ${B.height}px`, backgroundPosition: `${B.x - (r.x - pad)}px ${B.y - r.y}px`, backgroundRepeat: "no-repeat",
+      webkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", webkitTextFillColor: "transparent" });
+    host.append(s); const m = rng(s.firstChild, 0, 1); s.style.top = `${r.y - (m.y - r.y)}px`;   // the glyph exactly where the word had it
+    s.style.transformOrigin = `${pad + r.width / 2}px ${r.height * .55 + (m.y - r.y)}px`;   // the glyph's middle, in the shifted box
+    return { s, ch, cx: r.x + r.width / 2, cy: r.y + r.height * .55 }; });
+  c.style.transform = was;
+  return CURL = { L, cx: all.x + all.width / 2, cy: all.y + all.height * .55 };
 }
 /** A line written in left to right (the star's soft edge, without the star), out by lifting and fading. */
 function calm(el, p, at, dur, off) {
