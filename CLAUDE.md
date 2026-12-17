@@ -29,6 +29,13 @@ Each chat implements exactly one GitHub issue (usually via `/implement #N`), so 
   feels unfinished), `severity:low` (polish, can wait). Work goes highest severity first.
 - **Code review only when the owner asks**, even though `/implement` says to run it. Ask first.
 
+## Internal notes
+
+Status handoffs (`docs/STATUS.md`), the launch film brief (`docs/launch-video.md`), deploy steps
+(`docs/deploy.md`), power runs and the identity directions are kept out of this public repo, in the
+private repo `saaquiblabs/curtain-notes` (cloned next to this one, at `../curtain-notes`). Read its
+`docs/STATUS.md` before starting, and update it at each handoff.
+
 ## Agent skills
 
 ### Issue tracker

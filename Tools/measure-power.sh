@@ -11,9 +11,9 @@
 # A first 60 s-per-step run (2026-11-25) gave one clean reading per step against a 2 W drift: too
 # few to publish, hence this shape.
 #
-# Usage: Tools/measure-power.sh [out-dir]   (default docs/power). Curtain must be running.
+# Usage: Tools/measure-power.sh [out-dir]   (default build/power). Curtain must be running.
 set -eu
-out=${1:-docs/power}
+out=${1:-build/power}
 mkdir -p "$out"
 stamp=$(date +%Y-%m-%dT%H%M)
 csv="$out/desk-$stamp.csv"
